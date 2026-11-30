@@ -61,6 +61,8 @@ class BtSeat {
 /// Служебные действия гостя, одинаковые для всех игр.
 const String btActForfeit = 'bt_forfeit';
 const String btActRestart = 'bt_restart';
+const String btActDrawOffer = 'bt_draw_offer';
+const String btActDrawAccept = 'bt_draw_accept';
 
 /// С чем создаётся стол: кто играет и на каком месте сидим мы.
 @immutable
@@ -144,6 +146,30 @@ mixin BtTableMixin on ChangeNotifier implements BtTable {
   /// подставляет сам.
   String? btName(int seat, int viewer) =>
       btIsHuman(seat) && seat != viewer ? btSeats[seat].name : null;
+
+  /// Место, предложившее ничью; -1 — предложения нет. Как на сервере,
+  /// любой ход снимает предложение — это делает сама партия.
+  int btDrawOffer = -1;
+
+  /// Место [seat] предлагает ничью. true — соперник уже предложил её сам,
+  /// и партию пора закончить ничьей.
+  bool btDrawOffered(int seat) {
+    if (btDrawOffer >= 0 && btDrawOffer != seat) {
+      btDrawOffer = -1;
+      return true;
+    }
+    btDrawOffer = seat;
+    return false;
+  }
+
+  /// Место [seat] принимает ничью. Бросает [GamesException], если соперник
+  /// её не предлагал.
+  void btDrawAccepted(int seat) {
+    if (btDrawOffer < 0 || btDrawOffer == seat) {
+      throw GamesException(400, 'no draw offer');
+    }
+    btDrawOffer = -1;
+  }
 
   /// Вызвать из dispose(): хост прощается с гостями, гость — с хостом.
   void btDisposed() {

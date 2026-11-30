@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:multigames_client/bluetooth/bt_table.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
 import 'package:multigames_client/core/gamepad/gamepad_grid.dart';
@@ -376,12 +375,7 @@ class _CheckersGameScreenState extends ConsumerState<CheckersGameScreen> {
 
   Future<void> _confirmDraw() async {
     final game = ref.read(checkersGameProvider(widget.gameId)).valueOrNull;
-    if (game == null ||
-        game.isOver ||
-        game.hasBotOpponent ||
-        hasBtPlayer(game.playerIds)) {
-      return;
-    }
+    if (game == null || game.isOver || game.hasBotOpponent) return;
     final me = ref.read(authStateProvider).valueOrNull?.id;
     final offerBy = game.drawOfferBy;
     final accept = offerBy != null && offerBy.isNotEmpty && offerBy != me;
@@ -688,11 +682,7 @@ class _CheckersGameScreenState extends ConsumerState<CheckersGameScreen> {
     final narrow = isNarrow(context);
     final game = gameAsync.valueOrNull;
     final draw = drawOfferFlags(game?.drawOfferBy, me);
-    // Ничью по Bluetooth пока не предлагаем: сервер о такой партии не знает.
-    final canDraw = game != null &&
-        !game.isOver &&
-        !game.hasBotOpponent &&
-        !hasBtPlayer(game.playerIds);
+    final canDraw = game != null && !game.isOver && !game.hasBotOpponent;
     final body = gameAsync.when(
       skipLoadingOnReload: true,
       skipLoadingOnRefresh: true,

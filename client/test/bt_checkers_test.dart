@@ -156,6 +156,56 @@ void main() {
     );
   });
 
+  test('ничья по согласию: предложение видят оба, принять может соперник',
+      () async {
+    await open();
+    await guest().offerDraw();
+    await btWaitFor(() => guest().view.drawOfferBy != null);
+    // Каждый видит автора предложения под тем id, под которым знает его сам.
+    expect(host().view.drawOfferBy, 'bt:dev1');
+    expect(guest().view.drawOfferBy, 'user-1');
+
+    // Своё же предложение принять нельзя.
+    await expectLater(guest().acceptDraw(), throwsA(isA<GamesException>()));
+    expect(host().view.isOver, isFalse);
+
+    await host().acceptDraw();
+    await btWaitFor(() => guest().view.isOver);
+    expect(host().view.isDraw, isTrue);
+    expect(guest().view.isDraw, isTrue);
+    expect(guest().view.drawReason, CheckersEngine.drawReasonAgreed);
+    expect(guest().view.drawOfferBy, isNull);
+  });
+
+  test('ход снимает предложение ничьей', () async {
+    await open();
+    await guest().offerDraw();
+    await btWaitFor(() => host().view.drawOfferBy != null);
+    await host().move(host().view.legalMoves.first);
+    await btWaitFor(() => guest().view.isMyTurn);
+    expect(host().view.drawOfferBy, isNull);
+    expect(guest().view.drawOfferBy, isNull);
+    await expectLater(host().acceptDraw(), throwsA(isA<GamesException>()));
+  });
+
+  test('встречное предложение ничьей сразу её оформляет', () async {
+    await open();
+    await host().offerDraw();
+    await guest().offerDraw();
+    await btWaitFor(() => guest().view.isOver);
+    expect(host().view.isDraw, isTrue);
+  });
+
+  test('боту ничью не предложить', () async {
+    final solo = OfflineCheckersSession.create(
+      humanUserId: 'user-solo',
+      gameMode: CheckersEngine.modeRussian,
+    );
+    addTearDown(solo.dispose);
+    await expectLater(solo.offerDraw(), throwsA(isA<GamesException>()));
+    expect(solo.view.drawOfferBy, isNull);
+  });
+
   test('«ещё раз» у гостя начинает новую партию у обоих', () async {
     await open();
     guest().forfeit();

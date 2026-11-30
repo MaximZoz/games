@@ -82,6 +82,7 @@ class OfflineCheckersSession extends ChangeNotifier with BtTableMixin {
   void _startFresh() {
     _botTimer?.cancel();
     _forfeited = false;
+    btDrawOffer = -1;
     _engine = CheckersEngine.newGame(gameMode);
   }
 
@@ -160,16 +161,18 @@ class OfflineCheckersSession extends ChangeNotifier with BtTableMixin {
       isDraw: _engine.winner == CheckersEngine.winnerDraw,
       drawReason: _engine.drawReason,
       isForfeit: _forfeited,
+      drawOfferBy: btDrawOffer < 0
+          ? null
+          : (btDrawOffer == 0 ? humanUserId : _opponentId),
     );
   }
 
   /// Ход игрока. У гостя по Bluetooth ход уезжает хосту, поэтому ответ
   /// приходит позже; локальная партия применяет ход сразу.
-  Future<void> move(CheckersMove mv) {
+  Future<void> move(CheckersMove mv) async {
     if (_disposed) throw GamesException(404, 'offline game not found');
     if (isBtGuest) return btSend({'type': 'move', 'mv': mv.toJson()});
     _applyMove(0, mv);
-    return Future<void>.value();
   }
 
   void _applyMove(int seat, CheckersMove mv) {
@@ -179,8 +182,36 @@ class OfflineCheckersSession extends ChangeNotifier with BtTableMixin {
     } on StateError catch (e) {
       throw GamesException(400, e.message);
     }
+    btDrawOffer = -1;
     notifyListeners();
     _maybeScheduleBot();
+  }
+
+  /// Предложить ничью сопернику по Bluetooth; бот ничьих не обсуждает.
+  Future<void> offerDraw() async {
+    if (_disposed) throw GamesException(404, 'offline game not found');
+    if (isBtGuest) return btSend({'type': btActDrawOffer});
+    _offerDraw(0);
+  }
+
+  Future<void> acceptDraw() async {
+    if (_disposed) throw GamesException(404, 'offline game not found');
+    if (isBtGuest) return btSend({'type': btActDrawAccept});
+    _acceptDraw(0);
+  }
+
+  void _offerDraw(int seat) {
+    if (!isBtTable) throw GamesException(400, 'no opponent to offer a draw');
+    if (_engine.isOver) throw GamesException(400, 'game is over');
+    if (btDrawOffered(seat)) _engine.agreeDraw();
+    notifyListeners();
+  }
+
+  void _acceptDraw(int seat) {
+    if (_engine.isOver) throw GamesException(400, 'game is over');
+    btDrawAccepted(seat);
+    _engine.agreeDraw();
+    notifyListeners();
   }
 
   void forfeit() {
@@ -196,6 +227,7 @@ class OfflineCheckersSession extends ChangeNotifier with BtTableMixin {
     if (_engine.isOver) return;
     _botTimer?.cancel();
     _forfeited = true;
+    btDrawOffer = -1;
     _engine.forfeit(seat);
     notifyListeners();
   }
@@ -216,6 +248,10 @@ class OfflineCheckersSession extends ChangeNotifier with BtTableMixin {
         _applyMove(seat, CheckersMove.fromJson(raw.cast<String, dynamic>()));
       case btActForfeit:
         _forfeitSeat(seat);
+      case btActDrawOffer:
+        _offerDraw(seat);
+      case btActDrawAccept:
+        _acceptDraw(seat);
       case btActRestart:
         restart();
       default:

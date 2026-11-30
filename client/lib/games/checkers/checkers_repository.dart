@@ -462,6 +462,10 @@ class CheckersRepository {
   }
 
   Future<void> offerDraw(String gameId) async {
+    if (OfflineCheckersRegistry.instance.isOffline(gameId)) {
+      await OfflineCheckersRegistry.instance.get(gameId)?.offerDraw();
+      return;
+    }
     final res = await _sendAuth(
       (token) => ApiClient.post(
         Uri.parse('$apiBaseUrl/api/games/checkers/game/$gameId/draw'),
@@ -473,6 +477,10 @@ class CheckersRepository {
   }
 
   Future<void> acceptDraw(String gameId) async {
+    if (OfflineCheckersRegistry.instance.isOffline(gameId)) {
+      await OfflineCheckersRegistry.instance.get(gameId)?.acceptDraw();
+      return;
+    }
     final res = await _sendAuth(
       (token) => ApiClient.post(
         Uri.parse('$apiBaseUrl/api/games/checkers/game/$gameId/accept-draw'),
