@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:bluetooth_low_energy/bluetooth_low_energy.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart'
+    show AppLifecycleState, WidgetsBindingObserver;
 import 'package:multigames_client/bluetooth/bt_frame.dart';
 import 'package:multigames_client/bluetooth/bt_radio.dart';
 
@@ -27,6 +29,18 @@ const Duration _connectTimeout = Duration(seconds: 12);
 const Duration _setupTimeout = Duration(seconds: 10);
 const Duration _writeTimeout = Duration(seconds: 8);
 
+/// Плагин держит по одному нативному ответу на операцию и может его
+/// потерять. Ни один вызов не ждём дольше этого: иначе «Включаем
+/// Bluetooth…» крутилось бы вечно.
+const Duration _callTimeout = Duration(seconds: 8);
+
+/// Системный диалог разрешений ждёт человека, поэтому срок большой.
+const Duration _authorizeTimeout = Duration(minutes: 2);
+
+/// Сколько ждём, пока менеджеры плагина сообщат состояние адаптера.
+const Duration _stateTimeout = Duration(seconds: 4);
+const Duration _statePoll = Duration(milliseconds: 100);
+
 /// iOS сообщает о соседе один раз за сканирование, а слою соседей нужны
 /// повторы: по ним он переподключается после разрыва. Перезапускаем
 /// поиск и сами напоминаем о тех, кого видели недавно.
@@ -51,18 +65,28 @@ class _Seen {
 /// Радио поверх BLE GATT. Один телефон одновременно реклама (периферия)
 /// и сканер (центральное): кто первым увидел соседа, тот и соединяется.
 class BleRadio implements BtRadio {
+  /// Менеджеры плагина подменяются в тестах.
+  BleRadio({
+    CentralManager Function()? central,
+    PeripheralManager Function()? peripheral,
+  })  : _newCentral = central ?? CentralManager.new,
+        _newPeripheral = peripheral ?? PeripheralManager.new;
+
+  final CentralManager Function() _newCentral;
+  final PeripheralManager Function() _newPeripheral;
+
   CentralManager? _central;
   PeripheralManager? _peripheral;
 
-  BtRadioState _state = bleSupportedPlatform
-      ? BtRadioState.poweredOff
-      : BtRadioState.unsupported;
+  BtRadioState _state =
+      bleSupportedPlatform ? BtRadioState.poweredOff : BtRadioState.unsupported;
   bool _disposed = false;
   bool _serviceAdded = false;
   bool _advertising = false;
   bool _wantAdvertising = false;
   bool _scanning = false;
   Future<void> _scanOps = Future<void>.value();
+  Future<void> _advertiseOps = Future<void>.value();
 
   GATTCharacteristic? _tx;
 
@@ -96,28 +120,96 @@ class BleRadio implements BtRadio {
     try {
       // Менеджеры создаём только здесь: на iOS их создание показывает
       // системный запрос доступа к Bluetooth.
-      final central = _central ??= CentralManager();
-      final peripheral = _peripheral ??= PeripheralManager();
+      final central = _central ??= _newCentral();
+      final peripheral = _peripheral ??= _newPeripheral();
       if (_subs.isEmpty) _listen(central, peripheral);
+      // Плагин запускает менеджер отложенно и при запуске сбрасывает на
+      // нативной стороне все ожидающие ответы. Запрос разрешений,
+      // отправленный раньше, остался бы без ответа навсегда. Запуск окончен,
+      // когда менеджер сообщил состояние адаптера.
+      await _waitFor(
+        () => _known(central.state) && _known(peripheral.state),
+      );
       if (_isAndroid) {
-        final scan = await central.authorize();
-        final advertise = scan && await peripheral.authorize();
-        if (!scan || !advertise) {
+        // Разрешения спрашиваем только у того, кому их не хватает: при
+        // выданных система всё равно открывала бы пустой диалог.
+        if (!await _authorized(central.state, central.authorize) ||
+            !await _authorized(
+              peripheral.state,
+              peripheral.authorize,
+              // «Не поддерживается» у периферии бывает и при выключенном
+              // адаптере: до проверки разрешений она тогда не доходит.
+              // Без запроса реклама после включения Bluetooth упёрлась бы
+              // в отказ системы.
+              orUnsupported: true,
+            )) {
           _setState(BtRadioState.unauthorized);
           return _state;
         }
+        // Разрешение, выданное без диалога, приложение на экран не
+        // возвращает, и менеджеры о нём не узнают. Просим перечитать.
+        _refreshState(central);
+        _refreshState(peripheral);
       }
       // После диалога разрешений состояние адаптера приходит не сразу.
-      final deadline = DateTime.now().add(const Duration(seconds: 4));
-      while (_pending(central.state) && DateTime.now().isBefore(deadline)) {
-        await Future<void>.delayed(const Duration(milliseconds: 150));
-      }
+      // Ждём и периферию: пока она не включилась, рекламу не запустить.
+      await _waitFor(
+        () => !_pending(central.state) && !_pending(peripheral.state),
+        refresh: _isAndroid ? [central, peripheral] : const [],
+      );
       _setState(_map(central.state));
     } catch (error) {
       debugPrint('ble: prepare failed: $error');
       _setState(BtRadioState.unsupported);
     }
     return _state;
+  }
+
+  bool _known(BluetoothLowEnergyState state) =>
+      state != BluetoothLowEnergyState.unknown;
+
+  Future<bool> _authorized(
+    BluetoothLowEnergyState state,
+    Future<bool> Function() authorize, {
+    bool orUnsupported = false,
+  }) async {
+    final lacksAccess = state == BluetoothLowEnergyState.unauthorized ||
+        (orUnsupported && state == BluetoothLowEnergyState.unsupported);
+    if (!lacksAccess) return true;
+    try {
+      return await authorize().timeout(_authorizeTimeout);
+    } catch (error) {
+      debugPrint('ble: authorize failed: $error');
+      return false;
+    }
+  }
+
+  /// Ждёт условие не дольше [_stateTimeout]. Отсчёт идёт шагами, а не по
+  /// часам: так ожидание кончается и в подставном времени тестов.
+  Future<void> _waitFor(
+    bool Function() ready, {
+    List<BluetoothLowEnergyManager> refresh = const [],
+  }) async {
+    for (var waited = Duration.zero;
+        !_disposed && !ready() && waited < _stateTimeout;
+        waited += _statePoll) {
+      for (final manager in refresh) {
+        _refreshState(manager);
+      }
+      await Future<void>.delayed(_statePoll);
+    }
+  }
+
+  /// На Android менеджер перечитывает состояние адаптера, только когда
+  /// приложение вернулось на экран. Без этого он считал бы себя без
+  /// доступа, а периферия не открыла бы GATT-сервер: телефон искал бы
+  /// других, но сам остался бы невидим. Просим перечитать тем же способом,
+  /// каким это делает система.
+  void _refreshState(BluetoothLowEnergyManager manager) {
+    final Object target = manager;
+    if (target is WidgetsBindingObserver) {
+      target.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    }
   }
 
   bool _pending(BluetoothLowEnergyState state) =>
@@ -170,6 +262,17 @@ class BleRadio implements BtRadio {
         if (event.characteristic.uuid != bleTxUuid) return;
         _centralLinks[event.peripheral.uuid.toString()]?._onChunk(event.value);
       }))
+      ..add(peripheral.stateChanged.listen((event) {
+        if (event.state != BluetoothLowEnergyState.poweredOn) {
+          // GATT-сервер закрыт вместе с адаптером: сервис и реклама пропали.
+          _advertising = false;
+          _serviceAdded = false;
+          return;
+        }
+        // Периферия включается позже центрального: реклама, которую
+        // просили раньше, стартует только теперь.
+        _retryAdvertising();
+      }))
       ..add(peripheral.characteristicWriteRequested.listen(_onWrite))
       ..add(peripheral.characteristicNotifyStateChanged.listen(_onSubscribe));
     if (_isAndroid) {
@@ -206,44 +309,71 @@ class BleRadio implements BtRadio {
       permissions: [GATTCharacteristicPermission.write],
       descriptors: [],
     );
-    await peripheral.removeAllServices();
-    await peripheral.addService(GATTService(
-      uuid: bleServiceUuid,
-      isPrimary: true,
-      includedServices: [],
-      characteristics: [rx, tx],
-    ));
+    await peripheral.removeAllServices().timeout(_callTimeout);
+    await peripheral
+        .addService(GATTService(
+          uuid: bleServiceUuid,
+          isPrimary: true,
+          includedServices: [],
+          characteristics: [rx, tx],
+        ))
+        .timeout(_callTimeout);
     _tx = tx;
     _serviceAdded = true;
   }
 
   @override
-  Future<void> startAdvertising() async {
+  Future<void> startAdvertising() {
     _wantAdvertising = true;
-    final peripheral = _peripheral;
-    if (peripheral == null || _state != BtRadioState.ready || _advertising) {
-      return;
-    }
-    await _ensureService(peripheral);
-    if (!_wantAdvertising || _advertising) return;
-    // Имя не передаём: на Android оно переименовало бы сам телефон.
-    await peripheral.startAdvertising(
-      Advertisement(serviceUUIDs: [bleServiceUuid]),
-    );
-    _advertising = true;
+    return _queueAdvertising();
   }
 
   @override
-  Future<void> stopAdvertising() async {
+  Future<void> stopAdvertising() {
     _wantAdvertising = false;
+    return _queueAdvertising();
+  }
+
+  /// Включение и выключение рекламы идут по очереди, как и поиск: два
+  /// наложившихся вызова оставили бы один из них без ответа плагина.
+  Future<void> _queueAdvertising() {
+    final next = _advertiseOps.then((_) => _syncAdvertising());
+    _advertiseOps = next.catchError((_) {});
+    return next;
+  }
+
+  void _retryAdvertising() {
+    if (!_wantAdvertising || _advertising || _disposed) return;
+    unawaited(_queueAdvertising().catchError((Object error) {
+      debugPrint('ble: advertising failed: $error');
+    }));
+  }
+
+  Future<void> _syncAdvertising() async {
     final peripheral = _peripheral;
-    if (peripheral == null || !_advertising) return;
-    _advertising = false;
-    try {
-      await peripheral.stopAdvertising();
-    } catch (error) {
-      debugPrint('ble: stop advertising failed: $error');
+    if (peripheral == null || _disposed) return;
+    if (!_wantAdvertising) {
+      if (!_advertising) return;
+      _advertising = false;
+      try {
+        await peripheral.stopAdvertising().timeout(_callTimeout);
+      } catch (error) {
+        debugPrint('ble: stop advertising failed: $error');
+      }
+      return;
     }
+    if (_advertising || _state != BtRadioState.ready) return;
+    // Сервис можно добавить только включённой периферии: на iOS вызов
+    // раньше срока не отвечает вовсе, на Android GATT-сервер ещё закрыт.
+    // Когда периферия включится, рекламу запустит слушатель её состояния.
+    if (peripheral.state != BluetoothLowEnergyState.poweredOn) return;
+    await _ensureService(peripheral);
+    if (!_wantAdvertising || _advertising) return;
+    // Имя не передаём: на Android оно переименовало бы сам телефон.
+    await peripheral
+        .startAdvertising(Advertisement(serviceUUIDs: [bleServiceUuid]))
+        .timeout(_callTimeout);
+    _advertising = true;
   }
 
   void _onSubscribe(GATTCharacteristicNotifyStateChangedEventArgs event) {
@@ -293,6 +423,8 @@ class BleRadio implements BtRadio {
     _scanning = true;
     _scanRestartTimer ??= Timer.periodic(_scanRestartEvery, (_) {
       if (_scanning) unawaited(_queueScan(restart: true));
+      // Реклама могла не стартовать с первого раза — пробуем снова.
+      _retryAdvertising();
     });
     _resightTimer ??= Timer.periodic(_resightEvery, (_) => _resight());
     return _queueScan(restart: true);
@@ -315,11 +447,12 @@ class BleRadio implements BtRadio {
       final central = _central;
       if (central == null || _state != BtRadioState.ready) return;
       try {
-        await central.stopDiscovery();
+        await central.stopDiscovery().timeout(_callTimeout);
       } catch (_) {}
       if (!restart || !_scanning) return;
       try {
-        await central.startDiscovery(serviceUUIDs: [bleServiceUuid]);
+        await central.startDiscovery(
+            serviceUUIDs: [bleServiceUuid]).timeout(_callTimeout);
       } catch (error) {
         debugPrint('ble: scan failed: $error');
       }

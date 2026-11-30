@@ -1256,9 +1256,9 @@ class AppShell extends ConsumerWidget {
                                         key: const ValueKey(
                                           'phone-landscape-nav',
                                         ),
+                                        items: navItems,
                                         selectedIndex: selectedIndex,
                                         onTap: navigateWithPrefetch,
-                                        offline: isOffline,
                                         unreadChats: unreadChats,
                                         incomingFriends: incomingFriends,
                                         gamesMyTurn: gamesMyTurn,
@@ -1353,9 +1353,9 @@ class AppShell extends ConsumerWidget {
                 MediaQuery.withNoTextScaling(
                   child: _MobileBottomNav(
                     key: const ValueKey('mobile-bottom-nav'),
+                    items: navItems,
                     selectedIndex: selectedIndex,
                     onTap: navigateWithPrefetch,
-                    offline: isOffline,
                     unreadChats: unreadChats,
                     incomingFriends: incomingFriends,
                     gamesMyTurn: gamesMyTurn,
@@ -1606,9 +1606,9 @@ const double _phoneLandscapeNavWidth = 56;
 class _PhoneLandscapeNav extends StatefulWidget {
   const _PhoneLandscapeNav({
     super.key,
+    required this.items,
     required this.selectedIndex,
     required this.onTap,
-    required this.offline,
     required this.unreadChats,
     required this.incomingFriends,
     required this.gamesMyTurn,
@@ -1616,9 +1616,11 @@ class _PhoneLandscapeNav extends StatefulWidget {
     required this.homeBadgeCount,
   });
 
+  /// Вкладки ровно те, по которым оболочка считает [selectedIndex] и
+  /// разбирает [onTap]: свой список у панели сдвигал бы нажатия.
+  final List<_NavItem> items;
   final int selectedIndex;
   final ValueChanged<int> onTap;
-  final bool offline;
   final int unreadChats;
   final int incomingFriends;
   final int gamesMyTurn;
@@ -1713,7 +1715,7 @@ class _PhoneLandscapeNavState extends State<_PhoneLandscapeNav>
 
   @override
   Widget build(BuildContext context) {
-    final navItems = _navItems(context, offline: widget.offline);
+    final navItems = widget.items;
     final count = navItems.length;
     final safeIndex = widget.selectedIndex.clamp(0, count - 1);
     final active = _dragging ? _pressedIndex.clamp(0, count - 1) : safeIndex;
@@ -1815,9 +1817,9 @@ class _PhoneLandscapeNavState extends State<_PhoneLandscapeNav>
 class _MobileBottomNav extends StatefulWidget {
   const _MobileBottomNav({
     super.key,
+    required this.items,
     required this.selectedIndex,
     required this.onTap,
-    required this.offline,
     required this.unreadChats,
     required this.incomingFriends,
     required this.gamesMyTurn,
@@ -1826,9 +1828,11 @@ class _MobileBottomNav extends StatefulWidget {
     this.hairlinesOpacity = 1,
   });
 
+  /// Вкладки ровно те, по которым оболочка считает [selectedIndex] и
+  /// разбирает [onTap]: свой список у панели сдвигал бы нажатия.
+  final List<_NavItem> items;
   final int selectedIndex;
   final ValueChanged<int> onTap;
-  final bool offline;
   final int unreadChats;
   final int incomingFriends;
   final int gamesMyTurn;
@@ -1923,7 +1927,7 @@ class _MobileBottomNavState extends State<_MobileBottomNav>
 
   @override
   Widget build(BuildContext context) {
-    final navItems = _navItems(context, offline: widget.offline);
+    final navItems = widget.items;
     final count = navItems.length;
     final safeIndex = widget.selectedIndex.clamp(0, count - 1);
     final active = _dragging ? _pressedIndex.clamp(0, count - 1) : safeIndex;
