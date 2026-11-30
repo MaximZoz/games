@@ -25,7 +25,8 @@ class _NardyOfflineScreenState extends ConsumerState<NardyOfflineScreen> {
     if (_gameId != null) return;
     final mode = nardyNormalizeMode(widget.gameMode);
     final existing = OfflineNardyRegistry.instance.current;
-    if (existing != null && existing.gameMode == mode) {
+    // Стол по Bluetooth уже собран лобби — его настройки главнее адреса.
+    if (existing != null && (existing.isBtTable || existing.gameMode == mode)) {
       _gameId = existing.gameId;
       return;
     }
