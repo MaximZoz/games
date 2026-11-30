@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:multigames_client/bluetooth/bt_game_list.dart';
 import 'package:multigames_client/bluetooth/bt_games.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_lobby.dart';
@@ -6,6 +7,7 @@ import 'package:multigames_client/bluetooth/bt_memory_radio.dart';
 import 'package:multigames_client/bluetooth/bt_radio.dart';
 import 'package:multigames_client/bluetooth/bt_table.dart';
 import 'package:multigames_client/games/checkers/checkers_offline_session.dart';
+import 'package:multigames_client/games/framework/game_registry.dart';
 
 import 'support/bt_test_kit.dart';
 
@@ -44,8 +46,7 @@ void main() {
     await btSettle(30);
   });
 
-  test('номер установки создаётся один раз и переживает перезапуск',
-      () async {
+  test('номер установки создаётся один раз и переживает перезапуск', () async {
     final store = BtMemoryStore();
     final first = hub('a', store: store);
     await first.init();
@@ -106,8 +107,7 @@ void main() {
     await btWaitFor(() => second.phase == BtHubPhase.on);
   });
 
-  test('нет разрешения — режим заблокирован, после выдачи заработал',
-      () async {
+  test('нет разрешения — режим заблокирован, после выдачи заработал', () async {
     final radio = air.join('a', state: BtRadioState.unauthorized);
     final a = BtHub(
       radio: radio,
@@ -252,6 +252,27 @@ void main() {
     expect(a.phase, BtHubPhase.off);
     expect(a.lobby.active, isFalse);
     await btWaitFor(() => b.peers.isEmpty);
+  });
+
+  test('у каждой игры из реестра есть стол по Bluetooth', () {
+    for (final id in gameRegistry.ids) {
+      final adapter = btGameAdapter(id);
+      expect(adapter, isNotNull, reason: 'нет Bluetooth-адаптера для $id');
+      expect(adapter!.game, id);
+      // Лобби открывает обычный офлайн-экран игры — он должен существовать.
+      expect(
+        gameRegistry[id]!.buildOfflineScreen(),
+        isNotNull,
+        reason: 'нет офлайн-экрана для $id',
+      );
+      final seats = adapter.maxPlayers(const {});
+      expect(seats, greaterThanOrEqualTo(adapter.minPlayers));
+      // Игры на троих и больше передают экрану число собравшихся.
+      if (adapter.maxPlayers(const {'players': '4'}) > 2) {
+        expect(adapter.playersKey, 'players', reason: id);
+      }
+    }
+    expect(btGameAdapters.map((a) => a.game).toSet(), gameRegistry.ids.toSet());
   });
 
   test('адаптер строит адрес офлайн-экрана с числом игроков', () {
