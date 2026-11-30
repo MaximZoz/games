@@ -1,0 +1,221 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:multigames_client/bluetooth/bt_chat.dart';
+import 'package:multigames_client/bluetooth/bt_memory_radio.dart';
+
+import 'support/bt_test_kit.dart';
+
+class _Phone {
+  _Phone(BtMemoryAir air, String id, {String? name, BtMemoryChatStorage? disk})
+      : device = BtTestDevice(air, id, name: name),
+        disk = disk ?? BtMemoryChatStorage() {
+    chat = BtChatController(mesh: device.mesh, storage: this.disk);
+  }
+
+  final BtTestDevice device;
+  final BtMemoryChatStorage disk;
+  late final BtChatController chat;
+
+  Future<void> start() async {
+    await chat.load();
+    await device.mesh.start();
+  }
+
+  Future<void> dispose() async {
+    chat.dispose();
+    await device.dispose();
+  }
+}
+
+void main() {
+  late BtMemoryAir air;
+  final phones = <_Phone>[];
+
+  _Phone phone(String id, {String? name, BtMemoryChatStorage? disk}) {
+    final p = _Phone(air, id, name: name, disk: disk);
+    phones.add(p);
+    return p;
+  }
+
+  Future<void> meet(_Phone a, _Phone b) => btWaitFor(() =>
+      a.device.mesh.isConnected(b.device.id) &&
+      b.device.mesh.isConnected(a.device.id));
+
+  setUp(() => air = BtMemoryAir());
+
+  tearDown(() async {
+    for (final p in phones) {
+      await p.dispose();
+    }
+    phones.clear();
+  });
+
+  test('сосед без переписки виден в списке, сообщение доходит', () async {
+    final a = phone('a', name: 'Аня');
+    final b = phone('b', name: 'Боря');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+
+    expect(a.chat.entries.single.name, 'Боря');
+    expect(a.chat.entries.single.nearby, isTrue);
+    expect(a.chat.entries.single.last, isNull);
+
+    expect(a.chat.send('b', '  Привет!  '), isTrue);
+    await btWaitFor(() => b.chat.messages('a').length == 1);
+    final got = b.chat.messages('a').single;
+    expect(got.text, 'Привет!');
+    expect(got.mine, isFalse);
+    expect(b.chat.entries.single.unread, 1);
+    expect(b.chat.totalUnread, 1);
+  });
+
+  test('статус: ждёт → доставлено → прочитано', () async {
+    final a = phone('a');
+    final b = phone('b');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+
+    a.chat.send('b', 'раз');
+    await btWaitFor(
+        () => a.chat.messages('b').single.state == BtChatState.delivered);
+
+    b.chat.open('a');
+    await btWaitFor(
+        () => a.chat.messages('b').single.state == BtChatState.read);
+    expect(b.chat.totalUnread, 0);
+
+    // Переписка открыта: новое входящее сразу прочитано.
+    a.chat.send('b', 'два');
+    await btWaitFor(() => a.chat.messages('b').last.state == BtChatState.read);
+    expect(b.chat.totalUnread, 0);
+  });
+
+  test('пустой текст не отправляется, длинный обрезается', () async {
+    final a = phone('a');
+    await a.start();
+    expect(a.chat.send('b', '   '), isFalse);
+    expect(a.chat.messages('b'), isEmpty);
+    a.chat.send('b', 'я' * (btChatMaxTextLength + 50));
+    expect(a.chat.messages('b').single.text.length, btChatMaxTextLength);
+  });
+
+  test('сообщение ждёт собеседника и уходит, когда он появился', () async {
+    final a = phone('a');
+    final b = phone('b');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+    air.setReachable('addr-a', 'addr-b', false);
+    await btWaitFor(() => a.device.mesh.peers.isEmpty);
+
+    a.chat.send('b', 'ты где?');
+    a.chat.send('b', 'ау');
+    await btSettle();
+    expect(a.chat.messages('b').map((m) => m.state),
+        everyElement(BtChatState.waiting));
+    expect(a.chat.entries.single.nearby, isFalse);
+
+    air.setReachable('addr-a', 'addr-b', true);
+    await btWaitFor(() => b.chat.messages('a').length == 2);
+    expect(b.chat.messages('a').map((m) => m.text), ['ты где?', 'ау']);
+    await btWaitFor(() => a.chat.messages('b')
+        .every((m) => m.state == BtChatState.delivered));
+  });
+
+  test('повтор после обрыва не дублирует сообщение у получателя', () async {
+    final a = phone('a');
+    final b = phone('b');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+    a.chat.send('b', 'одно');
+    await btWaitFor(() => b.chat.messages('a').length == 1);
+    await btWaitFor(
+        () => a.chat.messages('b').single.state == BtChatState.delivered);
+
+    // Диск отправителя помнит «ушло, но не подтверждено».
+    final disk = BtMemoryChatStorage()
+      ..value = a.disk.value!.replaceAll('"s":"delivered"', '"s":"sent"');
+    air.setReachable('addr-a', 'addr-b', false);
+    await btWaitFor(() => b.device.mesh.peers.isEmpty);
+    await a.dispose();
+    phones.remove(a);
+    air.setReachable('addr-a', 'addr-b', true);
+
+    final again = phone('a', disk: disk);
+    await again.start();
+    await meet(again, b);
+    await btWaitFor(() =>
+        again.chat.messages('b').single.state == BtChatState.delivered);
+    expect(b.chat.messages('a').length, 1);
+  });
+
+  test('переписка переживает перезапуск', () async {
+    final a = phone('a');
+    final b = phone('b', name: 'Боря');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+    a.chat.send('b', 'привет');
+    b.chat.send('a', 'здорово');
+    await btWaitFor(() =>
+        a.chat.messages('b').length == 2 &&
+        a.chat.messages('b').first.state == BtChatState.delivered);
+    await btSettle();
+
+    final disk = a.disk;
+    await a.dispose();
+    phones.remove(a);
+    await b.dispose();
+    phones.remove(b);
+
+    final again = phone('a', disk: disk);
+    await again.chat.load();
+    final entry = again.chat.entries.single;
+    expect(entry.name, 'Боря');
+    expect(entry.nearby, isFalse);
+    expect(entry.unread, 1);
+    expect(again.chat.messages('b').map((m) => m.text),
+        ['привет', 'здорово']);
+  });
+
+  test('соседи рядом идут первыми, дальше по свежести', () async {
+    final a = phone('a');
+    final b = phone('b', name: 'Боря');
+    final c = phone('c', name: 'Вика');
+    await a.start();
+    await b.start();
+    await c.start();
+    await meet(a, b);
+    await meet(a, c);
+    a.chat.send('b', 'старое');
+    await btSettle(20);
+    a.chat.send('c', 'новое');
+    expect(a.chat.entries.map((e) => e.name), ['Вика', 'Боря']);
+
+    air.setReachable('addr-a', 'addr-c', false);
+    await btWaitFor(() => !a.device.mesh.isConnected('c'));
+    expect(a.chat.entries.map((e) => e.name), ['Боря', 'Вика']);
+  });
+
+  test('удалённая переписка пропадает, сосед остаётся в списке', () async {
+    final a = phone('a');
+    final b = phone('b');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+    a.chat.send('b', 'текст');
+    a.chat.deleteThread('b');
+    expect(a.chat.messages('b'), isEmpty);
+    expect(a.chat.entries.single.nearby, isTrue);
+  });
+
+  test('битый файл переписки не ломает запуск', () async {
+    final disk = BtMemoryChatStorage()..value = '{"threads": [1, {"id": ""}, ';
+    final a = phone('a', disk: disk);
+    await a.chat.load();
+    expect(a.chat.loaded, isTrue);
+    expect(a.chat.entries, isEmpty);
+  });
+}
