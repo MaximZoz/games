@@ -772,6 +772,13 @@ class DurakRepository {
   }
 
   Future<void> offerDraw(String gameId) async {
+    if (OfflineDurakRegistry.instance.isOffline(gameId)) {
+      final session = OfflineDurakRegistry.instance.get(gameId);
+      if (session == null) {
+        throw GamesException(404, 'offline game not found');
+      }
+      return session.offerDraw();
+    }
     final r = await _sendAuth((token) => ApiClient.post(
           Uri.parse('$apiBaseUrl/api/games/durak/game/$gameId/draw-offer'),
           headers: {'Authorization': 'Bearer $token'},
@@ -781,6 +788,13 @@ class DurakRepository {
   }
 
   Future<void> acceptDraw(String gameId) async {
+    if (OfflineDurakRegistry.instance.isOffline(gameId)) {
+      final session = OfflineDurakRegistry.instance.get(gameId);
+      if (session == null) {
+        throw GamesException(404, 'offline game not found');
+      }
+      return session.acceptDraw();
+    }
     final r = await _sendAuth((token) => ApiClient.post(
           Uri.parse('$apiBaseUrl/api/games/durak/game/$gameId/draw-accept'),
           headers: {'Authorization': 'Bearer $token'},

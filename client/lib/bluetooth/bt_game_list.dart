@@ -3,6 +3,7 @@ import 'package:multigames_client/games/battleship/battleship_offline_session.da
 import 'package:multigames_client/games/checkers/checkers_offline_session.dart';
 import 'package:multigames_client/games/chess/chess_offline_session.dart';
 import 'package:multigames_client/games/domino/domino_offline_session.dart';
+import 'package:multigames_client/games/durak/durak_offline_session.dart';
 import 'package:multigames_client/games/nardy/nardy_offline_session.dart';
 import 'package:multigames_client/games/offline_ttt_session.dart';
 import 'package:multigames_client/games/uno/uno_offline_session.dart';
@@ -17,6 +18,7 @@ final List<BtGameAdapter> btGameAdapters = [
   battleshipBtAdapter,
   dominoBtAdapter,
   unoBtAdapter,
+  durakBtAdapter,
 ];
 
 BtGameAdapter? btGameAdapter(String game) {

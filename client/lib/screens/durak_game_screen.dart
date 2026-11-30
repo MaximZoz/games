@@ -14,6 +14,7 @@ import 'package:multigames_client/core/realtime_events_provider.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
 import 'package:multigames_client/games/durak/card.dart';
 import 'package:multigames_client/games/durak/durak_hand_sort.dart';
+import 'package:multigames_client/bluetooth/bt_ids.dart';
 import 'package:multigames_client/games/durak/durak_offline_session.dart';
 import 'package:multigames_client/games/durak/durak_provider.dart';
 import 'package:multigames_client/games/durak/durak_repository.dart';
@@ -6053,11 +6054,13 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
         }
         if (!mounted) return;
         // Сразу локальная observation с типом durak — иначе карточка/роутер
-        // могут увести в крестики до refresh GetActive.
-        if (multi) {
+        // могут увести в крестики до refresh GetActive. Офлайн партия после
+        // сдачи окончена — наблюдать нечего.
+        final observe = multi && !_isOffline;
+        if (observe) {
           enterGameObservation(ref, widget.gameId, gameType: 'durak');
         }
-        _navigateToGames(keepObservation: multi);
+        _navigateToGames(keepObservation: observe);
         unawaited(ref.read(activeGameProvider.notifier).refresh());
       },
     );
@@ -6794,8 +6797,23 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
     }
   }
 
+  bool get _isBluetooth =>
+      OfflineDurakRegistry.instance.get(widget.gameId)?.isBtTable ?? false;
+
   @override
   Widget build(BuildContext context) {
+    // «Ещё раз» нажал другой игрок по Bluetooth: на том же столе новая
+    // раздача, а на экране ещё карты и итог прошлой партии.
+    ref.listen<AsyncValue<DurakGameView>>(
+      durakGameProvider(widget.gameId),
+      (prev, next) {
+        final was = prev?.valueOrNull;
+        final now = next.valueOrNull;
+        if (was == null || now == null || !was.isOver || now.isOver) return;
+        if (!_isBluetooth) return;
+        setState(_resetTableFxForNewDeal);
+      },
+    );
     final gameAsync = ref.watch(durakGameProvider(widget.gameId));
     final view = gameAsync.valueOrNull;
     if (view != null) _maybeSettleGame(view);
@@ -7639,6 +7657,8 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
     }
     final oppId = view.playerIds[idx];
     final isBot = oppId.startsWith('bot:');
+    // Сосед по Bluetooth: профиля на сервере у этого id нет.
+    final noProfile = isBot || btDeviceIdOf(oppId) != null;
     final meta = view.playerMeta(oppId);
     final finished =
         view.finished.contains(idx) || view.eliminated.contains(idx);
@@ -7721,7 +7741,7 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
           color: Colors.transparent,
           child: InkWell(
             borderRadius: BorderRadius.circular(16),
-            onTap: isBot
+            onTap: noProfile
                 ? null
                 : () => unawaited(showUserProfileDialog(
                       context: context,
