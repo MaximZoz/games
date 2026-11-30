@@ -3,6 +3,8 @@
 # Автоиз git log (origin/develop..HEAD). ## en можно править руками.
 
 ## ru
+- Офлайн: игры по Bluetooth — на карточке каждой игры кнопки «С ботом» и «По Bluetooth», лобби само находит игроков рядом (Android и iPhone)
+- Офлайн: вкладка «Сообщения» — переписка по Bluetooth с теми, кто рядом
 - iPhone: «Обновить» появляется только когда в TestFlight есть более новая сборка и открывает её установку, как на Android
 - iOS: TestFlight без Mac — GitHub Actions собирает IPA и заливает (develop → DEV, main → прод)
 - iOS: отдельные приложения prod и dev, как на Android — разные Bundle ID и иконки на телефоне, TestFlight для каждой
@@ -99,6 +101,8 @@
 - Иконка монеты в правилах ставки для всех игр
 
 ## en
+- Offline: play over Bluetooth — every game card has “With bot” and “Over Bluetooth”, the lobby finds nearby players by itself (Android and iPhone)
+- Offline: the Messages tab chats over Bluetooth with people nearby
 - iPhone: Update appears only when TestFlight has a newer build and opens that install, same as Android
 - iOS: TestFlight without a Mac — GitHub Actions builds the IPA and uploads it (develop → DEV, main → prod)
 - iOS: separate prod and dev apps, same as Android — different bundle IDs and home-screen icons, TestFlight per app

@@ -115,6 +115,21 @@
 6. В `GameSessionApi` — ветки leave/forfeit/draw (или общий HTTP-контракт).
 7. В лобби «Своя игра» передать `LobbyShareLinkCard` с `gameType: id` —
    парсер ссылок (`parseInviteLobbyShareUrl`) уже смотрит в `GameRegistry`.
+8. Офлайн-партия играется и по Bluetooth — это проверяет
+   `client/test/bt_hub_test.dart` («у каждой игры из реестра есть стол по
+   Bluetooth»):
+   - офлайн-сессия — `with BtTableMixin`: фабрика `.bluetooth(BtTableSetup)`,
+     вид стола по месту `toView([seat])` (чужое скрытое в него не попадает),
+     `btView` / `btAct` / `btSeatLeft` / `btShow`; гость свои действия
+     отправляет хосту через `btSend`, боты за людей не ходят;
+   - `<id>_view_json.dart` — `toJson` вида с теми же ключами, что читает
+     `fromJson` (гость разбирает вид хоста обычным `fromJson`);
+   - `BtGameAdapter` в `client/lib/bluetooth/bt_game_list.dart`; у игр на 3+
+     — `maxPlayers` из настроек и `playersKey`;
+   - на карточке — `onBluetoothPlay: btPlayAction(context, ref, '<id>', _offlineQuery)`;
+   - тесты `client/test/bt_<id>_test.dart` на `BtTestTables` (логика) и, для
+     экрана, на `BtDirectTables` из `client/test/support/bt_test_kit.dart`.
+   Образец — `client/lib/games/uno/uno_offline_session.dart`.
 
 Роутер **уже** строится из реестра (`_gameRoutesFromRegistry`).
 Карточка «Наблюдение» уже на вкладке **Лобби** (`GameObservationCard`).
