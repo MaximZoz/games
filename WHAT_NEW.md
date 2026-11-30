@@ -3,6 +3,8 @@
 # Автоиз git log (origin/develop..HEAD). ## en можно править руками.
 
 ## ru
+- Офлайн на телефоне: вкладки меню снова открывают свои экраны, «Сообщения» по Bluetooth появились в меню
+- Android: включение Bluetooth в офлайне больше не зависает на «Включаем Bluetooth…»
 - Офлайн: игры по Bluetooth — на карточке каждой игры кнопки «С ботом» и «По Bluetooth», лобби само находит игроков рядом (Android и iPhone)
 - Офлайн: вкладка «Сообщения» — переписка по Bluetooth с теми, кто рядом
 - iPhone: «Обновить» появляется только когда в TestFlight есть более новая сборка и открывает её установку, как на Android
@@ -101,6 +103,8 @@
 - Иконка монеты в правилах ставки для всех игр
 
 ## en
+- Offline on phones: menu tabs open their own screens again, Bluetooth Messages are back in the menu
+- Android: turning Bluetooth on in offline mode no longer hangs on “Turning Bluetooth on…”
 - Offline: play over Bluetooth — every game card has “With bot” and “Over Bluetooth”, the lobby finds nearby players by itself (Android and iPhone)
 - Offline: the Messages tab chats over Bluetooth with people nearby
 - iPhone: Update appears only when TestFlight has a newer build and opens that install, same as Android
