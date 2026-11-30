@@ -557,17 +557,12 @@ class OfflineBattleshipSession extends ChangeNotifier with BtTableMixin {
   Future<BattleshipGameView> forfeit() async {
     if (_disposed) throw GamesException(404, 'offline game not found');
     if (isBtGuest) {
-      // Сдавшийся обычно тут же уходит — долго ждать хоста незачем.
-      try {
-        await btSend({'type': btActForfeit}).timeout(_forfeitWait);
-      } catch (_) {}
+      await btSendLeaving({'type': btActForfeit});
       return view;
     }
     _forfeitSeat(0);
     return view;
   }
-
-  static const Duration _forfeitWait = Duration(seconds: 2);
 
   void _forfeitSeat(int seat) {
     if (_status == 'over') return;

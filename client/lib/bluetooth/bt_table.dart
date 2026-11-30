@@ -186,6 +186,14 @@ mixin BtTableMixin on ChangeNotifier implements BtTable {
     }
     return guest.act(action);
   }
+
+  /// Гость сдаётся или уходит: хоста ждём недолго и ошибку не поднимаем —
+  /// сдавшийся обычно тут же закрывает стол.
+  Future<void> btSendLeaving(Map<String, dynamic> action) async {
+    try {
+      await btSend(action).timeout(const Duration(seconds: 2));
+    } catch (_) {}
+  }
 }
 
 enum BtTableNoticeKind {
