@@ -1,4 +1,5 @@
 import 'package:multigames_client/bluetooth/bt_games.dart';
+import 'package:multigames_client/games/battleship/battleship_offline_session.dart';
 import 'package:multigames_client/games/checkers/checkers_offline_session.dart';
 import 'package:multigames_client/games/chess/chess_offline_session.dart';
 import 'package:multigames_client/games/nardy/nardy_offline_session.dart';
@@ -11,6 +12,7 @@ final List<BtGameAdapter> btGameAdapters = [
   chessBtAdapter,
   nardyBtAdapter,
   tictactoeBtAdapter,
+  battleshipBtAdapter,
 ];
 
 BtGameAdapter? btGameAdapter(String game) {

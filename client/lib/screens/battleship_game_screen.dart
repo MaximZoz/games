@@ -388,7 +388,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
       return;
     }
     _lastFxKey = key;
-    final vsBot = _isOffline || game.hasBotOpponent;
+    final vsBot = game.hasBotOpponent;
     unawaited(_playShotReveal(
       cell: game.lastShot,
       hit: game.lastShotHit,
@@ -737,7 +737,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
       final sunk = sunkShip != null ||
           view.opponentSunkShips.any((ship) => ship.contains(cell));
       final keepAttacking = battleshipKeepAttacking(view, shotCell: cell);
-      final vsBot = view.hasBotOpponent || _isOffline;
+      final vsBot = view.hasBotOpponent;
       _lastFxKey = _fxKey(view);
       setState(() {
         _overlay = _overlay.resolvePending(
@@ -973,27 +973,32 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
     }
   }
 
+  /// Новая партия на том же столе: всё нарисованное с прошлой — долой.
+  void _resetForNewGame() {
+    _shipsSyncedFromServer = false;
+    _setupAutoSubmitted = false;
+    _localShips = const [];
+    _selectedShipIndex = null;
+    _balanceGainPlayed = false;
+    _lossChipRevealed = false;
+    _prevGameStatus = null;
+    _lastFxKey = '';
+    _fxInProgress = false;
+    _pulseHitCell = null;
+    _fxShowMineBoard = null;
+    _hideTimers = false;
+    _resetClientPaint();
+    _hitPulse.stop();
+    _hitPulse.reset();
+  }
+
   Future<void> _rematch() async {
     setState(() => _isRematching = true);
     try {
       if (_isOffline) {
         final session = OfflineBattleshipRegistry.instance.get(widget.gameId);
         if (session != null) {
-          _shipsSyncedFromServer = false;
-          _setupAutoSubmitted = false;
-          _localShips = const [];
-          _selectedShipIndex = null;
-          _balanceGainPlayed = false;
-          _lossChipRevealed = false;
-          _prevGameStatus = null;
-          _lastFxKey = '';
-          _fxInProgress = false;
-          _pulseHitCell = null;
-          _fxShowMineBoard = null;
-          _hideTimers = false;
-          _resetClientPaint();
-          _hitPulse.stop();
-          _hitPulse.reset();
+          _resetForNewGame();
           session.restart();
           ref.invalidate(battleshipGameProvider(widget.gameId));
           if (mounted) setState(() => _isRematching = false);
@@ -1226,9 +1231,14 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
     final narrow = isNarrow(context);
     final phoneLandscape = isPhoneLandscape(context);
 
-    ref.listen(battleshipGameProvider(widget.gameId), (_, next) {
+    ref.listen(battleshipGameProvider(widget.gameId), (prev, next) {
       final game = next.valueOrNull;
       if (game == null) return;
+      // «Ещё раз» нажал соперник по Bluetooth: партия на том же столе
+      // началась заново, а на экране ещё выстрелы прошлой.
+      if (_isOffline && !game.isOver && (prev?.valueOrNull?.isOver ?? false)) {
+        setState(_resetForNewGame);
+      }
       final absorbed = _overlay.absorbServer(game);
       final pending = _pendingShotCell;
       final pendingDone = pending != null &&
@@ -1266,7 +1276,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
           content: rulesTextLines(battleshipRuleLines(
             turnTimeSec: game?.turnTimeSec ?? 0,
             stakeBronze: game?.stakeBronze ?? 2,
-            offlineBot: _isOffline,
+            offlineBot: _isOffline && (game?.hasBotOpponent ?? true),
             l10n: context.l10n,
           )),
           closeLabel: context.l10n.commonClose,

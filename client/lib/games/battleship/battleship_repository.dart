@@ -657,6 +657,13 @@ class BattleshipRepository {
   }
 
   Future<void> offerDraw(String gameId) async {
+    if (OfflineBattleshipRegistry.instance.isOffline(gameId)) {
+      final session = OfflineBattleshipRegistry.instance.get(gameId);
+      if (session == null) {
+        throw GamesException(404, 'offline game not found');
+      }
+      return session.offerDraw();
+    }
     final res = await _sendAuth(
       (token) => ApiClient.post(
         Uri.parse('$apiBaseUrl/api/games/battleship/game/$gameId/draw-offer'),
@@ -668,6 +675,13 @@ class BattleshipRepository {
   }
 
   Future<void> acceptDraw(String gameId) async {
+    if (OfflineBattleshipRegistry.instance.isOffline(gameId)) {
+      final session = OfflineBattleshipRegistry.instance.get(gameId);
+      if (session == null) {
+        throw GamesException(404, 'offline game not found');
+      }
+      return session.acceptDraw();
+    }
     final res = await _sendAuth(
       (token) => ApiClient.post(
         Uri.parse('$apiBaseUrl/api/games/battleship/game/$gameId/draw-accept'),

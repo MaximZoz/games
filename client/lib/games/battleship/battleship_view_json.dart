@@ -1,0 +1,47 @@
+import 'package:multigames_client/games/battleship/battleship_repository.dart';
+
+/// Вид партии в том же JSON, что отдаёт сервер: хост по Bluetooth шлёт его
+/// гостю, а тот разбирает обычным [BattleshipGameView.fromJson].
+extension BattleshipGameViewJson on BattleshipGameView {
+  Map<String, dynamic> toJson() => {
+        'game_id': id,
+        'status': status,
+        'phase': phase,
+        'lobby_id': lobbyId,
+        'p1_user_id': p1UserId,
+        'p2_user_id': p2UserId,
+        'p1_ready': p1Ready,
+        'p2_ready': p2Ready,
+        'my_ships': myShips,
+        'my_shots': myShots,
+        'my_hits': myHits,
+        'opponent_shots': opponentShots,
+        'opponent_ships_hit': opponentShipsHit,
+        'opponent_sunk_ships': opponentSunkShips,
+        'opponent_ships': opponentShips,
+        'is_my_turn': isMyTurn,
+        'turn': turn,
+        'turn_time_sec': turnTimeSec,
+        'turn_deadline': turnDeadline,
+        'setup_deadline': setupDeadline,
+        'setup_seconds_left': setupSecondsLeft,
+        'stake_bronze': stakeBronze,
+        if (winner != null) 'winner': winner,
+        'forfeit': forfeit,
+        'draw': draw,
+        if (drawOfferBy != null) 'draw_offer_by': drawOfferBy,
+        'last_shot': lastShot,
+        'last_shot_hit': lastShotHit,
+        if (lastShotBy != null) 'last_shot_by': lastShotBy,
+        if (p1DisplayName != null) 'p1_display_name': p1DisplayName,
+        if (p2DisplayName != null) 'p2_display_name': p2DisplayName,
+        'p1_avatar_kind': p1AvatarKind,
+        'p2_avatar_kind': p2AvatarKind,
+        if (p1AvatarValue != null) 'p1_avatar_value': p1AvatarValue,
+        if (p2AvatarValue != null) 'p2_avatar_value': p2AvatarValue,
+        if (p1FrameCode != null) 'p1_frame_code': p1FrameCode,
+        if (p2FrameCode != null) 'p2_frame_code': p2FrameCode,
+        if (p1FrameColor != null) 'p1_frame_color': p1FrameColor,
+        if (p2FrameColor != null) 'p2_frame_color': p2FrameColor,
+      };
+}
