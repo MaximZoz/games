@@ -6,6 +6,7 @@ import 'package:multigames_client/games/domino/domino_offline_session.dart';
 import 'package:multigames_client/games/durak/durak_offline_session.dart';
 import 'package:multigames_client/games/nardy/nardy_offline_session.dart';
 import 'package:multigames_client/games/offline_ttt_session.dart';
+import 'package:multigames_client/games/poker/poker_offline_session.dart';
 import 'package:multigames_client/games/uno/uno_offline_session.dart';
 
 /// Игры, в которые можно играть по Bluetooth. Игра добавляет сюда адаптер
@@ -19,6 +20,7 @@ final List<BtGameAdapter> btGameAdapters = [
   dominoBtAdapter,
   unoBtAdapter,
   durakBtAdapter,
+  pokerBtAdapter,
 ];
 
 BtGameAdapter? btGameAdapter(String game) {
