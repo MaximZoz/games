@@ -3429,4 +3429,114 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dominoPlayPair => 'دبلان';
+
+  @override
+  String get btEnableTitle => 'البلوتوث بالجوار';
+
+  @override
+  String get btIntroText => 'العب وتحدّث مع من حولك دون إنترنت. الهواتف تجد بعضها تلقائيًا.';
+
+  @override
+  String get btEnable => 'تشغيل البلوتوث';
+
+  @override
+  String get btDisable => 'إيقاف البلوتوث';
+
+  @override
+  String get btStarting => 'جارٍ تشغيل البلوتوث…';
+
+  @override
+  String get btBlockedPermission => 'يلزم السماح بالوصول إلى البلوتوث. اسمح للتطبيق بالعثور على الأجهزة القريبة، وعلى أندرويد اسمح بالموقع أيضًا: بدونه لا يسمح النظام بالبحث عن الأجهزة المجاورة.';
+
+  @override
+  String get btBlockedOff => 'البلوتوث متوقف. شغّله من الهاتف.';
+
+  @override
+  String get btBlockedUnsupported => 'البلوتوث غير متاح على هذا الجهاز.';
+
+  @override
+  String get btOpenSettings => 'فتح الإعدادات';
+
+  @override
+  String get btSearching => 'جارٍ البحث عن أشخاص بالجوار…';
+
+  @override
+  String get btSearchingHint => 'اطلب من صديقك فتح التطبيق وتشغيل وضع عدم الاتصال والبلوتوث.';
+
+  @override
+  String get btNearby => 'بالجوار';
+
+  @override
+  String get btAway => 'ليس بالجوار';
+
+  @override
+  String get btRoomEmpty => 'تنتقل الرسائل مباشرة من هاتف إلى هاتف وتُحفظ عليهما فقط.';
+
+  @override
+  String get btRoomAway => 'هذا الشخص ليس بالجوار. ستُرسل الرسالة عند ظهوره.';
+
+  @override
+  String get btDeleteChat => 'حذف المحادثة';
+
+  @override
+  String get btPlay => 'عبر البلوتوث';
+
+  @override
+  String get btPlayBot => 'مع روبوت';
+
+  @override
+  String get btLobbyTitle => 'لعبة عبر البلوتوث';
+
+  @override
+  String get btLobbySearching => 'جارٍ البحث عن خصم بالجوار…';
+
+  @override
+  String get btLobbyHint => 'على خصمك فتح اللعبة نفسها والضغط على «عبر البلوتوث».';
+
+  @override
+  String btLobbyPlayers(int count, int max) {
+    return 'اللاعبون: $count من $max';
+  }
+
+  @override
+  String get btLobbyStart => 'بدء اللعبة';
+
+  @override
+  String btLobbyWaitHost(String name) {
+    return 'سيبدأ $name اللعبة';
+  }
+
+  @override
+  String btLobbyOtherGame(String name) {
+    return '$name يبحث عن خصم في لعبة أخرى';
+  }
+
+  @override
+  String get btLobbyFailed => 'تعذّر بدء اللعبة. حاول مرة أخرى.';
+
+  @override
+  String get btYou => 'أنت';
+
+  @override
+  String btPlayerLeft(String name) {
+    return 'غادر $name اللعبة';
+  }
+
+  @override
+  String btPlayerWaiting(String name) {
+    return 'انقطع الاتصال مع $name. ننتظر…';
+  }
+
+  @override
+  String btPlayerBack(String name) {
+    return 'عاد $name إلى الاتصال';
+  }
+
+  @override
+  String btHostLeft(String name) {
+    return 'أُغلقت اللعبة: غادر $name';
+  }
+
+  @override
+  String get btOfflineHint => 'مع الأصدقاء القريبين يمكنك اللعب والتحدث عبر البلوتوث.';
 }

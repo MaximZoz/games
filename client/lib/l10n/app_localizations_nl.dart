@@ -3429,4 +3429,114 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dominoPlayPair => 'Twee dubbels';
+
+  @override
+  String get btEnableTitle => 'Bluetooth in de buurt';
+
+  @override
+  String get btIntroText => 'Speel en chat zonder internet met mensen in de buurt. De telefoons vinden elkaar vanzelf.';
+
+  @override
+  String get btEnable => 'Bluetooth inschakelen';
+
+  @override
+  String get btDisable => 'Bluetooth uitschakelen';
+
+  @override
+  String get btStarting => 'Bluetooth wordt ingeschakeld…';
+
+  @override
+  String get btBlockedPermission => 'Toegang tot Bluetooth is nodig. Sta de app toe apparaten in de buurt te vinden, en op Android ook je locatie: zonder die laat het systeem niet naar buren zoeken.';
+
+  @override
+  String get btBlockedOff => 'Bluetooth staat uit. Zet het aan op je telefoon.';
+
+  @override
+  String get btBlockedUnsupported => 'Bluetooth is niet beschikbaar op dit apparaat.';
+
+  @override
+  String get btOpenSettings => 'Instellingen openen';
+
+  @override
+  String get btSearching => 'Zoeken naar mensen in de buurt…';
+
+  @override
+  String get btSearchingHint => 'Vraag een vriend de app te openen en de offlinemodus en Bluetooth aan te zetten.';
+
+  @override
+  String get btNearby => 'In de buurt';
+
+  @override
+  String get btAway => 'Niet in de buurt';
+
+  @override
+  String get btRoomEmpty => 'Berichten gaan rechtstreeks van telefoon naar telefoon en worden alleen daar bewaard.';
+
+  @override
+  String get btRoomAway => 'Deze persoon is niet in de buurt. Het bericht wordt verstuurd zodra die verschijnt.';
+
+  @override
+  String get btDeleteChat => 'Gesprek verwijderen';
+
+  @override
+  String get btPlay => 'Via Bluetooth';
+
+  @override
+  String get btPlayBot => 'Met een bot';
+
+  @override
+  String get btLobbyTitle => 'Bluetooth-spel';
+
+  @override
+  String get btLobbySearching => 'Zoeken naar een tegenstander in de buurt…';
+
+  @override
+  String get btLobbyHint => 'Je tegenstander moet hetzelfde spel openen en op ‘Via Bluetooth’ tikken.';
+
+  @override
+  String btLobbyPlayers(int count, int max) {
+    return 'Spelers: $count van $max';
+  }
+
+  @override
+  String get btLobbyStart => 'Spel starten';
+
+  @override
+  String btLobbyWaitHost(String name) {
+    return '$name start het spel';
+  }
+
+  @override
+  String btLobbyOtherGame(String name) {
+    return '$name zoekt een tegenstander in een ander spel';
+  }
+
+  @override
+  String get btLobbyFailed => 'Het spel kon niet worden gestart. Probeer het opnieuw.';
+
+  @override
+  String get btYou => 'Jij';
+
+  @override
+  String btPlayerLeft(String name) {
+    return '$name heeft het spel verlaten';
+  }
+
+  @override
+  String btPlayerWaiting(String name) {
+    return 'Verbinding met $name verbroken. We wachten…';
+  }
+
+  @override
+  String btPlayerBack(String name) {
+    return '$name is terug';
+  }
+
+  @override
+  String btHostLeft(String name) {
+    return 'Spel gesloten: $name is vertrokken';
+  }
+
+  @override
+  String get btOfflineHint => 'Met vrienden in de buurt kun je via Bluetooth spelen en chatten.';
 }

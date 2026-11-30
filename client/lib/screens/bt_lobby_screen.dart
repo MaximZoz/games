@@ -1,0 +1,361 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:multigames_client/bluetooth/bt_game_list.dart';
+import 'package:multigames_client/bluetooth/bt_hub.dart';
+import 'package:multigames_client/bluetooth/bt_lobby.dart';
+import 'package:multigames_client/bluetooth/bt_providers.dart';
+import 'package:multigames_client/bluetooth/bt_table.dart';
+import 'package:multigames_client/games/framework/game_registry.dart';
+import 'package:multigames_client/games/offline_session_hold.dart';
+import 'package:multigames_client/l10n/l10n.dart';
+import 'package:multigames_client/ui/app_theme.dart';
+import 'package:multigames_client/ui/widgets/app_snack_bar.dart';
+import 'package:multigames_client/ui/widgets/framed_button.dart';
+import 'package:multigames_client/ui/widgets/framed_icon_button.dart';
+import 'package:multigames_client/ui/widgets/game_screen_widgets.dart';
+import 'package:multigames_client/ui/widgets/game_type_icon.dart';
+import 'package:multigames_client/widgets/bt_status_panel.dart';
+
+/// Лобби по Bluetooth: ждём соседей, которые открыли ту же игру. Партия на
+/// двоих начинается сама, стол на 3+ хост может начать раньше, чем он
+/// заполнится.
+class BtLobbyScreen extends ConsumerStatefulWidget {
+  const BtLobbyScreen({super.key, required this.game, required this.settings});
+
+  /// Id игры из реестра.
+  final String game;
+
+  /// Настройки партии — параметры адреса офлайн-экрана этой игры.
+  final Map<String, String> settings;
+
+  @override
+  ConsumerState<BtLobbyScreen> createState() => _BtLobbyScreenState();
+}
+
+class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
+  BtHub? _hub;
+  StreamSubscription<BtLobbyStart>? _startSub;
+  bool _opening = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // Новый стол вместо прежнего: старую партию (с ботом или по
+      // Bluetooth) закрываем, иначе соседей не будет видно.
+      leaveGamesSession(ref);
+      _sync();
+    });
+  }
+
+  /// Открываем лобби, как только Bluetooth-режим заработал.
+  void _sync() {
+    if (!mounted || _opening) return;
+    final hub = ref.read(btHubProvider);
+    final adapter = btGameAdapter(widget.game);
+    if (!hub.ready || adapter == null) return;
+    _hub = hub;
+    _startSub ??= hub.lobby.starts.listen(_onStart);
+    if (hub.phase != BtHubPhase.on) return;
+    if (hub.lobby.active && hub.lobby.game == widget.game) return;
+    hub.lobby.open(
+      game: widget.game,
+      settings: widget.settings,
+      minPlayers: adapter.minPlayers,
+      maxPlayers: adapter.maxPlayers(widget.settings),
+    );
+  }
+
+  Future<void> _onStart(BtLobbyStart start) async {
+    final hub = _hub;
+    if (hub == null || !mounted || start.game != widget.game) return;
+    setState(() => _opening = true);
+    final route = await hub.openTable(start);
+    if (!mounted) return;
+    if (route == null) {
+      setState(() => _opening = false);
+      showAppSnackBar(
+        context,
+        message: context.l10n.btLobbyFailed,
+        kind: AppSnackKind.error,
+      );
+      _sync();
+      return;
+    }
+    context.go(route);
+  }
+
+  @override
+  void dispose() {
+    unawaited(_startSub?.cancel());
+    // Ушли с экрана — место в лобби освобождаем. Если партия уже
+    // открывается, лобби закрылось само.
+    final hub = _hub;
+    if (hub != null && hub.ready && hub.lobby.game == widget.game) {
+      final lobby = hub.lobby;
+      // Слушатели лобби перестраивают экраны — во время разбора дерева
+      // этого делать нельзя.
+      scheduleMicrotask(lobby.leave);
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hub = ref.watch(btHubProvider);
+    ref.listen(btHubProvider, (_, __) => _sync());
+    final l10n = context.l10n;
+    final descriptor = gameRegistry.find(widget.game);
+    final gameName = descriptor?.localizedName(l10n) ?? widget.game;
+    final on = hub.ready && hub.phase == BtHubPhase.on;
+
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              children: [
+                Row(
+                  children: [
+                    FramedIconButton(
+                      key: const ValueKey('bt-lobby-back'),
+                      icon: Icons.arrow_back_rounded,
+                      tooltip: l10n.commonBack,
+                      onPressed: () => context.go('/games'),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    GameTypeIcon(
+                      gameType: widget.game,
+                      size: 26,
+                      color: AppColors.accentStart,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            gameName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            l10n.btLobbyTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                if (!on)
+                  const BtStatusPanel()
+                else
+                  _LobbyBody(
+                    hub: hub,
+                    opening: _opening,
+                    gameNameOf: (game) =>
+                        gameRegistry.find(game)?.localizedName(l10n) ?? game,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LobbyBody extends StatelessWidget {
+  const _LobbyBody({
+    required this.hub,
+    required this.opening,
+    required this.gameNameOf,
+  });
+
+  final BtHub hub;
+  final bool opening;
+  final String Function(String game) gameNameOf;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final lobby = hub.lobby;
+    final members = lobby.members;
+    final me = hub.mesh.identity.deviceId;
+    final multi = lobby.maxPlayers > 2;
+    final waitingHost = !lobby.isHost && members.isNotEmpty;
+    final others = lobby.otherGames;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceCard,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            border: Border.all(color: AppColors.buttonBorder, width: 2),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.accentStart,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      l10n.btLobbySearching,
+                      key: const ValueKey('bt-lobby-status'),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                l10n.btLobbyHint,
+                style: const TextStyle(
+                  fontSize: 13,
+                  height: 1.35,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                l10n.btLobbyPlayers(members.length, lobby.maxPlayers),
+                key: const ValueKey('bt-lobby-count'),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              for (final member in members)
+                _MemberRow(seat: member, isMe: member.deviceId == me),
+              if (multi && lobby.isHost) ...[
+                const SizedBox(height: AppSpacing.md),
+                FramedButton(
+                  key: const ValueKey('bt-lobby-start'),
+                  icon: Icons.play_arrow_rounded,
+                  label: l10n.btLobbyStart,
+                  expanded: true,
+                  loading: opening,
+                  onPressed: lobby.canStart && !opening
+                      ? () => unawaited(lobby.start())
+                      : null,
+                ),
+              ],
+              if (waitingHost) ...[
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  l10n.btLobbyWaitHost(members.first.name),
+                  key: const ValueKey('bt-lobby-wait-host'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        for (final entry in others.entries)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: Row(
+              children: [
+                GameTypeIcon(
+                  gameType: entry.value,
+                  size: 18,
+                  color: AppColors.textSecondary,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    '${l10n.btLobbyOtherGame(hub.mesh.peer(entry.key)?.name ?? '')}'
+                    ' · ${gameNameOf(entry.value)}',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _MemberRow extends StatelessWidget {
+  const _MemberRow({required this.seat, required this.isMe});
+
+  final BtSeat seat;
+  final bool isMe;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        key: ValueKey('bt-lobby-member-${seat.deviceId}'),
+        children: [
+          GamePlayerAvatar(
+            displayName: seat.name,
+            avatarKind: seat.avatarKind,
+            avatarValue: seat.avatarValue,
+            compact: true,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              isMe ? '${seat.name} · ${context.l10n.btYou}' : seat.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

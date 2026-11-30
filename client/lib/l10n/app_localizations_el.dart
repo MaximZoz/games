@@ -3429,4 +3429,114 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get dominoPlayPair => 'Δύο διπλά';
+
+  @override
+  String get btEnableTitle => 'Bluetooth κοντά';
+
+  @override
+  String get btIntroText => 'Παίξτε και συνομιλήστε χωρίς ίντερνετ με όσους είναι κοντά. Τα τηλέφωνα βρίσκουν μόνα τους το ένα το άλλο.';
+
+  @override
+  String get btEnable => 'Ενεργοποίηση Bluetooth';
+
+  @override
+  String get btDisable => 'Απενεργοποίηση Bluetooth';
+
+  @override
+  String get btStarting => 'Ενεργοποίηση Bluetooth…';
+
+  @override
+  String get btBlockedPermission => 'Απαιτείται πρόσβαση στο Bluetooth. Επιτρέψτε στην εφαρμογή να βρίσκει κοντινές συσκευές και, στο Android, την τοποθεσία: χωρίς αυτήν το σύστημα δεν επιτρέπει την αναζήτηση γειτόνων.';
+
+  @override
+  String get btBlockedOff => 'Το Bluetooth είναι κλειστό. Ενεργοποιήστε το στο τηλέφωνο.';
+
+  @override
+  String get btBlockedUnsupported => 'Το Bluetooth δεν είναι διαθέσιμο σε αυτήν τη συσκευή.';
+
+  @override
+  String get btOpenSettings => 'Άνοιγμα ρυθμίσεων';
+
+  @override
+  String get btSearching => 'Αναζήτηση ατόμων κοντά…';
+
+  @override
+  String get btSearchingHint => 'Ζητήστε από έναν φίλο να ανοίξει την εφαρμογή και να ενεργοποιήσει τη λειτουργία εκτός σύνδεσης και το Bluetooth.';
+
+  @override
+  String get btNearby => 'Κοντά';
+
+  @override
+  String get btAway => 'Όχι κοντά';
+
+  @override
+  String get btRoomEmpty => 'Τα μηνύματα πηγαίνουν απευθείας από τηλέφωνο σε τηλέφωνο και αποθηκεύονται μόνο σε αυτά.';
+
+  @override
+  String get btRoomAway => 'Το άτομο δεν είναι κοντά. Το μήνυμα θα σταλεί μόλις εμφανιστεί.';
+
+  @override
+  String get btDeleteChat => 'Διαγραφή συνομιλίας';
+
+  @override
+  String get btPlay => 'Μέσω Bluetooth';
+
+  @override
+  String get btPlayBot => 'Με bot';
+
+  @override
+  String get btLobbyTitle => 'Παιχνίδι μέσω Bluetooth';
+
+  @override
+  String get btLobbySearching => 'Αναζήτηση αντιπάλου κοντά…';
+
+  @override
+  String get btLobbyHint => 'Ο αντίπαλος πρέπει να ανοίξει το ίδιο παιχνίδι και να πατήσει «Μέσω Bluetooth».';
+
+  @override
+  String btLobbyPlayers(int count, int max) {
+    return 'Παίκτες: $count από $max';
+  }
+
+  @override
+  String get btLobbyStart => 'Έναρξη παιχνιδιού';
+
+  @override
+  String btLobbyWaitHost(String name) {
+    return 'Το παιχνίδι θα το ξεκινήσει ο χρήστης $name';
+  }
+
+  @override
+  String btLobbyOtherGame(String name) {
+    return 'Ο χρήστης $name ψάχνει αντίπαλο σε άλλο παιχνίδι';
+  }
+
+  @override
+  String get btLobbyFailed => 'Δεν ήταν δυνατή η έναρξη του παιχνιδιού. Δοκιμάστε ξανά.';
+
+  @override
+  String get btYou => 'Εσείς';
+
+  @override
+  String btPlayerLeft(String name) {
+    return 'Ο χρήστης $name αποχώρησε από το παιχνίδι';
+  }
+
+  @override
+  String btPlayerWaiting(String name) {
+    return 'Η σύνδεση με τον χρήστη $name χάθηκε. Περιμένουμε…';
+  }
+
+  @override
+  String btPlayerBack(String name) {
+    return 'Ο χρήστης $name επανήλθε';
+  }
+
+  @override
+  String btHostLeft(String name) {
+    return 'Το παιχνίδι έκλεισε: ο χρήστης $name αποχώρησε';
+  }
+
+  @override
+  String get btOfflineHint => 'Με φίλους κοντά μπορείτε να παίζετε και να συνομιλείτε μέσω Bluetooth.';
 }

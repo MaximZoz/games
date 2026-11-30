@@ -3429,4 +3429,114 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get dominoPlayPair => 'Kaksi paria';
+
+  @override
+  String get btEnableTitle => 'Bluetooth lähellä';
+
+  @override
+  String get btIntroText => 'Pelaa ja keskustele lähellä olevien kanssa ilman internetiä. Puhelimet löytävät toisensa itse.';
+
+  @override
+  String get btEnable => 'Ota Bluetooth käyttöön';
+
+  @override
+  String get btDisable => 'Poista Bluetooth käytöstä';
+
+  @override
+  String get btStarting => 'Otetaan Bluetooth käyttöön…';
+
+  @override
+  String get btBlockedPermission => 'Bluetoothin käyttöoikeus tarvitaan. Salli sovelluksen löytää lähellä olevat laitteet ja Androidissa myös sijainti: ilman sitä järjestelmä ei anna etsiä naapureita.';
+
+  @override
+  String get btBlockedOff => 'Bluetooth on pois päältä. Ota se käyttöön puhelimessa.';
+
+  @override
+  String get btBlockedUnsupported => 'Bluetooth ei ole käytettävissä tässä laitteessa.';
+
+  @override
+  String get btOpenSettings => 'Avaa asetukset';
+
+  @override
+  String get btSearching => 'Etsitään ihmisiä läheltä…';
+
+  @override
+  String get btSearchingHint => 'Pyydä ystävää avaamaan sovellus ja ottamaan offline-tila ja Bluetooth käyttöön.';
+
+  @override
+  String get btNearby => 'Lähellä';
+
+  @override
+  String get btAway => 'Ei lähellä';
+
+  @override
+  String get btRoomEmpty => 'Viestit kulkevat suoraan puhelimesta puhelimeen ja tallentuvat vain niihin.';
+
+  @override
+  String get btRoomAway => 'Henkilö ei ole lähellä. Viesti lähetetään, kun hän ilmestyy.';
+
+  @override
+  String get btDeleteChat => 'Poista keskustelu';
+
+  @override
+  String get btPlay => 'Bluetoothilla';
+
+  @override
+  String get btPlayBot => 'Bottia vastaan';
+
+  @override
+  String get btLobbyTitle => 'Bluetooth-peli';
+
+  @override
+  String get btLobbySearching => 'Etsitään vastustajaa läheltä…';
+
+  @override
+  String get btLobbyHint => 'Vastustajan on avattava sama peli ja napautettava ”Bluetoothilla”.';
+
+  @override
+  String btLobbyPlayers(int count, int max) {
+    return 'Pelaajat: $count/$max';
+  }
+
+  @override
+  String get btLobbyStart => 'Aloita peli';
+
+  @override
+  String btLobbyWaitHost(String name) {
+    return '$name aloittaa pelin';
+  }
+
+  @override
+  String btLobbyOtherGame(String name) {
+    return '$name etsii vastustajaa toisessa pelissä';
+  }
+
+  @override
+  String get btLobbyFailed => 'Peliä ei voitu aloittaa. Yritä uudelleen.';
+
+  @override
+  String get btYou => 'Sinä';
+
+  @override
+  String btPlayerLeft(String name) {
+    return '$name poistui pelistä';
+  }
+
+  @override
+  String btPlayerWaiting(String name) {
+    return 'Yhteys käyttäjään $name katkesi. Odotetaan…';
+  }
+
+  @override
+  String btPlayerBack(String name) {
+    return '$name on taas linjoilla';
+  }
+
+  @override
+  String btHostLeft(String name) {
+    return 'Peli suljettu: $name poistui';
+  }
+
+  @override
+  String get btOfflineHint => 'Lähellä olevien ystävien kanssa voit pelata ja keskustella Bluetoothilla.';
 }

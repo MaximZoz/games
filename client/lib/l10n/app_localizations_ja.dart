@@ -3429,4 +3429,114 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dominoPlayPair => 'ダブル2枚';
+
+  @override
+  String get btEnableTitle => '近くの Bluetooth';
+
+  @override
+  String get btIntroText => 'インターネットなしで、近くにいる人と遊んだりチャットしたりできます。スマホ同士が自動で見つけ合います。';
+
+  @override
+  String get btEnable => 'Bluetooth をオンにする';
+
+  @override
+  String get btDisable => 'Bluetooth をオフにする';
+
+  @override
+  String get btStarting => 'Bluetooth をオンにしています…';
+
+  @override
+  String get btBlockedPermission => 'Bluetooth へのアクセスが必要です。近くのデバイスの検出を許可してください。Android では位置情報も必要です。許可がないと近くの端末を探せません。';
+
+  @override
+  String get btBlockedOff => 'Bluetooth がオフです。スマホでオンにしてください。';
+
+  @override
+  String get btBlockedUnsupported => 'このデバイスでは Bluetooth を利用できません。';
+
+  @override
+  String get btOpenSettings => '設定を開く';
+
+  @override
+  String get btSearching => '近くの人を探しています…';
+
+  @override
+  String get btSearchingHint => '友だちにアプリを開いて、オフラインモードと Bluetooth をオンにしてもらってください。';
+
+  @override
+  String get btNearby => '近くにいます';
+
+  @override
+  String get btAway => '近くにいません';
+
+  @override
+  String get btRoomEmpty => 'メッセージはスマホからスマホへ直接送られ、その端末にだけ保存されます。';
+
+  @override
+  String get btRoomAway => '相手は近くにいません。相手が現れるとメッセージが送信されます。';
+
+  @override
+  String get btDeleteChat => '会話を削除';
+
+  @override
+  String get btPlay => 'Bluetooth で';
+
+  @override
+  String get btPlayBot => 'ボットと';
+
+  @override
+  String get btLobbyTitle => 'Bluetooth ゲーム';
+
+  @override
+  String get btLobbySearching => '近くの対戦相手を探しています…';
+
+  @override
+  String get btLobbyHint => '対戦相手も同じゲームを開いて「Bluetooth で」をタップする必要があります。';
+
+  @override
+  String btLobbyPlayers(int count, int max) {
+    return 'プレイヤー: $count/$max';
+  }
+
+  @override
+  String get btLobbyStart => 'ゲームを開始';
+
+  @override
+  String btLobbyWaitHost(String name) {
+    return '$name がゲームを開始します';
+  }
+
+  @override
+  String btLobbyOtherGame(String name) {
+    return '$name は別のゲームで対戦相手を探しています';
+  }
+
+  @override
+  String get btLobbyFailed => 'ゲームを開始できませんでした。もう一度お試しください。';
+
+  @override
+  String get btYou => 'あなた';
+
+  @override
+  String btPlayerLeft(String name) {
+    return '$name がゲームを退出しました';
+  }
+
+  @override
+  String btPlayerWaiting(String name) {
+    return '$name との接続が切れました。待機中…';
+  }
+
+  @override
+  String btPlayerBack(String name) {
+    return '$name が戻りました';
+  }
+
+  @override
+  String btHostLeft(String name) {
+    return 'ゲーム終了: $name が退出しました';
+  }
+
+  @override
+  String get btOfflineHint => '近くの友だちと Bluetooth で遊んだりチャットしたりできます。';
 }

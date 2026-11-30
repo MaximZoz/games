@@ -3429,4 +3429,114 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dominoPlayPair => 'Dua dobel';
+
+  @override
+  String get btEnableTitle => 'Bluetooth di sekitar';
+
+  @override
+  String get btIntroText => 'Bermain dan mengobrol dengan orang di sekitar tanpa internet. Ponsel saling menemukan sendiri.';
+
+  @override
+  String get btEnable => 'Nyalakan Bluetooth';
+
+  @override
+  String get btDisable => 'Matikan Bluetooth';
+
+  @override
+  String get btStarting => 'Menyalakan Bluetooth…';
+
+  @override
+  String get btBlockedPermission => 'Akses Bluetooth diperlukan. Izinkan aplikasi menemukan perangkat di sekitar, dan di Android juga lokasi: tanpa itu sistem tidak mengizinkan pencarian perangkat sekitar.';
+
+  @override
+  String get btBlockedOff => 'Bluetooth mati. Nyalakan di ponsel.';
+
+  @override
+  String get btBlockedUnsupported => 'Bluetooth tidak tersedia di perangkat ini.';
+
+  @override
+  String get btOpenSettings => 'Buka pengaturan';
+
+  @override
+  String get btSearching => 'Mencari orang di sekitar…';
+
+  @override
+  String get btSearchingHint => 'Minta teman membuka aplikasi lalu menyalakan mode offline dan Bluetooth.';
+
+  @override
+  String get btNearby => 'Di sekitar';
+
+  @override
+  String get btAway => 'Tidak di sekitar';
+
+  @override
+  String get btRoomEmpty => 'Pesan dikirim langsung dari ponsel ke ponsel dan hanya disimpan di keduanya.';
+
+  @override
+  String get btRoomAway => 'Orang ini tidak di sekitar. Pesan akan terkirim saat ia muncul.';
+
+  @override
+  String get btDeleteChat => 'Hapus percakapan';
+
+  @override
+  String get btPlay => 'Lewat Bluetooth';
+
+  @override
+  String get btPlayBot => 'Dengan bot';
+
+  @override
+  String get btLobbyTitle => 'Permainan Bluetooth';
+
+  @override
+  String get btLobbySearching => 'Mencari lawan di sekitar…';
+
+  @override
+  String get btLobbyHint => 'Lawan harus membuka permainan yang sama dan mengetuk “Lewat Bluetooth”.';
+
+  @override
+  String btLobbyPlayers(int count, int max) {
+    return 'Pemain: $count dari $max';
+  }
+
+  @override
+  String get btLobbyStart => 'Mulai permainan';
+
+  @override
+  String btLobbyWaitHost(String name) {
+    return '$name akan memulai permainan';
+  }
+
+  @override
+  String btLobbyOtherGame(String name) {
+    return '$name mencari lawan di permainan lain';
+  }
+
+  @override
+  String get btLobbyFailed => 'Permainan tidak dapat dimulai. Coba lagi.';
+
+  @override
+  String get btYou => 'Anda';
+
+  @override
+  String btPlayerLeft(String name) {
+    return '$name keluar dari permainan';
+  }
+
+  @override
+  String btPlayerWaiting(String name) {
+    return 'Koneksi dengan $name terputus. Menunggu…';
+  }
+
+  @override
+  String btPlayerBack(String name) {
+    return '$name terhubung kembali';
+  }
+
+  @override
+  String btHostLeft(String name) {
+    return 'Permainan ditutup: $name keluar';
+  }
+
+  @override
+  String get btOfflineHint => 'Bersama teman di sekitar, Anda bisa bermain dan mengobrol lewat Bluetooth.';
 }

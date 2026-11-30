@@ -3429,4 +3429,114 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dominoPlayPair => 'Due doppi';
+
+  @override
+  String get btEnableTitle => 'Bluetooth nelle vicinanze';
+
+  @override
+  String get btIntroText => 'Gioca e chatta senza internet con chi è vicino. I telefoni si trovano da soli.';
+
+  @override
+  String get btEnable => 'Attiva Bluetooth';
+
+  @override
+  String get btDisable => 'Disattiva Bluetooth';
+
+  @override
+  String get btStarting => 'Attivazione del Bluetooth…';
+
+  @override
+  String get btBlockedPermission => 'Serve l’accesso al Bluetooth. Consenti all’app di trovare i dispositivi vicini e, su Android, anche la posizione: senza di essa il sistema non permette di cercare i vicini.';
+
+  @override
+  String get btBlockedOff => 'Il Bluetooth è spento. Attivalo sul telefono.';
+
+  @override
+  String get btBlockedUnsupported => 'Il Bluetooth non è disponibile su questo dispositivo.';
+
+  @override
+  String get btOpenSettings => 'Apri impostazioni';
+
+  @override
+  String get btSearching => 'Ricerca di persone vicine…';
+
+  @override
+  String get btSearchingHint => 'Chiedi a un amico di aprire l’app e attivare la modalità offline e il Bluetooth.';
+
+  @override
+  String get btNearby => 'Vicino';
+
+  @override
+  String get btAway => 'Non vicino';
+
+  @override
+  String get btRoomEmpty => 'I messaggi passano direttamente da telefono a telefono e sono salvati solo lì.';
+
+  @override
+  String get btRoomAway => 'Questa persona non è vicina. Il messaggio partirà quando comparirà.';
+
+  @override
+  String get btDeleteChat => 'Elimina conversazione';
+
+  @override
+  String get btPlay => 'Via Bluetooth';
+
+  @override
+  String get btPlayBot => 'Con un bot';
+
+  @override
+  String get btLobbyTitle => 'Partita via Bluetooth';
+
+  @override
+  String get btLobbySearching => 'Ricerca di un avversario vicino…';
+
+  @override
+  String get btLobbyHint => 'L’avversario deve aprire lo stesso gioco e toccare «Via Bluetooth».';
+
+  @override
+  String btLobbyPlayers(int count, int max) {
+    return 'Giocatori: $count di $max';
+  }
+
+  @override
+  String get btLobbyStart => 'Inizia partita';
+
+  @override
+  String btLobbyWaitHost(String name) {
+    return '$name avvierà la partita';
+  }
+
+  @override
+  String btLobbyOtherGame(String name) {
+    return '$name cerca un avversario in un altro gioco';
+  }
+
+  @override
+  String get btLobbyFailed => 'Impossibile avviare la partita. Riprova.';
+
+  @override
+  String get btYou => 'Tu';
+
+  @override
+  String btPlayerLeft(String name) {
+    return '$name ha lasciato la partita';
+  }
+
+  @override
+  String btPlayerWaiting(String name) {
+    return 'Connessione con $name persa. In attesa…';
+  }
+
+  @override
+  String btPlayerBack(String name) {
+    return '$name è di nuovo qui';
+  }
+
+  @override
+  String btHostLeft(String name) {
+    return 'Partita chiusa: $name è uscito';
+  }
+
+  @override
+  String get btOfflineHint => 'Con gli amici vicini puoi giocare e chattare via Bluetooth.';
 }

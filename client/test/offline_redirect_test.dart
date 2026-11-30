@@ -39,6 +39,32 @@ void main() {
     );
   });
 
+  test('с Bluetooth в офлайне остаются «Сообщения» с соседями', () {
+    expect(offlineRedirectFor('/chats', bluetooth: true), isNull);
+    expect(offlineRedirectFor('/chats/bt-abc123', bluetooth: true), isNull);
+    // Серверный диалог без сети не открыть — показываем список соседей.
+    expect(offlineRedirectFor('/chats/room-1', bluetooth: true), '/chats');
+    // Друзья и сетевые партии Bluetooth не возвращает.
+    expect(offlineRedirectFor('/friends', bluetooth: true), '/games');
+    expect(
+      offlineRedirectFor('/games/durak/lobby/abc', bluetooth: true),
+      '/games',
+    );
+  });
+
+  test('лобби по Bluetooth открывается только там, где он есть', () {
+    expect(isBtLobbyPath('/games/checkers/bluetooth'), isTrue);
+    expect(isBtLobbyPath('/games/checkers/offline'), isFalse);
+    expect(isBtLobbyPath('/games'), isFalse);
+    expect(
+      offlineRedirectFor('/games/checkers/bluetooth', bluetooth: true),
+      isNull,
+    );
+    expect(offlineRedirectFor('/games/checkers/bluetooth'), '/games');
+    // Адрес переписки с соседом без Bluetooth тоже уводит в каталог.
+    expect(offlineRedirectFor('/chats/bt-abc123'), '/games');
+  });
+
   test('редирект видит офлайн уже в слушателе смены режима',
       () async {
     SharedPreferences.setMockInitialValues({});

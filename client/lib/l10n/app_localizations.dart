@@ -6436,6 +6436,198 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Два дубля'**
   String get dominoPlayPair;
+
+  /// No description provided for @btEnableTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Bluetooth рядом'**
+  String get btEnableTitle;
+
+  /// No description provided for @btIntroText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Играйте и переписывайтесь с теми, кто рядом, без интернета. Телефоны находят друг друга сами.'**
+  String get btIntroText;
+
+  /// No description provided for @btEnable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включить Bluetooth'**
+  String get btEnable;
+
+  /// No description provided for @btDisable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выключить Bluetooth'**
+  String get btDisable;
+
+  /// No description provided for @btStarting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включаем Bluetooth…'**
+  String get btStarting;
+
+  /// No description provided for @btBlockedPermission.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужен доступ к Bluetooth. Разрешите приложению находить устройства поблизости, а на Android — ещё и геопозицию: без неё система не даёт искать соседей.'**
+  String get btBlockedPermission;
+
+  /// No description provided for @btBlockedOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Bluetooth выключен. Включите его на телефоне.'**
+  String get btBlockedOff;
+
+  /// No description provided for @btBlockedUnsupported.
+  ///
+  /// In ru, this message translates to:
+  /// **'На этом устройстве Bluetooth недоступен.'**
+  String get btBlockedUnsupported;
+
+  /// No description provided for @btOpenSettings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть настройки'**
+  String get btOpenSettings;
+
+  /// No description provided for @btSearching.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ищем людей рядом…'**
+  String get btSearching;
+
+  /// No description provided for @btSearchingHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Попросите друга открыть приложение, включить офлайн режим и Bluetooth.'**
+  String get btSearchingHint;
+
+  /// No description provided for @btNearby.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рядом'**
+  String get btNearby;
+
+  /// No description provided for @btAway.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не рядом'**
+  String get btAway;
+
+  /// No description provided for @btRoomEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сообщения идут напрямую с телефона на телефон и хранятся только на них.'**
+  String get btRoomEmpty;
+
+  /// No description provided for @btRoomAway.
+  ///
+  /// In ru, this message translates to:
+  /// **'Собеседник не рядом. Сообщение уйдёт, когда он появится.'**
+  String get btRoomAway;
+
+  /// No description provided for @btDeleteChat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить переписку'**
+  String get btDeleteChat;
+
+  /// No description provided for @btPlay.
+  ///
+  /// In ru, this message translates to:
+  /// **'По Bluetooth'**
+  String get btPlay;
+
+  /// No description provided for @btPlayBot.
+  ///
+  /// In ru, this message translates to:
+  /// **'С ботом'**
+  String get btPlayBot;
+
+  /// No description provided for @btLobbyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Игра по Bluetooth'**
+  String get btLobbyTitle;
+
+  /// No description provided for @btLobbySearching.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ищем соперника рядом…'**
+  String get btLobbySearching;
+
+  /// No description provided for @btLobbyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Соперник должен открыть эту же игру и нажать «По Bluetooth».'**
+  String get btLobbyHint;
+
+  /// No description provided for @btLobbyPlayers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Игроки: {count} из {max}'**
+  String btLobbyPlayers(int count, int max);
+
+  /// No description provided for @btLobbyStart.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начать игру'**
+  String get btLobbyStart;
+
+  /// No description provided for @btLobbyWaitHost.
+  ///
+  /// In ru, this message translates to:
+  /// **'Игру начнёт {name}'**
+  String btLobbyWaitHost(String name);
+
+  /// No description provided for @btLobbyOtherGame.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name} ищет соперника в другой игре'**
+  String btLobbyOtherGame(String name);
+
+  /// No description provided for @btLobbyFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось начать игру. Попробуйте ещё раз.'**
+  String get btLobbyFailed;
+
+  /// No description provided for @btYou.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы'**
+  String get btYou;
+
+  /// No description provided for @btPlayerLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name} вышел из игры'**
+  String btPlayerLeft(String name);
+
+  /// No description provided for @btPlayerWaiting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Связь с {name} пропала. Ждём…'**
+  String btPlayerWaiting(String name);
+
+  /// No description provided for @btPlayerBack.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name} снова на связи'**
+  String btPlayerBack(String name);
+
+  /// No description provided for @btHostLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Игра закрыта: {name} вышел'**
+  String btHostLeft(String name);
+
+  /// No description provided for @btOfflineHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рядом с друзьями можно играть и переписываться по Bluetooth.'**
+  String get btOfflineHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

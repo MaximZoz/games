@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
+import 'package:multigames_client/bluetooth/bt_nav.dart';
 import 'package:multigames_client/game_engine/game_engine.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
 import 'package:multigames_client/games/battleship/battleship_provider.dart';
@@ -420,21 +421,27 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
       });
     }
 
-    void playOffline() {
+    Map<String, String> offlineQuery() {
       final offlineVariant = parseVariant(_selectedVariant);
-      final qs = <String, String>{
+      return {
         'variant': offlineVariant,
         'grid': '${gridSizeForVariant(offlineVariant)}',
         // В офлайне всегда чередуем, кто начинает (для 2 игроков).
         'swap': '1',
       };
+    }
+
+    void playOffline() {
       final uri = Uri(
         path: '/games/tictactoe/offline',
-        queryParameters: qs,
+        queryParameters: offlineQuery(),
       );
       disposeAllOfflineGameSessions();
       context.go(uri.toString());
     }
+
+    final playBluetooth =
+        btPlayAction(context, ref, 'tictactoe', offlineQuery);
 
     return GamepadScope(
       onAction: _onGamepad,
@@ -493,6 +500,7 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
                           onFindGame: () =>
                               _createGame(context, 'matchmake'),
                           onPlayOffline: playOffline,
+                          onPlayBluetooth: playBluetooth,
                           contentPadding: contentPadding,
                         ),
                       ),
@@ -529,6 +537,7 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
                               onFindGame: () =>
                                   _createGame(context, 'matchmake'),
                               onPlayOffline: playOffline,
+                          onPlayBluetooth: playBluetooth,
                               contentPadding: contentPadding,
                             ),
                           ),
@@ -1702,6 +1711,7 @@ class _GamesPageContent extends ConsumerWidget {
     required this.onCreateGame,
     required this.onFindGame,
     required this.onPlayOffline,
+    this.onPlayBluetooth,
     required this.contentPadding,
   });
 
@@ -1721,6 +1731,7 @@ class _GamesPageContent extends ConsumerWidget {
   final VoidCallback onCreateGame;
   final VoidCallback onFindGame;
   final VoidCallback onPlayOffline;
+  final VoidCallback? onPlayBluetooth;
   final double contentPadding;
 
   @override
@@ -1772,6 +1783,7 @@ class _GamesPageContent extends ConsumerWidget {
           onCreateGame: onCreateGame,
           onFindGame: onFindGame,
           onPlayOffline: onPlayOffline,
+          onPlayBluetooth: onPlayBluetooth,
         ),
         _DurakGameCard(
           isOffline: isOffline,

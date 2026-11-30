@@ -3429,4 +3429,114 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dominoPlayPair => '两张对子';
+
+  @override
+  String get btEnableTitle => '附近的蓝牙';
+
+  @override
+  String get btIntroText => '无需网络即可与附近的人一起玩游戏和聊天。手机会自动找到彼此。';
+
+  @override
+  String get btEnable => '开启蓝牙';
+
+  @override
+  String get btDisable => '关闭蓝牙';
+
+  @override
+  String get btStarting => '正在开启蓝牙…';
+
+  @override
+  String get btBlockedPermission => '需要蓝牙权限。请允许应用查找附近的设备；在 Android 上还需要位置权限，否则系统不允许搜索附近的设备。';
+
+  @override
+  String get btBlockedOff => '蓝牙已关闭。请在手机上开启。';
+
+  @override
+  String get btBlockedUnsupported => '此设备不支持蓝牙。';
+
+  @override
+  String get btOpenSettings => '打开设置';
+
+  @override
+  String get btSearching => '正在寻找附近的人…';
+
+  @override
+  String get btSearchingHint => '请让朋友打开应用，并开启离线模式和蓝牙。';
+
+  @override
+  String get btNearby => '在附近';
+
+  @override
+  String get btAway => '不在附近';
+
+  @override
+  String get btRoomEmpty => '消息直接在手机之间传送，只保存在这两部手机上。';
+
+  @override
+  String get btRoomAway => '对方不在附近。等对方出现后消息会自动发送。';
+
+  @override
+  String get btDeleteChat => '删除对话';
+
+  @override
+  String get btPlay => '通过蓝牙';
+
+  @override
+  String get btPlayBot => '与机器人';
+
+  @override
+  String get btLobbyTitle => '蓝牙游戏';
+
+  @override
+  String get btLobbySearching => '正在寻找附近的对手…';
+
+  @override
+  String get btLobbyHint => '对手需要打开同一个游戏并点按“通过蓝牙”。';
+
+  @override
+  String btLobbyPlayers(int count, int max) {
+    return '玩家：$count/$max';
+  }
+
+  @override
+  String get btLobbyStart => '开始游戏';
+
+  @override
+  String btLobbyWaitHost(String name) {
+    return '$name 将开始游戏';
+  }
+
+  @override
+  String btLobbyOtherGame(String name) {
+    return '$name 正在另一个游戏中寻找对手';
+  }
+
+  @override
+  String get btLobbyFailed => '无法开始游戏，请重试。';
+
+  @override
+  String get btYou => '你';
+
+  @override
+  String btPlayerLeft(String name) {
+    return '$name 离开了游戏';
+  }
+
+  @override
+  String btPlayerWaiting(String name) {
+    return '与 $name 的连接已断开，正在等待…';
+  }
+
+  @override
+  String btPlayerBack(String name) {
+    return '$name 已重新连接';
+  }
+
+  @override
+  String btHostLeft(String name) {
+    return '游戏已关闭：$name 已离开';
+  }
+
+  @override
+  String get btOfflineHint => '和附近的朋友可以通过蓝牙一起玩游戏、聊天。';
 }
