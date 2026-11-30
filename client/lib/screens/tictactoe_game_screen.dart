@@ -1467,8 +1467,10 @@ class _TicTacToeGameScreenState extends ConsumerState<TicTacToeGameScreen>
             ref.read(gameStateProvider(gameId)).valueOrNull;
         final multi =
             (g?.maxPlayers ?? 0) > 2 || (g?.playerUserIds.length ?? 0) > 2;
-        if (multi && g?.status == 'active') {
-          // Multi: observation, пока партия не закончится.
+        final local = OfflineTttRegistry.instance.isOffline(gameId);
+        if (multi && g?.status == 'active' && !local) {
+          // Multi: observation, пока партия не закончится. Локальной партии
+          // (боты, Bluetooth) после ухода уже нет — наблюдать нечего.
           enterGameObservation(ref, gameId, gameType: 'tictactoe');
         } else {
           if (forfeited && !multi && g != null) {
@@ -1582,11 +1584,16 @@ class _TicTacToeGameScreenState extends ConsumerState<TicTacToeGameScreen>
     _isMakingMove = true;
     Sfx.play(SfxId.place);
     setState(() {});
+    final bluetooth =
+        OfflineTttRegistry.instance.get(widget.gameId)?.isBtTable ?? false;
     try {
       final repo = ref.read(gamesRepositoryProvider);
       final offline = OfflineTttRegistry.instance.isOffline(widget.gameId);
       final response = await repo.makeMove(widget.gameId, cell);
       if (!mounted) return;
+      // Стол по Bluetooth: доска приходит из партии (у гостя — от хоста),
+      // ждать ботов и держать свой снимок не нужно.
+      if (bluetooth) return;
       final isBotGame =
           offline || response.playerUserIds.any((id) => id.startsWith('bot:'));
       // Для бота: сразу блокируем invalidate, чтобы realtime/другие события не сбросили ход
@@ -1644,7 +1651,17 @@ class _TicTacToeGameScreenState extends ConsumerState<TicTacToeGameScreen>
         ref.invalidate(activeGameProvider);
       }
     } catch (e) {
-      if (mounted && !isStaleNotYourTurnError(e)) _redirectToGamesOnError();
+      if (!mounted) return;
+      if (bluetooth) {
+        // Ход не дошёл до хоста — остаёмся за столом, его можно повторить.
+        showAppSnackBar(
+          context,
+          message: context.l10n.commonGenericError,
+          kind: AppSnackKind.error,
+        );
+      } else if (!isStaleNotYourTurnError(e)) {
+        _redirectToGamesOnError();
+      }
     } finally {
       _turnAction.release();
       if (mounted) setState(() => _isMakingMove = false);

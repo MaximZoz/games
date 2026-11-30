@@ -2,6 +2,7 @@ import 'package:multigames_client/bluetooth/bt_games.dart';
 import 'package:multigames_client/games/checkers/checkers_offline_session.dart';
 import 'package:multigames_client/games/chess/chess_offline_session.dart';
 import 'package:multigames_client/games/nardy/nardy_offline_session.dart';
+import 'package:multigames_client/games/offline_ttt_session.dart';
 
 /// Игры, в которые можно играть по Bluetooth. Игра добавляет сюда адаптер
 /// — и на её карточке в офлайне появляется вторая кнопка.
@@ -9,6 +10,7 @@ final List<BtGameAdapter> btGameAdapters = [
   checkersBtAdapter,
   chessBtAdapter,
   nardyBtAdapter,
+  tictactoeBtAdapter,
 ];
 
 BtGameAdapter? btGameAdapter(String game) {

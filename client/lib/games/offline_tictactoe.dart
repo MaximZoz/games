@@ -8,8 +8,10 @@ class OfflineTicTacToeGame {
     int? gridSize,
     this.firstMoveRestriction = false,
     bool humanStarts = true,
+    Set<String>? humanMarks,
   })  : variant = parseVariant(variant),
-        engine = newEngine(parseVariant(variant)) {
+        engine = newEngine(parseVariant(variant)),
+        _humanMarks = humanMarks == null ? null : Set.of(humanMarks) {
     final initial = engine.newState();
     board = List<String>.from(initial.board);
     this.gridSize = engine.config().gridSize;
@@ -17,12 +19,28 @@ class OfflineTicTacToeGame {
     metaBoard = List<String>.from(initial.metaBoard);
     nextBoard = initial.nextBoard;
     final marks = engine.config().marks;
+    final table = _humanMarks;
+    if (table != null) {
+      // За столом несколько людей: боты ходят с задержкой, как все.
+      humanMark = marks.firstWhere(table.contains, orElse: () => marks.first);
+      return;
+    }
     humanMark = humanStarts ? marks.first : marks[1 % marks.length];
     // Один стартовый ход бота, если человек не ходит первым (остальные — с задержкой UI).
     if (turn != humanMark) {
       applyBotMove();
     }
   }
+
+  /// Метки живых игроков за общим столом (партия по Bluetooth). null —
+  /// человек один, и его метка — [humanMark].
+  final Set<String>? _humanMarks;
+
+  bool isHumanMark(String mark) =>
+      _humanMarks?.contains(mark) ?? mark == humanMark;
+
+  /// Игрок ушёл из-за стола: дальше за его метку ходит бот.
+  void handOverToBot(String mark) => _humanMarks?.remove(mark);
 
   final String variant;
   final Engine engine;
@@ -39,7 +57,7 @@ class OfflineTicTacToeGame {
 
   String get turn => _state.turn;
   List<String> get marks => engine.config().marks;
-  bool get isHumanTurn => status == 'playing' && turn == humanMark;
+  bool get isHumanTurn => status == 'playing' && isHumanMark(turn);
   bool get isFinished => status != 'playing';
   bool get humanStarts => humanMark == marks.first;
   bool get isMulti => marks.length > 2;
@@ -47,15 +65,19 @@ class OfflineTicTacToeGame {
 
   int get winLen => engine.config().winLength;
 
-  bool playHuman(int cell) {
-    if (!isHumanTurn) return false;
+  bool playHuman(int cell) => playAs(turn, cell);
+
+  /// Ход живого игрока с меткой [mark]; false — сейчас не его очередь или
+  /// клетка недоступна.
+  bool playAs(String mark, int cell) {
+    if (!isHumanTurn || turn != mark) return false;
     if (!engine.legalCells(_state).contains(cell)) return false;
     _applyMove(cell);
     return true;
   }
 
   void applyBotMove() {
-    if (status != 'playing' || turn == humanMark) return;
+    if (status != 'playing' || isHumanMark(turn)) return;
     final cell = pickBotCell(
       board: board,
       gridSize: gridSize,
@@ -206,9 +228,8 @@ int pickBotCell({
     for (final cell in moves) {
       final r = cell ~/ gridSize;
       final c = cell % gridSize;
-      final s = gridSize -
-          (r - gridSize ~/ 2).abs() -
-          (c - gridSize ~/ 2).abs();
+      final s =
+          gridSize - (r - gridSize ~/ 2).abs() - (c - gridSize ~/ 2).abs();
       if (s > bestScore) {
         bestScore = s;
         bestCell = cell;

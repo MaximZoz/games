@@ -145,3 +145,77 @@ class BtTestTables<T extends BtTable> {
     }
   }
 }
+
+/// Стол без эфира: гости связаны с хостом напрямую. Для тестов экранов —
+/// там время подставное, и ждать настоящий эфир нельзя.
+class BtDirectTables<T extends BtTable> {
+  BtDirectTables(
+    BtGameAdapter adapter, {
+    required String gameId,
+    int players = 2,
+    Map<String, String> settings = const {},
+  }) : seats = [
+          for (var i = 0; i < players; i++)
+            BtSeat(deviceId: 'dev$i', authId: 'user-$i', name: 'Player $i'),
+        ] {
+    final host = adapter.create(BtTableSetup(
+      gameId: gameId,
+      seats: seats,
+      mySeat: 0,
+      settings: settings,
+    )) as T;
+    tables.add(host);
+    for (var seat = 1; seat < players; seat++) {
+      final port = _BtDirectPort(host, seat);
+      // Реестр партий один на процесс: у гостя свой id, чтобы обе стороны
+      // жили в одном тесте.
+      final table = adapter.create(BtTableSetup(
+        gameId: '$gameId-guest$seat',
+        seats: seats,
+        mySeat: seat,
+        settings: settings,
+        guest: port,
+        firstView: _viewFor(host, seat),
+      )) as T;
+      tables.add(table);
+      void push() => table.btShow(_viewFor(host, seat));
+      host.addListener(push);
+      _detach.add(() => host.removeListener(push));
+    }
+  }
+
+  final List<BtSeat> seats;
+  final List<T> tables = [];
+  final List<VoidCallback> _detach = [];
+
+  T get host => tables.first;
+
+  T guest([int seat = 1]) => tables[seat];
+
+  Map<String, dynamic> _viewFor(T host, int seat) {
+    final view = btMapIds(host.btView(seat), {
+      seats[0].authId: seats[0].publicId,
+      seats[seat].publicId: seats[seat].authId,
+    });
+    return view as Map<String, dynamic>;
+  }
+
+  void dispose() {
+    for (final detach in _detach) {
+      detach();
+    }
+    for (final table in tables.reversed) {
+      (table as ChangeNotifier).dispose();
+    }
+  }
+}
+
+class _BtDirectPort implements BtGuestPort {
+  _BtDirectPort(this.host, this.seat);
+
+  final BtTable host;
+  final int seat;
+
+  @override
+  Future<void> act(Map<String, dynamic> action) => host.btAct(seat, action);
+}
