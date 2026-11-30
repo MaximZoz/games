@@ -80,6 +80,10 @@ class _CheckersGameScreenState extends ConsumerState<CheckersGameScreen> {
   bool get _isOffline =>
       OfflineCheckersRegistry.instance.isOffline(widget.gameId);
 
+  /// Партия с соседом по Bluetooth: уйти из неё — значит сдаться, как онлайн.
+  bool get _isBluetooth =>
+      OfflineCheckersRegistry.instance.get(widget.gameId)?.isBtTable ?? false;
+
   @override
   void didUpdateWidget(covariant CheckersGameScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -404,7 +408,7 @@ class _CheckersGameScreenState extends ConsumerState<CheckersGameScreen> {
     await handleGameScreenClose(
       context: context,
       isActive: game != null && !game.isOver,
-      canLeaveFreely: _isOffline,
+      canLeaveFreely: _isOffline && !_isBluetooth,
       onLeaveFinished: () async {
         if (!mounted) return;
         final settled =

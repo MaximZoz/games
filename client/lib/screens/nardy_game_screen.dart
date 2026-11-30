@@ -77,6 +77,10 @@ class _NardyGameScreenState extends ConsumerState<NardyGameScreen> {
 
   bool get _isOffline => OfflineNardyRegistry.instance.isOffline(widget.gameId);
 
+  /// Партия с соседом по Bluetooth: уйти из неё — значит сдаться, как онлайн.
+  bool get _isBluetooth =>
+      OfflineNardyRegistry.instance.get(widget.gameId)?.isBtTable ?? false;
+
   @override
   void didUpdateWidget(covariant NardyGameScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -446,7 +450,7 @@ class _NardyGameScreenState extends ConsumerState<NardyGameScreen> {
     await handleGameScreenClose(
       context: context,
       isActive: game != null && !game.isOver,
-      canLeaveFreely: _isOffline,
+      canLeaveFreely: _isOffline && !_isBluetooth,
       onLeaveFinished: () async {
         if (!mounted) return;
         final settled =

@@ -81,6 +81,10 @@ class _ChessGameScreenState extends ConsumerState<ChessGameScreen> {
 
   bool get _isOffline => OfflineChessRegistry.instance.isOffline(widget.gameId);
 
+  /// Партия с соседом по Bluetooth: уйти из неё — значит сдаться, как онлайн.
+  bool get _isBluetooth =>
+      OfflineChessRegistry.instance.get(widget.gameId)?.isBtTable ?? false;
+
   @override
   void initState() {
     super.initState();
@@ -448,7 +452,7 @@ class _ChessGameScreenState extends ConsumerState<ChessGameScreen> {
     await handleGameScreenClose(
       context: context,
       isActive: game != null && !game.isOver,
-      canLeaveFreely: _isOffline,
+      canLeaveFreely: _isOffline && !_isBluetooth,
       onLeaveFinished: () async {
         if (!mounted) return;
         final settled =
