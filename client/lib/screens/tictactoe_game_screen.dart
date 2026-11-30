@@ -544,14 +544,9 @@ class _TicTacToeGameScreenState extends ConsumerState<TicTacToeGameScreen>
                 (_prevGameStatus == 'active' || _prevGameStatus == null)) {
               _rematchPollTimer?.cancel();
               _prevGameStatus = game.status;
-              if (currentUser != null) {
-                for (final peerId in peerIds) {
-                  ref
-                      .read(gameInvitesProvider.notifier)
-                      .removeByCreatorId(peerId);
-                }
-              }
-              // Не трогаем провайдеры баланса из build — только после кадра.
+              final invitePeers =
+                  currentUser == null ? const <String>[] : peerIds;
+              // Не трогаем провайдеры из build — только после кадра.
               // Сервер: банк stake*N победителю (общий SettleStakePot / game_stake).
               final playersN = game.playerUserIds.length >= 2
                   ? game.playerUserIds.length
@@ -575,6 +570,11 @@ class _TicTacToeGameScreenState extends ConsumerState<TicTacToeGameScreen>
               );
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (!mounted) return;
+                for (final peerId in invitePeers) {
+                  ref
+                      .read(gameInvitesProvider.notifier)
+                      .removeByCreatorId(peerId);
+                }
                 // Партия окончена — снять active/observation/пин, иначе
                 // «Создать/Найти» блокируется «завершите текущую игру».
                 _clearSessionForFinishedGame();
@@ -2432,9 +2432,11 @@ class _WinningLinePainter extends CustomPainter {
       path.lineTo(points[i].dx, points[i].dy);
     }
 
-    final pathMetrics = path.computeMetrics();
-    final totalLength = pathMetrics.isEmpty ? 0.0 : pathMetrics.first.length;
-    final drawLength = totalLength * progress;
+    // Метрики пути читаются один раз: повторный обход уже пуст.
+    final contours = path.computeMetrics().iterator;
+    if (!contours.moveNext()) return;
+    final line = contours.current;
+    final drawLength = line.length * progress;
 
     final lineWidth = gridSize <= 3 ? 6.0 : (gridSize == 4 ? 5.0 : 4.0);
     final glowPaint = Paint()
@@ -2452,8 +2454,8 @@ class _WinningLinePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    if (drawLength > 0 && pathMetrics.isNotEmpty) {
-      final extractPath = pathMetrics.first.extractPath(0.0, drawLength);
+    if (drawLength > 0) {
+      final extractPath = line.extractPath(0.0, drawLength);
       canvas.drawPath(extractPath, glowPaint);
       canvas.drawPath(extractPath, strokePaint);
     }
