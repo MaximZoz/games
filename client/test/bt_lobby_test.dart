@@ -1,0 +1,221 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:multigames_client/bluetooth/bt_lobby.dart';
+import 'package:multigames_client/bluetooth/bt_memory_radio.dart';
+import 'package:multigames_client/bluetooth/bt_table.dart';
+
+import 'support/bt_test_kit.dart';
+
+class _Player {
+  _Player(BtMemoryAir air, String id) : device = BtTestDevice(air, id) {
+    lobby = BtLobby(
+      mesh: device.mesh,
+      self: () => BtSeat(deviceId: id, authId: 'user-$id', name: 'User $id'),
+      retryDelay: const Duration(milliseconds: 60),
+      joinTimeout: const Duration(milliseconds: 400),
+    );
+    sub = lobby.starts.listen(starts.add);
+  }
+
+  final BtTestDevice device;
+  late final BtLobby lobby;
+  late final StreamSubscription<BtLobbyStart> sub;
+  final List<BtLobbyStart> starts = [];
+
+  String get id => device.id;
+
+  void open(String game, {int max = 2, Map<String, dynamic>? settings}) {
+    lobby.open(
+      game: game,
+      settings: settings ?? const {},
+      minPlayers: 2,
+      maxPlayers: max,
+    );
+  }
+
+  Future<void> dispose() async {
+    await sub.cancel();
+    lobby.dispose();
+    await device.dispose();
+  }
+}
+
+void main() {
+  late BtMemoryAir air;
+  final players = <_Player>[];
+
+  Future<_Player> join(String id) async {
+    final player = _Player(air, id);
+    players.add(player);
+    await player.device.mesh.start();
+    return player;
+  }
+
+  setUp(() => air = BtMemoryAir());
+
+  tearDown(() async {
+    for (final player in players) {
+      await player.dispose();
+    }
+    players.clear();
+  });
+
+  test('двое нажали «По Bluetooth» в одной игре — партия начинается сама',
+      () async {
+    final a = await join('a');
+    final b = await join('b');
+    a.open('checkers', settings: {'mode': 'russian'});
+    b.open('checkers', settings: {'mode': 'giveaway'});
+
+    await btWaitFor(() => a.starts.isNotEmpty && b.starts.isNotEmpty);
+    final host = a.starts.single.isHost ? a : b;
+    final guest = identical(host, a) ? b : a;
+    final hostStart = host.starts.single;
+    final guestStart = guest.starts.single;
+
+    expect(guestStart.isHost, isFalse);
+    expect(guestStart.gameId, hostStart.gameId);
+    expect(hostStart.gameId, startsWith('offline:checkers:'));
+    expect(hostStart.seats.map((s) => s.deviceId), [host.id, guest.id]);
+    expect(guestStart.seats.map((s) => s.deviceId), [host.id, guest.id]);
+    expect(guestStart.mySeat, 1);
+    // Играем по настройкам хоста.
+    expect(guestStart.settings, hostStart.settings);
+    expect(a.lobby.active, isFalse);
+    expect(b.lobby.active, isFalse);
+    expect(a.device.mesh.status, isEmpty);
+  });
+
+  test('разные игры не сводятся, но видно, во что хочет играть сосед',
+      () async {
+    final a = await join('a');
+    final b = await join('b');
+    a.open('checkers');
+    b.open('chess');
+    await btWaitFor(() => a.lobby.otherGames.isNotEmpty);
+    await btSettle(200);
+
+    expect(a.starts, isEmpty);
+    expect(b.starts, isEmpty);
+    expect(a.lobby.members, hasLength(1));
+    expect(a.lobby.otherGames, {'b': 'chess'});
+  });
+
+  test('стол на троих: ждём всех или начинаем раньше по кнопке хоста',
+      () async {
+    final a = await join('a');
+    final b = await join('b');
+    a.open('durak', max: 3);
+    b.open('durak', max: 3);
+
+    await btWaitFor(
+      () => a.lobby.members.length == 2 && b.lobby.members.length == 2,
+    );
+    await btSettle(150);
+    expect(a.starts, isEmpty, reason: 'стол ещё не полон');
+
+    final host = a.lobby.isHost ? a : b;
+    final guest = identical(host, a) ? b : a;
+    expect(host.lobby.canStart, isTrue);
+    expect(guest.lobby.canStart, isFalse);
+    expect(await guest.lobby.start(), isFalse);
+
+    expect(await host.lobby.start(), isTrue);
+    await btWaitFor(() => guest.starts.isNotEmpty);
+    expect(host.starts.single.seats, hasLength(2));
+  });
+
+  test('трое собираются за одним столом и стартуют, когда он полон',
+      () async {
+    final a = await join('a');
+    final b = await join('b');
+    final c = await join('c');
+    for (final player in [a, b, c]) {
+      player.open('uno', max: 3);
+    }
+    await btWaitFor(
+      () => [a, b, c].every((p) => p.starts.isNotEmpty),
+      timeout: const Duration(seconds: 8),
+    );
+    final ids = a.starts.single.seats.map((s) => s.deviceId).toList();
+    expect(ids.toSet(), {'a', 'b', 'c'});
+    for (final player in [a, b, c]) {
+      final start = player.starts.single;
+      expect(start.seats.map((s) => s.deviceId), ids);
+      expect(start.seats[start.mySeat].deviceId, player.id);
+      expect(start.gameId, a.starts.single.gameId);
+    }
+  });
+
+  test('гость вышел из лобби — хост снова ждёт игрока', () async {
+    final a = await join('a');
+    final b = await join('b');
+    a.open('durak', max: 3);
+    b.open('durak', max: 3);
+    await btWaitFor(
+      () => a.lobby.members.length == 2 && b.lobby.members.length == 2,
+    );
+    final host = a.lobby.isHost ? a : b;
+    final guest = identical(host, a) ? b : a;
+
+    guest.lobby.leave();
+    await btWaitFor(() => host.lobby.members.length == 1);
+    expect(host.lobby.canStart, isFalse);
+    expect(guest.lobby.active, isFalse);
+
+    // Вернулся — снова вдвоём.
+    guest.open('durak', max: 3);
+    await btWaitFor(
+      () => host.lobby.members.length == 2 || guest.lobby.members.length == 2,
+    );
+  });
+
+  test('хост закрыл лобби — гость остаётся искать сам', () async {
+    final a = await join('a');
+    final b = await join('b');
+    a.open('durak', max: 3);
+    b.open('durak', max: 3);
+    await btWaitFor(
+      () => a.lobby.members.length == 2 && b.lobby.members.length == 2,
+    );
+    final host = a.lobby.isHost ? a : b;
+    final guest = identical(host, a) ? b : a;
+
+    host.lobby.leave();
+    await btWaitFor(() => guest.lobby.isHost);
+    expect(guest.lobby.active, isTrue);
+    expect(guest.lobby.members.single.deviceId, guest.id);
+  });
+
+  test('сосед пропал из эфира — его место в лобби освобождается', () async {
+    final a = await join('a');
+    final b = await join('b');
+    a.open('durak', max: 3);
+    b.open('durak', max: 3);
+    await btWaitFor(
+      () => a.lobby.members.length == 2 && b.lobby.members.length == 2,
+    );
+
+    air.setReachable('addr-a', 'addr-b', false);
+    await btWaitFor(
+      () => a.lobby.members.length == 1 && b.lobby.members.length == 1,
+    );
+    expect(a.lobby.isHost, isTrue);
+    expect(b.lobby.isHost, isTrue);
+  });
+
+  test('полный стол не зовёт третьего', () async {
+    final a = await join('a');
+    final b = await join('b');
+    a.open('checkers');
+    b.open('checkers');
+    await btWaitFor(() => a.starts.isNotEmpty && b.starts.isNotEmpty);
+
+    final c = await join('c');
+    c.open('checkers');
+    await btSettle(300);
+    expect(c.starts, isEmpty);
+    expect(c.lobby.members, hasLength(1));
+  });
+}

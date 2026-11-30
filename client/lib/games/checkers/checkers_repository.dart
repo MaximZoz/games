@@ -429,7 +429,7 @@ class CheckersRepository {
 
   Future<void> move(String gameId, CheckersMove mv) async {
     if (OfflineCheckersRegistry.instance.isOffline(gameId)) {
-      OfflineCheckersRegistry.instance.get(gameId)?.move(mv);
+      await OfflineCheckersRegistry.instance.get(gameId)?.move(mv);
       return;
     }
     final res = await _sendAuth(

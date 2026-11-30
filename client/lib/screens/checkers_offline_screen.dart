@@ -26,7 +26,8 @@ class _CheckersOfflineScreenState extends ConsumerState<CheckersOfflineScreen> {
     if (_gameId != null) return;
     final mode = CheckersEngine.normalizeMode(widget.gameMode);
     final existing = OfflineCheckersRegistry.instance.current;
-    if (existing != null && existing.gameMode == mode) {
+    // Стол по Bluetooth уже собран лобби — его настройки главнее адреса.
+    if (existing != null && (existing.isBtTable || existing.gameMode == mode)) {
       _gameId = existing.gameId;
       return;
     }
