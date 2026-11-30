@@ -2,10 +2,13 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:multigames_client/bluetooth/bt_games.dart';
+import 'package:multigames_client/bluetooth/bt_table.dart';
 import 'package:multigames_client/games/chess/chess_bot.dart';
 import 'package:multigames_client/games/chess/chess_engine.dart';
 import 'package:multigames_client/games/chess/chess_repository.dart';
 import 'package:multigames_client/games/chess/chess_rules.dart';
+import 'package:multigames_client/games/chess/chess_view_json.dart';
 import 'package:multigames_client/games/games_repository.dart'
     show GamesException;
 
@@ -14,21 +17,36 @@ const String kChessOfflinePrefix = 'offline:chess:';
 
 const String chessBotUserId = 'bot:chess';
 
-/// Локальная партия с ботом — тот же [ChessGameView], что и онлайн.
-class OfflineChessSession extends ChangeNotifier {
+/// Шахматы по Bluetooth: хост ведёт партию и часы, гость видит её вид.
+final BtGameAdapter chessBtAdapter = BtGameAdapter(
+  game: 'chess',
+  create: OfflineChessSession.bluetooth,
+);
+
+/// Локальная партия с ботом или с соседом по Bluetooth — тот же
+/// [ChessGameView], что и онлайн.
+class OfflineChessSession extends ChangeNotifier with BtTableMixin {
   OfflineChessSession._({
     required this.gameId,
     required this.humanUserId,
     required this.gameMode,
     DateTime Function()? now,
+    BtTableSetup? bluetooth,
   }) : _now = now ?? DateTime.now {
+    if (bluetooth != null) {
+      btSeats = bluetooth.seats;
+      btGuest = bluetooth.guest;
+    }
     _startFresh();
   }
 
+  @override
   final String gameId;
   final String humanUserId;
   final String gameMode;
   final DateTime Function() _now;
+
+  ChessGameView? _guestView;
 
   static const Duration botStepDelay = Duration(milliseconds: 450);
 
@@ -66,6 +84,25 @@ class OfflineChessSession extends ChangeNotifier {
     return session;
   }
 
+  /// Партия по Bluetooth. Хост получает движок и часы, гость — первый вид
+  /// стола.
+  factory OfflineChessSession.bluetooth(
+    BtTableSetup setup, {
+    DateTime Function()? now,
+  }) {
+    final session = OfflineChessSession._(
+      gameId: setup.gameId,
+      humanUserId: setup.me.authId,
+      gameMode: ChessEngine.normalizeMode(setup.settings['mode']),
+      now: now,
+      bluetooth: setup,
+    );
+    final first = setup.firstView;
+    if (first != null) session.btShow(first);
+    OfflineChessRegistry.instance.put(session);
+    return session;
+  }
+
   void _startFresh() {
     _botTimer?.cancel();
     _clockTimer?.cancel();
@@ -73,7 +110,13 @@ class OfflineChessSession extends ChangeNotifier {
     _botGen++;
     _forfeited = false;
     _timeout = false;
+    btDrawOffer = -1;
     _engine = ChessEngine.newGame(gameMode);
+    if (isBtGuest) {
+      // Часы и партию ведёт хост: своих таймеров у гостя нет.
+      _running = -1;
+      return;
+    }
     final budget = chessClockBudgetMs(gameMode);
     _clock0 = budget.$1;
     _clock1 = budget.$1;
@@ -84,6 +127,10 @@ class OfflineChessSession extends ChangeNotifier {
   }
 
   void restart() {
+    if (isBtGuest) {
+      unawaited(btSend({'type': btActRestart}).catchError((_) {}));
+      return;
+    }
     _startFresh();
     notifyListeners();
   }
@@ -91,24 +138,38 @@ class OfflineChessSession extends ChangeNotifier {
   @visibleForTesting
   ChessEngine get engine => _engine;
 
-  ChessGameView get view => toView();
+  ChessGameView get view => _guestView ?? toView();
 
-  ChessGameView toView() {
+  String get _opponentId => isBtTable ? btSeats[1].publicId : chessBotUserId;
+
+  /// Вид стола глазами места [seat]: хост сидит на 0, гость — на 1.
+  ChessGameView toView([int seat = 0]) {
     final players = [
       ChessPlayerView(
         userId: humanUserId,
         seat: 0,
-        displayName: '',
+        displayName: btName(0, seat) ?? '',
+        avatarKind: isBtTable ? btSeats[0].avatarKind : 'letter',
+        avatarValue: isBtTable ? btSeats[0].avatarValue : null,
       ),
-      const ChessPlayerView(
-        userId: chessBotUserId,
-        seat: 1,
-        displayName: 'Bot',
-        isBot: true,
-        avatarValue: 'B',
-      ),
+      if (isBtTable)
+        ChessPlayerView(
+          userId: _opponentId,
+          seat: 1,
+          displayName: btName(1, seat) ?? '',
+          avatarKind: btSeats[1].avatarKind,
+          avatarValue: btSeats[1].avatarValue,
+        )
+      else
+        const ChessPlayerView(
+          userId: chessBotUserId,
+          seat: 1,
+          displayName: 'Bot',
+          isBot: true,
+          avatarValue: 'B',
+        ),
     ];
-    final myTurn = !_engine.isOver && _engine.turn == 0;
+    final myTurn = !_engine.isOver && _engine.turn == seat;
     return ChessGameView(
       id: gameId,
       lobbyId: '',
@@ -122,9 +183,9 @@ class OfflineChessSession extends ChangeNotifier {
       lastToR: _engine.lastToR,
       lastToC: _engine.lastToC,
       players: players,
-      playerIds: [humanUserId, chessBotUserId],
+      playerIds: [humanUserId, _opponentId],
       legalMoves: myTurn ? _engine.legalMoves() : const [],
-      myIndex: 0,
+      myIndex: seat,
       isMyTurn: myTurn,
       turnTimeSec: 0,
       turnDeadline: 0,
@@ -133,11 +194,14 @@ class OfflineChessSession extends ChangeNotifier {
       winnerIndex: _engine.winner,
       winnerUserId: _engine.winner == 0
           ? humanUserId
-          : (_engine.winner == 1 ? chessBotUserId : ''),
+          : (_engine.winner == 1 ? _opponentId : ''),
       isDraw: _engine.winner == ChessEngine.winnerDraw,
       drawReason: _engine.drawReason,
       isForfeit: _forfeited,
       isTimeout: _timeout,
+      drawOfferBy: btDrawOffer < 0
+          ? null
+          : (btDrawOffer == 0 ? humanUserId : _opponentId),
       hasClock: true,
       clockMs0: _shown(0),
       clockMs1: _shown(1),
@@ -175,7 +239,9 @@ class OfflineChessSession extends ChangeNotifier {
     _running = 1 - mover;
     _anchor = _now();
     _armTimeout();
-    if (_running == 1) {
+    // Сосед по Bluetooth ведёт отсчёт сам от присланного остатка: слать ему
+    // вид стола пять раз в секунду незачем.
+    if (_running == 1 && !isBtTable) {
       _armClockPublish();
     } else {
       _stopClockPublish();
@@ -195,6 +261,7 @@ class OfflineChessSession extends ChangeNotifier {
     }
     _running = -1;
     _timeout = true;
+    btDrawOffer = -1;
     _engine.forfeit(seat);
   }
 
@@ -238,38 +305,145 @@ class OfflineChessSession extends ChangeNotifier {
     notifyListeners();
   }
 
-  void move(ChessMove mv) {
+  /// Ход игрока. У гостя по Bluetooth ход уезжает хосту, поэтому ответ
+  /// приходит позже; локальная партия применяет ход сразу.
+  Future<void> move(ChessMove mv) async {
     if (_disposed) throw GamesException(404, 'offline game not found');
+    if (isBtGuest) return btSend({'type': 'move', 'mv': mv.toJson()});
+    _applyMove(0, mv);
+  }
+
+  void _applyMove(int seat, ChessMove mv) {
     if (_engine.isOver) throw GamesException(400, 'game is over');
-    if (_flagged(0)) {
-      _loseOnTime(0);
+    if (_flagged(seat)) {
+      _loseOnTime(seat);
       notifyListeners();
       return;
     }
     try {
-      _engine.apply(0, mv);
+      _engine.apply(seat, mv);
     } on StateError catch (e) {
       throw GamesException(400, e.message);
     }
-    _commitMoveClock(0);
+    btDrawOffer = -1;
+    _commitMoveClock(seat);
     notifyListeners();
     _maybeScheduleBot();
   }
 
   void forfeit() {
-    if (_disposed || _engine.isOver) return;
+    if (_disposed) return;
+    if (isBtGuest) {
+      unawaited(btSend({'type': btActForfeit}).catchError((_) {}));
+      return;
+    }
+    _forfeitSeat(0);
+  }
+
+  void _forfeitSeat(int seat) {
+    if (_engine.isOver) return;
     _botTimer?.cancel();
     _clockTimer?.cancel();
     _stopClockPublish();
     _botGen++;
     _running = -1;
     _forfeited = true;
-    _engine.forfeit(0);
+    btDrawOffer = -1;
+    _engine.forfeit(seat);
+    notifyListeners();
+  }
+
+  /// Предложить ничью сопернику по Bluetooth; бот ничьих не обсуждает.
+  Future<void> offerDraw() async {
+    if (_disposed) throw GamesException(404, 'offline game not found');
+    if (isBtGuest) return btSend({'type': btActDrawOffer});
+    _offerDraw(0);
+  }
+
+  Future<void> acceptDraw() async {
+    if (_disposed) throw GamesException(404, 'offline game not found');
+    if (isBtGuest) return btSend({'type': btActDrawAccept});
+    _acceptDraw(0);
+  }
+
+  void _offerDraw(int seat) {
+    if (!isBtTable) throw GamesException(400, 'no opponent to offer a draw');
+    if (_engine.isOver) throw GamesException(400, 'game is over');
+    if (btDrawOffered(seat)) _agreeDraw();
+    notifyListeners();
+  }
+
+  void _acceptDraw(int seat) {
+    if (_engine.isOver) throw GamesException(400, 'game is over');
+    btDrawAccepted(seat);
+    _agreeDraw();
+    notifyListeners();
+  }
+
+  void _agreeDraw() {
+    _clockTimer?.cancel();
+    _stopClockPublish();
+    // Часы останавливаются на том, что осталось у игроков.
+    if (_running >= 0) {
+      final left = _shown(_running);
+      if (_running == 0) {
+        _clock0 = left;
+      } else {
+        _clock1 = left;
+      }
+    }
+    _running = -1;
+    _engine.agreeDraw();
+  }
+
+  @override
+  bool get btOver => _guestView?.isOver ?? _engine.isOver;
+
+  @override
+  Map<String, dynamic> btView(int seat) => toView(seat).toJson();
+
+  @override
+  Future<void> btAct(int seat, Map<String, dynamic> action) async {
+    if (_disposed) throw GamesException(404, 'offline game not found');
+    switch (action['type']) {
+      case 'move':
+        final raw = action['mv'];
+        if (raw is! Map) throw GamesException(400, 'bad move');
+        final ChessMove mv;
+        try {
+          mv = ChessMove.fromJson(raw.cast<String, dynamic>());
+        } catch (_) {
+          throw GamesException(400, 'bad move');
+        }
+        _applyMove(seat, mv);
+      case btActForfeit:
+        _forfeitSeat(seat);
+      case btActDrawOffer:
+        _offerDraw(seat);
+      case btActDrawAccept:
+        _acceptDraw(seat);
+      case btActRestart:
+        restart();
+      default:
+        throw GamesException(400, 'unknown action');
+    }
+  }
+
+  @override
+  void btSeatLeft(int seat) {
+    if (!_disposed) _forfeitSeat(seat);
+  }
+
+  @override
+  void btShow(Map<String, dynamic> view) {
+    if (_disposed) return;
+    _guestView = ChessGameView.fromJson(view);
     notifyListeners();
   }
 
   void _maybeScheduleBot() {
     _botTimer?.cancel();
+    if (isBtTable) return;
     if (_disposed || _engine.isOver || _engine.turn != 1) return;
     _armClockPublish();
     _botTimer = Timer(botStepDelay, () {
@@ -333,6 +507,7 @@ class OfflineChessSession extends ChangeNotifier {
     _clockTimer?.cancel();
     _stopClockPublish();
     OfflineChessRegistry.instance.remove(gameId);
+    btDisposed();
     super.dispose();
   }
 }
