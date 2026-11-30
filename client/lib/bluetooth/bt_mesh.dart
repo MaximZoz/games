@@ -237,8 +237,10 @@ class BtMesh extends ChangeNotifier {
     }
   }
 
+  bool get _discoveryWanted => _running && _discovery && !_disposed;
+
   Future<void> _applyDiscovery() async {
-    if (!_discovery) {
+    if (!_discoveryWanted) {
       await _stopDiscovery();
       return;
     }
@@ -247,11 +249,16 @@ class BtMesh extends ChangeNotifier {
     } catch (error) {
       debugPrint('bt: advertising failed: $error');
     }
-    try {
-      await _radio.startScan();
-    } catch (error) {
-      debugPrint('bt: scan failed: $error');
+    if (_discoveryWanted) {
+      try {
+        await _radio.startScan();
+      } catch (error) {
+        debugPrint('bt: scan failed: $error');
+      }
     }
+    // Пока радио включалось, сеть могли остановить или поставить на паузу:
+    // иначе телефон остался бы виден и искал соседей при выключенном режиме.
+    if (!_discoveryWanted) await _stopDiscovery();
   }
 
   Future<void> _stopDiscovery() async {

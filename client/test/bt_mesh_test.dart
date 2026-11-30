@@ -214,6 +214,38 @@ void main() {
     expect(a.radio.isAdvertising, isTrue);
   });
 
+  test('поиск не оживает, если сеть остановили, пока он включался',
+      () async {
+    final a = device('a');
+    await a.mesh.start();
+    await a.mesh.setDiscovery(false);
+
+    // Включение поиска и остановка сети идут наперегонки — так бывает,
+    // когда партия закрывается вместе с выходом из режима.
+    final resumed = a.mesh.setDiscovery(true);
+    final stopped = a.mesh.stop();
+    await resumed;
+    await stopped;
+    await btSettle();
+
+    expect(a.radio.isScanning, isFalse);
+    expect(a.radio.isAdvertising, isFalse);
+  });
+
+  test('поиск не оживает после освобождения сети', () async {
+    final a = device('a');
+    await a.mesh.start();
+    await a.mesh.setDiscovery(false);
+
+    final resumed = a.mesh.setDiscovery(true);
+    a.mesh.dispose();
+    await resumed;
+    await btSettle();
+
+    expect(a.radio.isScanning, isFalse);
+    expect(a.radio.isAdvertising, isFalse);
+  });
+
   test('остановка закрывает каналы у обеих сторон', () async {
     final a = device('a');
     final b = device('b');
