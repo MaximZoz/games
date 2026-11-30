@@ -1,13 +1,26 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:multigames_client/bluetooth/bt_games.dart';
+import 'package:multigames_client/bluetooth/bt_table.dart';
 import 'package:multigames_client/games/domino/domino_bot.dart';
 import 'package:multigames_client/games/domino/domino_engine.dart';
+import 'package:multigames_client/games/domino/domino_mode.dart';
 import 'package:multigames_client/games/domino/domino_repository.dart';
+import 'package:multigames_client/games/domino/domino_view_json.dart';
 import 'package:multigames_client/games/games_repository.dart'
     show GamesException;
 
-class OfflineDominoSession extends ChangeNotifier {
+/// Домино по Bluetooth: за столом те, кто собрался в лобби (2–4), без ботов.
+final BtGameAdapter dominoBtAdapter = BtGameAdapter(
+  game: 'domino',
+  create: OfflineDominoSession.bluetooth,
+  maxPlayers: (settings) =>
+      (int.tryParse(settings['players'] ?? '') ?? 2).clamp(2, 4),
+  playersKey: 'players',
+);
+
+class OfflineDominoSession extends ChangeNotifier with BtTableMixin {
   OfflineDominoSession._({
     required this.gameId,
     required this.humanUserId,
@@ -16,7 +29,12 @@ class OfflineDominoSession extends ChangeNotifier {
     this.humanDisplayName,
     this.humanAvatarKind = 'letter',
     this.humanAvatarValue,
+    BtTableSetup? bluetooth,
   }) {
+    if (bluetooth != null) {
+      btSeats = bluetooth.seats;
+      btGuest = bluetooth.guest;
+    }
     _startFresh();
   }
 
@@ -24,6 +42,7 @@ class OfflineDominoSession extends ChangeNotifier {
   static const Duration botDelay = Duration(milliseconds: 750);
   static const Duration roundPause = Duration(milliseconds: 2200);
 
+  @override
   final String gameId;
   final String humanUserId;
   final int playerCount;
@@ -37,8 +56,10 @@ class OfflineDominoSession extends ChangeNotifier {
   bool _disposed = false;
   bool _started = false;
 
+  DominoGameView? _guestView;
+
   DominoGame get engine => _engine;
-  DominoGameView get view => _toView();
+  DominoGameView get view => _guestView ?? toView();
 
   static String newGameId() =>
       'offline:domino:${DateTime.now().microsecondsSinceEpoch}';
@@ -68,12 +89,35 @@ class OfflineDominoSession extends ChangeNotifier {
     return session;
   }
 
+  /// Партия по Bluetooth. Хост ведёт игру, гость получает первый вид стола.
+  factory OfflineDominoSession.bluetooth(BtTableSetup setup) {
+    final session = OfflineDominoSession._(
+      gameId: setup.gameId,
+      humanUserId: setup.me.authId,
+      playerCount: setup.seats.length,
+      gameMode: dominoNormalizeMode(setup.settings['mode']),
+      bluetooth: setup,
+    );
+    final first = setup.firstView;
+    if (first != null) {
+      session.btShow(first);
+    } else {
+      // Ботов за столом нет, но раунды сменяет таймер хоста.
+      session.ensureStarted();
+    }
+    OfflineDominoRegistry.instance.put(session);
+    return session;
+  }
+
   void _startFresh() {
     _timer?.cancel();
     final ids = <String>[
       humanUserId,
       for (var i = 1; i < playerCount; i++)
-        i == 1 ? 'bot:domino' : 'bot:domino:$i',
+        if (isBtTable)
+          btSeats[i].publicId
+        else
+          i == 1 ? 'bot:domino' : 'bot:domino:$i',
     ];
     _engine = DominoGame.newGame(
       ids,
@@ -83,19 +127,27 @@ class OfflineDominoSession extends ChangeNotifier {
   }
 
   void ensureStarted() {
+    if (isBtGuest) return;
     _started = true;
     _schedule();
   }
 
+  /// «Ещё раз». По Bluetooth новую партию начинает хост — сразу у всех.
   void restart() {
+    if (isBtGuest) {
+      unawaited(btSend({'type': btActRestart}).catchError((_) {}));
+      return;
+    }
     _startFresh();
     _started = false;
     notifyListeners();
     ensureStarted();
   }
 
-  DominoGameView _toView() {
+  /// Вид стола глазами места [seat]: чужие кости закрыты до конца раунда.
+  DominoGameView toView([int seat = 0]) {
     final reveal = _engine.status == dominoStatusRoundEnd || _engine.isOver;
+    final bt = isBtTable;
     return DominoGameView(
       id: gameId,
       lobbyId: '',
@@ -104,7 +156,7 @@ class OfflineDominoSession extends ChangeNotifier {
           DominoPlayerView(
             id: _engine.players[i].userId,
             seat: i,
-            hand: i == 0 || reveal
+            hand: i == seat || reveal
                 ? List<int>.of(_engine.players[i].hand)
                 : const [],
             handCount: _engine.players[i].hand.length,
@@ -112,9 +164,13 @@ class OfflineDominoSession extends ChangeNotifier {
             forfeited: _engine.players[i].forfeited,
             roundPips: _engine.players[i].roundPips,
             roundDelta: _engine.players[i].roundDelta,
-            displayName: i == 0 ? humanDisplayName : null,
-            avatarKind: i == 0 ? humanAvatarKind : 'letter',
-            avatarValue: i == 0 ? humanAvatarValue : 'B',
+            displayName:
+                bt ? btSeats[i].name : (i == 0 ? humanDisplayName : null),
+            avatarKind: bt
+                ? btSeats[i].avatarKind
+                : (i == 0 ? humanAvatarKind : 'letter'),
+            avatarValue:
+                bt ? btSeats[i].avatarValue : (i == 0 ? humanAvatarValue : 'B'),
           ),
       ],
       chain: [for (final tile in _engine.chain) tile.copy()],
@@ -130,22 +186,23 @@ class OfflineDominoSession extends ChangeNotifier {
       outSeat: _engine.outSeat,
       goatSeat: _engine.goatSeat,
       winnerUserIds: List<String>.of(_engine.winnerUserIds),
-      legal: _engine.turn == 0 ? _engine.legal(0) : const [],
+      legal: _engine.turn == seat ? _engine.legal(seat) : const [],
       targetScore: _engine.target,
       mode: _engine.normalizedMode,
       lastAction: _engine.lastAction,
       lastTile: _engine.lastAction == dominoActionDraw &&
-              _engine.lastActor != 0 &&
+              _engine.lastActor != seat &&
               !reveal
           ? -1
           : _engine.lastTile,
       lastTile2: _engine.lastTile2,
-      canPair: _engine.canPair(0),
+      canPair: _engine.canPair(seat),
       lastEnd: _engine.lastEnd,
       lastActor: _engine.lastActor,
       eventSeq: _engine.eventSeq,
-      myIndex: 0,
-      isMyTurnFlag: _engine.turn == 0 && _engine.status == dominoStatusPlaying,
+      myIndex: seat,
+      isMyTurnFlag:
+          _engine.turn == seat && _engine.status == dominoStatusPlaying,
     );
   }
 
@@ -155,12 +212,34 @@ class OfflineDominoSession extends ChangeNotifier {
     String? end,
   }) async {
     if (_disposed) return;
+    if (isBtGuest) {
+      final action = {
+        'type': type,
+        if (tile != null) 'tile': tile,
+        if (end != null) 'end': end,
+      };
+      return type == dominoActionForfeit
+          ? btSendLeaving(action)
+          : btSend(action);
+    }
+    _applySeat(0, type: type, tile: tile, end: end);
+  }
+
+  void _applySeat(int seat, {required String type, int? tile, String? end}) {
+    final forfeit = type == dominoActionForfeit;
+    if (!forfeit) {
+      // Движок ходит за того, чья очередь, — чужой ход отсекаем здесь.
+      if (!_playerActions.contains(type)) {
+        throw GamesException(400, 'unknown action');
+      }
+      if (_engine.turn != seat) throw GamesException(400, 'not your turn');
+    }
     try {
       _engine.apply(DominoAction(
         type: type,
         tile: tile ?? 0,
         end: end ?? '',
-        actor: type == dominoActionForfeit ? humanUserId : '',
+        actor: forfeit ? _engine.players[seat].userId : '',
       ));
     } on StateError catch (error) {
       throw GamesException(400, error.message);
@@ -168,6 +247,13 @@ class OfflineDominoSession extends ChangeNotifier {
     notifyListeners();
     _schedule();
   }
+
+  static const Set<String> _playerActions = {
+    dominoActionPlay,
+    dominoActionPlayPair,
+    dominoActionDraw,
+    dominoActionPass,
+  };
 
   Future<void> forfeit() => applyMove(type: dominoActionForfeit);
 
@@ -200,10 +286,50 @@ class OfflineDominoSession extends ChangeNotifier {
   }
 
   @override
+  bool get btOver => _guestView != null ? _guestView!.isOver : _engine.isOver;
+
+  @override
+  Map<String, dynamic> btView(int seat) => toView(seat).toJson();
+
+  @override
+  Future<void> btAct(int seat, Map<String, dynamic> action) async {
+    if (_disposed) throw GamesException(404, 'offline game not found');
+    final type = action['type'];
+    if (type == btActRestart) return restart();
+    final tile = action['tile'];
+    final end = action['end'];
+    if (type is! String || (tile != null && tile is! int)) {
+      throw GamesException(400, 'bad action');
+    }
+    _applySeat(
+      seat,
+      type: type == btActForfeit ? dominoActionForfeit : type,
+      tile: tile as int?,
+      end: end is String ? end : null,
+    );
+  }
+
+  @override
+  void btSeatLeft(int seat) {
+    if (_disposed || _engine.isOver || _engine.players[seat].forfeited) return;
+    try {
+      _applySeat(seat, type: dominoActionForfeit);
+    } on GamesException catch (_) {}
+  }
+
+  @override
+  void btShow(Map<String, dynamic> view) {
+    if (_disposed) return;
+    _guestView = DominoGameView.fromJson(view);
+    notifyListeners();
+  }
+
+  @override
   void dispose() {
     if (_disposed) return;
     _disposed = true;
     _timer?.cancel();
+    btDisposed();
     super.dispose();
   }
 }

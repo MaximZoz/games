@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multigames_client/achievements/achievements_provider.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
+import 'package:multigames_client/bluetooth/bt_providers.dart';
+import 'package:multigames_client/bluetooth/bt_table.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/core/app_update_provider.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
@@ -127,7 +129,11 @@ void _openGamesBranch(
   context.go(dest);
 }
 
-List<_NavItem> _navItems(BuildContext context, {required bool offline}) {
+List<_NavItem> _navItems(
+  BuildContext context, {
+  required bool offline,
+  bool bluetooth = false,
+}) {
   final l10n = context.l10n;
   final all = [
     _NavItem(branchIndex: 0, path: '/', icon: Icons.home, label: l10n.navHome),
@@ -163,9 +169,45 @@ List<_NavItem> _navItems(BuildContext context, {required bool offline}) {
     ),
   ];
   if (!offline) return all;
+  // Без сервера друзей нет, а «Сообщения» остаются там, где есть Bluetooth:
+  // в них переписка с теми, кто рядом.
   return all
-      .where((e) => e.path != '/friends' && e.path != '/chats')
+      .where((e) => e.path != '/friends' && (bluetooth || e.path != '/chats'))
       .toList(growable: false);
+}
+
+/// Сосед по Bluetooth ушёл, пропал или вернулся — говорим об этом поверх
+/// любого экрана. Если стол закрыл хост посреди партии, играть больше не
+/// с кем: возвращаем в каталог.
+void _showBtNotice(
+  BuildContext context,
+  WidgetRef ref,
+  BtTableNotice notice,
+  String path,
+) {
+  final l10n = context.l10n;
+  final name = notice.name.trim().isEmpty ? l10n.gameOpponent : notice.name;
+  final String message;
+  var kind = AppSnackKind.info;
+  switch (notice.kind) {
+    case BtTableNoticeKind.playerWaiting:
+      message = l10n.btPlayerWaiting(name);
+    case BtTableNoticeKind.playerBack:
+      message = l10n.btPlayerBack(name);
+      kind = AppSnackKind.success;
+    case BtTableNoticeKind.playerLeft:
+      message = l10n.btPlayerLeft(name);
+    case BtTableNoticeKind.hostLeft:
+      message = l10n.btHostLeft(name);
+      kind = AppSnackKind.error;
+      if (!notice.gameOver) {
+        // Стол снимаем и тогда, когда игрок отошёл в «Сообщения»: иначе
+        // «Игры» вернули бы его к партии без соперника.
+        leaveGamesSession(ref);
+        if (gameRegistry.isActiveGamePath(path)) context.go('/games');
+      }
+  }
+  showAppSnackBar(context, message: message, kind: kind);
 }
 
 class _NavItem {
@@ -482,7 +524,16 @@ class AppShell extends ConsumerWidget {
         isMyTurn: next > 0,
       );
     });
-    final unreadChats = ref.watch(chatsUnreadCountProvider);
+    final bluetooth = ref.watch(btAvailableProvider);
+    final unreadChats = bluetooth
+        ? ref.watch(
+            btHubProvider.select((h) => h.ready ? h.chat.totalUnread : 0),
+          )
+        : ref.watch(chatsUnreadCountProvider);
+    ref.listen<AsyncValue<BtTableNotice>>(btNoticesProvider, (_, next) {
+      final notice = next.valueOrNull;
+      if (notice != null) _showBtNotice(context, ref, notice, path);
+    });
     final incomingFriends = ref.watch(friendsIncomingCountProvider);
     final activeForTurn = ref.watch(activeGameProvider).valueOrNull;
     final liveTurn = watchLiveIsMyTurn(
@@ -590,7 +641,11 @@ class AppShell extends ConsumerWidget {
         collapseNavForKeyboard;
     final navReservesBottom = showBottomNav && !navCollapsed;
 
-    final navItems = _navItems(context, offline: isOffline);
+    final navItems = _navItems(
+      context,
+      offline: isOffline,
+      bluetooth: bluetooth,
+    );
     final selectedIndex = () {
       final i = navItems.indexWhere(
         (e) => e.branchIndex == navigationShell.currentIndex,
@@ -1055,7 +1110,10 @@ class AppShell extends ConsumerWidget {
                                             ctx.l10n.offlineModePopupTitle,
                                           ),
                                           content: Text(
-                                            ctx.l10n.offlineModePopupBody,
+                                            bluetooth
+                                                ? '${ctx.l10n.offlineModePopupBody}'
+                                                    '\n\n${ctx.l10n.btOfflineHint}'
+                                                : ctx.l10n.offlineModePopupBody,
                                           ),
                                           actions: [
                                             TextButton(

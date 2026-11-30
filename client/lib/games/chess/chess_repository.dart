@@ -444,7 +444,7 @@ class ChessRepository {
 
   Future<void> move(String gameId, ChessMove mv) async {
     if (OfflineChessRegistry.instance.isOffline(gameId)) {
-      OfflineChessRegistry.instance.get(gameId)?.move(mv);
+      await OfflineChessRegistry.instance.get(gameId)?.move(mv);
       return;
     }
     final res = await _sendAuth(
@@ -477,6 +477,10 @@ class ChessRepository {
   }
 
   Future<void> offerDraw(String gameId) async {
+    if (OfflineChessRegistry.instance.isOffline(gameId)) {
+      await OfflineChessRegistry.instance.get(gameId)?.offerDraw();
+      return;
+    }
     final res = await _sendAuth(
       (token) => ApiClient.post(
         Uri.parse('$apiBaseUrl/api/games/chess/game/$gameId/draw'),
@@ -488,6 +492,10 @@ class ChessRepository {
   }
 
   Future<void> acceptDraw(String gameId) async {
+    if (OfflineChessRegistry.instance.isOffline(gameId)) {
+      await OfflineChessRegistry.instance.get(gameId)?.acceptDraw();
+      return;
+    }
     final res = await _sendAuth(
       (token) => ApiClient.post(
         Uri.parse('$apiBaseUrl/api/games/chess/game/$gameId/accept-draw'),

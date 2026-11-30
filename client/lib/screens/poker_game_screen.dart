@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:multigames_client/bluetooth/bt_ids.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
 import 'package:multigames_client/core/gamepad/gamepad_grid.dart';
 import 'package:multigames_client/core/gamepad/gamepad_glyph.dart';
@@ -776,7 +777,8 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
       canLeaveFreely: eliminated,
       onLeaveFinished: () async {
         if (!mounted) return;
-        if (eliminated && game != null && !game.isOver) {
+        // Офлайн-стол после ухода закрыт — наблюдать нечего.
+        if (eliminated && game != null && !game.isOver && !_isOffline) {
           enterGameObservation(ref, widget.gameId, gameType: 'poker');
           _observeEntered = true;
         }
@@ -794,11 +796,12 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
           await ref.read(authStateProvider.notifier).refresh();
         } catch (_) {}
         if (!mounted) return;
-        if (multi) {
+        final observe = multi && !_isOffline;
+        if (observe) {
           enterGameObservation(ref, widget.gameId, gameType: 'poker');
           _observeEntered = true;
         }
-        _navigateToGames(keepObservation: multi);
+        _navigateToGames(keepObservation: observe);
         unawaited(ref.read(activeGameProvider.notifier).refresh());
       },
     );
@@ -1432,6 +1435,8 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
       );
       return;
     }
+    // Сосед по Bluetooth: профиля на сервере у этого id нет.
+    if (btDeviceIdOf(p.id) != null) return;
     final avatar = _playerAvatar(p);
     await showUserProfileDialog(
       context: context,

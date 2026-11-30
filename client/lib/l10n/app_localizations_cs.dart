@@ -3432,4 +3432,114 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get dominoPlayPair => 'Dva dublety';
+
+  @override
+  String get btEnableTitle => 'Bluetooth poblíž';
+
+  @override
+  String get btIntroText => 'Hrajte a pište si s lidmi poblíž bez internetu. Telefony se najdou samy.';
+
+  @override
+  String get btEnable => 'Zapnout Bluetooth';
+
+  @override
+  String get btDisable => 'Vypnout Bluetooth';
+
+  @override
+  String get btStarting => 'Zapínáme Bluetooth…';
+
+  @override
+  String get btBlockedPermission => 'Je potřeba přístup k Bluetooth. Povolte aplikaci hledat zařízení poblíž a na Androidu také polohu: bez ní systém hledání sousedů nedovolí.';
+
+  @override
+  String get btBlockedOff => 'Bluetooth je vypnutý. Zapněte ho v telefonu.';
+
+  @override
+  String get btBlockedUnsupported => 'Bluetooth není na tomto zařízení dostupný.';
+
+  @override
+  String get btOpenSettings => 'Otevřít nastavení';
+
+  @override
+  String get btSearching => 'Hledáme lidi poblíž…';
+
+  @override
+  String get btSearchingHint => 'Požádejte kamaráda, aby otevřel aplikaci a zapnul offline režim a Bluetooth.';
+
+  @override
+  String get btNearby => 'Poblíž';
+
+  @override
+  String get btAway => 'Není poblíž';
+
+  @override
+  String get btRoomEmpty => 'Zprávy jdou přímo z telefonu do telefonu a ukládají se jen v nich.';
+
+  @override
+  String get btRoomAway => 'Tento člověk není poblíž. Zpráva se odešle, až se objeví.';
+
+  @override
+  String get btDeleteChat => 'Smazat konverzaci';
+
+  @override
+  String get btPlay => 'Přes Bluetooth';
+
+  @override
+  String get btPlayBot => 'S botem';
+
+  @override
+  String get btLobbyTitle => 'Hra přes Bluetooth';
+
+  @override
+  String get btLobbySearching => 'Hledáme soupeře poblíž…';
+
+  @override
+  String get btLobbyHint => 'Soupeř musí otevřít stejnou hru a klepnout na „Přes Bluetooth“.';
+
+  @override
+  String btLobbyPlayers(int count, int max) {
+    return 'Hráči: $count z $max';
+  }
+
+  @override
+  String get btLobbyStart => 'Začít hru';
+
+  @override
+  String btLobbyWaitHost(String name) {
+    return 'Hru spustí $name';
+  }
+
+  @override
+  String btLobbyOtherGame(String name) {
+    return '$name hledá soupeře v jiné hře';
+  }
+
+  @override
+  String get btLobbyFailed => 'Hru se nepodařilo spustit. Zkuste to znovu.';
+
+  @override
+  String get btYou => 'Vy';
+
+  @override
+  String btPlayerLeft(String name) {
+    return '$name opouští hru';
+  }
+
+  @override
+  String btPlayerWaiting(String name) {
+    return 'Spojení s $name se ztratilo. Čekáme…';
+  }
+
+  @override
+  String btPlayerBack(String name) {
+    return '$name je zpět';
+  }
+
+  @override
+  String btHostLeft(String name) {
+    return 'Hra ukončena: $name odchází';
+  }
+
+  @override
+  String get btOfflineHint => 'S kamarády poblíž můžete hrát a psát si přes Bluetooth.';
 }

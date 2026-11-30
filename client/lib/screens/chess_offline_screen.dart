@@ -25,7 +25,8 @@ class _ChessOfflineScreenState extends ConsumerState<ChessOfflineScreen> {
     if (_gameId != null) return;
     final mode = ChessEngine.normalizeMode(widget.gameMode);
     final existing = OfflineChessRegistry.instance.current;
-    if (existing != null && existing.gameMode == mode) {
+    // Стол по Bluetooth уже собран лобби — его настройки главнее адреса.
+    if (existing != null && (existing.isBtTable || existing.gameMode == mode)) {
       _gameId = existing.gameId;
       return;
     }

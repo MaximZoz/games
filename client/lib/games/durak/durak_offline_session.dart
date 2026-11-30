@@ -1,26 +1,46 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:multigames_client/bluetooth/bt_games.dart';
+import 'package:multigames_client/bluetooth/bt_table.dart';
 import 'package:multigames_client/games/durak/card.dart';
 import 'package:multigames_client/games/durak/durak_bot.dart';
 import 'package:multigames_client/games/durak/durak_engine.dart';
 import 'package:multigames_client/games/durak/durak_hand_sort.dart';
 import 'package:multigames_client/games/durak/durak_repository.dart';
+import 'package:multigames_client/games/durak/durak_rules.dart';
+import 'package:multigames_client/games/durak/durak_view_json.dart';
 import 'package:multigames_client/games/games_repository.dart'
     show GamesException;
 
-/// Локальная партия Дурака с ботами — тот же [DurakGameView], что и онлайн.
-class OfflineDurakSession extends ChangeNotifier {
+/// Дурак по Bluetooth: за столом те, кто собрался в лобби (2–4), без ботов.
+final BtGameAdapter durakBtAdapter = BtGameAdapter(
+  game: 'durak',
+  create: OfflineDurakSession.bluetooth,
+  maxPlayers: (settings) =>
+      (int.tryParse(settings['players'] ?? '') ?? 2).clamp(2, 4),
+  playersKey: 'players',
+);
+
+/// Локальная партия Дурака — тот же [DurakGameView], что и онлайн.
+/// С ботами либо, по Bluetooth, с людьми: тогда партию ведёт хост.
+class OfflineDurakSession extends ChangeNotifier with BtTableMixin {
   OfflineDurakSession._({
     required this.gameId,
     required this.humanUserId,
     required this.deckSize,
     required this.playerCount,
     required this.mode,
+    BtTableSetup? bluetooth,
   }) {
+    if (bluetooth != null) {
+      btSeats = bluetooth.seats;
+      btGuest = bluetooth.guest;
+    }
     _startFresh();
   }
 
+  @override
   final String gameId;
   final String humanUserId;
   final int deckSize;
@@ -55,6 +75,12 @@ class OfflineDurakSession extends ChangeNotifier {
   bool _fxHold = false;
   String? _revealPhase; // bito_reveal | take_reveal
 
+  /// По Bluetooth: место, которое сдалось или ушло, — оно и «дурак».
+  int _forfeitedSeat = -1;
+  bool _agreedDraw = false;
+
+  DurakGameView? _guestView;
+
   DurakGame get engine => _game;
 
   static String newGameId() =>
@@ -81,6 +107,28 @@ class OfflineDurakSession extends ChangeNotifier {
     return session;
   }
 
+  /// Партия по Bluetooth. Хост ведёт игру, гость получает первый вид стола.
+  factory OfflineDurakSession.bluetooth(BtTableSetup setup) {
+    final players = setup.seats.length.clamp(2, 4);
+    final session = OfflineDurakSession._(
+      gameId: setup.gameId,
+      humanUserId: setup.me.authId,
+      deckSize: durakClampDeckForPlayers(
+        players,
+        int.tryParse(setup.settings['deck'] ?? '') ?? 36,
+      ),
+      playerCount: players,
+      mode: setup.settings['mode'] == durakModePerevodnoi
+          ? durakModePerevodnoi
+          : durakModePodkidnoi,
+      bluetooth: setup,
+    );
+    final first = setup.firstView;
+    if (first != null) session.btShow(first);
+    OfflineDurakRegistry.instance.put(session);
+    return session;
+  }
+
   void _startFresh() {
     _botTimer?.cancel();
     _revealTimer?.cancel();
@@ -88,44 +136,66 @@ class OfflineDurakSession extends ChangeNotifier {
     _lastWasTake = false;
     _dealGraceDone = false;
     _fxHold = false;
+    _forfeitedSeat = -1;
+    _agreedDraw = false;
+    btDrawOffer = -1;
     final n = playerCount.clamp(2, 4);
     _game = DurakGame.startNew(
       playerCount: n,
       deckSize: deckSize,
       mode: mode,
     );
-    _bots = [for (var i = 1; i < n; i++) DurakBot(index: i)];
+    _bots = [
+      if (!isBtTable)
+        for (var i = 1; i < n; i++) DurakBot(index: i),
+    ];
     _playerIds = [
       humanUserId,
-      for (var i = 1; i < n; i++) 'bot:durak:$i',
+      for (var i = 1; i < n; i++)
+        isBtTable ? btSeats[i].publicId : 'bot:durak:$i',
     ];
     _players = [
       for (var i = 0; i < n; i++)
-        DurakPlayerMeta(
-          id: _playerIds[i],
-          displayName: i == me ? null : 'Bot $i',
-          avatarKind: 'letter',
-          avatarValue: i == me ? null : 'B',
-        ),
+        if (isBtTable)
+          DurakPlayerMeta(
+            id: _playerIds[i],
+            displayName: btSeats[i].name,
+            avatarKind: btSeats[i].avatarKind,
+            avatarValue: btSeats[i].avatarValue,
+          )
+        else
+          DurakPlayerMeta(
+            id: _playerIds[i],
+            displayName: i == me ? null : 'Bot $i',
+            avatarKind: 'letter',
+            avatarValue: i == me ? null : 'B',
+          ),
     ];
   }
 
+  /// «Ещё раз». По Bluetooth новую партию начинает хост — сразу у всех.
   void restart() {
+    if (isBtGuest) {
+      unawaited(btSend({'type': btActRestart}).catchError((_) {}));
+      return;
+    }
     _startFresh();
     notifyListeners();
     _scheduleBot();
   }
 
-  DurakGameView get view => toView();
+  DurakGameView get view => _guestView ?? toView();
 
-  DurakGameView toView() {
+  /// Вид стола глазами места [seat]: чужие руки закрыты.
+  DurakGameView toView([int seat = me]) {
+    final over = _game.isOver || _agreedDraw;
     final g = _game;
     final trumpCard = g.openTrumpCard ??
         (g.bito.isNotEmpty ? g.bito.last : PlayingCard(Rank.ace, g.trump));
     final phase = _revealPhase ?? _phaseOf(g.turn);
     final hands = <DurakHandView>[
       for (var i = 0; i < g.playerCount; i++)
-        i == me
+        i == seat
             ? DurakHandView(
                 count: g.hands[i].length,
                 cards: g.hands[i].map(DurakApiCard.fromCard).toList(),
@@ -136,23 +206,23 @@ class OfflineDurakSession extends ChangeNotifier {
     final legalDefend = <DurakApiCard>[];
     final legalTransfer = <DurakApiCard>[];
     var canThrow = false;
-    if (_revealPhase == null && !g.isOver && g.isAlive(me)) {
-      for (final c in g.hands[me]) {
-        if (g.canAttackWith(c, me)) {
+    if (_revealPhase == null && !over && g.isAlive(seat)) {
+      for (final c in g.hands[seat]) {
+        if (g.canAttackWith(c, seat)) {
           legalAttack.add(DurakApiCard.fromCard(c));
         }
-        if (g.canDefendWith(c, me)) {
+        if (g.canDefendWith(c, seat)) {
           legalDefend.add(DurakApiCard.fromCard(c));
         }
       }
       legalTransfer.addAll(
-        g.legalTransferCards(me).map(DurakApiCard.fromCard),
+        g.legalTransferCards(seat).map(DurakApiCard.fromCard),
       );
-      canThrow = g.canThrowIn(me);
+      canThrow = g.canThrowIn(seat);
     }
     return DurakGameView(
       id: gameId,
-      status: g.isOver ? 'finished' : 'active',
+      status: over ? 'finished' : 'active',
       lobbyId: '',
       chatId: null,
       mode: g.mode,
@@ -175,23 +245,23 @@ class OfflineDurakSession extends ChangeNotifier {
       attackerIndex: g.attackerIndex,
       defenderIndex: g.defenderIndex,
       phase: phase,
-      myIndex: me,
+      myIndex: seat,
       legalAttack: legalAttack,
       legalDefend: legalDefend,
       legalTransfer: legalTransfer,
       canThrowIn: canThrow,
       throwerIndex: g.throwerIndex,
-      turnActorIdx: _turnActor(g, phase),
+      turnActorIdx: over ? -1 : _turnActor(g, phase),
       loserIndex: g.loserIndex ?? -1,
       finished: List.of(g.finishedIndices),
-      eliminated: const [],
+      eliminated: [if (_forfeitedSeat >= 0) _forfeitedSeat],
       turnTimeSec: 0,
       turnDeadline: 0,
       stakeBronze: 0,
-      isDraw: g.endedInDraw,
-      isForfeit: false,
+      isDraw: g.endedInDraw || _agreedDraw,
+      isForfeit: _forfeitedSeat >= 0,
       isTimeout: false,
-      drawOfferBy: '',
+      drawOfferBy: btDrawOffer >= 0 ? _playerIds[btDrawOffer] : '',
       lastWasTake: _lastWasTake,
       firstRound: g.firstRound,
       tiedLeaders: 0,
@@ -245,8 +315,32 @@ class OfflineDurakSession extends ChangeNotifier {
     int? pairIndex,
   }) async {
     if (_disposed) return;
+    if (isBtGuest) {
+      return btSend({
+        'type': type,
+        if (cards != null && cards.isNotEmpty)
+          'cards': [for (final c in cards) DurakApiCard.fromCard(c).toJson()]
+        else if (card != null)
+          'card': DurakApiCard.fromCard(card).toJson(),
+        if (pairIndex != null) 'pair_index': pairIndex,
+      });
+    }
+    _applySeat(me, type: type, card: card, cards: cards, pairIndex: pairIndex);
+  }
+
+  /// Ход места [seat]. Движок сам проверяет, что ходит тот, чья очередь.
+  void _applySeat(
+    int seat, {
+    required String type,
+    PlayingCard? card,
+    List<PlayingCard>? cards,
+    int? pairIndex,
+  }) {
     if (_revealPhase != null) {
       throw GamesException(400, 'wait');
+    }
+    if (_game.isOver || _agreedDraw) {
+      throw GamesException(400, 'game is over');
     }
     _dealGraceDone = true;
     try {
@@ -255,33 +349,37 @@ class OfflineDurakSession extends ChangeNotifier {
           final batch = (cards != null && cards.isNotEmpty)
               ? cards
               : (card != null ? [card] : <PlayingCard>[]);
-          _game.attackMany(batch, playerIndex: me);
+          _game.attackMany(batch, playerIndex: seat);
           _lastWasTake = false;
         case 'defend':
           if (card == null) {
             throw GamesException(400, 'card required');
           }
-          _game.defend(card, playerIndex: me, pairIndex: pairIndex);
+          _game.defend(card, playerIndex: seat, pairIndex: pairIndex);
           _lastWasTake = false;
         case 'transfer':
           if (card == null) {
             throw GamesException(400, 'card required');
           }
-          _game.transfer(card, playerIndex: me);
+          _game.transfer(card, playerIndex: seat);
           _lastWasTake = false;
         case 'take':
+          // Движок не спрашивает, кто берёт: это решает только защитник.
+          if (seat != _game.defenderIndex) {
+            throw GamesException(400, 'not your turn');
+          }
           _game.take();
           // Как на сервере: «Беру» ещё не забирает стол. Флаг включится,
           // когда пауза показа закончится и стол опустеет.
           _lastWasTake = false;
         case 'bito':
-          _applyBito(me);
+          _applyBito(seat);
         case 'done':
           if (_game.turn == DurakTurn.throwIn) {
-            _game.confirmThrowAll(playerIndex: me);
+            _game.confirmThrowAll(playerIndex: seat);
             _lastWasTake = false;
           } else {
-            _applyConfirmTake(me);
+            _applyConfirmTake(seat);
           }
         case 'pass':
           throw GamesException(400, 'pass disabled');
@@ -291,6 +389,8 @@ class OfflineDurakSession extends ChangeNotifier {
     } on DurakRuleError catch (e) {
       throw GamesException(400, e.message);
     }
+    // Как на сервере: любой ход снимает предложение ничьей.
+    btDrawOffer = -1;
     _handleEngineReveal();
     notifyListeners();
     if (_revealPhase == null) {
@@ -386,10 +486,13 @@ class OfflineDurakSession extends ChangeNotifier {
   Future<DurakGameView> waitUntilRevealDone({
     Duration timeout = const Duration(seconds: 3),
   }) async {
-    if (_disposed || _revealPhase == null) return view;
+    // У гостя паузу ведёт хост: ждём вид, где стол уже разобран.
+    bool revealing() =>
+        isBtGuest ? view.isTableReveal && !view.isOver : _revealPhase != null;
+    if (_disposed || !revealing()) return view;
     final done = Completer<DurakGameView>();
     void onChanged() {
-      if (_revealPhase == null && !done.isCompleted) {
+      if (!revealing() && !done.isCompleted) {
         done.complete(view);
       }
     }
@@ -426,6 +529,8 @@ class OfflineDurakSession extends ChangeNotifier {
 
   void _scheduleBot() {
     _botTimer?.cancel();
+    // По Bluetooth за столом только люди — ходить за них некому.
+    if (isBtTable) return;
     if (_disposed || _game.isOver || _revealPhase != null) return;
     if (!_dealGraceDone) return;
     final botIdx = _actingBotIndex();
@@ -473,13 +578,123 @@ class OfflineDurakSession extends ChangeNotifier {
   }
 
   Future<void> forfeit() async {
-    if (_disposed || _game.isOver) return;
+    if (_disposed) return;
+    if (isBtGuest) return btSendLeaving({'type': btActForfeit});
+    _forfeitSeat(me);
+  }
+
+  /// Сдавшийся — «дурак». По Bluetooth партия на этом кончается для всех:
+  /// доигрывать без него движок не умеет.
+  void _forfeitSeat(int seat) {
+    if (_game.isOver || _agreedDraw) return;
     _botTimer?.cancel();
     _revealTimer?.cancel();
     _revealPhase = null;
-    // Человек сдаётся — он «дурак».
-    _game.loserIndex = me;
+    _game.loserIndex = seat;
     _game.endedInDraw = false;
+    if (isBtTable) _forfeitedSeat = seat;
+    btDrawOffer = -1;
+    notifyListeners();
+  }
+
+  /// Ничья по согласию — только вдвоём и только с человеком.
+  Future<void> offerDraw() async {
+    if (_disposed) throw GamesException(404, 'offline game not found');
+    if (isBtGuest) return btSend({'type': btActDrawOffer});
+    _offerDraw(me);
+  }
+
+  Future<void> acceptDraw() async {
+    if (_disposed) throw GamesException(404, 'offline game not found');
+    if (isBtGuest) return btSend({'type': btActDrawAccept});
+    _acceptDraw(me);
+  }
+
+  void _requireDrawable() {
+    if (!isBtTable || playerCount != 2) {
+      throw GamesException(400, 'no opponent to offer a draw');
+    }
+    if (_game.isOver || _agreedDraw) {
+      throw GamesException(400, 'game is over');
+    }
+  }
+
+  void _offerDraw(int seat) {
+    _requireDrawable();
+    if (btDrawOffered(seat)) _agreeDraw();
+    notifyListeners();
+  }
+
+  void _acceptDraw(int seat) {
+    _requireDrawable();
+    btDrawAccepted(seat);
+    _agreeDraw();
+    notifyListeners();
+  }
+
+  void _agreeDraw() {
+    _revealTimer?.cancel();
+    _revealPhase = null;
+    _agreedDraw = true;
+  }
+
+  @override
+  bool get btOver =>
+      _guestView != null ? _guestView!.isOver : _game.isOver || _agreedDraw;
+
+  @override
+  Map<String, dynamic> btView(int seat) => toView(seat).toJson();
+
+  @override
+  Future<void> btAct(int seat, Map<String, dynamic> action) async {
+    if (_disposed) throw GamesException(404, 'offline game not found');
+    final type = action['type'];
+    switch (type) {
+      case btActRestart:
+        return restart();
+      case btActForfeit:
+        return _forfeitSeat(seat);
+      case btActDrawOffer:
+        return _offerDraw(seat);
+      case btActDrawAccept:
+        return _acceptDraw(seat);
+    }
+    final pair = action['pair_index'];
+    if (type is! String || (pair != null && pair is! int)) {
+      throw GamesException(400, 'bad action');
+    }
+    final many = action['cards'];
+    _applySeat(
+      seat,
+      type: type,
+      card: _parseCard(action['card']),
+      cards: many is List ? [for (final c in many) _parseCard(c)!] : null,
+      pairIndex: pair as int?,
+    );
+  }
+
+  static PlayingCard? _parseCard(Object? raw) {
+    if (raw == null) return null;
+    if (raw is! Map || raw['rank'] is! int || raw['suit'] is! String) {
+      throw GamesException(400, 'bad card');
+    }
+    final rank = raw['rank'] as int;
+    if (rank < 2 || rank > 14 || !'HDCS'.contains(raw['suit'] as String)) {
+      throw GamesException(400, 'bad card');
+    }
+    return DurakApiCard(rank, raw['suit'] as String).toPlayingCard();
+  }
+
+  @override
+  void btSeatLeft(int seat) {
+    if (_disposed) return;
+    _forfeitSeat(seat);
+  }
+
+  @override
+  void btShow(Map<String, dynamic> view) {
+    if (_disposed) return;
+    _guestView = DurakGameView.fromJson(view);
     notifyListeners();
   }
 
@@ -490,11 +705,13 @@ class OfflineDurakSession extends ChangeNotifier {
     _botTimer?.cancel();
     _revealTimer?.cancel();
     OfflineDurakRegistry.instance.remove(gameId);
+    btDisposed();
     super.dispose();
   }
 
   /// Стартовать ботов после анимации раздачи (как OpeningDealGrace онлайн).
   void ensureStarted() {
+    if (isBtTable) return;
     if (_dealGraceDone) {
       _scheduleBot();
       return;

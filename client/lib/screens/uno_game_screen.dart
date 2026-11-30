@@ -104,6 +104,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
   UnoDiscardLand? _topLand;
   UnoDiscardLand? _underLand;
   int _seenEventSeq = 0;
+  bool _seenOver = false;
   int _heardUnoCallSeq = 0;
   int _dealHeroShown = 0;
   int _seenRoundNumber = 0;
@@ -247,6 +248,10 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
       );
 
   void _observeView(UnoGameView game) {
+    // «Ещё раз» нажал другой игрок по Bluetooth: партия на том же столе
+    // началась заново, а на экране ещё сброс и счётчики прошлой.
+    if (_isOffline && _seenOver && !game.isOver) _resetTableForNewGame();
+    _seenOver = game.isOver;
     if (_seenRoundNumber != 0 &&
         game.roundNumber != _seenRoundNumber &&
         game.status == UnoStatus.active) {
@@ -446,6 +451,9 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
   }
 
   Future<void> _animateInitialDeal(UnoGameView game) async {
+    // Раздачу запускают после кадра: без нового кадра ждать было бы нечего,
+    // если на экране в этот момент ничего не движется.
+    WidgetsBinding.instance.scheduleFrame();
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted) return;
     setState(() => _busy = true);
@@ -1500,32 +1508,36 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
   void _restartOffline() {
     final session = OfflineUnoRegistry.instance.get(widget.gameId);
     if (session == null) return;
-    setState(() {
-      _dealAnimated = false;
-      _dealing = false;
-      _dealHeroShown = 0;
-      _dealOppShown.clear();
-      _optimisticTopId = null;
-      _discardOverride = null;
-      _discardUnder = null;
-      _settledDiscard = null;
-      _topLand = null;
-      _underLand = null;
-      _hiddenHandIds.clear();
-      _departingHandIds.clear();
-      _paintedDiscard = null;
-      _pendingDrawnIds.clear();
-      _pendingOppDraw.clear();
-      _seenEventSeq = 0;
-      _heardUnoCallSeq = 0;
-      _lastLocalActor = null;
-      _lastLocalDrawActor = null;
-      _lastLocalPlayCardId = null;
-    });
+    setState(_resetTableForNewGame);
+    session.restart();
+  }
+
+  /// Новая партия на том же столе: всё нарисованное с прошлой — долой.
+  void _resetTableForNewGame() {
+    _dealAnimated = false;
+    _dealing = false;
+    _dealHeroShown = 0;
+    _dealOppShown.clear();
+    _optimisticTopId = null;
+    _discardOverride = null;
+    _discardUnder = null;
+    _settledDiscard = null;
+    _topLand = null;
+    _underLand = null;
+    _hiddenHandIds.clear();
+    _departingHandIds.clear();
+    _paintedDiscard = null;
+    _pendingDrawnIds.clear();
+    _pendingOppDraw.clear();
+    _seenEventSeq = 0;
+    _heardUnoCallSeq = 0;
+    _lastLocalActor = null;
+    _lastLocalDrawActor = null;
+    _lastLocalPlayCardId = null;
     _seenRoundNumber = 0;
     _seenLastRoundNumber = 0;
     _roundOverlayDismissed = false;
-    session.restart();
+    _seenOver = false;
   }
 
   void _showRules(UnoGameView? game) {
@@ -1535,7 +1547,9 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
         players: game?.players.length ?? 2,
         turnTimeSec: game?.turnTimeSec ?? 0,
         stakeBronze: game?.stakeBronze ?? 0,
-        offlineBot: _isOffline,
+        offlineBot: _isOffline &&
+            !(OfflineUnoRegistry.instance.get(widget.gameId)?.isBtTable ??
+                false),
         l10n: context.l10n,
       )),
       closeLabel: context.l10n.commonClose,

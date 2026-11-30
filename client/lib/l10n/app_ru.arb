@@ -1966,5 +1966,89 @@
   "rulesDominoSeaPair": "Два дубля за ход: если у вас есть дубли обоих концов цепочки, их можно положить сразу — по одному на каждый конец.",
   "rulesDominoSeaLone": "Осталась на руках одна кость 0-0 — пишут 25, одна 6-6 — 50. Остались только 0-0 и 6-6 вместе — пишут 12.",
   "rulesDominoSeaFast": "Быстрый кон: если кон начат с 6-6, проигравшему пишут ровно 50, если с 0-0 — 75. Зайти с 6-6 или 0-0 можно, только когда у всех соперников уже есть запись. Рыба в быстром коне не считается.",
-  "dominoPlayPair": "Два дубля"
+  "dominoPlayPair": "Два дубля",
+  "btEnableTitle": "Bluetooth рядом",
+  "btIntroText": "Играйте и переписывайтесь с теми, кто рядом, без интернета. Телефоны находят друг друга сами.",
+  "btEnable": "Включить Bluetooth",
+  "btDisable": "Выключить Bluetooth",
+  "btStarting": "Включаем Bluetooth…",
+  "btBlockedPermission": "Нужен доступ к Bluetooth. Разрешите приложению находить устройства поблизости, а на Android — ещё и геопозицию: без неё система не даёт искать соседей.",
+  "btBlockedOff": "Bluetooth выключен. Включите его на телефоне.",
+  "btBlockedUnsupported": "На этом устройстве Bluetooth недоступен.",
+  "btOpenSettings": "Открыть настройки",
+  "btSearching": "Ищем людей рядом…",
+  "btSearchingHint": "Попросите друга открыть приложение, включить офлайн режим и Bluetooth.",
+  "btNearby": "Рядом",
+  "btAway": "Не рядом",
+  "btRoomEmpty": "Сообщения идут напрямую с телефона на телефон и хранятся только на них.",
+  "btRoomAway": "Собеседник не рядом. Сообщение уйдёт, когда он появится.",
+  "btDeleteChat": "Удалить переписку",
+  "btPlay": "По Bluetooth",
+  "btPlayBot": "С ботом",
+  "btLobbyTitle": "Игра по Bluetooth",
+  "btLobbySearching": "Ищем соперника рядом…",
+  "btLobbyHint": "Соперник должен открыть эту же игру и нажать «По Bluetooth».",
+  "btLobbyPlayers": "Игроки: {count} из {max}",
+  "@btLobbyPlayers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "btLobbyStart": "Начать игру",
+  "btLobbyWaitHost": "Игру начнёт {name}",
+  "@btLobbyWaitHost": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "btLobbyOtherGame": "{name} ищет соперника в другой игре",
+  "@btLobbyOtherGame": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "btLobbyFailed": "Не удалось начать игру. Попробуйте ещё раз.",
+  "btYou": "Вы",
+  "btPlayerLeft": "{name} вышел из игры",
+  "@btPlayerLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "btPlayerWaiting": "Связь с {name} пропала. Ждём…",
+  "@btPlayerWaiting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "btPlayerBack": "{name} снова на связи",
+  "@btPlayerBack": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "btHostLeft": "Игра закрыта: {name} вышел",
+  "@btHostLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "btOfflineHint": "Рядом с друзьями можно играть и переписываться по Bluetooth."
 }

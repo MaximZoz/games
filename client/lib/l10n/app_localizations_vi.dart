@@ -3429,4 +3429,114 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get dominoPlayPair => 'Hai đôi';
+
+  @override
+  String get btEnableTitle => 'Bluetooth gần đây';
+
+  @override
+  String get btIntroText => 'Chơi và trò chuyện với những người ở gần mà không cần internet. Các điện thoại tự tìm thấy nhau.';
+
+  @override
+  String get btEnable => 'Bật Bluetooth';
+
+  @override
+  String get btDisable => 'Tắt Bluetooth';
+
+  @override
+  String get btStarting => 'Đang bật Bluetooth…';
+
+  @override
+  String get btBlockedPermission => 'Cần quyền truy cập Bluetooth. Hãy cho phép ứng dụng tìm thiết bị ở gần, và trên Android cần thêm quyền vị trí: thiếu quyền này hệ thống không cho tìm thiết bị xung quanh.';
+
+  @override
+  String get btBlockedOff => 'Bluetooth đang tắt. Hãy bật trên điện thoại.';
+
+  @override
+  String get btBlockedUnsupported => 'Thiết bị này không hỗ trợ Bluetooth.';
+
+  @override
+  String get btOpenSettings => 'Mở cài đặt';
+
+  @override
+  String get btSearching => 'Đang tìm người ở gần…';
+
+  @override
+  String get btSearchingHint => 'Hãy nhờ bạn bè mở ứng dụng, bật chế độ ngoại tuyến và Bluetooth.';
+
+  @override
+  String get btNearby => 'Ở gần';
+
+  @override
+  String get btAway => 'Không ở gần';
+
+  @override
+  String get btRoomEmpty => 'Tin nhắn đi thẳng từ điện thoại này sang điện thoại kia và chỉ được lưu trên hai máy.';
+
+  @override
+  String get btRoomAway => 'Người này không ở gần. Tin nhắn sẽ được gửi khi họ xuất hiện.';
+
+  @override
+  String get btDeleteChat => 'Xóa cuộc trò chuyện';
+
+  @override
+  String get btPlay => 'Qua Bluetooth';
+
+  @override
+  String get btPlayBot => 'Với bot';
+
+  @override
+  String get btLobbyTitle => 'Chơi qua Bluetooth';
+
+  @override
+  String get btLobbySearching => 'Đang tìm đối thủ ở gần…';
+
+  @override
+  String get btLobbyHint => 'Đối thủ cần mở cùng trò chơi và nhấn “Qua Bluetooth”.';
+
+  @override
+  String btLobbyPlayers(int count, int max) {
+    return 'Người chơi: $count/$max';
+  }
+
+  @override
+  String get btLobbyStart => 'Bắt đầu chơi';
+
+  @override
+  String btLobbyWaitHost(String name) {
+    return '$name sẽ bắt đầu ván chơi';
+  }
+
+  @override
+  String btLobbyOtherGame(String name) {
+    return '$name đang tìm đối thủ ở trò chơi khác';
+  }
+
+  @override
+  String get btLobbyFailed => 'Không thể bắt đầu ván chơi. Hãy thử lại.';
+
+  @override
+  String get btYou => 'Bạn';
+
+  @override
+  String btPlayerLeft(String name) {
+    return '$name đã rời ván chơi';
+  }
+
+  @override
+  String btPlayerWaiting(String name) {
+    return 'Mất kết nối với $name. Đang chờ…';
+  }
+
+  @override
+  String btPlayerBack(String name) {
+    return '$name đã kết nối lại';
+  }
+
+  @override
+  String btHostLeft(String name) {
+    return 'Ván chơi đã đóng: $name đã rời đi';
+  }
+
+  @override
+  String get btOfflineHint => 'Với bạn bè ở gần, bạn có thể chơi và trò chuyện qua Bluetooth.';
 }

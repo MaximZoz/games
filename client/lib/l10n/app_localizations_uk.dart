@@ -3435,4 +3435,114 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get dominoPlayPair => 'Два дублі';
+
+  @override
+  String get btEnableTitle => 'Bluetooth поруч';
+
+  @override
+  String get btIntroText => 'Грайте й листуйтеся з тими, хто поруч, без інтернету. Телефони знаходять один одного самі.';
+
+  @override
+  String get btEnable => 'Увімкнути Bluetooth';
+
+  @override
+  String get btDisable => 'Вимкнути Bluetooth';
+
+  @override
+  String get btStarting => 'Вмикаємо Bluetooth…';
+
+  @override
+  String get btBlockedPermission => 'Потрібен доступ до Bluetooth. Дозвольте застосунку знаходити пристрої поблизу, а на Android — ще й геопозицію: без неї система не дає шукати сусідів.';
+
+  @override
+  String get btBlockedOff => 'Bluetooth вимкнено. Увімкніть його на телефоні.';
+
+  @override
+  String get btBlockedUnsupported => 'На цьому пристрої Bluetooth недоступний.';
+
+  @override
+  String get btOpenSettings => 'Відкрити налаштування';
+
+  @override
+  String get btSearching => 'Шукаємо людей поруч…';
+
+  @override
+  String get btSearchingHint => 'Попросіть друга відкрити застосунок, увімкнути офлайн режим і Bluetooth.';
+
+  @override
+  String get btNearby => 'Поруч';
+
+  @override
+  String get btAway => 'Не поруч';
+
+  @override
+  String get btRoomEmpty => 'Повідомлення йдуть напряму з телефона на телефон і зберігаються лише на них.';
+
+  @override
+  String get btRoomAway => 'Співрозмовник не поруч. Повідомлення піде, коли він з’явиться.';
+
+  @override
+  String get btDeleteChat => 'Видалити листування';
+
+  @override
+  String get btPlay => 'Через Bluetooth';
+
+  @override
+  String get btPlayBot => 'З ботом';
+
+  @override
+  String get btLobbyTitle => 'Гра через Bluetooth';
+
+  @override
+  String get btLobbySearching => 'Шукаємо суперника поруч…';
+
+  @override
+  String get btLobbyHint => 'Суперник має відкрити цю саму гру й натиснути «Через Bluetooth».';
+
+  @override
+  String btLobbyPlayers(int count, int max) {
+    return 'Гравці: $count із $max';
+  }
+
+  @override
+  String get btLobbyStart => 'Почати гру';
+
+  @override
+  String btLobbyWaitHost(String name) {
+    return 'Гру почне $name';
+  }
+
+  @override
+  String btLobbyOtherGame(String name) {
+    return '$name шукає суперника в іншій грі';
+  }
+
+  @override
+  String get btLobbyFailed => 'Не вдалося почати гру. Спробуйте ще раз.';
+
+  @override
+  String get btYou => 'Ви';
+
+  @override
+  String btPlayerLeft(String name) {
+    return '$name вийшов із гри';
+  }
+
+  @override
+  String btPlayerWaiting(String name) {
+    return 'Зв’язок із $name зник. Чекаємо…';
+  }
+
+  @override
+  String btPlayerBack(String name) {
+    return '$name знову на зв’язку';
+  }
+
+  @override
+  String btHostLeft(String name) {
+    return 'Гру закрито: $name вийшов';
+  }
+
+  @override
+  String get btOfflineHint => 'Поруч із друзями можна грати й листуватися через Bluetooth.';
 }

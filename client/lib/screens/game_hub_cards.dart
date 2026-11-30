@@ -223,6 +223,12 @@ class _DurakGameCardState extends ConsumerState<_DurakGameCard> {
 
   String _deckLabel(int n) => durakDeckLabel(n, context.l10n);
 
+  Map<String, String> _offlineQuery() => {
+        'deck': '$_deckSize',
+        'players': '$_players',
+        'mode': _gameMode,
+      };
+
   @override
   Widget build(BuildContext context) {
     // Поздняя подгрузка настроек с сервера.
@@ -327,16 +333,13 @@ class _DurakGameCardState extends ConsumerState<_DurakGameCard> {
         offline: widget.isOffline,
         offlinePlayLabel: context.l10n.gamesPlay,
         onOfflinePlay: () {
-          final qs = <String, String>{
-            'deck': '$_deckSize',
-            'players': '$_players',
-            'mode': _gameMode,
-          };
           disposeAllOfflineGameSessions();
           context.push(
-            Uri(path: '/games/durak/offline', queryParameters: qs).toString(),
+            Uri(path: '/games/durak/offline', queryParameters: _offlineQuery())
+                .toString(),
           );
         },
+        onBluetoothPlay: btPlayAction(context, ref, 'durak', _offlineQuery),
         isCreating: _creating,
         isFinding: _finding,
         isDesktop: isDesktop,
@@ -625,6 +628,12 @@ class _BattleshipGameCardState extends ConsumerState<_BattleshipGameCard> {
           disposeAllOfflineGameSessions();
           context.push('/games/battleship/offline');
         },
+        onBluetoothPlay: btPlayAction(
+          context,
+          ref,
+          'battleship',
+          () => const <String, String>{},
+        ),
         isCreating: _creating,
         isFinding: _finding,
         isDesktop: isDesktop,
@@ -857,6 +866,10 @@ class _PokerGameCardState extends ConsumerState<_PokerGameCard> {
     );
   }
 
+  Map<String, String> _offlineQuery() => {
+        'players': '${_players < 2 ? 2 : _players}',
+      };
+
   @override
   Widget build(BuildContext context) {
     ref.listen<AsyncValue<UserGameSettings>>(userGameSettingsProvider('poker'),
@@ -938,15 +951,15 @@ class _PokerGameCardState extends ConsumerState<_PokerGameCard> {
         offline: widget.isOffline,
         offlinePlayLabel: context.l10n.gamesPlay,
         onOfflinePlay: () {
-          final n = _players < 2 ? 2 : _players;
           disposeAllOfflineGameSessions();
           context.push(
             Uri(
               path: '/games/poker/offline',
-              queryParameters: {'players': '$n'},
+              queryParameters: _offlineQuery(),
             ).toString(),
           );
         },
+        onBluetoothPlay: btPlayAction(context, ref, 'poker', _offlineQuery),
         isCreating: _creating,
         isFinding: _finding,
         isDesktop: isDesktop,
@@ -1135,6 +1148,8 @@ class _UnoGameCardState extends ConsumerState<_UnoGameCard> {
     );
   }
 
+  Map<String, String> _offlineQuery() => {'players': '$_players'};
+
   @override
   Widget build(BuildContext context) {
     ref.listen<AsyncValue<UserGameSettings>>(
@@ -1221,10 +1236,11 @@ class _UnoGameCardState extends ConsumerState<_UnoGameCard> {
           context.push(
             Uri(
               path: '/games/uno/offline',
-              queryParameters: {'players': '$_players'},
+              queryParameters: _offlineQuery(),
             ).toString(),
           );
         },
+        onBluetoothPlay: btPlayAction(context, ref, 'uno', _offlineQuery),
         isCreating: _creating,
         isFinding: _finding,
         isDesktop: isDesktop,
@@ -1251,6 +1267,7 @@ class _TictactoeGameCard extends StatelessWidget {
     required this.onCreateGame,
     required this.onFindGame,
     required this.onPlayOffline,
+    this.onPlayBluetooth,
   });
 
   final bool isCreating;
@@ -1268,6 +1285,7 @@ class _TictactoeGameCard extends StatelessWidget {
   final VoidCallback onCreateGame;
   final VoidCallback onFindGame;
   final VoidCallback onPlayOffline;
+  final VoidCallback? onPlayBluetooth;
 
   void _cycleTurnTime() {
     final idx = turnTimeOptions.indexOf(turnTimeSec);
@@ -1396,6 +1414,7 @@ class _TictactoeGameCard extends StatelessWidget {
         offline: isOffline,
         offlinePlayLabel: context.l10n.gamesPlay,
         onOfflinePlay: onPlayOffline,
+        onBluetoothPlay: onPlayBluetooth,
         isCreating: isCreating,
         isFinding: isFinding,
         isDesktop: isDesktop,
@@ -1908,12 +1927,14 @@ class _NardyGameCardState extends ConsumerState<_NardyGameCard> {
     }
   }
 
+  Map<String, String> _offlineQuery() => {'mode': _gameMode};
+
   void _playOffline() {
     disposeAllOfflineGameSessions();
     context.push(
       Uri(
         path: '/games/nardy/offline',
-        queryParameters: {'mode': _gameMode},
+        queryParameters: _offlineQuery(),
       ).toString(),
     );
   }
@@ -2009,6 +2030,7 @@ class _NardyGameCardState extends ConsumerState<_NardyGameCard> {
         offline: widget.isOffline,
         offlinePlayLabel: context.l10n.gamesPlay,
         onOfflinePlay: _playOffline,
+        onBluetoothPlay: btPlayAction(context, ref, 'nardy', _offlineQuery),
         isDesktop: isDesktop,
         isMedium: isMedium,
       ),
@@ -2167,12 +2189,14 @@ class _CheckersGameCardState extends ConsumerState<_CheckersGameCard> {
     }
   }
 
+  Map<String, String> _offlineQuery() => {'mode': _gameMode};
+
   void _playOffline() {
     disposeAllOfflineGameSessions();
     context.push(
       Uri(
         path: '/games/checkers/offline',
-        queryParameters: {'mode': _gameMode},
+        queryParameters: _offlineQuery(),
       ).toString(),
     );
   }
@@ -2267,6 +2291,7 @@ class _CheckersGameCardState extends ConsumerState<_CheckersGameCard> {
         offline: widget.isOffline,
         offlinePlayLabel: context.l10n.gamesPlay,
         onOfflinePlay: _playOffline,
+        onBluetoothPlay: btPlayAction(context, ref, 'checkers', _offlineQuery),
         isDesktop: isDesktop,
         isMedium: isMedium,
       ),
@@ -2420,12 +2445,14 @@ class _ChessGameCardState extends ConsumerState<_ChessGameCard> {
     }
   }
 
+  Map<String, String> _offlineQuery() => {'mode': _gameMode};
+
   void _playOffline() {
     disposeAllOfflineGameSessions();
     context.push(
       Uri(
         path: '/games/chess/offline',
-        queryParameters: {'mode': _gameMode},
+        queryParameters: _offlineQuery(),
       ).toString(),
     );
   }
@@ -2518,6 +2545,7 @@ class _ChessGameCardState extends ConsumerState<_ChessGameCard> {
         offline: widget.isOffline,
         offlinePlayLabel: context.l10n.gamesPlay,
         onOfflinePlay: _playOffline,
+        onBluetoothPlay: btPlayAction(context, ref, 'chess', _offlineQuery),
         isDesktop: isDesktop,
         isMedium: isMedium,
       ),
@@ -2726,6 +2754,11 @@ class _DominoGameCardState extends ConsumerState<_DominoGameCard> {
     );
   }
 
+  Map<String, String> _offlineQuery() => {
+        'players': '$_players',
+        'mode': _gameMode,
+      };
+
   @override
   Widget build(BuildContext context) {
     ref.listen<AsyncValue<UserGameSettings>>(
@@ -2818,12 +2851,10 @@ class _DominoGameCardState extends ConsumerState<_DominoGameCard> {
           disposeAllOfflineGameSessions();
           context.push(Uri(
             path: '/games/domino/offline',
-            queryParameters: {
-              'players': '$_players',
-              'mode': _gameMode,
-            },
+            queryParameters: _offlineQuery(),
           ).toString());
         },
+        onBluetoothPlay: btPlayAction(context, ref, 'domino', _offlineQuery),
         isCreating: _creating,
         isFinding: _finding,
         isDesktop: isDesktop,

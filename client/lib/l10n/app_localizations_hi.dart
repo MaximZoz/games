@@ -3429,4 +3429,114 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dominoPlayPair => 'दो डबल';
+
+  @override
+  String get btEnableTitle => 'आस-पास Bluetooth';
+
+  @override
+  String get btIntroText => 'बिना इंटरनेट के आस-पास के लोगों के साथ खेलें और चैट करें। फ़ोन एक-दूसरे को खुद ढूँढ लेते हैं।';
+
+  @override
+  String get btEnable => 'Bluetooth चालू करें';
+
+  @override
+  String get btDisable => 'Bluetooth बंद करें';
+
+  @override
+  String get btStarting => 'Bluetooth चालू हो रहा है…';
+
+  @override
+  String get btBlockedPermission => 'Bluetooth की अनुमति ज़रूरी है। ऐप को आस-पास के डिवाइस ढूँढने दें, और Android पर लोकेशन की भी अनुमति दें: इसके बिना सिस्टम आस-पास के डिवाइस खोजने नहीं देता।';
+
+  @override
+  String get btBlockedOff => 'Bluetooth बंद है। इसे फ़ोन में चालू करें।';
+
+  @override
+  String get btBlockedUnsupported => 'इस डिवाइस पर Bluetooth उपलब्ध नहीं है।';
+
+  @override
+  String get btOpenSettings => 'सेटिंग खोलें';
+
+  @override
+  String get btSearching => 'आस-पास के लोगों को खोजा जा रहा है…';
+
+  @override
+  String get btSearchingHint => 'अपने दोस्त से ऐप खोलकर ऑफ़लाइन मोड और Bluetooth चालू करने को कहें।';
+
+  @override
+  String get btNearby => 'आस-पास';
+
+  @override
+  String get btAway => 'आस-पास नहीं';
+
+  @override
+  String get btRoomEmpty => 'संदेश सीधे एक फ़ोन से दूसरे फ़ोन पर जाते हैं और केवल उन्हीं पर सहेजे जाते हैं।';
+
+  @override
+  String get btRoomAway => 'यह व्यक्ति आस-पास नहीं है। उनके आते ही संदेश भेज दिया जाएगा।';
+
+  @override
+  String get btDeleteChat => 'बातचीत हटाएँ';
+
+  @override
+  String get btPlay => 'Bluetooth से';
+
+  @override
+  String get btPlayBot => 'बॉट के साथ';
+
+  @override
+  String get btLobbyTitle => 'Bluetooth गेम';
+
+  @override
+  String get btLobbySearching => 'आस-पास प्रतिद्वंद्वी खोजा जा रहा है…';
+
+  @override
+  String get btLobbyHint => 'प्रतिद्वंद्वी को यही गेम खोलकर “Bluetooth से” दबाना होगा।';
+
+  @override
+  String btLobbyPlayers(int count, int max) {
+    return 'खिलाड़ी: $max में से $count';
+  }
+
+  @override
+  String get btLobbyStart => 'गेम शुरू करें';
+
+  @override
+  String btLobbyWaitHost(String name) {
+    return '$name गेम शुरू करेंगे';
+  }
+
+  @override
+  String btLobbyOtherGame(String name) {
+    return '$name किसी दूसरे गेम में प्रतिद्वंद्वी खोज रहे हैं';
+  }
+
+  @override
+  String get btLobbyFailed => 'गेम शुरू नहीं हो सका। फिर से कोशिश करें।';
+
+  @override
+  String get btYou => 'आप';
+
+  @override
+  String btPlayerLeft(String name) {
+    return '$name गेम से बाहर चले गए';
+  }
+
+  @override
+  String btPlayerWaiting(String name) {
+    return '$name से संपर्क टूट गया। प्रतीक्षा कर रहे हैं…';
+  }
+
+  @override
+  String btPlayerBack(String name) {
+    return '$name फिर से जुड़ गए';
+  }
+
+  @override
+  String btHostLeft(String name) {
+    return 'गेम बंद: $name बाहर चले गए';
+  }
+
+  @override
+  String get btOfflineHint => 'आस-पास के दोस्तों के साथ Bluetooth से खेल और चैट कर सकते हैं।';
 }

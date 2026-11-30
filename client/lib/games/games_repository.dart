@@ -2219,6 +2219,10 @@ class GamesRepository {
   }
 
   Future<void> offerDraw(String gameId) async {
+    if (OfflineTttRegistry.instance.isOffline(gameId)) {
+      await OfflineTttRegistry.instance.get(gameId)?.offerDraw();
+      return;
+    }
     final response = await _authorizedRequest(
       (token) => ApiClient.post(
         Uri.parse('$apiBaseUrl/api/games/tictactoe/game/$gameId/draw-offer'),
@@ -2236,6 +2240,10 @@ class GamesRepository {
   }
 
   Future<void> acceptDraw(String gameId) async {
+    if (OfflineTttRegistry.instance.isOffline(gameId)) {
+      await OfflineTttRegistry.instance.get(gameId)?.acceptDraw();
+      return;
+    }
     final response = await _authorizedRequest(
       (token) => ApiClient.post(
         Uri.parse('$apiBaseUrl/api/games/tictactoe/game/$gameId/draw-accept'),

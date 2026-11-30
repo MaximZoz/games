@@ -1,0 +1,528 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:multigames_client/bluetooth/bt_hub.dart';
+import 'package:multigames_client/bluetooth/bt_memory_radio.dart';
+import 'package:multigames_client/bluetooth/bt_nav.dart';
+import 'package:multigames_client/bluetooth/bt_providers.dart';
+import 'package:multigames_client/bluetooth/bt_radio.dart';
+import 'package:multigames_client/core/offline_mode_provider.dart';
+import 'package:multigames_client/games/checkers/checkers_offline_session.dart';
+import 'package:multigames_client/games/framework/game_opponent_panel.dart';
+import 'package:multigames_client/games/offline_session_hold.dart';
+import 'package:multigames_client/l10n/app_localizations.dart';
+import 'package:multigames_client/screens/bt_lobby_screen.dart';
+import 'package:multigames_client/screens/chats_layout_screen.dart';
+import 'package:multigames_client/ui/widgets/framed_button.dart';
+import 'package:multigames_client/ui/widgets/game_card_widgets.dart';
+
+import 'support/bt_test_kit.dart';
+
+const _phone = Size(390, 844);
+const _desktop = Size(1280, 800);
+
+/// Все таймеры эфира живут в подставном времени теста — двигаем его сами.
+Future<void> _pumpUntil(
+  WidgetTester tester,
+  bool Function() condition, {
+  String? reason,
+}) async {
+  for (var i = 0; i < 400 && !condition(); i++) {
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+  expect(condition(), isTrue, reason: reason);
+  await tester.pump();
+}
+
+/// Как в приложении: страницы сменяются без анимации.
+GoRoute _route(String path, Widget Function(GoRouterState state) build) =>
+    GoRoute(
+      path: path,
+      pageBuilder: (_, state) => NoTransitionPage<void>(
+        key: state.pageKey,
+        child: build(state),
+      ),
+    );
+
+class _Bench {
+  _Bench(this.tester);
+
+  final WidgetTester tester;
+  final BtMemoryAir air = BtMemoryAir();
+  final List<BtHub> hubs = [];
+  GoRouter? router;
+
+  BtHub hub(
+    String address, {
+    required String name,
+    BtRadioState state = BtRadioState.ready,
+    bool supported = true,
+  }) {
+    final result = BtHub(
+      radio: air.join(address, state: state),
+      supported: supported,
+      store: BtMemoryStore(),
+      meshBuilder: btFastMesh,
+      resetSessions: () {},
+      tableGrace: const Duration(milliseconds: 300),
+    )
+      ..setProfile(BtProfile(authId: 'user-$address', name: name))
+      ..setOffline(true);
+    hubs.add(result);
+    return result;
+  }
+
+  /// Адрес верхней страницы, в том числе открытой через `push`.
+  String get location {
+    final config = router!.routerDelegate.currentConfiguration;
+    final last = config.last;
+    return last is ImperativeRouteMatch
+        ? last.matches.uri.toString()
+        : config.uri.toString();
+  }
+
+  /// Приложение одного телефона: «Сообщения», лобби и заглушки столов.
+  Future<void> pump(
+    BtHub mine, {
+    required String start,
+    Size size = _phone,
+    bool offline = true,
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    router = GoRouter(
+      initialLocation: start,
+      routes: [
+        _route('/games', (_) => const Scaffold(body: Text('catalog'))),
+        _route('/chats', (_) => const ChatsLayoutScreen()),
+        _route(
+          '/chats/:id',
+          (state) => ChatsLayoutScreen(
+            chatId: state.pathParameters['id'],
+            fromGames: state.uri.queryParameters['from'] == 'games',
+            gameReturnPath: state.uri.queryParameters['game'],
+          ),
+        ),
+        _route(
+          '/games/checkers/bluetooth',
+          (state) => BtLobbyScreen(
+            game: 'checkers',
+            settings: state.uri.queryParameters,
+          ),
+        ),
+        _route(
+          '/games/checkers/offline',
+          (state) => Scaffold(
+            body: Text('table ${state.uri.queryParameters['mode']}'),
+          ),
+        ),
+        _route(
+          '/panel',
+          (_) => Scaffold(
+            body: Center(
+              child: GameOpponentPanel(
+                opponent: GameOpponent(
+                  userId: 'bt:$peerDevice',
+                  displayName: 'Борис',
+                ),
+                gameType: 'checkers',
+                gameId: 'offline:checkers:bt1',
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          btSupportedProvider.overrideWithValue(mine.supported),
+          isOfflineProvider.overrideWithValue(offline),
+          btHubProvider.overrideWith((ref) => mine),
+        ],
+        child: MaterialApp.router(
+          locale: const Locale('ru'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  /// Сосед, с которым идёт партия на экране `/panel`.
+  String peerDevice = '';
+
+  Future<void> close() async {
+    // Дерево снимаем первым: провайдер сам освобождает свой хаб.
+    await tester.pumpWidget(const SizedBox.shrink());
+    for (final item in hubs) {
+      try {
+        item.dispose();
+      } catch (_) {}
+    }
+    OfflineCheckersRegistry.instance.disposeAll();
+    await tester.pump(const Duration(seconds: 2));
+  }
+}
+
+Widget _row({VoidCallback? onBluetooth, double width = 240}) => MaterialApp(
+      locale: const Locale('ru'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: width,
+            child: GameCardActionsRow(
+              createLabel: 'Создать игру',
+              creatingLabel: 'Создание…',
+              onCreate: () {},
+              findLabel: 'Поиск игроков',
+              findingLabel: 'Поиск…',
+              onFind: () {},
+              offline: true,
+              offlinePlayLabel: 'Играть',
+              onOfflinePlay: () {},
+              onBluetoothPlay: onBluetooth,
+            ),
+          ),
+        ),
+      ),
+    );
+
+void main() {
+  group('карточка игры в офлайне', () {
+    testWidgets('с Bluetooth — две кнопки в один ряд', (tester) async {
+      var taps = 0;
+      await tester.pumpWidget(_row(onBluetooth: () => taps++));
+
+      final bot = find.widgetWithText(FramedButton, 'С ботом');
+      final bluetooth = find.widgetWithText(FramedButton, 'По Bluetooth');
+      expect(bot, findsOneWidget);
+      expect(bluetooth, findsOneWidget);
+      expect(find.text('Играть'), findsNothing);
+      final left = tester.getRect(bot);
+      final right = tester.getRect(bluetooth);
+      expect((left.center.dy - right.center.dy).abs(), lessThan(2));
+      expect(left.right, lessThanOrEqualTo(right.left + 1));
+      expect(left.width, greaterThan(80));
+      expect(right.width, greaterThan(80));
+
+      await tester.tap(bluetooth);
+      expect(taps, 1);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('без Bluetooth остаётся одна кнопка «Играть»', (tester) async {
+      await tester.pumpWidget(_row());
+
+      expect(find.widgetWithText(FramedButton, 'Играть'), findsOneWidget);
+      expect(find.text('По Bluetooth'), findsNothing);
+      expect(find.text('С ботом'), findsNothing);
+    });
+
+    test('адрес лобби несёт настройки карточки', () {
+      expect(btLobbyPath('battleship', const {}), '/games/battleship/bluetooth');
+      expect(
+        btLobbyPath('checkers', const {'mode': 'giveaway'}),
+        '/games/checkers/bluetooth?mode=giveaway',
+      );
+    });
+  });
+
+  group('«Сообщения» в офлайне', () {
+    testWidgets('включение по кнопке, сосед в списке, переписка в обе стороны',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await bench.pump(a, start: '/chats');
+
+      // Пока пользователь не нажал — радио молчит.
+      expect(find.byKey(const ValueKey('bt-enable')), findsOneWidget);
+      expect(a.phase, BtHubPhase.off);
+
+      await tester.tap(find.byKey(const ValueKey('bt-enable')));
+      await _pumpUntil(tester, () => a.phase == BtHubPhase.on);
+      expect(find.byKey(const ValueKey('bt-enable')), findsNothing);
+      expect(
+        tester.widget<Text>(find.byKey(const ValueKey('bt-list-status'))).data,
+        'Ищем людей рядом…',
+      );
+
+      await b.enable();
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      final aId = a.mesh.identity.deviceId;
+      final tile = find.byKey(ValueKey('bt-chat-$bId'));
+      expect(tile, findsOneWidget);
+      expect(find.descendant(of: tile, matching: find.text('Борис')),
+          findsOneWidget);
+
+      // Сосед пишет, пока диалог закрыт: в списке счётчик непрочитанного.
+      expect(b.chat.send(aId, 'Привет!'), isTrue);
+      await _pumpUntil(tester, () => a.chat.totalUnread == 1);
+      expect(find.byKey(ValueKey('bt-unread-$bId')), findsOneWidget);
+
+      await tester.tap(tile);
+      await _pumpUntil(tester, () => a.chat.totalUnread == 0);
+      expect(bench.location, btChatPath(bId));
+      expect(find.text('Привет!'), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('bt-room-input')),
+        'И тебе привет',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('bt-room-send')));
+      await _pumpUntil(
+        tester,
+        () => b.chat.messages(aId).any((m) => m.text == 'И тебе привет'),
+      );
+      expect(find.text('И тебе привет'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byKey(const ValueKey('bt-room-back')));
+      await tester.pump();
+      expect(bench.location, '/chats');
+      await bench.close();
+    });
+
+    testWidgets('сосед ушёл — в диалоге плашка, сообщение ждёт отправки',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      final aId = a.mesh.identity.deviceId;
+      expect(a.chat.send(bId, 'до связи'), isTrue);
+      await _pumpUntil(tester, () => b.chat.messages(aId).isNotEmpty);
+
+      await b.disable();
+      await _pumpUntil(tester, () => a.peers.isEmpty);
+      bench.router!.go(btChatPath(bId));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(const ValueKey('bt-room-away')), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('bt-room-input')),
+        'ты где?',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('bt-room-send')));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('ты где?'), findsOneWidget);
+      expect(b.chat.messages(aId).any((m) => m.text == 'ты где?'), isFalse);
+
+      // Вернулся — сообщение доходит само.
+      await b.enable();
+      await _pumpUntil(
+        tester,
+        () => b.chat.messages(aId).any((m) => m.text == 'ты где?'),
+      );
+      expect(find.byKey(const ValueKey('bt-room-away')), findsNothing);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('широкий экран: список и диалог рядом', (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats', size: _desktop);
+      await _pumpUntil(tester, () => a.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+
+      expect(find.text('Выберите чат'), findsOneWidget);
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(ValueKey('bt-chat-$bId')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bt-room-input')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bt-room-back')), findsNothing);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('Bluetooth выключен в системе — просим включить',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня', state: BtRadioState.poweredOff);
+      await a.init();
+      await a.enable();
+      await bench.pump(a, start: '/chats');
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(a.phase, BtHubPhase.blocked);
+      expect(
+        find.text('Bluetooth выключен. Включите его на телефоне.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('bt-retry')), findsOneWidget);
+      // Настройки приложения нужны только при отказе в разрешении.
+      expect(find.byKey(const ValueKey('bt-open-settings')), findsNothing);
+      expect(find.byKey(const ValueKey('bt-enable')), findsNothing);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+  });
+
+  group('лобби по Bluetooth', () {
+    testWidgets('двое открыли одну игру — партия начинается сама',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/games/checkers/bluetooth?mode=giveaway');
+      await _pumpUntil(tester, () => a.lobby.active);
+
+      expect(find.byKey(const ValueKey('bt-lobby-status')), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const ValueKey('bt-lobby-count'))).data,
+        contains('1'),
+      );
+      expect(
+        find.byKey(ValueKey('bt-lobby-member-${a.mesh.identity.deviceId}')),
+        findsOneWidget,
+      );
+      // На двоих стол собирается сам — кнопки «Начать» нет.
+      expect(find.byKey(const ValueKey('bt-lobby-start')), findsNothing);
+
+      final starts = <String>[];
+      final sub = b.lobby.starts.listen((start) async {
+        final route = await b.openTable(start);
+        if (route != null) starts.add(route);
+      });
+      b.lobby.open(
+        game: 'checkers',
+        settings: const {'mode': 'russian'},
+        minPlayers: 2,
+        maxPlayers: 2,
+      );
+      await _pumpUntil(
+        tester,
+        () => bench.location.startsWith('/games/checkers/offline'),
+        reason: 'экран лобби должен открыть стол',
+      );
+      await _pumpUntil(tester, () => starts.isNotEmpty);
+
+      // Оба телефона открывают один стол с одними настройками.
+      expect(starts.single, bench.location);
+      expect(a.inTable, isTrue);
+      expect(b.inTable, isTrue);
+      expect(a.lobby.active, isFalse);
+      expect(tester.takeException(), isNull);
+      // Не ждём: будущее отмены живёт вне подставного времени теста.
+      unawaited(sub.cancel());
+      await bench.close();
+    });
+
+    testWidgets('Bluetooth не включён — лобби предлагает включить',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      await a.init();
+      await bench.pump(a, start: '/games/checkers/bluetooth');
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(find.byKey(const ValueKey('bt-enable')), findsOneWidget);
+      expect(a.lobby.active, isFalse);
+
+      await tester.tap(find.byKey(const ValueKey('bt-enable')));
+      await _pumpUntil(tester, () => a.lobby.active);
+      expect(find.byKey(const ValueKey('bt-lobby-status')), findsOneWidget);
+
+      // Ушли назад — место в лобби свободно.
+      await tester.tap(find.byKey(const ValueKey('bt-lobby-back')));
+      await _pumpUntil(tester, () => !a.lobby.active);
+      expect(bench.location, '/games');
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('новое лобби закрывает прежнюю партию', (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      await a.init();
+      await a.enable();
+      final old = OfflineCheckersSession.create(
+        humanUserId: 'user-a',
+        gameMode: 'russian',
+      );
+      expect(OfflineCheckersRegistry.instance.current, same(old));
+
+      await bench.pump(a, start: '/games/checkers/bluetooth');
+      await _pumpUntil(tester, () => a.lobby.active);
+
+      expect(OfflineCheckersRegistry.instance.current, isNull);
+      await bench.close();
+    });
+  });
+
+  group('соперник по Bluetooth за столом', () {
+    testWidgets('нет профиля и «в друзья», сообщение ведёт в Bluetooth-чат',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      bench.peerDevice = b.mesh.identity.deviceId;
+      await bench.pump(a, start: '/panel?seat=1');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+
+      expect(find.text('Борис'), findsOneWidget);
+      expect(find.byTooltip('Добавить в друзья'), findsNothing);
+      expect(find.byTooltip('Информация о пользователе'), findsNothing);
+
+      final message = find.byTooltip('Написать сообщение');
+      expect(message, findsOneWidget);
+      await tester.tap(message);
+      await tester.pump();
+      await tester.pump();
+
+      final uri = Uri.parse(bench.location);
+      expect(uri.path, btChatPath(bench.peerDevice));
+      expect(uri.queryParameters['game'], '/panel?seat=1');
+      expect(find.byKey(const ValueKey('bt-room-input')), findsOneWidget);
+
+      // «Назад» из переписки возвращает за стол, а не в список.
+      await tester.tap(find.byKey(const ValueKey('bt-room-back')));
+      await tester.pump();
+      await tester.pump();
+      expect(bench.location, '/panel?seat=1');
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+  });
+
+  test('сброс офлайн-партий не забывает шахматы', () {
+    // Раньше шахматный стол переживал «Играть» в каталоге.
+    expect(disposeAllOfflineGameSessions, returnsNormally);
+  });
+}

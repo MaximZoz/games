@@ -1,0 +1,410 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
+import 'package:multigames_client/bluetooth/bt_chat.dart';
+import 'package:multigames_client/bluetooth/bt_game_list.dart';
+import 'package:multigames_client/bluetooth/bt_games.dart';
+import 'package:multigames_client/bluetooth/bt_lobby.dart';
+import 'package:multigames_client/bluetooth/bt_mesh.dart';
+import 'package:multigames_client/bluetooth/bt_radio.dart';
+import 'package:multigames_client/bluetooth/bt_table.dart';
+import 'package:multigames_client/games/offline_session_hold.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Что хранит Bluetooth на телефоне: номер установки, выбор пользователя
+/// и переписку.
+abstract class BtStore {
+  Future<String?> readString(String key);
+  Future<void> writeString(String key, String value);
+}
+
+class BtMemoryStore implements BtStore {
+  BtMemoryStore([Map<String, String>? initial]) : values = {...?initial};
+
+  final Map<String, String> values;
+
+  @override
+  Future<String?> readString(String key) async => values[key];
+
+  @override
+  Future<void> writeString(String key, String value) async =>
+      values[key] = value;
+}
+
+class BtPrefsStore implements BtStore {
+  final Map<String, String> _fallback = {};
+
+  @override
+  Future<String?> readString(String key) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getString(key);
+    } catch (_) {
+      return _fallback[key];
+    }
+  }
+
+  @override
+  Future<void> writeString(String key, String value) async {
+    _fallback[key] = value;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(key, value);
+    } catch (_) {}
+  }
+}
+
+class _ChatStorage implements BtChatStorage {
+  _ChatStorage(this._store);
+  final BtStore _store;
+
+  @override
+  Future<String?> read() => _store.readString(btKeyChats);
+
+  @override
+  Future<void> write(String value) => _store.writeString(btKeyChats, value);
+}
+
+const String btKeyDeviceId = 'bt_device_id';
+const String btKeyEnabled = 'bt_enabled';
+const String btKeyChats = 'bt_chat_threads';
+
+/// Id «себя» в офлайн-партии, когда аккаунта на телефоне нет.
+const String btLocalPlayerId = 'local:player';
+
+enum BtHubPhase {
+  /// Bluetooth-режим выключен (или приложение не в офлайне).
+  off,
+
+  /// Ждём системные разрешения и адаптер.
+  starting,
+
+  /// Ищем соседей и принимаем их.
+  on,
+
+  /// Включить не вышло: нет разрешения, Bluetooth выключен или не поддержан.
+  blocked,
+}
+
+/// Профиль, под которым нас видят соседи.
+@immutable
+class BtProfile {
+  const BtProfile({
+    this.authId = '',
+    this.name = '',
+    this.avatarKind = 'letter',
+    this.avatarValue,
+  });
+
+  final String authId;
+  final String name;
+  final String avatarKind;
+  final String? avatarValue;
+}
+
+/// Точка входа в Bluetooth-режим: соседи, переписка, лобби и столы.
+class BtHub extends ChangeNotifier {
+  BtHub({
+    required BtRadio radio,
+    required this.supported,
+    BtStore? store,
+    BtGameAdapter? Function(String game)? games,
+    Random? random,
+    BtMesh Function(BtRadio radio, BtIdentity identity)? meshBuilder,
+    VoidCallback? resetSessions,
+    this.tableGrace = const Duration(seconds: 25),
+  })  : _radio = radio,
+        _resetSessions = resetSessions ?? disposeAllOfflineGameSessions,
+        _store = store ?? BtPrefsStore(),
+        _games = games ?? btGameAdapter,
+        _random = random ?? Random(),
+        _meshBuilder = meshBuilder ??
+            ((radio, identity) => BtMesh(radio: radio, identity: identity));
+
+  final BtRadio _radio;
+  final BtStore _store;
+  final BtGameAdapter? Function(String game) _games;
+  final Random _random;
+  final BtMesh Function(BtRadio radio, BtIdentity identity) _meshBuilder;
+  final Duration tableGrace;
+
+  /// Сносит прежние офлайн-партии перед новой — как каталог игр.
+  final VoidCallback _resetSessions;
+
+  /// На этой платформе Bluetooth-режим вообще возможен.
+  final bool supported;
+
+  BtMesh? _mesh;
+  BtChatController? _chat;
+  BtLobby? _lobby;
+  BtProfile _profile = const BtProfile();
+  bool _offline = false;
+  bool _wanted = false;
+  bool _starting = false;
+  bool _disposed = false;
+  Future<void>? _init;
+
+  BtTableHost? _host;
+  BtTableGuest? _guest;
+  StreamSubscription<BtMessage>? _gameSub;
+
+  final StreamController<BtTableNotice> _notices = StreamController.broadcast();
+
+  /// Номер установки прочитан, переписка загружена.
+  bool get ready => _chat != null;
+
+  BtMesh get mesh => _mesh!;
+  BtChatController get chat => _chat!;
+  BtLobby get lobby => _lobby!;
+
+  /// Пользователь включил Bluetooth-режим (выбор переживает перезапуск).
+  bool get wanted => _wanted;
+
+  BtRadioState get radioState => _mesh?.radioState ?? _radio.state;
+
+  List<BtPeer> get peers => _mesh?.peers ?? const [];
+
+  /// Уход соперника, обрыв связи, возвращение — для подсказок на экране.
+  Stream<BtTableNotice> get notices => _notices.stream;
+
+  /// Идёт партия по Bluetooth.
+  bool get inTable =>
+      (_host != null && !_host!.closed) || (_guest != null && !_guest!.closed);
+
+  BtHubPhase get phase {
+    if (!supported || !_offline || !_wanted || _mesh == null) {
+      return BtHubPhase.off;
+    }
+    if (_starting) return BtHubPhase.starting;
+    if (_mesh!.running && _mesh!.radioState == BtRadioState.ready) {
+      return BtHubPhase.on;
+    }
+    return BtHubPhase.blocked;
+  }
+
+  /// Наше место за столом: под этим видят нас соседи.
+  BtSeat get selfSeat {
+    final identity = _mesh!.identity;
+    return BtSeat(
+      deviceId: identity.deviceId,
+      authId: _profile.authId.isEmpty ? btLocalPlayerId : _profile.authId,
+      name: identity.name,
+      avatarKind: identity.avatarKind,
+      avatarValue: identity.avatarValue,
+    );
+  }
+
+  Future<void> init() => _init ??= _load();
+
+  Future<void> _load() async {
+    var deviceId = (await _store.readString(btKeyDeviceId)) ?? '';
+    if (deviceId.isEmpty) {
+      deviceId = _newDeviceId();
+      await _store.writeString(btKeyDeviceId, deviceId);
+    }
+    _wanted = (await _store.readString(btKeyEnabled)) == '1';
+    if (_disposed) return;
+    final mesh = _meshBuilder(_radio, _identity(deviceId));
+    final chat = BtChatController(mesh: mesh, storage: _ChatStorage(_store));
+    await chat.load();
+    if (_disposed) {
+      chat.dispose();
+      mesh.dispose();
+      return;
+    }
+    _mesh = mesh;
+    _chat = chat;
+    _lobby = BtLobby(mesh: mesh, self: () => selfSeat, random: _random)
+      ..addListener(notifyListeners);
+    _gameSub = mesh.on(btGameTopic).listen(_onGameMessage);
+    mesh.addListener(notifyListeners);
+    chat.addListener(notifyListeners);
+    notifyListeners();
+    await _sync();
+  }
+
+  String _newDeviceId() {
+    const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    return List.generate(
+      16,
+      (_) => alphabet[_random.nextInt(alphabet.length)],
+    ).join();
+  }
+
+  BtIdentity _identity(String deviceId) {
+    // Фото профиля лежит на сервере и по Bluetooth не едет: вместо него буква.
+    final portable = _profile.avatarKind != 'file';
+    final name = _profile.name.trim();
+    return BtIdentity(
+      deviceId: deviceId,
+      name: name.isEmpty ? 'Player ${deviceId.substring(0, 4)}' : name,
+      avatarKind: portable ? _profile.avatarKind : 'letter',
+      avatarValue: portable ? _profile.avatarValue : null,
+    );
+  }
+
+  void setProfile(BtProfile profile) {
+    _profile = profile;
+    final mesh = _mesh;
+    if (mesh != null) mesh.setIdentity(_identity(mesh.identity.deviceId));
+  }
+
+  /// Bluetooth живёт только в офлайн режиме приложения.
+  void setOffline(bool offline) {
+    if (_offline == offline) return;
+    _offline = offline;
+    notifyListeners();
+    unawaited(_sync());
+  }
+
+  /// Включает режим. Зовём по нажатию: система может спросить разрешения.
+  Future<BtHubPhase> enable() async {
+    await init();
+    if (!_wanted) {
+      _wanted = true;
+      unawaited(_store.writeString(btKeyEnabled, '1'));
+    }
+    await _sync(force: true);
+    return phase;
+  }
+
+  Future<void> disable() async {
+    await init();
+    if (_wanted) {
+      _wanted = false;
+      unawaited(_store.writeString(btKeyEnabled, '0'));
+    }
+    await _sync();
+  }
+
+  Future<void> openSettings() => _radio.openSettings();
+
+  Future<void> _sync({bool force = false}) async {
+    final mesh = _mesh;
+    if (mesh == null || _disposed) return;
+    final shouldRun = supported && _offline && _wanted;
+    if (!shouldRun) {
+      if (mesh.running) {
+        _lobby?.leave();
+        _closeTables();
+        await mesh.stop();
+      }
+      if (!_disposed) notifyListeners();
+      return;
+    }
+    if (_starting || (mesh.running && !force)) return;
+    _starting = true;
+    notifyListeners();
+    try {
+      await mesh.start();
+    } catch (error) {
+      debugPrint('bt hub: start failed: $error');
+    } finally {
+      _starting = false;
+      if (!_disposed) notifyListeners();
+    }
+  }
+
+  /// Хост мог начать партию в тот миг, когда мы вышли из лобби. Стола у нас
+  /// нет — говорим об этом, чтобы он не ждал наш ход.
+  void _onGameMessage(BtMessage message) {
+    if (message.body['k'] != 'view') return;
+    final gameId = message.body['gid'];
+    final guest = _guest;
+    if (guest != null && !guest.closed && guest.gameId == gameId) return;
+    unawaited(_mesh
+        ?.send(message.from, btGameTopic, {'k': 'bye', 'gid': gameId})
+        .catchError((_) {}));
+  }
+
+  /// Создаёт партию по итогам лобби. Возвращает адрес экрана партии или
+  /// null, если стол собрать не удалось (хост пропал, игра не поддержана).
+  Future<String?> openTable(BtLobbyStart start) async {
+    final adapter = _games(start.game);
+    final mesh = _mesh;
+    if (adapter == null || mesh == null) return null;
+    final settings = <String, String>{
+      for (final entry in start.settings.entries)
+        entry.key: '${entry.value}',
+    };
+    _closeTables();
+    _resetSessions();
+    if (start.isHost) {
+      final table = adapter.create(BtTableSetup(
+        gameId: start.gameId,
+        seats: start.seats,
+        mySeat: 0,
+        settings: settings,
+      ));
+      _host = BtTableHost(
+        mesh: mesh,
+        table: table,
+        seats: start.seats,
+        grace: tableGrace,
+        onNotice: _notify,
+      )..start();
+    } else {
+      final guest = BtTableGuest(
+        mesh: mesh,
+        hostDeviceId: start.host.deviceId,
+        gameId: start.gameId,
+        hostName: start.host.name,
+        grace: tableGrace,
+        onNotice: _notify,
+      )..start();
+      _guest = guest;
+      final Map<String, dynamic> first;
+      try {
+        first = await guest.firstView();
+      } on TimeoutException {
+        guest.leave();
+        return null;
+      }
+      if (_disposed || guest.closed || _guest != guest) return null;
+      final table = adapter.create(BtTableSetup(
+        gameId: start.gameId,
+        seats: start.seats,
+        mySeat: start.mySeat,
+        settings: settings,
+        guest: guest,
+        firstView: first,
+      ));
+      guest.attach(table);
+    }
+    notifyListeners();
+    return adapter.route(settings, players: start.seats.length);
+  }
+
+  void _notify(BtTableNotice notice) {
+    if (_disposed) return;
+    _notices.add(notice);
+    notifyListeners();
+  }
+
+  void _closeTables() {
+    _host?.close();
+    _host = null;
+    _guest?.leave();
+    _guest = null;
+  }
+
+  @override
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    _closeTables();
+    unawaited(_gameSub?.cancel());
+    _lobby?.removeListener(notifyListeners);
+    _lobby?.dispose();
+    _chat?.removeListener(notifyListeners);
+    _chat?.dispose();
+    final mesh = _mesh;
+    if (mesh != null) {
+      mesh.removeListener(notifyListeners);
+      mesh.dispose();
+    }
+    unawaited(_notices.close());
+    super.dispose();
+  }
+}

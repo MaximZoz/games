@@ -9,8 +9,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/auth/auth_redirect.dart';
+import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/screens/achievements_screen.dart';
 import 'package:multigames_client/screens/admin_screen.dart';
+import 'package:multigames_client/screens/bt_lobby_screen.dart';
 import 'package:multigames_client/screens/coins_friend_screen.dart';
 import 'package:multigames_client/screens/coins_login_screen.dart';
 import 'package:multigames_client/screens/coins_screen.dart';
@@ -173,6 +175,18 @@ List<GoRoute> _gameRoutesFromRegistry() {
     if (game.supportsOffline) {
       routes.add(
         GoRoute(
+          path: '/games/${game.id}/bluetooth',
+          pageBuilder: (_, state) => _noTransitionPage(
+            state,
+            BtLobbyScreen(
+              game: game.id,
+              settings: state.uri.queryParameters,
+            ),
+          ),
+        ),
+      );
+      routes.add(
+        GoRoute(
           path: '/games/${game.id}/offline',
           pageBuilder: (_, state) {
             final screen = game.buildOfflineScreen(
@@ -190,6 +204,11 @@ List<GoRoute> _gameRoutesFromRegistry() {
   return routes;
 }
 
+/// Лобби по Bluetooth: `/games/<игра>/bluetooth`.
+@visibleForTesting
+bool isBtLobbyPath(String path) =>
+    path.startsWith('/games/') && path.endsWith('/bluetooth');
+
 /// Id офлайн-партии: все локальные сессии начинаются с `offline:`.
 bool _isOfflineSessionId(String id) {
   var raw = id;
@@ -202,11 +221,19 @@ bool _isOfflineSessionId(String id) {
 /// Куда увести с экрана, который без сервера не работает. `null` — экран
 /// доступен в офлайн режиме.
 @visibleForTesting
-String? offlineRedirectFor(String path) {
-  // Чаты, друзья, лобби и ставки живут только на API.
-  if (path == '/friends' || path == '/chats' || path.startsWith('/chats/')) {
-    return '/games';
+String? offlineRedirectFor(String path, {bool bluetooth = false}) {
+  // Друзья, лобби и ставки живут только на API.
+  if (path == '/friends') return '/games';
+  if (path == '/chats' || path.startsWith('/chats/')) {
+    // Без Bluetooth писать некому — «Сообщений» в офлайне нет.
+    if (!bluetooth) return '/games';
+    // С Bluetooth остаются соседи рядом; серверный диалог без сети
+    // не открыть — показываем список.
+    final room = path.startsWith('/chats/$btChatPathPrefix');
+    return path == '/chats' || room ? null : '/chats';
   }
+  // Лобби по Bluetooth есть только там, где есть сам Bluetooth.
+  if (isBtLobbyPath(path)) return bluetooth ? null : '/games';
   // Лобби и сетевые партии без сервера не живут. Офлайн-партии
   // идут по `/games/<игра>/offline` либо с id вида `offline:...`.
   if (isRegisteredLobbyPath(path)) return '/games';
@@ -288,8 +315,14 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       if (isAdminRoute && user != null && !user.isAdmin) return '/games';
 
       if (user != null && routerSeesOffline(ref)) {
-        final offlineTarget = offlineRedirectFor(path);
+        final offlineTarget = offlineRedirectFor(
+          path,
+          bluetooth: ref.read(btSupportedProvider),
+        );
         if (offlineTarget != null) return offlineTarget;
+      } else if (isBtLobbyPath(path)) {
+        // Лобби по Bluetooth есть только в офлайн режиме.
+        return '/games';
       }
 
       // Ссылка приглашения не принимает игру: вкладка «Лобби» и карточка.

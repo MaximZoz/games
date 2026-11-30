@@ -562,7 +562,7 @@ class NardyRepository {
     if (OfflineNardyRegistry.instance.isOffline(gameId)) {
       final session = OfflineNardyRegistry.instance.get(gameId);
       if (session == null) throw GamesException(404, 'offline game not found');
-      session.applyLocalAction(body);
+      await session.applyLocalAction(body);
       return;
     }
     final res = await _sendAuth(

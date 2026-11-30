@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:multigames_client/bluetooth/bt_ids.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/chats/chats_repository.dart';
@@ -130,7 +131,7 @@ final presenceMapProvider = StreamProvider.autoDispose<Map<String, PresenceEntry
 final profilePresenceProvider = FutureProvider.autoDispose
     .family<PresenceEntry?, String>((ref, userId) async {
   final id = userId.trim();
-  if (id.isEmpty || id.startsWith('bot:')) return null;
+  if (id.isEmpty || id.startsWith('bot:') || isBtPlayerId(id)) return null;
   final known = ref.read(presenceMapProvider).valueOrNull?[id];
   if (known != null) return known;
   final fetched = await ref.read(presenceRepositoryProvider).getPresence([id]);

@@ -316,6 +316,7 @@ class GameCardActionsRow extends StatelessWidget {
     this.offline = false,
     this.offlinePlayLabel,
     this.onOfflinePlay,
+    this.onBluetoothPlay,
     this.inDevelopment = false,
     this.isCreating = false,
     this.isFinding = false,
@@ -334,6 +335,10 @@ class GameCardActionsRow extends StatelessWidget {
   final bool offline;
   final String? offlinePlayLabel;
   final VoidCallback? onOfflinePlay;
+
+  /// Вторая кнопка офлайна — «По Bluetooth». null — играть можно только
+  /// с ботом, и кнопка остаётся одна.
+  final VoidCallback? onBluetoothPlay;
 
   /// Одна неактивная кнопка «В разработке» вместо Создать/Найти/Играть.
   final bool inDevelopment;
@@ -357,24 +362,6 @@ class GameCardActionsRow extends StatelessWidget {
             onPressed: null,
             icon: Icons.construction_rounded,
             label: context.l10n.gamesInDevelopment,
-            expanded: true,
-            minHeight: _height,
-          ),
-        ),
-      );
-    }
-
-    if (offline) {
-      return SizedBox(
-        height: _height,
-        child: GamepadFocusBlock(
-          radius: AppRadius.button,
-          pageAnchor: true,
-          onActivate: onOfflinePlay,
-          child: FramedButton(
-            onPressed: onOfflinePlay,
-            icon: Icons.play_arrow_rounded,
-            label: offlinePlayLabel ?? context.l10n.gamesPlay,
             expanded: true,
             minHeight: _height,
           ),
@@ -407,6 +394,45 @@ class GameCardActionsRow extends StatelessWidget {
               fontSize: 13.5,
               iconSize: 18,
             ),
+          ),
+        ),
+      );
+    }
+
+    if (offline && onBluetoothPlay != null) {
+      return Row(
+        children: [
+          action(
+            icon: Icons.smart_toy_rounded,
+            label: context.l10n.btPlayBot,
+            onPressed: onOfflinePlay,
+            loading: false,
+            pageAnchor: true,
+          ),
+          const SizedBox(width: 10),
+          action(
+            icon: Icons.bluetooth_rounded,
+            label: context.l10n.btPlay,
+            onPressed: onBluetoothPlay,
+            loading: false,
+          ),
+        ],
+      );
+    }
+
+    if (offline) {
+      return SizedBox(
+        height: _height,
+        child: GamepadFocusBlock(
+          radius: AppRadius.button,
+          pageAnchor: true,
+          onActivate: onOfflinePlay,
+          child: FramedButton(
+            onPressed: onOfflinePlay,
+            icon: Icons.play_arrow_rounded,
+            label: offlinePlayLabel ?? context.l10n.gamesPlay,
+            expanded: true,
+            minHeight: _height,
           ),
         ),
       );

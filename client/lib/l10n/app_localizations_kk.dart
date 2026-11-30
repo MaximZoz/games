@@ -3429,4 +3429,114 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get dominoPlayPair => 'Екі дубль';
+
+  @override
+  String get btEnableTitle => 'Bluetooth жақын жерде';
+
+  @override
+  String get btIntroText => 'Жаныңыздағы адамдармен интернетсіз ойнаңыз және хат алмасыңыз. Телефондар бір-бірін өзі табады.';
+
+  @override
+  String get btEnable => 'Bluetooth қосу';
+
+  @override
+  String get btDisable => 'Bluetooth өшіру';
+
+  @override
+  String get btStarting => 'Bluetooth қосылуда…';
+
+  @override
+  String get btBlockedPermission => 'Bluetooth рұқсаты қажет. Қолданбаға жақын құрылғыларды табуға, ал Android-та геолокацияға да рұқсат беріңіз: онсыз жүйе көршілерді іздеуге мүмкіндік бермейді.';
+
+  @override
+  String get btBlockedOff => 'Bluetooth өшірулі. Оны телефонда қосыңыз.';
+
+  @override
+  String get btBlockedUnsupported => 'Бұл құрылғыда Bluetooth қолжетімсіз.';
+
+  @override
+  String get btOpenSettings => 'Параметрлерді ашу';
+
+  @override
+  String get btSearching => 'Жақын жердегі адамдарды іздеп жатырмыз…';
+
+  @override
+  String get btSearchingHint => 'Досыңыздан қолданбаны ашып, офлайн режим мен Bluetooth қосуды сұраңыз.';
+
+  @override
+  String get btNearby => 'Жақында';
+
+  @override
+  String get btAway => 'Жақында емес';
+
+  @override
+  String get btRoomEmpty => 'Хабарлар телефоннан телефонға тікелей барады және тек соларда сақталады.';
+
+  @override
+  String get btRoomAway => 'Әңгімелесуші жақында емес. Ол пайда болғанда хабар жіберіледі.';
+
+  @override
+  String get btDeleteChat => 'Хат алмасуды жою';
+
+  @override
+  String get btPlay => 'Bluetooth арқылы';
+
+  @override
+  String get btPlayBot => 'Ботпен';
+
+  @override
+  String get btLobbyTitle => 'Bluetooth арқылы ойын';
+
+  @override
+  String get btLobbySearching => 'Жақын жерден қарсылас іздеп жатырмыз…';
+
+  @override
+  String get btLobbyHint => 'Қарсылас осы ойынды ашып, «Bluetooth арқылы» түймесін басуы керек.';
+
+  @override
+  String btLobbyPlayers(int count, int max) {
+    return 'Ойыншылар: $count / $max';
+  }
+
+  @override
+  String get btLobbyStart => 'Ойынды бастау';
+
+  @override
+  String btLobbyWaitHost(String name) {
+    return 'Ойынды $name бастайды';
+  }
+
+  @override
+  String btLobbyOtherGame(String name) {
+    return '$name басқа ойында қарсылас іздеп жатыр';
+  }
+
+  @override
+  String get btLobbyFailed => 'Ойынды бастау мүмкін болмады. Қайталап көріңіз.';
+
+  @override
+  String get btYou => 'Сіз';
+
+  @override
+  String btPlayerLeft(String name) {
+    return '$name ойыннан шықты';
+  }
+
+  @override
+  String btPlayerWaiting(String name) {
+    return '$name байланысы үзілді. Күтеміз…';
+  }
+
+  @override
+  String btPlayerBack(String name) {
+    return '$name қайта байланыста';
+  }
+
+  @override
+  String btHostLeft(String name) {
+    return 'Ойын жабылды: $name шықты';
+  }
+
+  @override
+  String get btOfflineHint => 'Жаныңыздағы достармен Bluetooth арқылы ойнап, хат алмасуға болады.';
 }

@@ -3429,4 +3429,114 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get dominoPlayPair => 'To dobbelte';
+
+  @override
+  String get btEnableTitle => 'Bluetooth i nærheden';
+
+  @override
+  String get btIntroText => 'Spil og chat uden internet med dem, der er i nærheden. Telefonerne finder selv hinanden.';
+
+  @override
+  String get btEnable => 'Slå Bluetooth til';
+
+  @override
+  String get btDisable => 'Slå Bluetooth fra';
+
+  @override
+  String get btStarting => 'Slår Bluetooth til…';
+
+  @override
+  String get btBlockedPermission => 'Adgang til Bluetooth er nødvendig. Giv appen lov til at finde enheder i nærheden, og på Android også placering: uden den tillader systemet ikke søgning efter naboer.';
+
+  @override
+  String get btBlockedOff => 'Bluetooth er slået fra. Slå det til på telefonen.';
+
+  @override
+  String get btBlockedUnsupported => 'Bluetooth er ikke tilgængeligt på denne enhed.';
+
+  @override
+  String get btOpenSettings => 'Åbn indstillinger';
+
+  @override
+  String get btSearching => 'Søger efter personer i nærheden…';
+
+  @override
+  String get btSearchingHint => 'Bed en ven om at åbne appen og slå offlinetilstand og Bluetooth til.';
+
+  @override
+  String get btNearby => 'I nærheden';
+
+  @override
+  String get btAway => 'Ikke i nærheden';
+
+  @override
+  String get btRoomEmpty => 'Beskeder går direkte fra telefon til telefon og gemmes kun på dem.';
+
+  @override
+  String get btRoomAway => 'Personen er ikke i nærheden. Beskeden sendes, når vedkommende dukker op.';
+
+  @override
+  String get btDeleteChat => 'Slet samtale';
+
+  @override
+  String get btPlay => 'Via Bluetooth';
+
+  @override
+  String get btPlayBot => 'Mod en bot';
+
+  @override
+  String get btLobbyTitle => 'Bluetooth-spil';
+
+  @override
+  String get btLobbySearching => 'Søger efter en modstander i nærheden…';
+
+  @override
+  String get btLobbyHint => 'Din modstander skal åbne det samme spil og trykke på »Via Bluetooth«.';
+
+  @override
+  String btLobbyPlayers(int count, int max) {
+    return 'Spillere: $count af $max';
+  }
+
+  @override
+  String get btLobbyStart => 'Start spillet';
+
+  @override
+  String btLobbyWaitHost(String name) {
+    return '$name starter spillet';
+  }
+
+  @override
+  String btLobbyOtherGame(String name) {
+    return '$name søger en modstander i et andet spil';
+  }
+
+  @override
+  String get btLobbyFailed => 'Spillet kunne ikke startes. Prøv igen.';
+
+  @override
+  String get btYou => 'Dig';
+
+  @override
+  String btPlayerLeft(String name) {
+    return '$name forlod spillet';
+  }
+
+  @override
+  String btPlayerWaiting(String name) {
+    return 'Forbindelsen til $name blev afbrudt. Vi venter…';
+  }
+
+  @override
+  String btPlayerBack(String name) {
+    return '$name er tilbage';
+  }
+
+  @override
+  String btHostLeft(String name) {
+    return 'Spillet er lukket: $name forlod';
+  }
+
+  @override
+  String get btOfflineHint => 'Med venner i nærheden kan du spille og chatte via Bluetooth.';
 }

@@ -2,9 +2,13 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:multigames_client/bluetooth/bt_games.dart';
+import 'package:multigames_client/bluetooth/bt_table.dart';
 import 'package:multigames_client/games/battleship/battleship_repository.dart';
 import 'package:multigames_client/games/battleship/battleship_utils.dart';
-import 'package:multigames_client/games/games_repository.dart' show GamesException;
+import 'package:multigames_client/games/battleship/battleship_view_json.dart';
+import 'package:multigames_client/games/games_repository.dart'
+    show GamesException;
 
 const String kBattleshipOfflineBotId = 'bot:battleship';
 
@@ -155,8 +159,7 @@ int _battleshipMinLen(List<int> lens) {
 List<int> _battleshipPreferEvenParity(List<int> cells) {
   final even = <int>[
     for (final cell in cells)
-      if ((cell ~/ kBattleshipBoardSize + cell % kBattleshipBoardSize) % 2 ==
-          0)
+      if ((cell ~/ kBattleshipBoardSize + cell % kBattleshipBoardSize) % 2 == 0)
         cell,
   ];
   return even.isEmpty ? cells : even;
@@ -184,12 +187,15 @@ void _addBattleshipPlacements(List<int> scores, Set<int> blocked, int length) {
 
   for (var r = 0; r < kBattleshipBoardSize; r++) {
     for (var c = 0; c <= kBattleshipBoardSize - length; c++) {
-      place([for (var k = 0; k < length; k++) r * kBattleshipBoardSize + c + k]);
+      place(
+          [for (var k = 0; k < length; k++) r * kBattleshipBoardSize + c + k]);
     }
   }
   for (var c = 0; c < kBattleshipBoardSize; c++) {
     for (var r = 0; r <= kBattleshipBoardSize - length; r++) {
-      place([for (var k = 0; k < length; k++) (r + k) * kBattleshipBoardSize + c]);
+      place([
+        for (var k = 0; k < length; k++) (r + k) * kBattleshipBoardSize + c
+      ]);
     }
   }
 }
@@ -268,39 +274,59 @@ List<int> _battleshipLineCandidates(List<List<int>> ships, List<int> shots) {
   return out;
 }
 
-/// Локальная партия Морского боя с ботом — тот же [BattleshipGameView], что онлайн.
-class OfflineBattleshipSession extends ChangeNotifier {
+/// Морской бой по Bluetooth: двое, каждый расставляет флот у себя.
+final BtGameAdapter battleshipBtAdapter = BtGameAdapter(
+  game: 'battleship',
+  create: OfflineBattleshipSession.bluetooth,
+);
+
+/// Локальная партия Морского боя с ботом или с соседом по Bluetooth — тот же
+/// [BattleshipGameView], что онлайн. Место 0 — мы (хост), место 1 — соперник.
+class OfflineBattleshipSession extends ChangeNotifier with BtTableMixin {
   OfflineBattleshipSession._({
     required this.gameId,
     required this.humanUserId,
+    BtTableSetup? bluetooth,
   }) {
+    if (bluetooth != null) {
+      btSeats = bluetooth.seats;
+      btGuest = bluetooth.guest;
+    }
     _startFresh();
   }
 
+  @override
   final String gameId;
   final String humanUserId;
 
   static const Duration botDelay = Duration(seconds: 1);
   static const Duration botHitContinueDelay = Duration(seconds: 1);
 
+  static const int _bot = 1;
+
   final Random _rng = Random();
   Timer? _botTimer;
   bool _disposed = false;
 
+  BattleshipGameView? _guestView;
+
   late String _status; // active | over
   late String _phase; // setup | battle
-  late List<List<int>> _humanShips;
-  late List<List<int>> _botShips;
-  late bool _humanReady;
-  late bool _botReady;
-  late List<int> _humanShots;
-  late List<int> _botShots;
-  late String _turn; // user id
-  String? _winner;
+  /// Флоты и готовность по местам.
+  late List<List<List<int>>> _ships;
+  late List<bool> _ready;
+
+  /// Выстрелы места по флоту соперника.
+  late List<List<int>> _shots;
+
+  /// Чей ход, победитель, автор последнего выстрела — места; -1 — никто.
+  int _turn = -1;
+  int _winner = -1;
+  int _lastShotBy = -1;
   bool _forfeit = false;
+  bool _draw = false;
   int _lastShot = -1;
   bool _lastShotHit = false;
-  String? _lastShotBy;
 
   static String newGameId() =>
       'offline:battleship:${DateTime.now().microsecondsSinceEpoch}';
@@ -318,206 +344,329 @@ class OfflineBattleshipSession extends ChangeNotifier {
     return session;
   }
 
+  /// Партия по Bluetooth. Хост ведёт бой, гость получает первый вид стола.
+  factory OfflineBattleshipSession.bluetooth(BtTableSetup setup) {
+    final session = OfflineBattleshipSession._(
+      gameId: setup.gameId,
+      humanUserId: setup.me.authId,
+      bluetooth: setup,
+    );
+    final first = setup.firstView;
+    if (first != null) session.btShow(first);
+    OfflineBattleshipRegistry.instance.put(session);
+    return session;
+  }
+
+  bool get _vsBot => !isBtTable;
+
+  String _idOf(int seat) {
+    if (seat == 0) return humanUserId;
+    return _vsBot ? kBattleshipOfflineBotId : btSeats[seat].publicId;
+  }
+
   void _startFresh() {
     _botTimer?.cancel();
     _status = 'active';
     _phase = 'setup';
-    _humanShips = const [];
-    _botShips = generateRandomBattleshipShips();
-    _humanReady = false;
-    _botReady = true;
-    _humanShots = [];
-    _botShots = [];
-    _turn = '';
-    _winner = null;
+    _ships = [
+      const [],
+      if (_vsBot) generateRandomBattleshipShips() else const [],
+    ];
+    _ready = [false, _vsBot];
+    _shots = [[], []];
+    _turn = -1;
+    _winner = -1;
     _forfeit = false;
+    _draw = false;
+    btDrawOffer = -1;
     _lastShot = -1;
     _lastShotHit = false;
-    _lastShotBy = null;
+    _lastShotBy = -1;
   }
 
+  /// «Ещё раз». По Bluetooth новую партию начинает хост — сразу у обоих.
   void restart() {
+    if (isBtGuest) {
+      unawaited(btSend({'type': btActRestart}).catchError((_) {}));
+      return;
+    }
     _startFresh();
     notifyListeners();
   }
 
-  BattleshipGameView get view => toView();
+  BattleshipGameView get view => _guestView ?? toView();
 
-  BattleshipGameView toView() {
-    const p2 = kBattleshipOfflineBotId;
-    final myShips = _humanReady || _phase != 'setup'
-        ? _humanShips.map((s) => List<int>.from(s)).toList()
+  /// Вид стола глазами места [seat]: свой флот виден, чужой — только
+  /// попадания и потопленные корабли (весь — после конца партии).
+  BattleshipGameView toView([int seat = 0]) {
+    final opp = 1 - seat;
+    List<List<int>> copy(List<List<int>> ships) =>
+        ships.map((s) => List<int>.from(s)).toList();
+    final myShips = _ready[seat] || _phase != 'setup'
+        ? copy(_ships[seat])
         : const <List<int>>[];
-    final myShots = List<int>.from(_humanShots);
-    final oppShots = List<int>.from(_botShots);
-    final myHits = battleshipCollectHitCells(_botShips, _humanShots);
-    final oppHit = battleshipCollectHitCells(_humanShips, _botShots);
-    final oppSunk = battleshipCollectSunkShips(_botShips, _humanShots);
-    final showOppFleet = _status == 'over'
-        ? _botShips.map((s) => List<int>.from(s)).toList()
-        : const <List<int>>[];
-    final isMyTurn =
-        _phase == 'battle' && _status == 'active' && _turn == humanUserId;
+    final showOppFleet =
+        _status == 'over' ? copy(_ships[opp]) : const <List<int>>[];
+    String? idOrNull(int who) => who < 0 ? null : _idOf(who);
 
     return BattleshipGameView(
       id: gameId,
       status: _status,
       phase: _phase,
       lobbyId: '',
-      p1UserId: humanUserId,
-      p2UserId: p2,
-      p1Ready: _humanReady,
-      p2Ready: _botReady,
+      p1UserId: _idOf(0),
+      p2UserId: _idOf(1),
+      p1Ready: _ready[0],
+      p2Ready: _ready[1],
       myShips: myShips,
-      myShots: myShots,
-      myHits: myHits,
-      opponentShots: oppShots,
-      opponentShipsHit: oppHit,
-      opponentSunkShips: oppSunk,
+      myShots: List<int>.from(_shots[seat]),
+      myHits: battleshipCollectHitCells(_ships[opp], _shots[seat]),
+      opponentShots: List<int>.from(_shots[opp]),
+      opponentShipsHit: battleshipCollectHitCells(_ships[seat], _shots[opp]),
+      opponentSunkShips: battleshipCollectSunkShips(_ships[opp], _shots[seat]),
       opponentShips: showOppFleet,
-      isMyTurn: isMyTurn,
-      turn: _turn,
+      isMyTurn: _phase == 'battle' && _status == 'active' && _turn == seat,
+      turn: idOrNull(_turn) ?? '',
       turnTimeSec: 0,
       turnDeadline: 0,
       setupDeadline: 0,
       setupSecondsLeft: 0,
       stakeBronze: 0,
-      winner: _winner,
+      winner: idOrNull(_winner),
       forfeit: _forfeit,
-      draw: false,
+      draw: _draw,
+      drawOfferBy: idOrNull(btDrawOffer),
       lastShot: _lastShot,
       lastShotHit: _lastShotHit,
-      lastShotBy: _lastShotBy,
-      p1DisplayName: null,
-      p2DisplayName: 'Bot',
-      p1AvatarKind: 'letter',
-      p2AvatarKind: 'letter',
-      p2AvatarValue: 'B',
+      lastShotBy: idOrNull(_lastShotBy),
+      p1DisplayName: btName(0, seat),
+      p2DisplayName: _vsBot ? 'Bot' : btName(1, seat),
+      p1AvatarKind: _vsBot ? 'letter' : btSeats[0].avatarKind,
+      p2AvatarKind: _vsBot ? 'letter' : btSeats[1].avatarKind,
+      p1AvatarValue: _vsBot ? null : btSeats[0].avatarValue,
+      p2AvatarValue: _vsBot ? 'B' : btSeats[1].avatarValue,
     );
   }
 
   void _beginBattle() {
     _phase = 'battle';
     // Как онлайн: случайный первый ход.
-    _turn = _rng.nextBool() ? humanUserId : kBattleshipOfflineBotId;
-    if (_turn == kBattleshipOfflineBotId) {
-      _scheduleBot();
-    }
+    _turn = _rng.nextInt(2);
+    _scheduleBot();
   }
 
+  /// Расстановка. У гостя по Bluetooth уходит хосту; ответ приходит уже
+  /// после нового вида стола.
   Future<BattleshipGameView> placeShips(List<List<int>> ships) async {
     if (_disposed) throw GamesException(404, 'offline game not found');
+    if (isBtGuest) {
+      await btSend({'type': 'place', 'ships': ships});
+      return view;
+    }
+    _place(0, ships);
+    return view;
+  }
+
+  void _place(int seat, List<List<int>> ships) {
     if (_status != 'active' || _phase != 'setup') {
       throw GamesException(400, 'not in setup');
     }
-    if (_humanReady) {
+    if (_ready[seat]) {
       throw GamesException(400, 'already ready');
     }
     if (!validateBattleshipShips(ships)) {
       throw GamesException(400, 'invalid ships');
     }
-    _humanShips = ships.map((s) => List<int>.from(s)).toList();
-    _humanReady = true;
-    if (_botReady) {
+    _ships[seat] = ships.map((s) => List<int>.from(s)).toList();
+    _ready[seat] = true;
+    if (_ready[0] && _ready[1]) {
       _beginBattle();
     }
     notifyListeners();
-    return view;
   }
 
   Future<BattleshipGameView> shoot(int cell) async {
     if (_disposed) throw GamesException(404, 'offline game not found');
+    if (isBtGuest) {
+      await btSend({'type': 'shoot', 'cell': cell});
+      return view;
+    }
+    _shoot(0, cell);
+    return view;
+  }
+
+  void _shoot(int seat, int cell) {
     if (_status != 'active' || _phase != 'battle') {
       throw GamesException(400, 'not in battle');
     }
-    if (_turn != humanUserId) {
+    if (_turn != seat) {
       throw GamesException(400, 'not your turn');
     }
     if (cell < 0 || cell >= kBattleshipCellCount) {
       throw GamesException(400, 'invalid cell');
     }
-    if (_humanShots.contains(cell)) {
+    if (_shots[seat].contains(cell)) {
       throw GamesException(400, 'already shot');
     }
-    _applyShot(
-      shooter: humanUserId,
-      targetShips: _botShips,
-      shots: _humanShots,
-      cell: cell,
-    );
+    _applyShot(seat, cell);
     notifyListeners();
-    if (_status == 'active' && _turn == kBattleshipOfflineBotId) {
-      _scheduleBot();
-    }
-    return view;
+    _scheduleBot();
   }
 
-  void _applyShot({
-    required String shooter,
-    required List<List<int>> targetShips,
-    required List<int> shots,
-    required int cell,
-  }) {
-    shots.add(cell);
-    final hit = battleshipIsHit(targetShips, cell);
+  void _applyShot(int shooter, int cell) {
+    final target = _ships[1 - shooter];
+    final shots = _shots[shooter]..add(cell);
+    final hit = battleshipIsHit(target, cell);
     _lastShot = cell;
     _lastShotHit = hit;
     _lastShotBy = shooter;
-    if (battleshipAllSunk(targetShips, shots)) {
+    // Как на сервере: любой выстрел снимает предложение ничьей.
+    btDrawOffer = -1;
+    if (battleshipAllSunk(target, shots)) {
       _status = 'over';
       _winner = shooter;
-      _turn = '';
+      _turn = -1;
       _botTimer?.cancel();
       return;
     }
-    if (hit) {
-      // Попадание — ещё один ход того же игрока.
-      _turn = shooter;
-    } else {
-      _turn = shooter == humanUserId
-          ? kBattleshipOfflineBotId
-          : humanUserId;
-    }
+    // Попадание — ещё один ход того же игрока.
+    if (!hit) _turn = 1 - shooter;
   }
 
   void _scheduleBot() {
     _botTimer?.cancel();
+    if (!_vsBot) return;
     if (_disposed || _status != 'active' || _phase != 'battle') return;
-    if (_turn != kBattleshipOfflineBotId) return;
-    final delay = _lastShotBy == kBattleshipOfflineBotId && _lastShotHit
-        ? botHitContinueDelay
-        : botDelay;
+    if (_turn != _bot) return;
+    final delay =
+        _lastShotBy == _bot && _lastShotHit ? botHitContinueDelay : botDelay;
     _botTimer = Timer(delay, () {
       if (_disposed || _status != 'active') return;
-      if (_turn != kBattleshipOfflineBotId) return;
+      if (_turn != _bot) return;
       try {
-        final cell = battleshipBotPickShot(_humanShips, _botShots, _rng);
-        _applyShot(
-          shooter: kBattleshipOfflineBotId,
-          targetShips: _humanShips,
-          shots: _botShots,
-          cell: cell,
-        );
+        final cell = battleshipBotPickShot(_ships[0], _shots[_bot], _rng);
+        _applyShot(_bot, cell);
       } catch (_) {
         return;
       }
       notifyListeners();
-      if (_status == 'active' && _turn == kBattleshipOfflineBotId) {
-        _scheduleBot();
-      }
+      _scheduleBot();
     });
   }
 
   Future<BattleshipGameView> forfeit() async {
     if (_disposed) throw GamesException(404, 'offline game not found');
-    if (_status == 'over') return view;
+    if (isBtGuest) {
+      await btSendLeaving({'type': btActForfeit});
+      return view;
+    }
+    _forfeitSeat(0);
+    return view;
+  }
+
+  void _forfeitSeat(int seat) {
+    if (_status == 'over') return;
     _botTimer?.cancel();
     _status = 'over';
     _forfeit = true;
-    _winner = kBattleshipOfflineBotId;
-    _turn = '';
+    _winner = 1 - seat;
+    _turn = -1;
+    btDrawOffer = -1;
     notifyListeners();
-    return view;
+  }
+
+  /// Ничья по согласию — только с живым соперником и только в бою.
+  Future<void> offerDraw() async {
+    if (_disposed) throw GamesException(404, 'offline game not found');
+    if (isBtGuest) return btSend({'type': btActDrawOffer});
+    _offerDraw(0);
+  }
+
+  Future<void> acceptDraw() async {
+    if (_disposed) throw GamesException(404, 'offline game not found');
+    if (isBtGuest) return btSend({'type': btActDrawAccept});
+    _acceptDraw(0);
+  }
+
+  void _requireDrawable() {
+    if (_vsBot) throw GamesException(400, 'no opponent to offer a draw');
+    if (_status != 'active' || _phase != 'battle') {
+      throw GamesException(400, 'not in battle');
+    }
+  }
+
+  void _offerDraw(int seat) {
+    _requireDrawable();
+    if (btDrawOffered(seat)) _agreeDraw();
+    notifyListeners();
+  }
+
+  void _acceptDraw(int seat) {
+    _requireDrawable();
+    btDrawAccepted(seat);
+    _agreeDraw();
+    notifyListeners();
+  }
+
+  void _agreeDraw() {
+    _status = 'over';
+    _draw = true;
+    _winner = -1;
+    _turn = -1;
+  }
+
+  @override
+  bool get btOver =>
+      _guestView != null ? _guestView!.isOver : _status == 'over';
+
+  @override
+  Map<String, dynamic> btView(int seat) => toView(seat).toJson();
+
+  @override
+  Future<void> btAct(int seat, Map<String, dynamic> action) async {
+    if (_disposed) throw GamesException(404, 'offline game not found');
+    switch (action['type']) {
+      case 'place':
+        _place(seat, _parseShips(action['ships']));
+      case 'shoot':
+        final cell = action['cell'];
+        if (cell is! int) throw GamesException(400, 'invalid cell');
+        _shoot(seat, cell);
+      case btActForfeit:
+        _forfeitSeat(seat);
+      case btActDrawOffer:
+        _offerDraw(seat);
+      case btActDrawAccept:
+        _acceptDraw(seat);
+      case btActRestart:
+        restart();
+      default:
+        throw GamesException(400, 'unknown action');
+    }
+  }
+
+  static List<List<int>> _parseShips(Object? raw) {
+    if (raw is! List) throw GamesException(400, 'invalid ships');
+    final ships = <List<int>>[];
+    for (final ship in raw) {
+      if (ship is! List || ship.any((cell) => cell is! int)) {
+        throw GamesException(400, 'invalid ships');
+      }
+      ships.add(ship.cast<int>());
+    }
+    return ships;
+  }
+
+  @override
+  void btSeatLeft(int seat) {
+    if (!_disposed) _forfeitSeat(seat);
+  }
+
+  @override
+  void btShow(Map<String, dynamic> view) {
+    if (_disposed) return;
+    _guestView = BattleshipGameView.fromJson(view);
+    notifyListeners();
   }
 
   @override
@@ -526,6 +675,7 @@ class OfflineBattleshipSession extends ChangeNotifier {
     _disposed = true;
     _botTimer?.cancel();
     OfflineBattleshipRegistry.instance.remove(gameId);
+    btDisposed();
     super.dispose();
   }
 }
@@ -533,7 +683,8 @@ class OfflineBattleshipSession extends ChangeNotifier {
 /// Глобальный реестр офлайн-партий Морского боя.
 class OfflineBattleshipRegistry {
   OfflineBattleshipRegistry._();
-  static final OfflineBattleshipRegistry instance = OfflineBattleshipRegistry._();
+  static final OfflineBattleshipRegistry instance =
+      OfflineBattleshipRegistry._();
 
   final Map<String, OfflineBattleshipSession> _sessions = {};
 

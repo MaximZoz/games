@@ -18,6 +18,10 @@
 	<string>$(APP_DISPLAY_NAME)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Чтобы в офлайне играть и переписываться с теми, кто рядом, по Bluetooth.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>Чтобы в офлайне играть и переписываться с теми, кто рядом, по Bluetooth.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Чтобы отправить фото в чат и поставить его в профиль.</string>
 	<key>UIBackgroundModes</key>
