@@ -436,7 +436,9 @@ class _DominoGameScreenState extends ConsumerState<DominoGameScreen> {
         players: game?.players.length ?? 2,
         turnTimeSec: game?.turnTimeSec ?? 0,
         stakeBronze: _isOffline ? 0 : (game?.stakeBronze ?? 0),
-        offlineBot: _isOffline,
+        offlineBot: _isOffline &&
+            !(OfflineDominoRegistry.instance.get(widget.gameId)?.isBtTable ??
+                false),
         mode: game?.mode ?? dominoModeKozel,
         l10n: context.l10n,
       )),
