@@ -258,6 +258,7 @@ class BtTableHost {
   final Map<int, String> _lastSent = {};
   final Set<int> _dirty = {};
   final Set<int> _sending = {};
+  final Map<int, Future<void>> _pumps = {};
   final Map<int, Timer> _graceTimers = {};
   final List<StreamSubscription<dynamic>> _subs = [];
   bool _closed = false;
@@ -293,8 +294,14 @@ class BtTableHost {
     if (_closed) return;
     for (final seat in _seatOf.values) {
       _dirty.add(seat);
-      unawaited(_pump(seat));
+      _kick(seat);
     }
+  }
+
+  /// Запускает отправку вида месту [seat], если она ещё не идёт.
+  void _kick(int seat) {
+    if (_sending.contains(seat)) return;
+    _pumps[seat] = _pump(seat);
   }
 
   /// Шлём только последний вид: пока уходит один, новые не копятся в очередь.
@@ -349,6 +356,9 @@ class BtTableHost {
           error = '$e';
           code = 500;
         }
+        // Сначала вид с результатом хода, потом ответ: дождавшись его,
+        // гость уже видит свой ход на столе.
+        await _pumps[seat];
         if (_closed) return;
         unawaited(_mesh.send(message.from, btGameTopic, {
           'k': 'ack',
@@ -360,7 +370,7 @@ class BtTableHost {
       case 'sync':
         _lastSent.remove(seat);
         _dirty.add(seat);
-        unawaited(_pump(seat));
+        _kick(seat);
       case 'bye':
         _dropSeat(seat);
     }
@@ -388,7 +398,7 @@ class BtTableHost {
     if (_graceTimers.isEmpty) unawaited(_mesh.setDiscovery(false));
     _lastSent.remove(seat);
     _dirty.add(seat);
-    unawaited(_pump(seat));
+    _kick(seat);
     if (waiting != null) {
       onNotice?.call(BtTableNotice(
         BtTableNoticeKind.playerBack,
