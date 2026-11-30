@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:multigames_client/bluetooth/bt_ids.dart';
+import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/friends/friends_provider.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
@@ -38,6 +40,10 @@ class GameOpponent {
     final id = userId.trim();
     return isBot || id.isEmpty || id.startsWith('bot:');
   }
+
+  /// Устройство соседа по Bluetooth; null — соперник не оттуда. У такого
+  /// игрока нет профиля и заявок в друзья, а чат идёт по Bluetooth.
+  String? get btDeviceId => btDeviceIdOf(userId);
 }
 
 /// Вид карточки соперника.
@@ -60,7 +66,7 @@ void openGameOpponentProfile({
   required String gameId,
   String? displayName,
 }) {
-  if (opponent.isBotLike) return;
+  if (opponent.isBotLike || opponent.btDeviceId != null) return;
   unawaited(showUserProfileDialog(
     context: context,
     ref: ref,
@@ -157,6 +163,9 @@ class GameOpponentPanel extends ConsumerWidget {
     final l10n = context.l10n;
     final id = opponent.userId.trim();
     final bot = opponent.isBotLike;
+    final btDevice = bot ? null : opponent.btDeviceId;
+    // Бот и сосед по Bluetooth серверу не известны: ни профиля, ни друзей.
+    final local = bot || btDevice != null;
     final rawName = opponent.displayName?.trim() ?? '';
     var name = rawName.isNotEmpty
         ? rawName
@@ -166,7 +175,7 @@ class GameOpponentPanel extends ConsumerWidget {
       return _seat(
         context,
         name: name,
-        bot: bot,
+        bot: local,
         onTap: () => openGameOpponentProfile(
           context: context,
           ref: ref,
@@ -183,7 +192,12 @@ class GameOpponentPanel extends ConsumerWidget {
     var isFriend = false;
     String? incomingRequestId;
     var requestSent = false;
-    if (!bot) {
+    if (btDevice != null) {
+      unread = ref.watch(btHubProvider.select(
+        (hub) => hub.ready ? hub.chat.entry(btDevice).unread : 0,
+      ));
+    }
+    if (!local) {
       final chats = ref.watch(chatsListProvider).valueOrNull;
       if (chats != null) {
         for (final chat in chats) {
@@ -239,13 +253,13 @@ class GameOpponentPanel extends ConsumerWidget {
       isBot: bot,
       messageUnread: unread,
       theirTurn: isTheirTurn,
-      infoTooltip: bot ? '' : l10n.userInfoTitle,
+      infoTooltip: local ? '' : l10n.userInfoTitle,
       messageTooltip: l10n.gameWriteMessage,
       compact: tight,
       maxWidth: maxWidth,
       // Рамку рисует таймер хода — своя у карточки не нужна.
       borderWidth: 0,
-      showAddFriend: !bot && !isFriend,
+      showAddFriend: !local && !isFriend,
       addFriendEnabled: !requestSent,
       addFriendBadge: incomingRequestId != null ? 1 : 0,
       addFriendTooltip: incomingRequestId != null
@@ -255,8 +269,11 @@ class GameOpponentPanel extends ConsumerWidget {
         _addFriend(context, ref, id, requestId: incomingRequestId),
       ),
       onInfoTap: openProfile,
-      onMessageTap:
-          bot ? null : () => unawaited(_openChat(context, ref, id, resolvedName)),
+      onMessageTap: bot
+          ? null
+          : btDevice != null
+              ? () => _openBtChat(context, btDevice)
+              : () => unawaited(_openChat(context, ref, id, resolvedName)),
     );
 
     final framed = TurnTimerBorder(
@@ -339,6 +356,26 @@ class GameOpponentPanel extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+
+  /// Переписка с соседом по Bluetooth. Партия по Bluetooth живёт по адресу
+  /// `/games/<игра>/offline?…`, поэтому назад ведёт текущий адрес целиком.
+  void _openBtChat(BuildContext context, String deviceId) {
+    // Адрес страницы, на которой стоит карточка: у открытого поверх
+    // каталога стола общий адрес роутера остался бы адресом каталога.
+    String? here;
+    try {
+      here = GoRouterState.of(context).uri.toString();
+    } catch (_) {}
+    context.push(
+      Uri(
+        path: btChatPath(deviceId),
+        queryParameters: {
+          'from': 'games',
+          if (here != null && here.isNotEmpty) 'game': here,
+        },
+      ).toString(),
     );
   }
 

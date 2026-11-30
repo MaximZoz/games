@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:multigames_client/bluetooth/bt_ids.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
@@ -45,7 +46,7 @@ Future<void> showUserProfileDialog({
   bool isSupport = false,
 }) async {
   final id = userId.trim();
-  if (id.isEmpty || id.startsWith('bot:')) return;
+  if (id.isEmpty || id.startsWith('bot:') || isBtPlayerId(id)) return;
 
   final future = showDialog<void>(
     context: context,
