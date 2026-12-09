@@ -342,3 +342,13 @@ CI кладёт файл внутрь AAB перед сборкой. В репо
 - разные иконки для DEV
 - Store listing / Privacy / Data safety
 - KZ payments / IAP
+
+## 11. Требования Play с 15 февраля 2027
+
+Письмо Developer Program: с этой даты Play может снизить видимость, если не выполнены пороги.
+
+**DEX.** Игра с несжатым DEX больше 50 МБ (приложение — больше 10 МБ) должна иметь не меньше 25% optimization, 25% shrinking и 25% obfuscation. Release-сборка включает R8 (`isMinifyEnabled`, `isShrinkResources`, `proguard-android-optimize.txt`). AGP 8.11 кладёт `r8.json` в AAB. После загрузки цифры видны в Play Console → App bundle explorer. Debug R8 не включает.
+
+**Память.** Смотреть Android vitals → Memory, перцентиль P90 за 28 дней, только телефон и планшет. Для категории Games на устройстве 4 ГБ: Anonymous RSS + swap не выше 2.25 ГБ на экране и 2.0 ГБ в фоне. Bitmap в фоне — не выше 200 МБ, в cached — 400 МБ. Наш клиент — Flutter-доска, не 3D; эти потолки далеки от обычной сессии. Если vitals подсветят P90, смотреть утечки и несброшенные картинки, а не лимит в коде.
+
+Уточнение политики Deceptive Behavior про государственные печати к приложению не относится: печатей в интерфейсе нет.

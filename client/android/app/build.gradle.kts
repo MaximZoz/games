@@ -75,6 +75,15 @@ android {
 
     buildTypes {
         release {
+            // Play с 15.02.2027: у игр с DEX > 50 МБ (у приложений > 10 МБ)
+            // нужно ≥25% optimization, shrinking и obfuscation. R8 это считает
+            // и пишет r8.json в AAB (AGP 8.11). Debug не трогаем.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             // Для Play Internal/Production нужен release keystore (android/key.properties).
             // Пока файла нет — debug signing, чтобы локальный --release не падал.
             signingConfig = if (keystorePropertiesFile.exists()) {
