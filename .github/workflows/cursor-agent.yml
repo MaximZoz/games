@@ -1,0 +1,95 @@
+# Доска GitHub → облачный агент Cursor.
+# In Progress запускает агента. Комментарий к этой карточке — поправка
+# в тот же пул-реквест. Новая дочерняя задача кладётся на ту же доску.
+#
+# События projects_v2_item GitHub читает только из ветки по умолчанию (main).
+# Пока этот файл не в main, перенос карточки агента не вызывает.
+#
+# Секреты репозитория:
+#   CURSOR_API_KEY — Dashboard Cursor → API Keys
+#   PROJECTS_TOKEN — classic PAT (repo + project), если доска принадлежит
+#   пользователю, а не организации. Без него комментарии пишутся, а
+#   дочерняя задача может не попасть на доску.
+
+name: Cursor agent from board
+
+on:
+  projects_v2_item:
+    types: [edited]
+  issue_comment:
+    types: [created]
+  issues:
+    types: [opened]
+  pull_request:
+    types: [opened, edited, ready_for_review]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  start:
+    if: >-
+      github.event_name == 'projects_v2_item' &&
+      github.event.projects_v2_item.content_type == 'Issue' &&
+      github.event.changes.field_value.field_name == 'Status' &&
+      github.event.changes.field_value.to.name == 'In Progress'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Запустить агента
+        env:
+          CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          PROJECTS_TOKEN: ${{ secrets.PROJECTS_TOKEN }}
+          REPO: ${{ github.repository }}
+          EVENT_PATH: ${{ github.event_path }}
+          PYTHONPATH: .github/scripts
+        run: python3 .github/scripts/cursor_dispatch.py start
+
+  comment:
+    if: >-
+      github.event_name == 'issue_comment' &&
+      github.event.issue.pull_request == null
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Отправить поправку агенту
+        env:
+          CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          PROJECTS_TOKEN: ${{ secrets.PROJECTS_TOKEN }}
+          REPO: ${{ github.repository }}
+          EVENT_PATH: ${{ github.event_path }}
+          PYTHONPATH: .github/scripts
+        run: python3 .github/scripts/cursor_dispatch.py comment
+
+  adopt:
+    if: github.event_name == 'issues'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Положить дочернюю задачу на доску родителя
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROJECTS_TOKEN: ${{ secrets.PROJECTS_TOKEN }}
+          REPO: ${{ github.repository }}
+          EVENT_PATH: ${{ github.event_path }}
+          PYTHONPATH: .github/scripts
+        run: python3 .github/scripts/cursor_dispatch.py adopt
+
+  retarget:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.base.ref == 'main' &&
+      contains(github.event.pull_request.body, 'Issue: #')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Перевести пул-реквест на develop
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh pr edit ${{ github.event.pull_request.number }}
+          --repo ${{ github.repository }}
+          --base develop

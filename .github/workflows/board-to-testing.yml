@@ -1,0 +1,36 @@
+# После зелёной выкладки develop переносит связанные карточки в Testing.
+# Fly нужен всегда. Android и iOS — только если в коммите есть client/.
+# Связь с задачей: строка «Issue: #N» в описании пул-реквеста.
+#
+# workflow_run тоже читается из ветки по умолчанию (main).
+
+name: Board to Testing
+
+on:
+  workflow_run:
+    workflows:
+      - Deploy Fly
+      - Android Play Internal
+      - iOS TestFlight
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  move:
+    if: >-
+      github.event.workflow_run.head_branch == 'develop' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Перенести карточки в Testing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROJECTS_TOKEN: ${{ secrets.PROJECTS_TOKEN }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          PYTHONPATH: .github/scripts
+        run: python3 .github/scripts/cursor_dispatch.py testing

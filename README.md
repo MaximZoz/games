@@ -159,6 +159,8 @@ cd client && flutter analyze --no-fatal-infos && dart run tool/ui_library_guard.
 ./launcher/deploy_develop.sh      # origin/develop
 ```
 
+Доска GitHub запускает облачного агента Cursor. Карточка в **In Progress** открывает пул-реквест в `develop`. Комментарий к этой карточке дописывает тот же пул-реквест. После зелёного Fly (и Android с iOS, если менялся `client/`) карточка сама уходит в **Testing**. Дочерняя задача кладётся на ту же доску и идёт тем же путём. Секреты Actions: `CURSOR_API_KEY` и `PROJECTS_TOKEN` (PAT с правами `repo` и `project`, если доска личная). События доски читаются из `main`, поэтому пульт включается после влития этих workflow в `main`.
+
 Android Play Internal: `develop` → flavor **dev**, `main` → **prod**. См. [docs/ANDROID_PLAY_INTERNAL.md](docs/ANDROID_PLAY_INTERNAL.md).  
 iOS TestFlight без Mac: `develop` → DEV, `main` → prod. См. [docs/IOS_TESTFLIGHT.md](docs/IOS_TESTFLIGHT.md).
 
