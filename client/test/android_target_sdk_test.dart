@@ -12,4 +12,14 @@ void main() {
       reason: 'Play с 31.08.2026 отклоняет AAB с targetSdk < 36',
     );
   });
+
+  test('release включает R8: shrink, obfuscate, optimize', () {
+    final gradle = File('android/app/build.gradle.kts').readAsStringSync();
+    final rules = File('android/app/proguard-rules.pro');
+    expect(gradle, contains('isMinifyEnabled = true'));
+    expect(gradle, contains('isShrinkResources = true'));
+    expect(gradle, contains('proguard-android-optimize.txt'));
+    expect(rules.existsSync(), isTrue);
+    expect(rules.readAsStringSync(), contains('com.zozugames.app.MainActivity'));
+  });
 }
