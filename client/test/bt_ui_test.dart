@@ -14,7 +14,12 @@ import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_memory_radio.dart';
 import 'package:multigames_client/bluetooth/bt_nav.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
+import 'package:multigames_client/chats/chat_room_gamepad.dart';
 import 'package:multigames_client/bluetooth/bt_radio.dart';
+import 'package:multigames_client/core/gamepad/gamepad_action.dart';
+import 'package:multigames_client/core/gamepad/gamepad_dispatcher.dart';
+import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
+import 'package:multigames_client/core/gamepad/gamepad_service.dart';
 import 'package:multigames_client/core/offline_mode_provider.dart';
 import 'package:multigames_client/games/checkers/checkers_offline_session.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
@@ -317,7 +322,8 @@ void main() {
     });
 
     test('адрес лобби несёт настройки карточки', () {
-      expect(btLobbyPath('battleship', const {}), '/games/battleship/bluetooth');
+      expect(
+          btLobbyPath('battleship', const {}), '/games/battleship/bluetooth');
       expect(
         btLobbyPath('checkers', const {'mode': 'giveaway'}),
         '/games/checkers/bluetooth?mode=giveaway',
@@ -379,6 +385,8 @@ void main() {
       expect(find.byKey(const ValueKey('bt-room-photo')), findsOneWidget);
       expect(find.byKey(const ValueKey('bt-room-emoji')), findsOneWidget);
       expect(find.byKey(const ValueKey('bt-room-menu')), findsOneWidget);
+      // Шапка (Y) и композер (X) — те же полосы геймпада, что в онлайн-комнате.
+      expect(find.byType(ChatRoomGamepadLaneHint), findsNWidgets(2));
       // Пустое поле не гасит кнопку «Отправить».
       expect(
         tester
@@ -477,6 +485,18 @@ void main() {
       expect(find.byKey(const ValueKey('bt-peer-info-close')), findsOneWidget);
       expect(find.text('Борис'), findsWidgets);
       expect(find.text('Рядом'), findsWidgets);
+      // Как шапка профиля в онлайн-чате: имя в одной строке с крестиком, слева.
+      final close =
+          tester.getRect(find.byKey(const ValueKey('bt-peer-info-close')));
+      var nameBesideClose = false;
+      for (final element in find.text('Борис').evaluate()) {
+        final rect = tester.getRect(find.byWidget(element.widget));
+        if ((rect.center.dy - close.center.dy).abs() < 28 &&
+            rect.left < close.left) {
+          nameBesideClose = true;
+        }
+      }
+      expect(nameBesideClose, isTrue);
 
       await tester.tap(find.byKey(const ValueKey('bt-peer-info-close')));
       await tester.pump();
@@ -549,7 +569,8 @@ void main() {
         reason: 'chrome комнаты должен уйти в mobileToolbarLeadingProvider',
       );
       // Мини-shell рисует leading; в теле комнаты дубля шапки быть не должно.
-      expect(find.byKey(const ValueKey('bt-test-shell-toolbar')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('bt-test-shell-toolbar')), findsOneWidget);
       expect(find.byKey(const ValueKey('bt-sidebar-toggle')), findsNothing);
       expect(find.byKey(const ValueKey('bt-room-menu')), findsOneWidget);
       expect(find.byKey(const ValueKey('bt-room-avatar')), findsOneWidget);
@@ -562,6 +583,48 @@ void main() {
         findsOneWidget,
         reason: 'в landscape шапка комнаты только в shell toolbar',
       );
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('landscape: первый Y фокусирует шапку в shell toolbar',
+        (tester) async {
+      GamepadDispatcher.reset();
+      addTearDown(GamepadDispatcher.reset);
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats', size: _phoneLandscape);
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('bt-test-shell-toolbar')),
+          matching: find.byKey(const ValueKey('bt-room-back')),
+        ),
+        findsOneWidget,
+      );
+
+      expect(GamepadDispatcher.dispatch(GamepadAction.actionY), isTrue);
+      // Кадр зоны, затем кадр шапки в оболочке — фокус только после неё.
+      await tester.pump();
+      await tester.pump();
+
+      final back = GamepadFocusBlock.maybeOf(
+        tester.element(find.byKey(const ValueKey('bt-room-back'))),
+      );
+      final field = GamepadFocusBlock.maybeOf(
+        tester.element(find.byKey(const ValueKey('bt-room-input'))),
+      );
+      expect(back?.focusNode.hasFocus, isTrue);
+      expect(field?.focusNode.hasFocus, isFalse);
       expect(tester.takeException(), isNull);
       await bench.close();
     });
@@ -662,7 +725,8 @@ void main() {
           .where((list) => list.reverse && list.controller != null)
           .map((list) => list.controller!)
           .toList();
-      expect(reversed, isNotEmpty, reason: 'лента комнаты должна быть на экране');
+      expect(reversed, isNotEmpty,
+          reason: 'лента комнаты должна быть на экране');
       final scroll = reversed.first;
       expect(scroll.hasClients, isTrue);
       // Уезжаем от низа (reverse list: низ = 0).
@@ -708,7 +772,9 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
       expect(
-        a.chat.messages(bId).any((m) => m.id == mine.id && m.text == 'правка без скролла'),
+        a.chat
+            .messages(bId)
+            .any((m) => m.id == mine.id && m.text == 'правка без скролла'),
         isTrue,
       );
       expect(
@@ -903,14 +969,17 @@ void main() {
       await tester.longPress(find.byKey(ValueKey('bt-bubble-${message.id}')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 150));
-      expect(find.byKey(ValueKey('bt-msg-reply-${message.id}')), findsOneWidget);
-      expect(find.byKey(ValueKey('bt-msg-delete-${message.id}')), findsOneWidget);
+      expect(
+          find.byKey(ValueKey('bt-msg-reply-${message.id}')), findsOneWidget);
+      expect(
+          find.byKey(ValueKey('bt-msg-delete-${message.id}')), findsOneWidget);
       await tester.tap(find.byKey(ValueKey('bt-msg-delete-${message.id}')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(a.chat.messages(bId), isEmpty);
       expect(find.text('сегодняшнее'), findsNothing);
-      await _pumpUntil(tester, () => b.chat.messages(a.mesh.identity.deviceId).isEmpty);
+      await _pumpUntil(
+          tester, () => b.chat.messages(a.mesh.identity.deviceId).isEmpty);
       expect(tester.takeException(), isNull);
       await bench.close();
     });
@@ -939,7 +1008,8 @@ void main() {
       await tester.longPress(find.byKey(ValueKey('bt-bubble-${incoming.id}')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 150));
-      expect(find.byKey(ValueKey('bt-msg-reply-${incoming.id}')), findsOneWidget);
+      expect(
+          find.byKey(ValueKey('bt-msg-reply-${incoming.id}')), findsOneWidget);
       expect(
         find.byKey(ValueKey('bt-msg-delete-${incoming.id}')),
         findsNothing,
@@ -964,8 +1034,10 @@ void main() {
         () => a.chat.messages(bId).any((m) => m.text == 'ответ' && m.hasReply),
       );
       final reply = a.chat.messages(bId).last;
-      expect(find.byKey(ValueKey('bt-reply-quote-${reply.id}')), findsOneWidget);
-      expect(find.byKey(ValueKey('bt-reply-banner-${incoming.id}')), findsNothing);
+      expect(
+          find.byKey(ValueKey('bt-reply-quote-${reply.id}')), findsOneWidget);
+      expect(
+          find.byKey(ValueKey('bt-reply-banner-${incoming.id}')), findsNothing);
       expect(tester.takeException(), isNull);
       await bench.close();
     });
@@ -1061,6 +1133,189 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       expect(find.byKey(const ValueKey('bt-emoji-empty')), findsOneWidget);
       expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('геймпад открывает последнее сообщение, не начало истории',
+        (tester) async {
+      GamepadDispatcher.reset();
+      addTearDown(GamepadDispatcher.reset);
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      expect(a.chat.send(bId, 'старое'), isTrue);
+      expect(a.chat.send(bId, 'новое'), isTrue);
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+
+      final messages = a.chat.messages(bId);
+      expect(messages.map((m) => m.text), ['старое', 'новое']);
+      expect(GamepadDispatcher.dispatch(GamepadAction.confirm), isTrue);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(
+        find.byKey(ValueKey('bt-msg-reply-${messages.last.id}')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(ValueKey('bt-msg-reply-${messages.first.id}')),
+        findsNothing,
+      );
+
+      // Меню закрываем и шагаем вверх: теперь выделено предыдущее.
+      GamepadDispatcher.dispatch(GamepadAction.cancel);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(GamepadDispatcher.dispatch(GamepadAction.up), isTrue);
+      expect(GamepadDispatcher.dispatch(GamepadAction.confirm), isTrue);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(
+        find.byKey(ValueKey('bt-msg-reply-${messages.first.id}')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('ответ с геймпада переводит зону в композер', (tester) async {
+      GamepadDispatcher.reset();
+      GamepadService.instance.reset();
+      GamepadService.debugPollNative = false;
+      addTearDown(() {
+        GamepadService.instance.stop();
+        GamepadDispatcher.reset();
+        GamepadService.instance.reset();
+      });
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      expect(a.chat.send(bId, 'ответь'), isTrue);
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+
+      GamepadService.instance.start();
+      GamepadService.instance.setDevicesForTest(const [
+        GamepadDevice(id: 'pad', name: 'Xbox Wireless Controller', index: 0),
+      ]);
+      await tester.pump();
+
+      expect(GamepadDispatcher.dispatch(GamepadAction.left), isTrue);
+      await tester.pump();
+      final id = a.chat.messages(bId).single.id;
+      expect(find.byKey(ValueKey('bt-reply-banner-$id')), findsOneWidget);
+      final photo = GamepadFocusBlock.maybeOf(
+        tester.element(find.byKey(const ValueKey('bt-room-photo'))),
+      );
+      expect(photo?.focusNode.canRequestFocus, isTrue);
+
+      // Тап мимо поля снимает фокус, но зона остаётся композером:
+      // влево ходит по кнопкам, а не ставит ответ заново с ленты.
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+      expect(photo?.focusNode.canRequestFocus, isTrue);
+      expect(GamepadDispatcher.dispatch(GamepadAction.left), isTrue);
+      await tester.pump();
+      bool composerHasFocus(ValueKey<String> key) {
+        return GamepadFocusBlock.maybeOf(tester.element(find.byKey(key)))
+                ?.focusNode
+                .hasFocus ??
+            false;
+      }
+
+      expect(
+        composerHasFocus(const ValueKey('bt-room-photo')) ||
+            composerHasFocus(const ValueKey('bt-room-input')) ||
+            composerHasFocus(const ValueKey('bt-room-emoji')) ||
+            composerHasFocus(const ValueKey('bt-room-send')),
+        isTrue,
+      );
+      expect(find.byKey(ValueKey('bt-msg-reply-$id')), findsNothing);
+      expect(tester.takeException(), isNull);
+      GamepadService.instance.stop();
+      await bench.close();
+    });
+
+    testWidgets('фокус поля и правка с геймпада оставляют зону композера',
+        (tester) async {
+      GamepadDispatcher.reset();
+      GamepadService.instance.reset();
+      GamepadService.debugPollNative = false;
+      addTearDown(() {
+        GamepadService.instance.stop();
+        GamepadDispatcher.reset();
+        GamepadService.instance.reset();
+      });
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      expect(a.chat.send(bId, 'черновик'), isTrue);
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+
+      GamepadService.instance.start();
+      GamepadService.instance.setDevicesForTest(const [
+        GamepadDevice(id: 'pad', name: 'Xbox Wireless Controller', index: 0),
+      ]);
+      await tester.pump();
+
+      await tester.tap(find.byKey(const ValueKey('bt-room-input')));
+      await tester.pump();
+      final photo = GamepadFocusBlock.maybeOf(
+        tester.element(find.byKey(const ValueKey('bt-room-photo'))),
+      );
+      expect(photo?.focusNode.canRequestFocus, isTrue);
+
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+
+      final id = a.chat.messages(bId).single.id;
+      await tester.longPress(find.byKey(ValueKey('bt-bubble-$id')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.tap(find.byKey(ValueKey('bt-msg-edit-$id')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(ValueKey('bt-edit-banner-$id')), findsOneWidget);
+      expect(photo?.focusNode.canRequestFocus, isTrue);
+
+      // Тап мимо поля не возвращает зону в ленту: влево не заменяет правку ответом.
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('bt-room-input')))
+          .focusNode
+          ?.unfocus();
+      await tester.pump();
+      GamepadDispatcher.dispatch(GamepadAction.left);
+      await tester.pump();
+      expect(find.byKey(ValueKey('bt-edit-banner-$id')), findsOneWidget);
+      expect(find.byKey(ValueKey('bt-reply-banner-$id')), findsNothing);
+      expect(photo?.focusNode.canRequestFocus, isTrue);
+      expect(tester.takeException(), isNull);
+      GamepadService.instance.stop();
       await bench.close();
     });
 
@@ -1260,7 +1515,8 @@ void main() {
         () => a.chat.messages(bId).any((m) => m.text.contains('smile')),
       );
 
-      final emoji = a.chat.messages(bId).lastWhere((m) => m.text.contains('smile'));
+      final emoji =
+          a.chat.messages(bId).lastWhere((m) => m.text.contains('smile'));
       expect(
         emoji.hasReply,
         isFalse,
@@ -1366,7 +1622,8 @@ void main() {
       // Как онлайн: баннер правки и черновик остаются после смайла.
       expect(find.byKey(ValueKey('bt-edit-banner-${mine.id}')), findsOneWidget);
       expect(
-        tester.widget<TextField>(find.byKey(const ValueKey('bt-room-input')))
+        tester
+            .widget<TextField>(find.byKey(const ValueKey('bt-room-input')))
             .controller
             ?.text,
         'после смайла',
@@ -1375,7 +1632,9 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('bt-room-send')));
       await _pumpUntil(
         tester,
-        () => a.chat.messages(bId).any((m) => m.id == mine.id && m.text == 'после смайла'),
+        () => a.chat
+            .messages(bId)
+            .any((m) => m.id == mine.id && m.text == 'после смайла'),
       );
       expect(
         a.chat.messages(bId).where((m) => m.text == 'после смайла').length,
@@ -1614,7 +1873,8 @@ void main() {
 
       await _pumpUntil(
         tester,
-        () => b.chat.messages(aId).length == 1 &&
+        () =>
+            b.chat.messages(aId).length == 1 &&
             b.chat.messages(aId).single.imageCount == 3,
       );
 
