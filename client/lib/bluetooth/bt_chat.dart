@@ -163,6 +163,8 @@ class BtChatThread {
     required this.name,
     this.avatarKind = 'letter',
     this.avatarValue,
+    this.frameCode,
+    this.frameColor,
     List<BtChatMessage>? messages,
     this.unread = 0,
   }) : messages = messages ?? [];
@@ -171,6 +173,8 @@ class BtChatThread {
   String name;
   String avatarKind;
   String? avatarValue;
+  String? frameCode;
+  String? frameColor;
   final List<BtChatMessage> messages;
   int unread;
 
@@ -181,6 +185,8 @@ class BtChatThread {
         'n': name,
         'ak': avatarKind,
         if (avatarValue != null) 'av': avatarValue,
+        if (frameCode != null && frameCode!.isNotEmpty) 'fc': frameCode,
+        if (frameColor != null && frameColor!.isNotEmpty) 'fl': frameColor,
         'u': unread,
         'ms': [for (final m in messages) m.toJson()],
       };
@@ -195,6 +201,8 @@ class BtChatThread {
       name: (raw['n'] ?? '').toString(),
       avatarKind: (raw['ak'] ?? 'letter').toString(),
       avatarValue: raw['av']?.toString(),
+      frameCode: raw['fc']?.toString(),
+      frameColor: raw['fl']?.toString(),
       unread: raw['u'] is num ? (raw['u'] as num).toInt() : 0,
       messages: [
         if (list is List)
@@ -213,6 +221,8 @@ class BtChatEntry {
     required this.name,
     required this.avatarKind,
     required this.avatarValue,
+    this.frameCode,
+    this.frameColor,
     required this.nearby,
     required this.unread,
     this.last,
@@ -222,6 +232,8 @@ class BtChatEntry {
   final String name;
   final String avatarKind;
   final String? avatarValue;
+  final String? frameCode;
+  final String? frameColor;
   final bool nearby;
   final int unread;
   final BtChatMessage? last;
@@ -235,6 +247,8 @@ class BtBlockedPeer {
     required this.name,
     this.avatarKind = 'letter',
     this.avatarValue,
+    this.frameCode,
+    this.frameColor,
     required this.blockedAt,
   });
 
@@ -242,6 +256,8 @@ class BtBlockedPeer {
   final String name;
   final String avatarKind;
   final String? avatarValue;
+  final String? frameCode;
+  final String? frameColor;
   final DateTime blockedAt;
 
   Map<String, dynamic> toJson() => {
@@ -249,6 +265,8 @@ class BtBlockedPeer {
         'n': name,
         'ak': avatarKind,
         if (avatarValue != null) 'av': avatarValue,
+        if (frameCode != null && frameCode!.isNotEmpty) 'fc': frameCode,
+        if (frameColor != null && frameColor!.isNotEmpty) 'fl': frameColor,
         'at': blockedAt.millisecondsSinceEpoch,
       };
 
@@ -262,6 +280,8 @@ class BtBlockedPeer {
       name: (raw['n'] ?? '').toString(),
       avatarKind: (raw['ak'] ?? 'letter').toString(),
       avatarValue: raw['av']?.toString(),
+      frameCode: raw['fc']?.toString(),
+      frameColor: raw['fl']?.toString(),
       blockedAt: at is num
           ? DateTime.fromMillisecondsSinceEpoch(at.toInt())
           : DateTime.fromMillisecondsSinceEpoch(0),
@@ -553,6 +573,8 @@ class BtChatController extends ChangeNotifier {
       name: peer?.name ?? thread?.name ?? '',
       avatarKind: peer?.avatarKind ?? thread?.avatarKind ?? 'letter',
       avatarValue: peer != null ? peer.avatarValue : thread?.avatarValue,
+      frameCode: peer != null ? peer.frameCode : thread?.frameCode,
+      frameColor: peer != null ? peer.frameColor : thread?.frameColor,
       nearby: peer != null,
       unread: thread?.unread ?? 0,
       last: thread?.last,
@@ -877,6 +899,8 @@ class BtChatController extends ChangeNotifier {
         name: snap.name,
         avatarKind: snap.avatarKind,
         avatarValue: snap.avatarValue,
+        frameCode: snap.frameCode,
+        frameColor: snap.frameColor,
         blockedAt: _now(),
       );
     }
@@ -918,7 +942,9 @@ class BtChatController extends ChangeNotifier {
       thread
         ..name = peer.name
         ..avatarKind = peer.avatarKind
-        ..avatarValue = peer.avatarValue;
+        ..avatarValue = peer.avatarValue
+        ..frameCode = peer.frameCode
+        ..frameColor = peer.frameColor;
     }
     return thread;
   }
@@ -1035,11 +1061,15 @@ class BtChatController extends ChangeNotifier {
       _requeueUnconfirmed(thread);
       if (thread.name != peer.name ||
           thread.avatarKind != peer.avatarKind ||
-          thread.avatarValue != peer.avatarValue) {
+          thread.avatarValue != peer.avatarValue ||
+          thread.frameCode != peer.frameCode ||
+          thread.frameColor != peer.frameColor) {
         thread
           ..name = peer.name
           ..avatarKind = peer.avatarKind
-          ..avatarValue = peer.avatarValue;
+          ..avatarValue = peer.avatarValue
+          ..frameCode = peer.frameCode
+          ..frameColor = peer.frameColor;
         _queueSave();
       }
     }

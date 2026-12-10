@@ -21,18 +21,24 @@ class BtIdentity {
     required this.name,
     this.avatarKind = 'letter',
     this.avatarValue,
+    this.frameCode,
+    this.frameColor,
   });
 
   final String deviceId;
   final String name;
   final String avatarKind;
   final String? avatarValue;
+  final String? frameCode;
+  final String? frameColor;
 
   Map<String, dynamic> toJson() => {
         'id': deviceId,
         'n': name,
         'ak': avatarKind,
         if (avatarValue != null) 'av': avatarValue,
+        if (frameCode != null && frameCode!.isNotEmpty) 'fc': frameCode,
+        if (frameColor != null && frameColor!.isNotEmpty) 'fl': frameColor,
       };
 }
 
@@ -43,6 +49,8 @@ class BtPeer {
     required this.name,
     this.avatarKind = 'letter',
     this.avatarValue,
+    this.frameCode,
+    this.frameColor,
     this.status = const {},
   });
 
@@ -50,6 +58,8 @@ class BtPeer {
   final String name;
   final String avatarKind;
   final String? avatarValue;
+  final String? frameCode;
+  final String? frameColor;
 
   /// Чем сосед занят: например, ждёт игроков в лобби.
   final Map<String, dynamic> status;
@@ -59,6 +69,8 @@ class BtPeer {
         name: name,
         avatarKind: avatarKind,
         avatarValue: avatarValue,
+        frameCode: frameCode,
+        frameColor: frameColor,
         status: status ?? this.status,
       );
 }
@@ -203,7 +215,9 @@ class BtMesh extends ChangeNotifier {
     if (identity.deviceId == _identity.deviceId &&
         identity.name == _identity.name &&
         identity.avatarKind == _identity.avatarKind &&
-        identity.avatarValue == _identity.avatarValue) {
+        identity.avatarValue == _identity.avatarValue &&
+        identity.frameCode == _identity.frameCode &&
+        identity.frameColor == _identity.frameColor) {
       return;
     }
     _identity = identity;
@@ -424,6 +438,8 @@ class BtMesh extends ChangeNotifier {
       name: (message['n'] ?? '').toString(),
       avatarKind: (message['ak'] ?? 'letter').toString(),
       avatarValue: message['av']?.toString(),
+      frameCode: message['fc']?.toString(),
+      frameColor: message['fl']?.toString(),
       status: status is Map ? Map<String, dynamic>.from(status) : const {},
     );
     final fresh = !_peers.containsKey(peerId);

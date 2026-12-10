@@ -7,7 +7,10 @@ import 'package:multigames_client/bluetooth/ble_radio.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_radio.dart';
 import 'package:multigames_client/bluetooth/bt_table.dart';
+import 'package:multigames_client/core/offline_disk_cache.dart';
 import 'package:multigames_client/core/offline_mode_provider.dart';
+import 'package:multigames_client/shop/shop_provider.dart';
+import 'package:multigames_client/shop/shop_repository.dart';
 
 /// Bluetooth-режим есть только в приложениях для Android и iOS.
 final btSupportedProvider = Provider<bool>((ref) => bleSupportedPlatform);
@@ -18,12 +21,34 @@ final btRadioProvider = Provider<BtRadio>((ref) {
   return radio;
 });
 
-BtProfile _profileOf(AuthUser? user) => BtProfile(
+BtProfile _profileOf(
+  AuthUser? user, {
+  String? frameCode,
+  String? frameColor,
+}) =>
+    BtProfile(
       authId: user?.id ?? '',
       name: user?.displayName ?? '',
       avatarKind: user?.avatarKind ?? 'letter',
       avatarValue: user?.avatarValue,
+      frameCode: frameCode,
+      frameColor: frameColor,
     );
+
+Future<void> _syncBtProfile(BtHub hub, AuthUser? user) async {
+  InventoryCapabilities? caps;
+  final userId = user?.id;
+  if (userId != null && userId.isNotEmpty) {
+    caps = await OfflineDiskCache.loadCapabilities(userId);
+  }
+  hub.setProfile(
+    _profileOf(
+      user,
+      frameCode: caps?.frameCode,
+      frameColor: caps?.frameColor,
+    ),
+  );
+}
 
 /// Соседи, переписка и столы по Bluetooth. Работает только в офлайн режиме
 /// и только после того, как пользователь сам включил Bluetooth.
@@ -36,9 +61,20 @@ final btHubProvider = ChangeNotifierProvider<BtHub>((ref) {
     ..setOffline(ref.read(isOfflineProvider));
   ref
     ..listen(authStateProvider, (_, next) {
-      hub.setProfile(_profileOf(next.valueOrNull));
+      unawaited(_syncBtProfile(hub, next.valueOrNull));
+    })
+    ..listen(inventoryCapabilitiesProvider, (_, next) {
+      final caps = next.valueOrNull;
+      hub.setProfile(
+        _profileOf(
+          ref.read(authStateProvider).valueOrNull,
+          frameCode: caps?.frameCode,
+          frameColor: caps?.frameColor,
+        ),
+      );
     })
     ..listen<bool>(isOfflineProvider, (_, offline) => hub.setOffline(offline));
+  unawaited(_syncBtProfile(hub, ref.read(authStateProvider).valueOrNull));
   unawaited(hub.init());
   return hub;
 });

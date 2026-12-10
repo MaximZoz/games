@@ -95,12 +95,16 @@ class BtProfile {
     this.name = '',
     this.avatarKind = 'letter',
     this.avatarValue,
+    this.frameCode,
+    this.frameColor,
   });
 
   final String authId;
   final String name;
   final String avatarKind;
   final String? avatarValue;
+  final String? frameCode;
+  final String? frameColor;
 }
 
 /// Точка входа в Bluetooth-режим: соседи, переписка, лобби и столы.
@@ -236,11 +240,16 @@ class BtHub extends ChangeNotifier {
     // Фото профиля лежит на сервере и по Bluetooth не едет: вместо него буква.
     final portable = _profile.avatarKind != 'file';
     final name = _profile.name.trim();
+    final frameCode = _profile.frameCode?.trim();
+    final frameColor = _profile.frameColor?.trim();
     return BtIdentity(
       deviceId: deviceId,
       name: name.isEmpty ? 'Player ${deviceId.substring(0, 4)}' : name,
       avatarKind: portable ? _profile.avatarKind : 'letter',
       avatarValue: portable ? _profile.avatarValue : null,
+      frameCode: (frameCode == null || frameCode.isEmpty) ? null : frameCode,
+      frameColor:
+          (frameColor == null || frameColor.isEmpty) ? null : frameColor,
     );
   }
 
