@@ -1461,7 +1461,14 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
     _scrollController.addListener(_onScroll);
   }
 
-  void _onInput() => setState(() {});
+  void _onInput() {
+    // Как онлайн: набор текста снимает алерт композера.
+    if (_composerAlert == null) {
+      setState(() {});
+      return;
+    }
+    setState(() => _composerAlert = null);
+  }
 
   void _onScroll() {
     if (!_scrollController.hasClients) return;
@@ -1542,7 +1549,10 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
         setState(() => _composerAlert = context.l10n.chatReplySourceMissing);
         return;
       }
-      setState(() => _highlightedMessageID = targetId);
+      setState(() {
+        _highlightedMessageID = targetId;
+        _composerAlert = null;
+      });
 
       if (_scrollController.hasClients) {
         final timeline = _buildTimeline(messages);
@@ -1615,6 +1625,17 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
     if (path == null || _leaving) return;
     setState(() => _leaving = true);
     context.go(path);
+  }
+
+  /// Системный/свайп «назад»: сначала снять reply/edit, как онлайн.
+  /// Кнопка шапки (`onBack`) по-прежнему сразу выходит из комнаты.
+  bool _handleRoomBack() {
+    if (_replyTo != null || _editingMessage != null) {
+      _cancelComposerContext();
+      return true;
+    }
+    _goBack();
+    return true;
   }
 
   @override
@@ -2039,7 +2060,10 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
     if (!mounted || raw == null) return;
     if (_pending.length >= 3) return;
     final entryId = 'bt_pending_${_pendingSeq++}';
-    setState(() => _pending.add(_BtPendingImage.loading(entryId)));
+    setState(() {
+      _pending.add(_BtPendingImage.loading(entryId));
+      _composerAlert = null;
+    });
     await WidgetsBinding.instance.endOfFrame;
     PickedChatImage? picked;
     try {
@@ -2053,13 +2077,11 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
       if (index < 0) return;
       if (picked == null) {
         _pending.removeAt(index);
+        _composerAlert = context.l10n.commonGenericError;
       } else {
         _pending[index] = _BtPendingImage.ready(entryId, picked);
       }
     });
-    if (picked == null && mounted) {
-      setState(() => _composerAlert = context.l10n.commonGenericError);
-    }
   }
 
   Future<void> _openEmojiPicker() async {
@@ -2652,19 +2674,19 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
       ],
     );
 
-    // Как онлайн: системный «назад» не уводит из приложения, а в список.
+    // Как онлайн: системный/свайп «назад» — сначала reply/edit, потом список.
     final withBack = PopScope(
       canPop: widget.backPath == null || _leaving,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
-        _goBack();
+        _handleRoomBack();
       },
       child: room,
     );
 
     if (!canSwipeBack) return withBack;
     return SwipeBackScope(
-      onBack: _goBack,
+      onBack: _handleRoomBack,
       bottomInset: 72,
       child: withBack,
     );

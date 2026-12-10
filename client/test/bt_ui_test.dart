@@ -869,6 +869,68 @@ void main() {
       await tester.pump();
       expect(find.byKey(const ValueKey('bt-composer-alert')), findsOneWidget);
       expect(find.text('Не удалось отправить сообщение'), findsOneWidget);
+
+      // Как онлайн: набор текста снимает алерт.
+      await tester.enterText(
+        find.byKey(const ValueKey('bt-room-input')),
+        'ещё раз',
+      );
+      await tester.pump();
+      expect(find.byKey(const ValueKey('bt-composer-alert')), findsNothing);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('системный назад сначала снимает ответ/правку как онлайн',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      final aId = a.mesh.identity.deviceId;
+
+      expect(b.chat.send(aId, 'вопрос'), isTrue);
+      await _pumpUntil(tester, () => a.chat.messages(bId).isNotEmpty);
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+
+      final incoming = a.chat.messages(bId).single;
+      await tester.longPress(find.byKey(ValueKey('bt-bubble-${incoming.id}')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.tap(find.byKey(ValueKey('bt-msg-reply-${incoming.id}')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(
+        find.byKey(ValueKey('bt-reply-banner-${incoming.id}')),
+        findsOneWidget,
+      );
+      expect(bench.location, btChatPath(bId));
+
+      final handled = await tester.binding.handlePopRoute();
+      expect(handled, isTrue);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      // Первый back — только снять reply, комната остаётся.
+      expect(bench.location, btChatPath(bId));
+      expect(
+        find.byKey(ValueKey('bt-reply-banner-${incoming.id}')),
+        findsNothing,
+      );
+      expect(find.byKey(const ValueKey('bt-room-input')), findsOneWidget);
+
+      final handledAgain = await tester.binding.handlePopRoute();
+      expect(handledAgain, isTrue);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(bench.location, '/chats');
       expect(tester.takeException(), isNull);
       await bench.close();
     });
