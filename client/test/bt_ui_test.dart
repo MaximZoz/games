@@ -1,11 +1,15 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:image/image.dart' as img;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/auth/auth_repository.dart';
+import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_memory_radio.dart';
 import 'package:multigames_client/bluetooth/bt_nav.dart';
@@ -16,6 +20,7 @@ import 'package:multigames_client/games/checkers/checkers_offline_session.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
 import 'package:multigames_client/games/offline_session_hold.dart';
 import 'package:multigames_client/l10n/app_localizations.dart';
+import 'package:multigames_client/screens/bt_chats_screen.dart';
 import 'package:multigames_client/screens/bt_lobby_screen.dart';
 import 'package:multigames_client/screens/chats_layout_screen.dart';
 import 'package:multigames_client/shop/shop_provider.dart';
@@ -274,6 +279,12 @@ Widget _row({VoidCallback? onBluetooth, double width = 240}) => MaterialApp(
       ),
     );
 
+Uint8List _tinyJpeg([int r = 30, int g = 90, int b = 200]) {
+  final picture = img.Image(width: 16, height: 16);
+  img.fill(picture, color: img.ColorRgb8(r, g, b));
+  return Uint8List.fromList(img.encodeJpg(picture, quality: 90));
+}
+
 void main() {
   group('карточка игры в офлайне', () {
     testWidgets('с Bluetooth — две кнопки в один ряд', (tester) async {
@@ -315,6 +326,12 @@ void main() {
   });
 
   group('«Сообщения» в офлайне', () {
+    test('сторона ряда фото как в онлайн-пузыре', () {
+      expect(btChatAlbumSide(1), 168);
+      expect(btChatAlbumSide(2), 128);
+      expect(btChatAlbumSide(3), 88);
+      expect(btChatAlbumSide(9), 88);
+    });
     testWidgets('включение по кнопке, сосед в списке, переписка в обе стороны',
         (tester) async {
       final bench = _Bench(tester);
@@ -1546,6 +1563,65 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(bench.location, '/panel?seat=1');
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('три фото в одном пузыре, как в онлайн-чате', (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      final aId = a.mesh.identity.deviceId;
+      final photos = [
+        BtChatImage(base64: base64Encode(_tinyJpeg(220, 60, 70))),
+        BtChatImage(base64: base64Encode(_tinyJpeg(40, 160, 90))),
+        BtChatImage(base64: base64Encode(_tinyJpeg(40, 90, 210))),
+      ];
+
+      expect(
+        a.chat.send(
+          bId,
+          'смотри',
+          images: photos,
+        ),
+        isTrue,
+      );
+      expect(a.chat.messages(bId).single.imageCount, 3);
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+
+      final id = a.chat.messages(bId).single.id;
+      expect(find.byKey(ValueKey('bt-bubble-$id')), findsOneWidget);
+      expect(find.text('смотри'), findsOneWidget);
+      for (var i = 0; i < 3; i++) {
+        expect(
+          tester.getSize(find.byKey(ValueKey('bt-photo-$id-$i'))),
+          const Size(88, 88),
+        );
+      }
+      final first = tester.getTopLeft(find.byKey(ValueKey('bt-photo-$id-0')));
+      final second = tester.getTopLeft(find.byKey(ValueKey('bt-photo-$id-1')));
+      expect(second.dx - first.dx, 92);
+      expect(second.dy, first.dy);
+
+      await _pumpUntil(
+        tester,
+        () => b.chat.messages(aId).length == 1 &&
+            b.chat.messages(aId).single.imageCount == 3,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('bt-room-back')));
+      await tester.pump();
+      await tester.pump();
+      expect(find.textContaining('Фото (3)'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await bench.close();
     });
