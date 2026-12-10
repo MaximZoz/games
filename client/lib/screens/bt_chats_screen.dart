@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:multigames_client/achievements/achievements_provider.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
@@ -15,7 +16,15 @@ import 'package:multigames_client/chats/chat_image_pick.dart';
 import 'package:multigames_client/chats/chat_image_widgets.dart';
 import 'package:multigames_client/chats/chat_room_gamepad.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
+import 'package:multigames_client/core/gamepad/gamepad_action.dart';
+import 'package:multigames_client/core/gamepad/gamepad_auth.dart';
 import 'package:multigames_client/core/gamepad/gamepad_confirm_dialog.dart';
+import 'package:multigames_client/core/gamepad/gamepad_family.dart';
+import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
+import 'package:multigames_client/core/gamepad/gamepad_keyboard.dart';
+import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
+import 'package:multigames_client/core/gamepad/gamepad_service.dart';
+import 'package:multigames_client/core/gamepad/gamepad_ui.dart';
 import 'package:multigames_client/core/locale_provider.dart';
 import 'package:multigames_client/core/offline_disk_cache.dart';
 import 'package:multigames_client/l10n/l10n.dart';
@@ -23,6 +32,7 @@ import 'package:multigames_client/shop/animated_emoji_util.dart';
 import 'package:multigames_client/shop/flag_emojis.dart';
 import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
+import 'package:multigames_client/shop/unread_gifted_collections.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/avatar_memory_cache.dart';
 import 'package:multigames_client/ui/keyboard_inset.dart';
@@ -53,9 +63,8 @@ String btChatPreviewLabel(
 }) {
   var text = message.text.trim();
   if (text == '📷') text = '';
-  final preview = text.isEmpty
-      ? ''
-      : formatChatMessagePreview(text).replaceAll('\n', ' ');
+  final preview =
+      text.isEmpty ? '' : formatChatMessagePreview(text).replaceAll('\n', ' ');
   final n = message.imageCount;
   if (n > 1 && preview.isEmpty) return l10n.photoCount(n);
   if (n > 1) return l10n.photoCountWithText(n, preview);
@@ -224,61 +233,119 @@ String _btPeerTitle(String name, AppLocalizations l10n) {
   return trimmed.isEmpty ? l10n.commonUser : trimmed;
 }
 
+/// Карточка соседа в той же шапке, что профиль в онлайн-чате:
+/// аватар слева, имя и статус, крестик справа. Серверных разделов нет.
 Future<void> _showBtPeerInfo({
   required BuildContext context,
   required BtChatEntry entry,
 }) {
   final l10n = context.l10n;
   final title = _btPeerTitle(entry.name, l10n);
-  return showDialog<void>(
+  final future = showDialog<void>(
     context: context,
     builder: (dialogContext) {
-      return Dialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-        backgroundColor: Colors.transparent,
-        child: GradientCard(
-          animate: false,
-          margin: EdgeInsets.zero,
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: IconButton(
-                  key: const ValueKey('bt-peer-info-close'),
-                  tooltip: l10n.commonClose,
-                  onPressed: () => Navigator.of(dialogContext).pop(),
-                  icon: const Icon(Icons.close_rounded),
+      void close() {
+        final nav = Navigator.of(dialogContext);
+        if (nav.canPop()) nav.pop();
+      }
+
+      return GamepadScope(
+        exclusive: true,
+        onAction: (action) {
+          if (action == GamepadAction.cancel) {
+            close();
+            return true;
+          }
+          if (action == GamepadAction.confirm || action.isDirection) {
+            return handleGamepadUiAction(dialogContext, action);
+          }
+          return true;
+        },
+        child: GamepadNavGroup(
+          name: 'bt-peer-info',
+          exclusive: true,
+          child: Dialog(
+            insetPadding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 20),
+            backgroundColor: Colors.transparent,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: 420,
+                maxHeight: MediaQuery.sizeOf(dialogContext).height * 0.85,
+              ),
+              child: GradientCard(
+                animate: false,
+                margin: EdgeInsets.zero,
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _BtAvatar(
+                      entry: entry,
+                      radius: 22,
+                      showNearby: entry.nearby,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Text(
+                              entry.nearby ? l10n.btNearby : l10n.btAway,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    GamepadFocusBlock(
+                      autofocus: true,
+                      radius: 18,
+                      onActivate: close,
+                      child: IconButton(
+                        key: const ValueKey('bt-peer-info-close'),
+                        tooltip: l10n.commonClose,
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.all(6),
+                        constraints: const BoxConstraints(
+                          minWidth: 36,
+                          minHeight: 36,
+                        ),
+                        onPressed: close,
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              _BtAvatar(entry: entry, radius: 36, showNearby: true),
-              const SizedBox(height: 12),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                entry.nearby ? l10n.btNearby : l10n.btAway,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 13,
-                ),
-              ),
-              const SizedBox(height: 8),
-            ],
+            ),
           ),
         ),
       );
     },
   );
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    focusFirstVisibleGamepadTarget();
+  });
+  return future;
 }
 
 String _two(int value) => value < 10 ? '0$value' : '$value';
@@ -492,6 +559,7 @@ class _BtChatList extends ConsumerStatefulWidget {
 class _BtChatListState extends ConsumerState<_BtChatList>
     with SingleTickerProviderStateMixin {
   late final AnimationController _borderAnimationController;
+
   /// Кэш до dispose: в Flutter 3.27 `ref` уже закрыт в dispose.
   late final StateController<Widget?> _toolbarLeading;
   Widget? _publishedToolbar;
@@ -536,9 +604,8 @@ class _BtChatListState extends ConsumerState<_BtChatList>
                 ? Icons.bluetooth_connected_rounded
                 : Icons.bluetooth_rounded,
             tooltip: hub.wanted ? l10n.btDisable : l10n.btEnable,
-            iconColor: hub.wanted
-                ? AppColors.accentStart
-                : AppColors.textSecondary,
+            iconColor:
+                hub.wanted ? AppColors.accentStart : AppColors.textSecondary,
             onPressed: () => unawaited(
               hub.wanted ? hub.disable() : hub.enable(),
             ),
@@ -719,10 +786,8 @@ class _BtChatListState extends ConsumerState<_BtChatList>
                         borderAnimation: _borderAnimationController,
                         onTap: () =>
                             context.go(btChatPath(liveEntries[i].deviceId)),
-                        onClear: () =>
-                            unawaited(_clearThread(liveEntries[i])),
-                        onBlock: () =>
-                            unawaited(_blockPeer(liveEntries[i])),
+                        onClear: () => unawaited(_clearThread(liveEntries[i])),
+                        onBlock: () => unawaited(_blockPeer(liveEntries[i])),
                         onAvatarTap: () => unawaited(
                           _showBtPeerInfo(
                             context: context,
@@ -1308,6 +1373,7 @@ class _BtRoomToolbar extends StatelessWidget {
     required this.onAvatarTap,
     required this.onMenu,
     required this.notifyCount,
+    required this.gamepadActive,
   });
 
   final BtChatEntry entry;
@@ -1317,118 +1383,148 @@ class _BtRoomToolbar extends StatelessWidget {
   final VoidCallback onAvatarTap;
   final VoidCallback onMenu;
 
-  /// Сумма непрочитанных в других диалогах — как счётчик у «назад» в онлайне.
+  /// Другие диалоги и бейджи «Главной» — как счётчик у «назад» в онлайне.
   final int notifyCount;
+
+  /// Рамка геймпада на шапке, пока зона — toolbar.
+  final bool gamepadActive;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final backToGame = backPath != null && backPath != '/chats';
     final notifyLabel = notifyCount > 99 ? '99+' : '$notifyCount';
-    return Padding(
-      padding: const EdgeInsets.only(left: 4),
-      child: Row(
-        children: [
-          if (backPath == null)
-            const SizedBox(width: 8)
-          else
-            Tooltip(
-              message:
-                  backToGame ? l10n.chatBackToGame : l10n.chatBackToChats,
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  key: const ValueKey('bt-room-back'),
-                  onTap: leaving ? null : onBack,
-                  borderRadius: BorderRadius.circular(20),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      8,
-                      10,
-                      notifyCount > 0 ? 6 : 8,
-                      10,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.arrow_back_rounded,
-                          color: leaving
-                              ? AppColors.textSecondary.withValues(alpha: 0.4)
-                              : null,
-                        ),
-                        if (notifyCount > 0) ...[
-                          const SizedBox(width: 2),
-                          Text(
-                            '($notifyLabel)',
-                            key: const ValueKey('bt-room-back-badge'),
-                            style: TextStyle(
-                              color: leaving
-                                  ? AppColors.accentStart.withValues(alpha: 0.4)
-                                  : AppColors.accentStart,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 14,
-                              height: 1,
-                            ),
+    return ChatRoomGamepadLaneHint(
+      action: GamepadAction.actionY,
+      leading: false,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 4),
+        child: GamepadNavGroup(
+          name: 'bt-chat-toolbar',
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (backPath == null)
+                const SizedBox(width: 8)
+              else
+                GamepadFocusBlock(
+                  focusable: gamepadActive,
+                  radius: 20,
+                  onActivate: leaving ? null : onBack,
+                  child: Tooltip(
+                    message:
+                        backToGame ? l10n.chatBackToGame : l10n.chatBackToChats,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        key: const ValueKey('bt-room-back'),
+                        onTap: leaving ? null : onBack,
+                        borderRadius: BorderRadius.circular(20),
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            8,
+                            10,
+                            notifyCount > 0 ? 6 : 8,
+                            10,
                           ),
-                        ],
-                      ],
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.arrow_back_rounded,
+                                color: leaving
+                                    ? AppColors.textSecondary
+                                        .withValues(alpha: 0.4)
+                                    : null,
+                              ),
+                              if (notifyCount > 0) ...[
+                                const SizedBox(width: 2),
+                                Text(
+                                  '($notifyLabel)',
+                                  key: const ValueKey('bt-room-back-badge'),
+                                  style: TextStyle(
+                                    color: leaving
+                                        ? AppColors.accentStart
+                                            .withValues(alpha: 0.4)
+                                        : AppColors.accentStart,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14,
+                                    height: 1,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              GamepadFocusBlock(
+                focusable: gamepadActive,
+                radius: 20,
+                shape: GamepadHighlightShape.circle,
+                onActivate: onAvatarTap,
+                child: Tooltip(
+                  message: l10n.userInfoTitle,
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      key: const ValueKey('bt-room-avatar'),
+                      onTap: onAvatarTap,
+                      behavior: HitTestBehavior.opaque,
+                      child: _BtAvatar(
+                        entry: entry,
+                        radius: 18,
+                        showNearby: entry.nearby,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          Tooltip(
-            message: l10n.userInfoTitle,
-            child: MouseRegion(
-              cursor: SystemMouseCursors.click,
-              child: GestureDetector(
-                key: const ValueKey('bt-room-avatar'),
-                onTap: onAvatarTap,
-                behavior: HitTestBehavior.opaque,
-                child: _BtAvatar(
-                  entry: entry,
-                  radius: 18,
-                  showNearby: entry.nearby,
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _btPeerTitle(entry.name, l10n),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                    Text(
+                      entry.nearby ? l10n.btNearby : l10n.btAway,
+                      key: const ValueKey('bt-room-status'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  _btPeerTitle(entry.name, l10n),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
+              GamepadFocusBlock(
+                focusable: gamepadActive,
+                radius: 20,
+                shape: GamepadHighlightShape.circle,
+                onActivate: onMenu,
+                child: IconButton(
+                  key: const ValueKey('bt-room-menu'),
+                  tooltip: l10n.chatActions,
+                  onPressed: onMenu,
+                  icon: const Icon(Icons.more_vert_rounded),
                 ),
-                Text(
-                  entry.nearby ? l10n.btNearby : l10n.btAway,
-                  key: const ValueKey('bt-room-status'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-          IconButton(
-            key: const ValueKey('bt-room-menu'),
-            tooltip: l10n.chatActions,
-            onPressed: onMenu,
-            icon: const Icon(Icons.more_vert_rounded),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -1471,6 +1567,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
   /// Кнопка «Отправить» снаружи поля — не снимать фокус при тапе (как онлайн).
   final GlobalKey _sendButtonKey = GlobalKey();
   late final BtChatController _chat = widget.hub.chat;
+
   /// Кэш до dispose: в Flutter 3.27 `ref` уже закрыт в dispose.
   late final StateController<Widget?> _toolbarLeading;
   final List<_BtPendingImage> _pending = [];
@@ -1484,7 +1581,11 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
   BtChatMessage? _editingMessage;
   String? _highlightedMessageID;
   String? _composerAlert;
+  ChatRoomGamepadZone _gamepadZone = ChatRoomGamepadZone.messages;
+  int _gamepadMessageIndex = 0;
   static const double _scrollToBottomThreshold = 80;
+
+  List<BtChatMessage> get _roomMessages => _chat.messages(widget.deviceId);
 
   @override
   void initState() {
@@ -1707,18 +1808,36 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
     super.dispose();
   }
 
-  /// Непрочитанные в других диалогах — тот же счётчик, что у «назад» в онлайне.
-  int _otherUnreadCount() {
-    var count = 0;
+  /// Как `_shellNotificationCount` онлайн-комнаты, пока нижнее меню скрыто:
+  /// другие Bluetooth-диалоги и бейджи «Главной». Друзья и сетевые инвайты
+  /// в офлайне не опрашиваем — этих вкладок нет.
+  int _backNotifyCount() {
+    var otherChats = 0;
     for (final item in _chat.entries) {
       if (item.deviceId == widget.deviceId) continue;
-      count += item.unread;
+      otherChats += item.unread;
     }
-    return count;
+    final dailyReward =
+        ref.watch(dailyRewardAvailableProvider).valueOrNull == true ? 1 : 0;
+    final achievements =
+        ref.watch(achievementsUnclaimedCountProvider).valueOrNull ?? 0;
+    final tasks = ref.watch(tasksUnclaimedCountProvider).valueOrNull ?? 0;
+    final collectionIncome =
+        ref.watch(collectionIncomeAvailableProvider) ? 1 : 0;
+    final gifted = ref.watch(unreadGiftedCollectionsCountProvider);
+    return otherChats +
+        dailyReward +
+        achievements +
+        tasks +
+        collectionIncome +
+        gifted;
   }
 
   /// Шапка комнаты: назад / аватар / имя / меню. В landscape уходит в shell.
-  Widget _buildRoomToolbar({required BtChatEntry entry}) {
+  Widget _buildRoomToolbar({
+    required BtChatEntry entry,
+    required int notifyCount,
+  }) {
     return _BtRoomToolbar(
       entry: entry,
       backPath: widget.backPath,
@@ -1728,8 +1847,203 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
         _showBtPeerInfo(context: context, entry: entry),
       ),
       onMenu: () => unawaited(_showRoomMenu(entry)),
-      notifyCount: _otherUnreadCount(),
+      notifyCount: notifyCount,
+      gamepadActive: _gamepadZone == ChatRoomGamepadZone.toolbar,
     );
+  }
+
+  bool _onGamepad(GamepadAction action) {
+    if (action == GamepadAction.shoulderL ||
+        action == GamepadAction.shoulderR) {
+      return false;
+    }
+    if (chatRoomGoesToToolbar(action)) {
+      _enterGamepadZone(ChatRoomGamepadZone.toolbar);
+      return true;
+    }
+    if (chatRoomGoesToComposer(action)) {
+      _enterGamepadZone(ChatRoomGamepadZone.composer);
+      return true;
+    }
+    if (GamepadKeyboardController.instance.visible || isEditableTextFocused()) {
+      if (action == GamepadAction.cancel &&
+          !GamepadKeyboardController.instance.visible) {
+        return _handleRoomBack();
+      }
+      if (action == GamepadAction.confirm &&
+          !GamepadKeyboardController.instance.visible) {
+        GamepadKeyboardController.instance.show();
+        return true;
+      }
+      if (chatRoomStickReturnsToMessages(
+            zone: ChatRoomGamepadZone.composer,
+            action: action,
+          ) &&
+          !GamepadKeyboardController.instance.visible) {
+        _enterGamepadZone(ChatRoomGamepadZone.messages);
+        return true;
+      }
+      return false;
+    }
+    if (action == GamepadAction.cancel) {
+      return _handleRoomBack();
+    }
+    final messages = _roomMessages;
+    if (messages.isNotEmpty) {
+      _gamepadMessageIndex = _gamepadMessageIndex.clamp(0, messages.length - 1);
+    }
+    if (chatRoomStickReturnsToMessages(zone: _gamepadZone, action: action)) {
+      _enterGamepadZone(ChatRoomGamepadZone.messages);
+      return true;
+    }
+    if (action == GamepadAction.up || action == GamepadAction.down) {
+      if (_gamepadZone == ChatRoomGamepadZone.messages && messages.isNotEmpty) {
+        setState(() {
+          _gamepadMessageIndex = chatRoomMessageIndexAfterMove(
+            index: _gamepadMessageIndex,
+            count: messages.length,
+            action: action,
+          );
+        });
+        _ensureGamepadMessageVisible();
+      }
+      return true;
+    }
+    if (_gamepadZone == ChatRoomGamepadZone.messages) {
+      if (chatRoomHorizontalIsReply(action) && messages.isNotEmpty) {
+        _startReply(messages[_gamepadMessageIndex]);
+        return true;
+      }
+      if (action == GamepadAction.scrollUp ||
+          action == GamepadAction.scrollDown) {
+        unawaited(
+          _pageGamepadMessages(visualUp: action == GamepadAction.scrollUp),
+        );
+        return true;
+      }
+      if (action == GamepadAction.confirm) {
+        if (messages.isEmpty) {
+          _enterGamepadZone(ChatRoomGamepadZone.composer);
+          return true;
+        }
+        unawaited(_showMessageActions(messages[_gamepadMessageIndex]));
+        return true;
+      }
+      return true;
+    }
+    if (action == GamepadAction.left ||
+        action == GamepadAction.right ||
+        action == GamepadAction.confirm) {
+      return handleGamepadUiAction(context, action);
+    }
+    return true;
+  }
+
+  void _enterGamepadZone(ChatRoomGamepadZone zone) {
+    setState(() => _gamepadZone = zone);
+    if (zone == ChatRoomGamepadZone.messages) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      final messages = _roomMessages;
+      if (messages.isNotEmpty) {
+        _gamepadMessageIndex =
+            _gamepadMessageIndex.clamp(0, messages.length - 1);
+        _ensureGamepadMessageVisible();
+      }
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _gamepadZone != zone) return;
+      focusFirstVisibleGamepadTarget();
+    });
+  }
+
+  void _ensureGamepadMessageVisible() {
+    final messages = _roomMessages;
+    if (messages.isEmpty) return;
+    final index = _gamepadMessageIndex.clamp(0, messages.length - 1);
+    final ctx = _keyForMessage(messages[index].id).currentContext;
+    if (ctx != null && ctx.mounted) {
+      unawaited(
+        Scrollable.ensureVisible(
+          ctx,
+          alignment: 0.12,
+          duration: const Duration(milliseconds: 140),
+        ),
+      );
+    }
+  }
+
+  Future<void> _pageGamepadMessages({required bool visualUp}) async {
+    final messages = _roomMessages;
+    if (messages.isEmpty || !_scrollController.hasClients) return;
+    final pos = _scrollController.position;
+    if (!pos.hasPixels || !pos.hasContentDimensions) return;
+    final viewport = pos.viewportDimension;
+    if (viewport <= 0) return;
+    final delta = viewport * (visualUp ? 1.0 : -1.0);
+    final next = (pos.pixels + delta).clamp(
+      pos.minScrollExtent,
+      pos.maxScrollExtent,
+    );
+    if ((next - pos.pixels).abs() >= 1) {
+      await pos.animateTo(
+        next,
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOut,
+      );
+    } else {
+      final step = chatRoomPageStep(viewport: viewport, itemExtent: 72);
+      setState(() {
+        _gamepadMessageIndex = chatRoomPageIndex(
+          index: _gamepadMessageIndex,
+          count: messages.length,
+          step: step,
+          visualUp: visualUp,
+        );
+      });
+      _ensureGamepadMessageVisible();
+      return;
+    }
+    if (!mounted) return;
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    _selectFirstVisibleGamepadMessage();
+  }
+
+  void _selectFirstVisibleGamepadMessage() {
+    final messages = _roomMessages;
+    if (messages.isEmpty) return;
+    final scrollCtx = _scrollController.hasClients
+        ? _scrollController.position.context.notificationContext
+        : null;
+    final listBox = scrollCtx?.findRenderObject();
+    Rect? viewport;
+    if (listBox is RenderBox && listBox.hasSize && listBox.attached) {
+      final origin = listBox.localToGlobal(Offset.zero);
+      viewport = origin & listBox.size;
+    }
+    String? firstId;
+    var bestTop = double.infinity;
+    for (final message in messages) {
+      final ctx = _keyForMessage(message.id).currentContext;
+      if (ctx == null || !ctx.mounted) continue;
+      final box = ctx.findRenderObject();
+      if (box is! RenderBox || !box.hasSize || !box.attached) continue;
+      final origin = box.localToGlobal(Offset.zero);
+      final rect = origin & box.size;
+      if (viewport != null && !rect.overlaps(viewport)) continue;
+      if (origin.dy < bestTop) {
+        bestTop = origin.dy;
+        firstId = message.id;
+      }
+    }
+    if (firstId == null) return;
+    final index = messages.indexWhere((m) => m.id == firstId);
+    if (index < 0) return;
+    setState(() {
+      _gamepadZone = ChatRoomGamepadZone.messages;
+      _gamepadMessageIndex = index;
+    });
   }
 
   Widget _messageActionTile({
@@ -1737,19 +2051,25 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
     required String label,
     required void Function([String? value]) onSelect,
     bool danger = false,
+    bool autofocus = false,
     Key? key,
   }) {
-    return InkWell(
-      key: key,
-      onTap: () => onSelect(value),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: danger ? Colors.red.shade700 : AppColors.textPrimary,
-            fontSize: 15,
-            fontWeight: FontWeight.w500,
+    return GamepadFocusBlock(
+      autofocus: autofocus,
+      radius: AppRadius.input,
+      onActivate: () => onSelect(value),
+      child: InkWell(
+        key: key,
+        onTap: () => onSelect(value),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: danger ? Colors.red.shade700 : AppColors.textPrimary,
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
       ),
@@ -1795,7 +2115,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
       left = 16;
     }
 
-    final action = await showGeneralDialog<String>(
+    final future = showGeneralDialog<String>(
       context: context,
       barrierDismissible: true,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
@@ -1810,64 +2130,88 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
           if (nav.canPop()) nav.pop(value);
         }
 
-        return Stack(
-          children: [
-            Positioned(
-              left: left,
-              right: right,
-              top: top,
-              child: FadeTransition(
-                opacity: CurvedAnimation(
-                  parent: animation,
-                  curve: Curves.easeOut,
-                ),
-                child: Material(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(AppRadius.input),
-                  elevation: 8,
-                  clipBehavior: Clip.antiAlias,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minWidth: 148,
-                      maxWidth: menuWidth,
+        return GamepadScope(
+          exclusive: true,
+          onAction: (pad) {
+            if (chatRoomActionMenuKeepsOpen(pad)) {
+              final nav = pad == GamepadAction.scrollUp
+                  ? GamepadAction.up
+                  : pad == GamepadAction.scrollDown
+                      ? GamepadAction.down
+                      : pad;
+              return handleGamepadUiAction(ctx, nav);
+            }
+            close();
+            return true;
+          },
+          child: GamepadNavGroup(
+            name: 'bt-chat-msg-actions',
+            exclusive: true,
+            child: Stack(
+              children: [
+                Positioned(
+                  left: left,
+                  right: right,
+                  top: top,
+                  child: FadeTransition(
+                    opacity: CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOut,
                     ),
-                    child: IntrinsicWidth(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _messageActionTile(
-                            key: ValueKey('bt-msg-reply-${message.id}'),
-                            value: 'reply',
-                            label: context.l10n.commonReply,
-                            onSelect: close,
+                    child: Material(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(AppRadius.input),
+                      elevation: 8,
+                      clipBehavior: Clip.antiAlias,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: 148,
+                          maxWidth: menuWidth,
+                        ),
+                        child: IntrinsicWidth(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _messageActionTile(
+                                key: ValueKey('bt-msg-reply-${message.id}'),
+                                value: 'reply',
+                                label: context.l10n.commonReply,
+                                onSelect: close,
+                                autofocus: true,
+                              ),
+                              if (canEdit)
+                                _messageActionTile(
+                                  key: ValueKey('bt-msg-edit-${message.id}'),
+                                  value: 'edit',
+                                  label: context.l10n.commonEdit,
+                                  onSelect: close,
+                                ),
+                              if (mine)
+                                _messageActionTile(
+                                  key: ValueKey('bt-msg-delete-${message.id}'),
+                                  value: 'delete',
+                                  label: context.l10n.commonDelete,
+                                  danger: true,
+                                  onSelect: close,
+                                ),
+                            ],
                           ),
-                          if (canEdit)
-                            _messageActionTile(
-                              key: ValueKey('bt-msg-edit-${message.id}'),
-                              value: 'edit',
-                              label: context.l10n.commonEdit,
-                              onSelect: close,
-                            ),
-                          if (mine)
-                            _messageActionTile(
-                              key: ValueKey('bt-msg-delete-${message.id}'),
-                              value: 'delete',
-                              label: context.l10n.commonDelete,
-                              danger: true,
-                              onSelect: close,
-                            ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         );
       },
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      focusFirstVisibleGamepadTarget();
+    });
+    final action = await future;
     if (!mounted || action == null) return;
     switch (action) {
       case 'reply':
@@ -1886,7 +2230,13 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
     required AlignmentGeometry alignment,
     required Widget child,
   }) {
-    final highlighted = _highlightedMessageID == message.id;
+    final messages = _roomMessages;
+    final gamepadHit = gamepadConnected() &&
+        _gamepadZone == ChatRoomGamepadZone.messages &&
+        messages.isNotEmpty &&
+        messages[_gamepadMessageIndex.clamp(0, messages.length - 1)].id ==
+            message.id;
+    final highlighted = _highlightedMessageID == message.id || gamepadHit;
     return KeyedSubtree(
       key: _keyForMessage(message.id),
       child: Dismissible(
@@ -2072,8 +2422,8 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
   Future<void> _consumeEmojiLocally(InventoryItem item) async {
     final user = ref.read(authStateProvider).valueOrNull;
     if (user == null) return;
-    final cached =
-        List<InventoryItem>.from(ref.read(inventoryListProvider).valueOrNull ??
+    final cached = List<InventoryItem>.from(
+        ref.read(inventoryListProvider).valueOrNull ??
             await OfflineDiskCache.loadInventory(user.id) ??
             const []);
     final next = <InventoryItem>[];
@@ -2169,87 +2519,126 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
 
   Future<void> _showRoomMenu(BtChatEntry entry) async {
     final l10n = context.l10n;
-    final action = await showGeneralDialog<_BtRoomAction>(
+    const menuWidth = 260.0;
+    final future = showGeneralDialog<_BtRoomAction>(
       context: context,
       barrierDismissible: true,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       barrierColor: Colors.black26,
       transitionDuration: const Duration(milliseconds: 120),
       pageBuilder: (ctx, animation, secondaryAnimation) {
-        return Stack(
-          children: [
-            Positioned(
-              right: 12,
-              top: MediaQuery.paddingOf(ctx).top + 48,
-              child: FadeTransition(
-                opacity: CurvedAnimation(
-                  parent: animation,
-                  curve: Curves.easeOut,
+        var closed = false;
+        void close([_BtRoomAction? value]) {
+          if (closed) return;
+          closed = true;
+          final nav = Navigator.of(ctx);
+          if (nav.canPop()) nav.pop(value);
+        }
+
+        Widget item({
+          required Key key,
+          required String label,
+          required _BtRoomAction value,
+          required bool autofocus,
+          bool danger = false,
+        }) {
+          return GamepadFocusBlock(
+            autofocus: autofocus,
+            radius: AppRadius.input,
+            onActivate: () => close(value),
+            child: InkWell(
+              key: key,
+              onTap: () => close(value),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 12,
                 ),
-                child: Material(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(AppRadius.input),
-                  elevation: 8,
-                  clipBehavior: Clip.antiAlias,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minWidth: 168,
-                      maxWidth: 260,
-                    ),
-                    child: IntrinsicWidth(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          InkWell(
-                            key: const ValueKey('bt-room-menu-clear'),
-                            onTap: () =>
-                                Navigator.of(ctx).pop(_BtRoomAction.clearChat),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 18,
-                                vertical: 12,
-                              ),
-                              child: Text(
-                                l10n.chatsClearConfirm,
-                                style: const TextStyle(
-                                  color: AppColors.textPrimary,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ),
-                          InkWell(
-                            key: const ValueKey('bt-room-menu-block'),
-                            onTap: () =>
-                                Navigator.of(ctx).pop(_BtRoomAction.blockUser),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 18,
-                                vertical: 12,
-                              ),
-                              child: Text(
-                                l10n.chatsBlockConfirm,
-                                style: TextStyle(
-                                  color: Colors.red.shade700,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: danger ? Colors.red.shade700 : AppColors.textPrimary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
             ),
-          ],
+          );
+        }
+
+        return GamepadScope(
+          exclusive: true,
+          onAction: (pad) {
+            if (chatRoomActionMenuKeepsOpen(pad)) {
+              final nav = pad == GamepadAction.scrollUp
+                  ? GamepadAction.up
+                  : pad == GamepadAction.scrollDown
+                      ? GamepadAction.down
+                      : pad;
+              return handleGamepadUiAction(ctx, nav);
+            }
+            close();
+            return true;
+          },
+          child: GamepadNavGroup(
+            name: 'bt-chat-room-actions',
+            exclusive: true,
+            child: Stack(
+              children: [
+                Positioned(
+                  right: 12,
+                  top: MediaQuery.paddingOf(ctx).top + 48,
+                  child: FadeTransition(
+                    opacity: CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOut,
+                    ),
+                    child: Material(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(AppRadius.input),
+                      elevation: 8,
+                      clipBehavior: Clip.antiAlias,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: 168,
+                          maxWidth: menuWidth,
+                        ),
+                        child: IntrinsicWidth(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              item(
+                                key: const ValueKey('bt-room-menu-clear'),
+                                label: l10n.chatsClearConfirm,
+                                value: _BtRoomAction.clearChat,
+                                autofocus: true,
+                              ),
+                              item(
+                                key: const ValueKey('bt-room-menu-block'),
+                                label: l10n.chatsBlockConfirm,
+                                value: _BtRoomAction.blockUser,
+                                danger: true,
+                                autofocus: false,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         );
       },
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      focusFirstVisibleGamepadTarget();
+    });
+    final action = await future;
     if (!mounted || action == null) return;
     if (action == _BtRoomAction.clearChat) {
       final ok = await _btConfirmAction(
@@ -2283,12 +2672,19 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
     final narrowLandscape = isNarrow(context) &&
         MediaQuery.orientationOf(context) == Orientation.landscape;
     final canSwipeBack = widget.backPath != null && !_leaving;
+    final notifyCount = _backNotifyCount();
+    final inComposer = _gamepadZone == ChatRoomGamepadZone.composer;
 
     // Как онлайн: в phone landscape шапка уходит в shell toolbar.
+    // Виджет собран здесь: в microtask ref.watch уже нельзя.
     if (narrowLandscape) {
+      final toolbar = _buildRoomToolbar(
+        entry: entry,
+        notifyCount: notifyCount,
+      );
       Future.microtask(() {
         if (!mounted || !_toolbarLeading.mounted) return;
-        _toolbarLeading.state = _buildRoomToolbar(entry: entry);
+        _toolbarLeading.state = toolbar;
       });
     }
 
@@ -2298,7 +2694,10 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
         if (!narrowLandscape)
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-            child: _buildRoomToolbar(entry: entry),
+            child: _buildRoomToolbar(
+              entry: entry,
+              notifyCount: notifyCount,
+            ),
           ),
         Expanded(
           child: Stack(
@@ -2333,8 +2732,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                       ),
                       itemCount: timeline.length,
                       itemBuilder: (context, index) {
-                        final entryItem =
-                            timeline[timeline.length - 1 - index];
+                        final entryItem = timeline[timeline.length - 1 - index];
                         if (entryItem.isHeader) {
                           return _BtDateChip(label: entryItem.header!);
                         }
@@ -2469,8 +2867,8 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                                       ),
                                     )
                                   : GestureDetector(
-                                      onTap: () => ChatImageFullscreenViewer
-                                          .open(
+                                      onTap: () =>
+                                          ChatImageFullscreenViewer.open(
                                         context,
                                         _pending[i].image!.bytes,
                                       ),
@@ -2512,219 +2910,275 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
           ),
         Padding(
           padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              IconButton(
-                key: const ValueKey('bt-room-photo'),
-                onPressed: (_sending ||
-                        _editingMessage != null ||
-                        _pending.length >= 3)
-                    ? null
-                    : _pickPhoto,
-                tooltip: l10n.photo,
-                padding: const EdgeInsets.all(10),
-                constraints: const BoxConstraints(
-                  minWidth: 48,
-                  minHeight: 48,
-                ),
-                icon: Icon(
-                  Icons.image_outlined,
-                  color: (_sending ||
-                          _editingMessage != null ||
-                          _pending.length >= 3)
-                      ? _btComposerIconPurple.withValues(alpha: 0.35)
-                      : _btComposerIconPurple,
-                  size: 28,
-                ),
-              ),
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(26),
+          child: ChatRoomGamepadLaneHint(
+            action: GamepadAction.actionX,
+            child: GamepadNavGroup(
+              name: 'bt-chat-composer',
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  GamepadFocusBlock(
+                    focusable: inComposer,
+                    radius: 20,
+                    shape: GamepadHighlightShape.circle,
+                    onActivate: (_sending ||
+                            _editingMessage != null ||
+                            _pending.length >= 3)
+                        ? null
+                        : _pickPhoto,
+                    child: IconButton(
+                      key: const ValueKey('bt-room-photo'),
+                      onPressed: (_sending ||
+                              _editingMessage != null ||
+                              _pending.length >= 3)
+                          ? null
+                          : _pickPhoto,
+                      tooltip: l10n.photo,
+                      padding: const EdgeInsets.all(10),
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      icon: Icon(
+                        Icons.image_outlined,
+                        color: (_sending ||
+                                _editingMessage != null ||
+                                _pending.length >= 3)
+                            ? _btComposerIconPurple.withValues(alpha: 0.35)
+                            : _btComposerIconPurple,
+                        size: 28,
+                      ),
+                    ),
                   ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (_replyTo != null || _editingMessage != null)
-                        Padding(
-                          key: ValueKey(
-                            _editingMessage != null
-                                ? 'bt-edit-banner-${_editingMessage!.id}'
-                                : 'bt-reply-banner-${_replyTo!.id}',
-                          ),
-                          padding: const EdgeInsets.fromLTRB(12, 8, 4, 0),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 3,
-                                height: 34,
-                                decoration: BoxDecoration(
-                                  color: _btComposerIconPurple,
-                                  borderRadius: BorderRadius.circular(2),
+                  Expanded(
+                    child: GamepadFieldBlock(
+                      inputFocus: _focus,
+                      openOnFocus: false,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(26),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (_replyTo != null || _editingMessage != null)
+                              Padding(
+                                key: ValueKey(
+                                  _editingMessage != null
+                                      ? 'bt-edit-banner-${_editingMessage!.id}'
+                                      : 'bt-reply-banner-${_replyTo!.id}',
                                 ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                padding: const EdgeInsets.fromLTRB(12, 8, 4, 0),
+                                child: Row(
                                   children: [
-                                    Text(
-                                      _editingMessage != null
-                                          ? l10n.chatEditing
-                                          : l10n.chatReplyingTo(
-                                              _replyAuthorLabel(_replyTo!),
-                                            ),
-                                      style: const TextStyle(
+                                    Container(
+                                      width: 3,
+                                      height: 34,
+                                      decoration: BoxDecoration(
                                         color: _btComposerIconPurple,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 12,
+                                        borderRadius: BorderRadius.circular(2),
                                       ),
                                     ),
-                                    Text(
-                                      _replyPreviewLabel(
-                                        _editingMessage ?? _replyTo!,
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            _editingMessage != null
+                                                ? l10n.chatEditing
+                                                : l10n.chatReplyingTo(
+                                                    _replyAuthorLabel(
+                                                        _replyTo!),
+                                                  ),
+                                            style: const TextStyle(
+                                              color: _btComposerIconPurple,
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                          Text(
+                                            _replyPreviewLabel(
+                                              _editingMessage ?? _replyTo!,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              color: AppColors.textSecondary,
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: AppColors.textSecondary,
-                                        fontSize: 12,
+                                    ),
+                                    IconButton(
+                                      key: ValueKey(
+                                        _editingMessage != null
+                                            ? 'bt-edit-cancel'
+                                            : 'bt-reply-cancel',
+                                      ),
+                                      onPressed: _cancelComposerContext,
+                                      visualDensity: VisualDensity.compact,
+                                      icon: const Icon(
+                                        Icons.close_rounded,
+                                        size: 18,
+                                        color: _btComposerIconPurple,
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
-                              IconButton(
-                                key: ValueKey(
-                                  _editingMessage != null
-                                      ? 'bt-edit-cancel'
-                                      : 'bt-reply-cancel',
-                                ),
-                                onPressed: _cancelComposerContext,
-                                visualDensity: VisualDensity.compact,
-                                icon: const Icon(
-                                  Icons.close_rounded,
-                                  size: 18,
-                                  color: _btComposerIconPurple,
-                                ),
+                            TextField(
+                              key: const ValueKey('bt-room-input'),
+                              controller: _input,
+                              focusNode: _focus,
+                              readOnly: gamepadConnected(),
+                              showCursor: true,
+                              contextMenuBuilder: (ctx, editableTextState) {
+                                return AdaptiveTextSelectionToolbar
+                                    .editableText(
+                                  editableTextState: editableTextState,
+                                );
+                              },
+                              minLines: 1,
+                              maxLines: narrowLandscape ? 1 : 4,
+                              maxLength: btChatMaxTextLength,
+                              textCapitalization: TextCapitalization.sentences,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                height: 1.3,
+                                color: AppColors.textPrimary,
                               ),
-                            ],
-                          ),
+                              decoration: InputDecoration(
+                                hintText: l10n.chatMessageHint,
+                                hintStyle: TextStyle(
+                                  fontSize: 16,
+                                  color: AppColors.textSecondary
+                                      .withValues(alpha: 0.85),
+                                ),
+                                counterText: '',
+                                filled: false,
+                                isDense: true,
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                disabledBorder: InputBorder.none,
+                                errorBorder: InputBorder.none,
+                                focusedErrorBorder: InputBorder.none,
+                                contentPadding:
+                                    const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                              ),
+                              textInputAction: TextInputAction.send,
+                              onTap: () {
+                                _scrollToBottom();
+                                if (gamepadConnected()) {
+                                  GamepadKeyboardController.instance.show();
+                                }
+                              },
+                              // Не снимать фокус при тапе по «Отправить» снаружи поля.
+                              onTapOutside: (event) {
+                                final sendCtx = _sendButtonKey.currentContext;
+                                if (sendCtx != null) {
+                                  final box =
+                                      sendCtx.findRenderObject() as RenderBox?;
+                                  if (box != null && box.hasSize) {
+                                    final local =
+                                        box.globalToLocal(event.position);
+                                    if (box.paintBounds
+                                        .inflate(8)
+                                        .contains(local)) {
+                                      return;
+                                    }
+                                  }
+                                }
+                                _focus.unfocus();
+                              },
+                              onEditingComplete: () => unawaited(_send()),
+                            ),
+                          ],
                         ),
-                      TextField(
-                        key: const ValueKey('bt-room-input'),
-                        controller: _input,
-                        focusNode: _focus,
-                        minLines: 1,
-                        maxLines: narrowLandscape ? 1 : 4,
-                        maxLength: btChatMaxTextLength,
-                        textCapitalization: TextCapitalization.sentences,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          height: 1.3,
-                          color: AppColors.textPrimary,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: l10n.chatMessageHint,
-                          hintStyle: TextStyle(
-                            fontSize: 16,
-                            color: AppColors.textSecondary
-                                .withValues(alpha: 0.85),
-                          ),
-                          counterText: '',
-                          filled: false,
-                          isDense: true,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          disabledBorder: InputBorder.none,
-                          errorBorder: InputBorder.none,
-                          focusedErrorBorder: InputBorder.none,
-                          contentPadding:
-                              const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                        ),
-                        textInputAction: TextInputAction.send,
-                        onTap: _scrollToBottom,
-                        // Не снимать фокус при тапе по «Отправить» снаружи поля.
-                        onTapOutside: (event) {
-                          final sendCtx = _sendButtonKey.currentContext;
-                          if (sendCtx != null) {
-                            final box =
-                                sendCtx.findRenderObject() as RenderBox?;
-                            if (box != null && box.hasSize) {
-                              final local = box.globalToLocal(event.position);
-                              if (box.paintBounds
-                                  .inflate(8)
-                                  .contains(local)) {
-                                return;
-                              }
-                            }
-                          }
-                          _focus.unfocus();
-                        },
-                        onEditingComplete: () => unawaited(_send()),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-              IconButton(
-                key: const ValueKey('bt-room-emoji'),
-                onPressed: _sending
-                    ? null
-                    : () => unawaited(_openEmojiPicker()),
-                tooltip: l10n.chatEmoji,
-                padding: const EdgeInsets.all(10),
-                constraints: const BoxConstraints(
-                  minWidth: 48,
-                  minHeight: 48,
-                ),
-                icon: const Icon(
-                  Icons.emoji_emotions_outlined,
-                  color: _btComposerIconPurple,
-                  size: 28,
-                ),
-              ),
-              KeyedSubtree(
-                key: const ValueKey('bt-room-send'),
-                child: IconButton(
-                  key: _sendButtonKey,
-                  // Как онлайн: кнопка остаётся фиолетовой и нажатой при пустом
-                  // поле. Пустая отправка — no-op внутри `_send`.
-                  onPressed: (_sending || _pending.any((e) => e.isLoading))
-                      ? null
-                      : () => unawaited(_send()),
-                  tooltip: _editingMessage != null
-                      ? l10n.commonSave
-                      : l10n.commonSend,
-                  padding: const EdgeInsets.all(10),
-                  constraints: const BoxConstraints(
-                    minWidth: 48,
-                    minHeight: 48,
+                  GamepadFocusBlock(
+                    focusable: inComposer,
+                    radius: 20,
+                    shape: GamepadHighlightShape.circle,
+                    onActivate:
+                        _sending ? null : () => unawaited(_openEmojiPicker()),
+                    child: IconButton(
+                      key: const ValueKey('bt-room-emoji'),
+                      onPressed:
+                          _sending ? null : () => unawaited(_openEmojiPicker()),
+                      tooltip: l10n.chatEmoji,
+                      padding: const EdgeInsets.all(10),
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      icon: const Icon(
+                        Icons.emoji_emotions_outlined,
+                        color: _btComposerIconPurple,
+                        size: 28,
+                      ),
+                    ),
                   ),
-                  icon: _sending
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: _btComposerIconPurple,
+                  GamepadFocusBlock(
+                    focusable: inComposer,
+                    radius: 20,
+                    shape: GamepadHighlightShape.circle,
+                    onActivate: (_sending || _pending.any((e) => e.isLoading))
+                        ? null
+                        : () => unawaited(_send()),
+                    child: Focus(
+                      canRequestFocus: false,
+                      skipTraversal: true,
+                      descendantsAreFocusable: false,
+                      child: KeyedSubtree(
+                        key: const ValueKey('bt-room-send'),
+                        child: IconButton(
+                          key: _sendButtonKey,
+                          // Как онлайн: кнопка остаётся фиолетовой и нажатой при пустом
+                          // поле. Пустая отправка — no-op внутри `_send`.
+                          onPressed:
+                              (_sending || _pending.any((e) => e.isLoading))
+                                  ? null
+                                  : () => unawaited(_send()),
+                          tooltip: _editingMessage != null
+                              ? l10n.commonSave
+                              : l10n.commonSend,
+                          padding: const EdgeInsets.all(10),
+                          constraints: const BoxConstraints(
+                            minWidth: 48,
+                            minHeight: 48,
                           ),
-                        )
-                      : Icon(
-                          _editingMessage != null
-                              ? Icons.check_rounded
-                              : Icons.send_rounded,
-                          color: _btComposerIconPurple,
-                          size: 28,
+                          icon: _sending
+                              ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: _btComposerIconPurple,
+                                  ),
+                                )
+                              : Icon(
+                                  _editingMessage != null
+                                      ? Icons.check_rounded
+                                      : Icons.send_rounded,
+                                  color: _btComposerIconPurple,
+                                  size: 28,
+                                ),
                         ),
-                ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ],
@@ -2739,12 +3193,16 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
       },
       child: room,
     );
-
-    if (!canSwipeBack) return withBack;
-    return SwipeBackScope(
-      onBack: _handleRoomBack,
-      bottomInset: 72,
-      child: withBack,
+    final swiped = canSwipeBack
+        ? SwipeBackScope(
+            onBack: _handleRoomBack,
+            bottomInset: 72,
+            child: withBack,
+          )
+        : withBack;
+    return GamepadScope(
+      onAction: _onGamepad,
+      child: swiped,
     );
   }
 }
@@ -3172,9 +3630,52 @@ class _BtEmojiPickerSheetState extends State<_BtEmojiPickerSheet> {
   bool _expanded = false;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) focusFirstVisibleGamepadTarget();
+    });
+  }
+
+  @override
   void dispose() {
     _sheet.dispose();
     super.dispose();
+  }
+
+  void _closeSheet() {
+    if (!mounted) return;
+    final nav = Navigator.of(context);
+    if (nav.canPop()) nav.pop();
+  }
+
+  void _resizeSheet({required bool expand}) {
+    if (!_sheet.isAttached) return;
+    final next = chatRoomEmojiSheetSizeAfterScroll(
+      current: _sheet.size,
+      expand: expand,
+    );
+    _sheet.animateTo(
+      next,
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
+    );
+  }
+
+  bool _onEmojiGamepad(GamepadAction action) {
+    if (action == GamepadAction.cancel) {
+      _closeSheet();
+      return true;
+    }
+    if (action == GamepadAction.scrollUp ||
+        action == GamepadAction.scrollDown) {
+      _resizeSheet(expand: action == GamepadAction.scrollUp);
+      return true;
+    }
+    if (action == GamepadAction.confirm || action.isDirection) {
+      return handleGamepadUiAction(context, action);
+    }
+    return true;
   }
 
   Map<String, String> get _groupTitles {
@@ -3197,30 +3698,34 @@ class _BtEmojiPickerSheetState extends State<_BtEmojiPickerSheet> {
     required double qtySize,
     Key? key,
   }) {
-    return InkWell(
-      key: key,
-      onTap: () => widget.onPick(it),
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ShopAnimatedEmoji(
-              animatedName: it.animatedName ?? 'smile',
-              size: emojiSize,
-              fallback: it.emoji,
-            ),
-            Text(
-              '${it.quantity}',
-              style: TextStyle(
-                fontSize: qtySize,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textSecondary,
+    return GamepadFocusBlock(
+      radius: 12,
+      onActivate: () => widget.onPick(it),
+      child: InkWell(
+        key: key,
+        onTap: () => widget.onPick(it),
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ShopAnimatedEmoji(
+                animatedName: it.animatedName ?? 'smile',
+                size: emojiSize,
+                fallback: it.emoji,
               ),
-            ),
-          ],
+              Text(
+                '${it.quantity}',
+                style: TextStyle(
+                  fontSize: qtySize,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -3257,171 +3762,185 @@ class _BtEmojiPickerSheetState extends State<_BtEmojiPickerSheet> {
       ...grouped.keys.where((k) => !known.contains(k)),
     ];
 
-    return NotificationListener<DraggableScrollableNotification>(
-      onNotification: (n) {
-        final next = n.extent >= _expandedThreshold;
-        if (next != _expanded) {
-          setState(() => _expanded = next);
-        }
-        return false;
-      },
-      child: DraggableScrollableSheet(
-        key: const ValueKey('bt-emoji-sheet'),
-        controller: _sheet,
-        expand: false,
-        snap: true,
-        snapSizes: const [
-          kChatRoomEmojiSheetCollapsed,
-          kChatRoomEmojiSheetMid,
-        ],
-        initialChildSize: _collapsedSize,
-        minChildSize: _collapsedSize,
-        maxChildSize: kChatRoomEmojiSheetMax,
-        builder: (context, scrollController) {
-          return Container(
-            decoration: const BoxDecoration(
-              color: AppColors.surfaceCard,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-            ),
-            child: CustomScrollView(
-              controller: scrollController,
-              slivers: [
-                SliverToBoxAdapter(
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 8),
-                      Center(
-                        child: Container(
-                          width: 40,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.18),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                    ],
-                  ),
+    return GamepadScope(
+      exclusive: true,
+      onAction: _onEmojiGamepad,
+      child: GamepadNavGroup(
+        name: 'bt-chat-emoji',
+        exclusive: true,
+        child: NotificationListener<DraggableScrollableNotification>(
+          onNotification: (n) {
+            final next = n.extent >= _expandedThreshold;
+            if (next != _expanded) {
+              setState(() => _expanded = next);
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) focusFirstVisibleGamepadTarget();
+              });
+            }
+            return false;
+          },
+          child: DraggableScrollableSheet(
+            key: const ValueKey('bt-emoji-sheet'),
+            controller: _sheet,
+            expand: false,
+            snap: true,
+            snapSizes: const [
+              kChatRoomEmojiSheetCollapsed,
+              kChatRoomEmojiSheetMid,
+            ],
+            initialChildSize: _collapsedSize,
+            minChildSize: _collapsedSize,
+            maxChildSize: kChatRoomEmojiSheetMax,
+            builder: (context, scrollController) {
+              return Container(
+                decoration: const BoxDecoration(
+                  color: AppColors.surfaceCard,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
                 ),
-                if (emojis.isEmpty)
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Text(
-                          key: const ValueKey('bt-emoji-empty'),
-                          context.l10n.chatBuyEmojiHint,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 13,
+                child: CustomScrollView(
+                  controller: scrollController,
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: Column(
+                        children: [
+                          const SizedBox(height: 8),
+                          Center(
+                            child: Container(
+                              width: 40,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.18),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                        ],
+                      ),
+                    ),
+                    if (emojis.isEmpty)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              key: const ValueKey('bt-emoji-empty'),
+                              context.l10n.chatBuyEmojiHint,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 13,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                  )
-                else if (!_expanded)
-                  // Одна горизонтальная полоса, без названий групп — как онлайн.
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: SizedBox(
-                        key: const ValueKey('bt-emoji-strip'),
-                        height: 72,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          itemCount: emojis.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 2),
-                          itemBuilder: (context, index) {
-                            final it = emojis[index];
-                            return SizedBox(
-                              width: 58,
-                              child: _emojiTile(
-                                it,
-                                key: ValueKey('bt-emoji-tile-${it.code}'),
-                                emojiSize: 42,
-                                qtySize: 11,
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                  )
-                else
-                  SliverPadding(
-                    key: const ValueKey('bt-emoji-groups'),
-                    padding: EdgeInsets.fromLTRB(8, 4, 8, 12 + bottom),
-                    sliver: SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final key = groupOrder[index];
-                          final items = grouped[key]!;
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Padding(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(4, 0, 4, 6),
-                                  child: Text(
-                                    _groupTitles[key] ??
-                                        context.l10n.chatEmoji,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 13,
-                                      color: AppColors.textSecondary,
-                                    ),
+                      )
+                    else if (!_expanded)
+                      // Одна горизонтальная полоса, без названий групп — как онлайн.
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: SizedBox(
+                            key: const ValueKey('bt-emoji-strip'),
+                            height: 72,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 8),
+                              itemCount: emojis.length,
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(width: 2),
+                              itemBuilder: (context, index) {
+                                final it = emojis[index];
+                                return SizedBox(
+                                  width: 58,
+                                  child: _emojiTile(
+                                    it,
+                                    key: ValueKey('bt-emoji-tile-${it.code}'),
+                                    emojiSize: 42,
+                                    qtySize: 11,
                                   ),
-                                ),
-                                LayoutBuilder(
-                                  builder: (context, constraints) {
-                                    final cols = (constraints.maxWidth / 68)
-                                        .floor()
-                                        .clamp(4, 8);
-                                    return GridView.builder(
-                                      shrinkWrap: true,
-                                      physics:
-                                          const NeverScrollableScrollPhysics(),
-                                      itemCount: items.length,
-                                      gridDelegate:
-                                          SliverGridDelegateWithFixedCrossAxisCount(
-                                        crossAxisCount: cols,
-                                        mainAxisSpacing: 2,
-                                        crossAxisSpacing: 2,
-                                        childAspectRatio: 0.82,
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      SliverPadding(
+                        key: const ValueKey('bt-emoji-groups'),
+                        padding: EdgeInsets.fromLTRB(8, 4, 8, 12 + bottom),
+                        sliver: SliverList(
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) {
+                              final key = groupOrder[index];
+                              final items = grouped[key]!;
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Padding(
+                                      padding:
+                                          const EdgeInsets.fromLTRB(4, 0, 4, 6),
+                                      child: Text(
+                                        _groupTitles[key] ??
+                                            context.l10n.chatEmoji,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 13,
+                                          color: AppColors.textSecondary,
+                                        ),
                                       ),
-                                      itemBuilder: (context, i) {
-                                        final it = items[i];
-                                        return _emojiTile(
-                                          it,
-                                          key: ValueKey(
-                                            'bt-emoji-grid-${it.code}',
+                                    ),
+                                    LayoutBuilder(
+                                      builder: (context, constraints) {
+                                        final cols = (constraints.maxWidth / 68)
+                                            .floor()
+                                            .clamp(4, 8);
+                                        return GridView.builder(
+                                          shrinkWrap: true,
+                                          physics:
+                                              const NeverScrollableScrollPhysics(),
+                                          itemCount: items.length,
+                                          gridDelegate:
+                                              SliverGridDelegateWithFixedCrossAxisCount(
+                                            crossAxisCount: cols,
+                                            mainAxisSpacing: 2,
+                                            crossAxisSpacing: 2,
+                                            childAspectRatio: 0.82,
                                           ),
-                                          emojiSize: 48,
-                                          qtySize: 12,
+                                          itemBuilder: (context, i) {
+                                            final it = items[i];
+                                            return _emojiTile(
+                                              it,
+                                              key: ValueKey(
+                                                'bt-emoji-grid-${it.code}',
+                                              ),
+                                              emojiSize: 48,
+                                              qtySize: 12,
+                                            );
+                                          },
                                         );
                                       },
-                                    );
-                                  },
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                          );
-                        },
-                        childCount: groupOrder.length,
+                              );
+                            },
+                            childCount: groupOrder.length,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-              ],
-            ),
-          );
-        },
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
       ),
     );
   }

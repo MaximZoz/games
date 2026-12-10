@@ -14,6 +14,7 @@ import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_memory_radio.dart';
 import 'package:multigames_client/bluetooth/bt_nav.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
+import 'package:multigames_client/chats/chat_room_gamepad.dart';
 import 'package:multigames_client/bluetooth/bt_radio.dart';
 import 'package:multigames_client/core/offline_mode_provider.dart';
 import 'package:multigames_client/games/checkers/checkers_offline_session.dart';
@@ -317,7 +318,8 @@ void main() {
     });
 
     test('адрес лобби несёт настройки карточки', () {
-      expect(btLobbyPath('battleship', const {}), '/games/battleship/bluetooth');
+      expect(
+          btLobbyPath('battleship', const {}), '/games/battleship/bluetooth');
       expect(
         btLobbyPath('checkers', const {'mode': 'giveaway'}),
         '/games/checkers/bluetooth?mode=giveaway',
@@ -379,6 +381,8 @@ void main() {
       expect(find.byKey(const ValueKey('bt-room-photo')), findsOneWidget);
       expect(find.byKey(const ValueKey('bt-room-emoji')), findsOneWidget);
       expect(find.byKey(const ValueKey('bt-room-menu')), findsOneWidget);
+      // Шапка (Y) и композер (X) — те же полосы геймпада, что в онлайн-комнате.
+      expect(find.byType(ChatRoomGamepadLaneHint), findsNWidgets(2));
       // Пустое поле не гасит кнопку «Отправить».
       expect(
         tester
@@ -477,6 +481,18 @@ void main() {
       expect(find.byKey(const ValueKey('bt-peer-info-close')), findsOneWidget);
       expect(find.text('Борис'), findsWidgets);
       expect(find.text('Рядом'), findsWidgets);
+      // Как шапка профиля в онлайн-чате: имя в одной строке с крестиком, слева.
+      final close =
+          tester.getRect(find.byKey(const ValueKey('bt-peer-info-close')));
+      var nameBesideClose = false;
+      for (final element in find.text('Борис').evaluate()) {
+        final rect = tester.getRect(find.byWidget(element.widget));
+        if ((rect.center.dy - close.center.dy).abs() < 28 &&
+            rect.left < close.left) {
+          nameBesideClose = true;
+        }
+      }
+      expect(nameBesideClose, isTrue);
 
       await tester.tap(find.byKey(const ValueKey('bt-peer-info-close')));
       await tester.pump();
@@ -549,7 +565,8 @@ void main() {
         reason: 'chrome комнаты должен уйти в mobileToolbarLeadingProvider',
       );
       // Мини-shell рисует leading; в теле комнаты дубля шапки быть не должно.
-      expect(find.byKey(const ValueKey('bt-test-shell-toolbar')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('bt-test-shell-toolbar')), findsOneWidget);
       expect(find.byKey(const ValueKey('bt-sidebar-toggle')), findsNothing);
       expect(find.byKey(const ValueKey('bt-room-menu')), findsOneWidget);
       expect(find.byKey(const ValueKey('bt-room-avatar')), findsOneWidget);
@@ -662,7 +679,8 @@ void main() {
           .where((list) => list.reverse && list.controller != null)
           .map((list) => list.controller!)
           .toList();
-      expect(reversed, isNotEmpty, reason: 'лента комнаты должна быть на экране');
+      expect(reversed, isNotEmpty,
+          reason: 'лента комнаты должна быть на экране');
       final scroll = reversed.first;
       expect(scroll.hasClients, isTrue);
       // Уезжаем от низа (reverse list: низ = 0).
@@ -708,7 +726,9 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
       expect(
-        a.chat.messages(bId).any((m) => m.id == mine.id && m.text == 'правка без скролла'),
+        a.chat
+            .messages(bId)
+            .any((m) => m.id == mine.id && m.text == 'правка без скролла'),
         isTrue,
       );
       expect(
@@ -903,14 +923,17 @@ void main() {
       await tester.longPress(find.byKey(ValueKey('bt-bubble-${message.id}')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 150));
-      expect(find.byKey(ValueKey('bt-msg-reply-${message.id}')), findsOneWidget);
-      expect(find.byKey(ValueKey('bt-msg-delete-${message.id}')), findsOneWidget);
+      expect(
+          find.byKey(ValueKey('bt-msg-reply-${message.id}')), findsOneWidget);
+      expect(
+          find.byKey(ValueKey('bt-msg-delete-${message.id}')), findsOneWidget);
       await tester.tap(find.byKey(ValueKey('bt-msg-delete-${message.id}')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(a.chat.messages(bId), isEmpty);
       expect(find.text('сегодняшнее'), findsNothing);
-      await _pumpUntil(tester, () => b.chat.messages(a.mesh.identity.deviceId).isEmpty);
+      await _pumpUntil(
+          tester, () => b.chat.messages(a.mesh.identity.deviceId).isEmpty);
       expect(tester.takeException(), isNull);
       await bench.close();
     });
@@ -939,7 +962,8 @@ void main() {
       await tester.longPress(find.byKey(ValueKey('bt-bubble-${incoming.id}')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 150));
-      expect(find.byKey(ValueKey('bt-msg-reply-${incoming.id}')), findsOneWidget);
+      expect(
+          find.byKey(ValueKey('bt-msg-reply-${incoming.id}')), findsOneWidget);
       expect(
         find.byKey(ValueKey('bt-msg-delete-${incoming.id}')),
         findsNothing,
@@ -964,8 +988,10 @@ void main() {
         () => a.chat.messages(bId).any((m) => m.text == 'ответ' && m.hasReply),
       );
       final reply = a.chat.messages(bId).last;
-      expect(find.byKey(ValueKey('bt-reply-quote-${reply.id}')), findsOneWidget);
-      expect(find.byKey(ValueKey('bt-reply-banner-${incoming.id}')), findsNothing);
+      expect(
+          find.byKey(ValueKey('bt-reply-quote-${reply.id}')), findsOneWidget);
+      expect(
+          find.byKey(ValueKey('bt-reply-banner-${incoming.id}')), findsNothing);
       expect(tester.takeException(), isNull);
       await bench.close();
     });
@@ -1260,7 +1286,8 @@ void main() {
         () => a.chat.messages(bId).any((m) => m.text.contains('smile')),
       );
 
-      final emoji = a.chat.messages(bId).lastWhere((m) => m.text.contains('smile'));
+      final emoji =
+          a.chat.messages(bId).lastWhere((m) => m.text.contains('smile'));
       expect(
         emoji.hasReply,
         isFalse,
@@ -1366,7 +1393,8 @@ void main() {
       // Как онлайн: баннер правки и черновик остаются после смайла.
       expect(find.byKey(ValueKey('bt-edit-banner-${mine.id}')), findsOneWidget);
       expect(
-        tester.widget<TextField>(find.byKey(const ValueKey('bt-room-input')))
+        tester
+            .widget<TextField>(find.byKey(const ValueKey('bt-room-input')))
             .controller
             ?.text,
         'после смайла',
@@ -1375,7 +1403,9 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('bt-room-send')));
       await _pumpUntil(
         tester,
-        () => a.chat.messages(bId).any((m) => m.id == mine.id && m.text == 'после смайла'),
+        () => a.chat
+            .messages(bId)
+            .any((m) => m.id == mine.id && m.text == 'после смайла'),
       );
       expect(
         a.chat.messages(bId).where((m) => m.text == 'после смайла').length,
@@ -1614,7 +1644,8 @@ void main() {
 
       await _pumpUntil(
         tester,
-        () => b.chat.messages(aId).length == 1 &&
+        () =>
+            b.chat.messages(aId).length == 1 &&
             b.chat.messages(aId).single.imageCount == 3,
       );
 
