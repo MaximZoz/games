@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_memory_radio.dart';
+import 'package:multigames_client/chats/bt_chat_bridge.dart';
 
 import 'support/bt_test_kit.dart';
 
@@ -748,5 +749,30 @@ void main() {
     await b.chat.load();
     expect(b.chat.messages('a').single.text, 'готово');
     expect(b.chat.messages('a').single.wasEdited, isTrue);
+  });
+
+  test('мост: список сообщений как в онлайн-комнате', () async {
+    final air = BtMemoryAir();
+    final a = phone('a', name: 'Аня');
+    final b = phone('b', name: 'Боря');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+    expect(
+      a.chat.send('b', 'привет'),
+      isTrue,
+    );
+    await btSettle();
+    final items = btListMessages(
+      chat: a.chat,
+      deviceId: 'b',
+      chatID: 'bt-b',
+      selfUserId: 'self',
+      limit: 20,
+    );
+    expect(items, hasLength(1));
+    expect(items.single.body, 'привет');
+    expect(items.single.senderUserID, 'self');
+    expect(a.chat.deviceIdForMessage(items.single.id), 'b');
   });
 }

@@ -628,6 +628,18 @@ class BtChatController extends ChangeNotifier {
   List<BtChatMessage> messages(String deviceId) =>
       List.unmodifiable(_threads[deviceId]?.messages ?? const []);
 
+  /// В каком диалоге лежит сообщение (для правки/удаления без chat_id).
+  String? deviceIdForMessage(String messageId) {
+    final id = messageId.trim();
+    if (id.isEmpty) return null;
+    for (final thread in _threads.values) {
+      for (final m in thread.messages) {
+        if (m.id == id) return thread.deviceId;
+      }
+    }
+    return null;
+  }
+
   int get totalUnread =>
       _threads.values.fold(0, (sum, thread) => sum + thread.unread);
 

@@ -9,6 +9,8 @@ import 'package:multigames_client/auth/auth_repository.dart';
 import 'package:multigames_client/chats/chat_image_pick.dart';
 import 'package:multigames_client/chats/chat_image_widgets.dart';
 import 'package:multigames_client/chats/chat_room_gamepad.dart';
+import 'package:multigames_client/bluetooth/bt_chat.dart';
+import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/chats/chats_repository.dart';
 import 'package:multigames_client/chats/coins_credit_message.dart';
@@ -188,6 +190,15 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
   bool _translateInFlight = false;
   String? _peerLanguageHint;
 
+  BtChatController? _btChatController;
+  VoidCallback? _btChatListener;
+  String? _btOpenDeviceId;
+
+  bool get _isBtRoom {
+    final id = btChatDeviceId(widget.chatID);
+    return id != null && id.isNotEmpty;
+  }
+
   String get _autoTranslatePrefsKey => 'chat_auto_translate_${widget.chatID}';
 
   String? get _selfId => chatSelfId(
@@ -230,16 +241,50 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
     _scrollController.addListener(_onMessagesScroll);
     installKeepSoftKeyboardGuard();
     unawaited(_restoreAutoTranslatePref());
-    unawaited(_fetchChatPreview());
+  if (!_isBtRoom) unawaited(_fetchChatPreview());
     _loadMessages(initial: true);
     unawaited(_loadCapabilities());
+    _attachBtChatListener();
     // Сразу гасим бейдж таба при входе в чат (не ждём ответ markRead).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _markReadLocally(widget.chatID);
-      unawaited(_maybeShowPasteSuggestion());
+      if (!_isBtRoom) unawaited(_maybeShowPasteSuggestion());
       _syncKeepSoftKeyboardRects();
     });
+  }
+
+  void _attachBtChatListener() {
+    _detachBtChatListener();
+    if (!_isBtRoom) return;
+    final deviceId = btChatDeviceId(widget.chatID);
+    if (deviceId == null) return;
+    _btChatController = ref.read(btHubProvider).chat;
+    _btOpenDeviceId = deviceId;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _btChatController?.open(deviceId);
+    });
+    void onChanged() {
+      if (!mounted || _leavingToChats) return;
+      unawaited(_loadMessages(surfaceErrors: false));
+    }
+    _btChatListener = onChanged;
+    _btChatController!.addListener(onChanged);
+  }
+
+  void _detachBtChatListener() {
+    final device = _btOpenDeviceId;
+    final chat = _btChatController;
+    final listener = _btChatListener;
+    if (chat != null && listener != null) {
+      chat.removeListener(listener);
+    }
+    if (chat != null && device != null) {
+      chat.close(device);
+    }
+    _btChatController = null;
+    _btChatListener = null;
+    _btOpenDeviceId = null;
   }
 
   @override
@@ -264,11 +309,12 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
       _autoTranslatePref = null;
       _peerLanguageHint = null;
       unawaited(_restoreAutoTranslatePref());
-      unawaited(_fetchChatPreview());
+      if (!_isBtRoom) unawaited(_fetchChatPreview());
+      _attachBtChatListener();
       _loadMessages(initial: true);
       unawaited(_loadCapabilities());
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(_maybeShowPasteSuggestion());
+        if (mounted && !_isBtRoom) unawaited(_maybeShowPasteSuggestion());
       });
     }
   }
@@ -371,6 +417,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
 
   @override
   void dispose() {
+    _detachBtChatListener();
     clearKeepSoftKeyboardRects();
     final notifier = ref.read(mobileToolbarLeadingProvider.notifier);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -538,7 +585,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
     required ChatUserItem? peerUser,
   }) async {
     if (_roomActionInFlight) return;
-    final isGroup = chat?.isGroup == true;
+    final isGroup = !_isBtRoom && chat?.isGroup == true;
     final peerId = (peerUser?.id ?? '').trim();
     final isSupport = peerUser?.isSupport == true ||
         peerUser?.displayName?.trim() == 'Поддержка';
@@ -606,6 +653,13 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
           enabled: peerId.isNotEmpty,
         ));
       }
+    }
+    if (_isBtRoom) {
+      entries.removeWhere(
+        (e) =>
+            e.action != _RoomAction.clearChat &&
+            e.action != _RoomAction.blockUser,
+      );
     }
     if (entries.isEmpty) return;
 
@@ -2639,6 +2693,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
   }
 
   bool _shouldShowAutoTranslate(ChatUserItem? peerUser) {
+    if (_isBtRoom) return false;
     final peerLang = (peerUser?.preferredLanguage ?? _peerLanguageHint ?? '')
         .trim()
         .toLowerCase();
@@ -2821,7 +2876,11 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
     final title = _chatTitle(currentChat, routeTitle);
     final peerPresence = currentChat?.isGroup == true || peerUser == null
         ? null
-        : presence[peerUser.id];
+        : (_isBtRoom
+            ? (peerUser.isOnline == true
+                ? PresenceEntry(online: true, lastSeenAt: null)
+                : null)
+            : presence[peerUser.id]);
 
     if (narrowLandscape && widget.onLeave == null) {
       Future.microtask(() {

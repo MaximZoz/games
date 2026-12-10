@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/l10n/l10n.dart';
-import 'package:multigames_client/screens/bt_chats_screen.dart';
 import 'package:multigames_client/screens/chat_room_screen.dart';
 import 'package:multigames_client/screens/chats_screen.dart';
 import 'package:multigames_client/ui/app_theme.dart';
@@ -30,15 +29,9 @@ class ChatsLayoutScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final btDeviceId = btChatDeviceId(this.chatId);
-    // В офлайне сервера нет: «Сообщения» — это переписка по Bluetooth.
-    if (ref.watch(btAvailableProvider)) {
-      return BtChatsScreen(
-        deviceId: btDeviceId,
-        gameReturnPath: fromGames ? gameReturnPath : null,
-      );
-    }
     // Адрес Bluetooth-переписки после выхода из офлайна ведёт в список.
-    final chatId = btDeviceId == null ? this.chatId : null;
+    final offlineBt = ref.watch(btAvailableProvider);
+    final chatId = (!offlineBt && btDeviceId != null) ? null : this.chatId;
     final wide = isWide(context);
 
     if (!wide) {
