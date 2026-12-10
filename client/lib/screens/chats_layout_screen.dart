@@ -44,7 +44,7 @@ class ChatsLayoutScreen extends ConsumerWidget {
           gameReturnPath: gameReturnPath,
         );
       }
-      return const ChatsScreen();
+      return const ChatsScreen(key: ValueKey('chats-list'));
     }
 
     return _DesktopChatsLayout(
@@ -210,6 +210,9 @@ class _DesktopChatsLayoutState extends ConsumerState<_DesktopChatsLayout> {
                             borderRadius: BorderRadius.circular(10),
                             elevation: 1,
                             child: InkWell(
+                              key: ref.watch(btAvailableProvider)
+                                  ? const ValueKey('bt-sidebar-toggle')
+                                  : null,
                               borderRadius: BorderRadius.circular(10),
                               onTap: _toggleSidebar,
                               child: Tooltip(

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:multigames_client/achievements/achievements_provider.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/auth/auth_repository.dart';
+import 'package:multigames_client/chats/bt_peer_info.dart';
 import 'package:multigames_client/chats/chat_image_pick.dart';
 import 'package:multigames_client/chats/chat_image_widgets.dart';
 import 'package:multigames_client/chats/chat_room_gamepad.dart';
@@ -694,7 +695,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
             return true;
           },
           child: GamepadNavGroup(
-            name: 'chat-room-actions',
+            name: _isBtRoom ? 'bt-chat-room-actions' : 'chat-room-actions',
             exclusive: true,
             child: Stack(
               children: [
@@ -730,6 +731,19 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                       ? () => close(entries[i].action)
                                       : null,
                                   child: InkWell(
+                                    key: _isBtRoom
+                                        ? (entries[i].action ==
+                                                _RoomAction.clearChat
+                                            ? const ValueKey(
+                                                'bt-room-menu-clear',
+                                              )
+                                            : entries[i].action ==
+                                                    _RoomAction.blockUser
+                                                ? const ValueKey(
+                                                    'bt-room-menu-block',
+                                                  )
+                                                : null)
+                                        : null,
                                     onTap: entries[i].enabled
                                         ? () => close(entries[i].action)
                                         : null,
@@ -2355,6 +2369,17 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
 
   Future<void> _showUserInfoDialog(ChatUserItem user,
       {PresenceEntry? presence}) async {
+    if (_isBtRoom) {
+      final deviceId = btChatDeviceId(widget.chatID);
+      if (deviceId != null) {
+        for (final entry in ref.read(btHubProvider).chat.entries) {
+          if (entry.deviceId == deviceId) {
+            await showBtPeerInfoDialog(context: context, entry: entry);
+            return;
+          }
+        }
+      }
+    }
     // В личке кнопка «написать» не нужна. В групповом — открыть личные сообщения.
     var isGroup = false;
     final chats =
@@ -2443,11 +2468,17 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
   }) {
     final infoUser = peerUser;
     final isGroup = chat?.isGroup == true;
-    final statusText = isGroup || presence == null
-        ? null
-        : (presence.online
-            ? context.l10n.commonOnlineCap
-            : formatLastSeen(presence.lastSeenAt));
+    final String? statusText;
+    if (_isBtRoom && !isGroup) {
+      statusText =
+          peerUser?.isOnline == true ? context.l10n.btNearby : context.l10n.btAway;
+    } else if (isGroup || presence == null) {
+      statusText = null;
+    } else {
+      statusText = presence.online
+          ? context.l10n.commonOnlineCap
+          : formatLastSeen(presence.lastSeenAt);
+    }
     final notifyCount = _shellNotificationCount();
     final notifyLabel = notifyCount > 99 ? '99+' : '$notifyCount';
     final inToolbar = _gamepadZone == ChatRoomGamepadZone.toolbar;
@@ -2457,7 +2488,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
       child: Padding(
         padding: const EdgeInsets.only(left: 4),
         child: GamepadNavGroup(
-          name: 'chat-toolbar',
+          name: _isBtRoom ? 'bt-chat-toolbar' : 'chat-toolbar',
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -2477,6 +2508,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                     child: Material(
                       color: Colors.transparent,
                       child: InkWell(
+                        key: _isBtRoom ? const ValueKey('bt-room-back') : null,
                         onTap: _leavingToChats ? null : _goBackToChats,
                         borderRadius: BorderRadius.circular(20),
                         child: Padding(
@@ -2500,6 +2532,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                 const SizedBox(width: 2),
                                 Text(
                                   '($notifyLabel)',
+                                  key: _isBtRoom
+                                      ? const ValueKey('bt-room-back-badge')
+                                      : null,
                                   style: TextStyle(
                                     color: _leavingToChats
                                         ? AppColors.accentStart
@@ -2552,6 +2587,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                               ? SystemMouseCursors.basic
                               : SystemMouseCursors.click,
                           child: GestureDetector(
+                            key: _isBtRoom
+                                ? const ValueKey('bt-room-avatar')
+                                : null,
                             onTap: infoUser == null
                                 ? null
                                 : () {
@@ -2631,6 +2669,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                           if (statusText != null && statusText.isNotEmpty)
                             Text(
                               statusText,
+                              key: _isBtRoom
+                                  ? const ValueKey('bt-room-status')
+                                  : null,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -2655,6 +2696,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                             ),
                           ),
                   child: IconButton(
+                    key: _isBtRoom ? const ValueKey('bt-room-menu') : null,
                     tooltip: context.l10n.chatActions,
                     onPressed: _roomActionInFlight
                         ? null
@@ -3462,6 +3504,24 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                     ],
                   ),
                 ),
+                if (_isBtRoom && peerUser?.isOnline != true)
+                  Container(
+                    key: const ValueKey('bt-room-away'),
+                    width: double.infinity,
+                    color: AppColors.accentSoft,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: 6,
+                    ),
+                    child: Text(
+                      context.l10n.btRoomAway,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
                 if (_composerAlert != null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
@@ -3619,7 +3679,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                 child: ChatRoomGamepadLaneHint(
                   action: GamepadAction.actionX,
                     child: GamepadNavGroup(
-                      name: 'chat-composer',
+                      name: _isBtRoom ? 'bt-chat-composer' : 'chat-composer',
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
@@ -3635,6 +3695,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                 ? null
                                 : _pickPhoto,
                             child: IconButton(
+                              key: _isBtRoom
+                                  ? const ValueKey('bt-room-photo')
+                                  : null,
                               onPressed: (_sending ||
                                       _editingMessage != null ||
                                       _emojiOnly ||
@@ -3745,6 +3808,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                         ),
                                       ),
                                     TextField(
+                                      key: _isBtRoom
+                                          ? const ValueKey('bt-room-input')
+                                          : null,
                                       controller: _textController,
                                       focusNode: _composerFocusNode,
                                       readOnly: gamepadConnected(),
@@ -3840,6 +3906,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                 ? null
                                 : () => unawaited(_openEmojiPicker()),
                             child: IconButton(
+                              key: _isBtRoom
+                                  ? const ValueKey('bt-room-emoji')
+                                  : null,
                               onPressed: _sending
                                   ? null
                                   : () => unawaited(_openEmojiPicker()),
@@ -3869,11 +3938,14 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                     unawaited(_sendMessage());
                                   },
                             child: Focus(
+                              key: _sendButtonKey,
                               canRequestFocus: false,
                               skipTraversal: true,
                               descendantsAreFocusable: false,
                               child: IconButton(
-                                key: _sendButtonKey,
+                                key: _isBtRoom
+                                    ? const ValueKey('bt-room-send')
+                                    : null,
                                 onPressed: (_sending ||
                                         _pendingImages.any((e) => e.isLoading))
                                     ? null
