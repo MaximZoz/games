@@ -194,6 +194,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
   BtChatController? _btChatController;
   VoidCallback? _btChatListener;
   String? _btOpenDeviceId;
+  StateController<Widget?>? _mobileToolbarLeading;
 
   bool get _isBtRoom {
     final id = btChatDeviceId(widget.chatID);
@@ -236,6 +237,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
   @override
   void initState() {
     super.initState();
+    _mobileToolbarLeading = ref.read(mobileToolbarLeadingProvider.notifier);
     WidgetsBinding.instance.addObserver(this);
     _composerFocusNode.addListener(_onComposerFocusChanged);
     _textController.addListener(_onComposerTextChanged);
@@ -263,7 +265,8 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
     _btChatController = ref.read(btHubProvider).chat;
     _btOpenDeviceId = deviceId;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _btChatController?.open(deviceId);
+      if (!mounted) return;
+      _syncBtThreadWithShell();
     });
     void onChanged() {
       if (!mounted || _leavingToChats) return;
@@ -420,10 +423,14 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
   void dispose() {
     _detachBtChatListener();
     clearKeepSoftKeyboardRects();
-    final notifier = ref.read(mobileToolbarLeadingProvider.notifier);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      notifier.state = null;
-    });
+    // ref в dispose уже недоступен: нотификатор читаем, пока элемент жив.
+    final toolbar = _mobileToolbarLeading;
+    if (toolbar != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!toolbar.mounted) return;
+        toolbar.state = null;
+      });
+    }
     WidgetsBinding.instance.removeObserver(this);
     _composerFocusNode.removeListener(_onComposerFocusChanged);
     _textController.removeListener(_onComposerTextChanged);
@@ -507,6 +514,20 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
     if (_leavingToChats || !mounted) return false;
     if (widget.onLeave != null) return true;
     return ref.read(currentRoutePathProvider) == '/chats/${widget.chatID}';
+  }
+
+  /// IndexedStack не уничтожает комнату на другой вкладке. `open` держит
+  /// тред прочитанным; как онлайн-`markRead`, держим его только пока маршрут
+  /// shell — этот диалог. Иначе бейдж, AlertSfx и локальный баннер молчат.
+  void _syncBtThreadWithShell() {
+    final device = _btOpenDeviceId;
+    final chat = _btChatController;
+    if (device == null || chat == null) return;
+    if (_isChatRoomVisibleInShell()) {
+      chat.open(device);
+    } else {
+      chat.close(device);
+    }
   }
 
   void _onComposerFocusChanged() {
@@ -1644,7 +1665,10 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
       }
       // При открытии комнаты всегда отмечаем прочитанным (экран только что создан).
       // Повторные фоновые вызовы _loadMessages при уходе — нет (_leavingToChats).
-      if (!_leavingToChats) {
+      // Скрытая вкладка Bluetooth не должна снова звать open(): входящее
+      // тогда не растит unread.
+      if (!_leavingToChats &&
+          (!_isBtRoom || _isChatRoomVisibleInShell())) {
         unawaited(() async {
           try {
             await ref.read(chatsRepositoryProvider).markRead(widget.chatID);
@@ -2872,6 +2896,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
     // Вернулись на вкладку с открытым диалогом — дочитываем накопившееся.
     ref.listen<String>(currentRoutePathProvider, (prev, next) {
       if (_leavingToChats) return;
+      if (_isBtRoom) _syncBtThreadWithShell();
       final roomPath = '/chats/${widget.chatID}';
       if (next != roomPath || prev == roomPath) return;
       unawaited(() async {
