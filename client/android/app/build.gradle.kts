@@ -101,10 +101,11 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
-    // Flutter embedding ссылается на Play Core (deferred components / split install).
-    // Без артефакта R8 в devRelease падает: Missing class
-    // com.google.android.play.core.splitcompat.SplitCompatApplication.
-    implementation("com.google.android.play:core:1.10.3")
+    // Не подключать com.google.android.play:core (монолит 1.10.x).
+    // in_app_update уже тянет app-update и core-common; тот же jar
+    // дублирует их классы и роняет check*ReleaseDuplicateClasses.
+    // Ссылки embedding на splitinstall глушит -dontwarn в proguard-rules.pro:
+    // deferred components в приложении нет.
 }
 
 val googleServicesFiles = listOf(

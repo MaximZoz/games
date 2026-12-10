@@ -18,3 +18,11 @@
 # flutter_local_notifications сериализует payload через Gson.
 -keep class com.dexterous.** { *; }
 -dontwarn sun.misc.**
+
+# Flutter 3.27 держит в embedding FlutterPlayStoreSplitApplication и
+# PlayStoreDeferredComponentManager. Они ссылаются на старый Play Core
+# (splitcompat, splitinstall, com.google.android.play.core.tasks).
+# Deferred components не используем, эти классы не загружаются.
+# Монолит play:core:1.10.3 закрывает ссылки, но дублирует app-update
+# из in_app_update — release AAB падает на checkDevReleaseDuplicateClasses.
+-dontwarn com.google.android.play.core.**
