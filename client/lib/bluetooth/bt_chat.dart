@@ -284,6 +284,22 @@ class _BtPendingEdit {
 
   final String text;
   final DateTime at;
+
+  Map<String, dynamic> toJson() => {
+        't': text,
+        'at': at.millisecondsSinceEpoch,
+      };
+
+  static _BtPendingEdit? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final text = (raw['t'] ?? '').toString();
+    final at = raw['at'];
+    if (text.isEmpty || at is! num) return null;
+    return _BtPendingEdit(
+      text: text,
+      at: DateTime.fromMillisecondsSinceEpoch(at.toInt()),
+    );
+  }
 }
 
 /// Где лежит переписка между запусками.
@@ -391,6 +407,26 @@ class BtChatController extends ChangeNotifier {
             }
           }
         }
+        // Недоставленные правки: сосед был вне зоны или приложение закрыли.
+        final edits = decoded is Map ? decoded['edits'] : null;
+        if (edits is Map) {
+          edits.forEach((deviceKey, byMessage) {
+            final deviceId = deviceKey.toString();
+            if (deviceId.isEmpty || byMessage is! Map) return;
+            if (_blocked.containsKey(deviceId)) return;
+            final bucket = _pendingEdits.putIfAbsent(deviceId, () => {});
+            byMessage.forEach((messageKey, rawEdit) {
+              final messageId = messageKey.toString();
+              final edit = _BtPendingEdit.fromJson(rawEdit);
+              if (messageId.isEmpty || edit == null) return;
+              final existing = bucket[messageId];
+              if (existing == null || edit.at.isAfter(existing.at)) {
+                bucket[messageId] = edit;
+              }
+            });
+            if (bucket.isEmpty) _pendingEdits.remove(deviceId);
+          });
+        }
       }
     } catch (error) {
       debugPrint('bt chat: load failed: $error');
@@ -406,6 +442,7 @@ class BtChatController extends ChangeNotifier {
     for (final peer in _mesh.peers) {
       if (_blocked.containsKey(peer.deviceId)) continue;
       unawaited(_flush(peer.deviceId));
+      unawaited(_flushEdits(peer.deviceId));
     }
   }
 
@@ -598,8 +635,9 @@ class BtChatController extends ChangeNotifier {
     thread.messages[index] = current.withText(body, editedAt: editedAt);
     // Цитаты у ответов на это сообщение обновляем локально.
     _refreshReplyPreviews(thread, messageId, body, current.hasImage);
-    _changed();
+    // Сначала очередь — иначе _changed() сохранит диск без правки.
     _queueEdit(deviceId, messageId, body, editedAt);
+    _changed();
     unawaited(_flushEdits(deviceId));
     return true;
   }
@@ -655,8 +693,9 @@ class BtChatController extends ChangeNotifier {
     final pending = _pendingEdits[deviceId];
     if (pending == null || pending.isEmpty) return;
     final entries = pending.entries.toList();
+    var deliveredAny = false;
     for (final entry in entries) {
-      if (_disposed || !_mesh.isConnected(deviceId)) return;
+      if (_disposed || !_mesh.isConnected(deviceId)) break;
       try {
         await _mesh.send(deviceId, _editTopic, {
           'id': entry.key,
@@ -664,13 +703,16 @@ class BtChatController extends ChangeNotifier {
           'at': entry.value.at.millisecondsSinceEpoch,
         });
         pending.remove(entry.key);
+        deliveredAny = true;
       } on BtPeerUnreachable {
-        return;
+        break;
       } catch (_) {
-        return;
+        break;
       }
     }
     if (pending.isEmpty) _pendingEdits.remove(deviceId);
+    // Сняли с очереди — сразу пишем диск, иначе рестарт шлёт снова.
+    if (deliveredAny && !_disposed) _queueSave();
   }
 
   /// Скрыть соседа, стереть локальную переписку и отбрасывать входящие.
@@ -959,6 +1001,15 @@ class BtChatController extends ChangeNotifier {
           'v': 1,
           'threads': [for (final thread in _threads.values) thread.toJson()],
           'blocked': [for (final peer in blocked) peer.toJson()],
+          if (_pendingEdits.isNotEmpty)
+            'edits': {
+              for (final device in _pendingEdits.entries)
+                if (device.value.isNotEmpty)
+                  device.key: {
+                    for (final edit in device.value.entries)
+                      edit.key: edit.value.toJson(),
+                  },
+            },
         }));
       } catch (error) {
         debugPrint('bt chat: save failed: $error');
