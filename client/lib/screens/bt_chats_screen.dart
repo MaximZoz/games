@@ -13,6 +13,7 @@ import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/chat_image_pick.dart';
 import 'package:multigames_client/chats/chat_image_widgets.dart';
+import 'package:multigames_client/chats/chat_room_gamepad.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/core/gamepad/gamepad_confirm_dialog.dart';
 import 'package:multigames_client/core/locale_provider.dart';
@@ -1817,7 +1818,16 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
         encodeAnimatedEmojiMessage(name),
         replyToMessageId: replyId,
       );
-      if (!sent || !mounted) return;
+      if (!mounted) return;
+      if (!sent) {
+        // Как онлайн: ошибка отправки смайла не молчит.
+        showAppSnackBar(
+          context,
+          message: context.l10n.chatEmojiSendFailed,
+          kind: AppSnackKind.error,
+        );
+        return;
+      }
       setState(() => _replyTo = null);
       await _consumeEmojiLocally(item);
     } finally {
@@ -2905,7 +2915,20 @@ class _BtEmojiPickerSheet extends StatefulWidget {
   State<_BtEmojiPickerSheet> createState() => _BtEmojiPickerSheetState();
 }
 
+/// Как `_ChatEmojiPickerSheet` в онлайн-чате: узкая полоса → группы сеткой.
 class _BtEmojiPickerSheetState extends State<_BtEmojiPickerSheet> {
+  static const _collapsedSize = kChatRoomEmojiSheetCollapsed;
+  static const _expandedThreshold = 0.26;
+
+  final DraggableScrollableController _sheet = DraggableScrollableController();
+  bool _expanded = false;
+
+  @override
+  void dispose() {
+    _sheet.dispose();
+    super.dispose();
+  }
+
   Map<String, String> get _groupTitles {
     final l10n = LocaleService.l10n;
     return {
@@ -2918,6 +2941,41 @@ class _BtEmojiPickerSheetState extends State<_BtEmojiPickerSheet> {
       'party': l10n.emojiGroupParty,
       'objects': l10n.emojiGroupObjects,
     };
+  }
+
+  Widget _emojiTile(
+    InventoryItem it, {
+    required double emojiSize,
+    required double qtySize,
+    Key? key,
+  }) {
+    return InkWell(
+      key: key,
+      onTap: () => widget.onPick(it),
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ShopAnimatedEmoji(
+              animatedName: it.animatedName ?? 'smile',
+              size: emojiSize,
+              fallback: it.emoji,
+            ),
+            Text(
+              '${it.quantity}',
+              style: TextStyle(
+                fontSize: qtySize,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -2951,131 +3009,172 @@ class _BtEmojiPickerSheetState extends State<_BtEmojiPickerSheet> {
       ...grouped.keys.where((k) => !known.contains(k)),
     ];
 
-    return DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.28,
-      minChildSize: 0.22,
-      maxChildSize: 0.72,
-      builder: (context, scrollController) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: AppColors.surfaceCard,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-          ),
-          child: CustomScrollView(
-            controller: scrollController,
-            slivers: [
-              SliverToBoxAdapter(
-                child: Column(
-                  children: [
-                    const SizedBox(height: 8),
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(999),
+    return NotificationListener<DraggableScrollableNotification>(
+      onNotification: (n) {
+        final next = n.extent >= _expandedThreshold;
+        if (next != _expanded) {
+          setState(() => _expanded = next);
+        }
+        return false;
+      },
+      child: DraggableScrollableSheet(
+        key: const ValueKey('bt-emoji-sheet'),
+        controller: _sheet,
+        expand: false,
+        snap: true,
+        snapSizes: const [
+          kChatRoomEmojiSheetCollapsed,
+          kChatRoomEmojiSheetMid,
+        ],
+        initialChildSize: _collapsedSize,
+        minChildSize: _collapsedSize,
+        maxChildSize: kChatRoomEmojiSheetMax,
+        builder: (context, scrollController) {
+          return Container(
+            decoration: const BoxDecoration(
+              color: AppColors.surfaceCard,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+            ),
+            child: CustomScrollView(
+              controller: scrollController,
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 8),
+                      Center(
+                        child: Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                  ],
-                ),
-              ),
-              if (emojis.isEmpty)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(
-                        context.l10n.chatBuyEmojiHint,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
+                      const SizedBox(height: 4),
+                    ],
                   ),
-                )
-              else
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(8, 4, 8, 12 + bottom),
-                  sliver: SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final key = groupOrder[index];
-                        final items = grouped[key]!;
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
-                                child: Text(
-                                  _groupTitles[key] ?? context.l10n.chatEmoji,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textSecondary,
+                ),
+                if (emojis.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          key: const ValueKey('bt-emoji-empty'),
+                          context.l10n.chatBuyEmojiHint,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
+                else if (!_expanded)
+                  // Одна горизонтальная полоса, без названий групп — как онлайн.
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: SizedBox(
+                        key: const ValueKey('bt-emoji-strip'),
+                        height: 72,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          itemCount: emojis.length,
+                          separatorBuilder: (_, __) => const SizedBox(width: 2),
+                          itemBuilder: (context, index) {
+                            final it = emojis[index];
+                            return SizedBox(
+                              width: 58,
+                              child: _emojiTile(
+                                it,
+                                key: ValueKey('bt-emoji-tile-${it.code}'),
+                                emojiSize: 42,
+                                qtySize: 11,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  SliverPadding(
+                    key: const ValueKey('bt-emoji-groups'),
+                    padding: EdgeInsets.fromLTRB(8, 4, 8, 12 + bottom),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) {
+                          final key = groupOrder[index];
+                          final items = grouped[key]!;
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(4, 0, 4, 6),
+                                  child: Text(
+                                    _groupTitles[key] ??
+                                        context.l10n.chatEmoji,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13,
+                                      color: AppColors.textSecondary,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Wrap(
-                                spacing: 4,
-                                runSpacing: 4,
-                                children: [
-                                  for (final it in items)
-                                    InkWell(
-                                      onTap: () => widget.onPick(it),
-                                      borderRadius: BorderRadius.circular(12),
-                                      child: SizedBox(
-                                        width: 64,
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 4,
-                                            vertical: 2,
-                                          ),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              ShopAnimatedEmoji(
-                                                animatedName:
-                                                    it.animatedName ?? 'smile',
-                                                size: 40,
-                                                fallback: it.emoji,
-                                              ),
-                                              Text(
-                                                '${it.quantity}',
-                                                style: const TextStyle(
-                                                  fontSize: 11,
-                                                  fontWeight: FontWeight.w700,
-                                                  color:
-                                                      AppColors.textSecondary,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
+                                LayoutBuilder(
+                                  builder: (context, constraints) {
+                                    final cols = (constraints.maxWidth / 68)
+                                        .floor()
+                                        .clamp(4, 8);
+                                    return GridView.builder(
+                                      shrinkWrap: true,
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
+                                      itemCount: items.length,
+                                      gridDelegate:
+                                          SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: cols,
+                                        mainAxisSpacing: 2,
+                                        crossAxisSpacing: 2,
+                                        childAspectRatio: 0.82,
                                       ),
-                                    ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                      childCount: groupOrder.length,
+                                      itemBuilder: (context, i) {
+                                        final it = items[i];
+                                        return _emojiTile(
+                                          it,
+                                          key: ValueKey(
+                                            'bt-emoji-grid-${it.code}',
+                                          ),
+                                          emojiSize: 48,
+                                          qtySize: 12,
+                                        );
+                                      },
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                        childCount: groupOrder.length,
+                      ),
                     ),
                   ),
-                ),
-            ],
-          ),
-        );
-      },
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

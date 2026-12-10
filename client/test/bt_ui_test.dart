@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:multigames_client/auth/auth_provider.dart';
+import 'package:multigames_client/auth/auth_repository.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_memory_radio.dart';
 import 'package:multigames_client/bluetooth/bt_nav.dart';
@@ -16,10 +18,25 @@ import 'package:multigames_client/games/offline_session_hold.dart';
 import 'package:multigames_client/l10n/app_localizations.dart';
 import 'package:multigames_client/screens/bt_lobby_screen.dart';
 import 'package:multigames_client/screens/chats_layout_screen.dart';
+import 'package:multigames_client/shop/shop_provider.dart';
+import 'package:multigames_client/shop/shop_repository.dart';
 import 'package:multigames_client/ui/widgets/framed_button.dart';
 import 'package:multigames_client/ui/widgets/game_card_widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/bt_test_kit.dart';
+
+/// Без сетевой сессии: иначе `_loadUser` оставляет pending Timer после dispose.
+class _BtUiAuth extends AuthStateNotifier {
+  _BtUiAuth(super.ref) {
+    state = AsyncValue.data(
+      AuthUser(id: 'u-bt-ui', email: 'bt@test.com', displayName: 'Аня'),
+    );
+  }
+
+  @override
+  Future<void> ensureSessionFresh() async {}
+}
 
 const _phone = Size(390, 844);
 const _desktop = Size(1280, 800);
@@ -90,7 +107,9 @@ class _Bench {
     required String start,
     Size size = _phone,
     bool offline = true,
+    List<InventoryItem>? inventory,
   }) async {
+    SharedPreferences.setMockInitialValues({'app_locale': 'ru'});
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -140,9 +159,12 @@ class _Bench {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          authStateProvider.overrideWith(_BtUiAuth.new),
           btSupportedProvider.overrideWithValue(mine.supported),
           isOfflineProvider.overrideWithValue(offline),
           btHubProvider.overrideWith((ref) => mine),
+          if (inventory != null)
+            inventoryListProvider.overrideWith((ref) async => inventory),
         ],
         child: MaterialApp.router(
           locale: const Locale('ru'),
@@ -620,6 +642,100 @@ void main() {
       final reply = a.chat.messages(bId).last;
       expect(find.byKey(ValueKey('bt-reply-quote-${reply.id}')), findsOneWidget);
       expect(find.byKey(ValueKey('bt-reply-banner-${incoming.id}')), findsNothing);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('панель смайлов: полоса как онлайн и пустой инвентарь',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(
+        a,
+        start: '/chats',
+        inventory: const [
+          InventoryItem(
+            code: 'emoji_smile',
+            kind: 'emoji',
+            title: 'Улыбка',
+            description: '',
+            quantity: 3,
+            payload: {
+              'emoji': '🙂',
+              'animated_name': 'smile',
+              'group': 'emotions',
+            },
+          ),
+          InventoryItem(
+            code: 'emoji_wave',
+            kind: 'emoji',
+            title: 'Привет',
+            description: '',
+            quantity: 1,
+            payload: {
+              'emoji': '👋',
+              'animated_name': 'wave',
+              'group': 'emotions',
+            },
+          ),
+        ],
+      );
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+
+      await tester.tap(find.byKey(const ValueKey('bt-room-emoji')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.byKey(const ValueKey('bt-emoji-sheet')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bt-emoji-strip')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bt-emoji-tile-emoji_smile')),
+          findsOneWidget);
+      // Свернуто: групп ещё нет.
+      expect(find.byKey(const ValueKey('bt-emoji-groups')), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('bt-emoji-tile-emoji_smile')));
+      await tester.pump();
+      final aId = a.mesh.identity.deviceId;
+      await _pumpUntil(
+        tester,
+        () => a.chat.messages(bId).any((m) => m.text.contains('smile')),
+      );
+      await _pumpUntil(
+        tester,
+        () => b.chat.messages(aId).any((m) => m.text.contains('smile')),
+      );
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('панель смайлов без инвентаря — подсказка купить',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats', inventory: const []);
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+
+      await tester.tap(find.byKey(const ValueKey('bt-room-emoji')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.byKey(const ValueKey('bt-emoji-empty')), findsOneWidget);
       expect(tester.takeException(), isNull);
       await bench.close();
     });
