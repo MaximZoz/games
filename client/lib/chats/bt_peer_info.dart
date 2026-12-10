@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/core/sfx.dart';
+import 'package:multigames_client/friends/friends_provider.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
 import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
@@ -119,6 +120,23 @@ class BtPeerAvatar extends StatelessWidget {
   }
 }
 
+/// Адрес переписки с соседом. С партии — те же `from` и `game`, что у
+/// кнопки «Написать» и онлайн-профиля, чтобы «Назад» вернуло на стол.
+String btPeerChatLocation({
+  required String deviceId,
+  String messageFrom = 'chats',
+  String? messageReturnPath,
+}) {
+  final params = <String, String>{};
+  final from = messageFrom.trim();
+  final back = messageReturnPath?.trim() ?? '';
+  if (from == 'games' || from == 'friends') {
+    params['from'] = from;
+  }
+  if (back.isNotEmpty) params['game'] = back;
+  return Uri(path: btChatPath(deviceId), queryParameters: params).toString();
+}
+
 /// Карточка соседа — как профиль в онлайн-чате, без серверных разделов.
 /// «Написать» открывает переписку, даже если человек сейчас не рядом.
 Future<void> showBtPeerInfoDialog({
@@ -126,7 +144,10 @@ Future<void> showBtPeerInfoDialog({
   required WidgetRef ref,
   required BtChatEntry entry,
   bool showMessage = true,
+  String messageFrom = 'chats',
+  String? messageReturnPath,
 }) {
+  final hostContext = context;
   final future = showDialog<void>(
     context: context,
     builder: (dialogContext) {
@@ -175,8 +196,35 @@ Future<void> showBtPeerInfoDialog({
                     final account = hub.ready
                         ? hub.chat.accountIdFor(shown.deviceId)
                         : null;
-                    final queued = hub.ready &&
+                    final friends =
+                        dialogRef.watch(friendsSnapshotProvider).valueOrNull;
+                    var isFriend = false;
+                    var hasOutgoing = false;
+                    String? incomingRequestId;
+                    if (account != null) {
+                      isFriend = friends?.friends
+                              .any((f) => f.user.id == account) ==
+                          true;
+                      hasOutgoing = friends?.outgoing
+                              .any((r) => r.user.id == account) ==
+                          true;
+                      final incoming = friends?.incoming;
+                      if (incoming != null) {
+                        for (final request in incoming) {
+                          if (request.user.id == account) {
+                            incomingRequestId = request.requestId;
+                            break;
+                          }
+                        }
+                      }
+                    }
+                    final queued = account != null &&
+                        hub.ready &&
                         hub.chat.isFriendQueued(account);
+                    // Входящая заявка важнее своей очереди: её можно принять,
+                    // как в онлайн-профиле.
+                    final sent = incomingRequestId == null &&
+                        (queued || hasOutgoing);
                     final status = shown.linked
                         ? l10n.btOnLink
                         : (shown.nearby ? l10n.btNearby : l10n.btAway);
@@ -219,26 +267,54 @@ Future<void> showBtPeerInfoDialog({
                             ],
                           ),
                         ),
-                        if (account != null)
+                        if (account != null && !isFriend)
                           _peerIcon(
-                            tooltip: queued
-                                ? l10n.friendsRequestSent
-                                : l10n.friendsAdd,
+                            tooltip: incomingRequestId != null
+                                ? l10n.friendsAcceptRequest
+                                : (sent
+                                    ? l10n.friendsRequestSent
+                                    : l10n.friendsAdd),
                             icon: Icons.person_add_alt_1_rounded,
-                            color: queued
+                            color: sent
                                 ? AppColors.accentStart.withValues(alpha: 0.35)
                                 : AppColors.accentStart,
                             buttonKey: const ValueKey('bt-peer-add-friend'),
-                            onPressed: queued
+                            onPressed: sent
                                 ? null
-                                : () {
+                                : () async {
+                                    final incoming = incomingRequestId;
+                                    if (incoming != null &&
+                                        incoming.isNotEmpty) {
+                                      try {
+                                        await ref
+                                            .read(friendsRepositoryProvider)
+                                            .acceptRequest(incoming);
+                                        await refreshFriendsSnapshot(ref);
+                                        if (!hostContext.mounted) return;
+                                        showAppSnackBar(
+                                          hostContext,
+                                          message:
+                                              l10n.friendsRequestAccepted,
+                                          kind: AppSnackKind.success,
+                                        );
+                                      } catch (_) {
+                                        if (!hostContext.mounted) return;
+                                        showAppSnackBar(
+                                          hostContext,
+                                          message: l10n.commonError,
+                                          kind: AppSnackKind.error,
+                                        );
+                                      }
+                                      return;
+                                    }
                                     ref
                                         .read(btHubProvider)
                                         .chat
                                         .queueFriend(account);
                                     AlertSfx.playNotify();
+                                    if (!hostContext.mounted) return;
                                     showAppSnackBar(
-                                      context,
+                                      hostContext,
                                       message: l10n.btFriendWhenOnline,
                                       kind: AppSnackKind.info,
                                     );
@@ -251,9 +327,14 @@ Future<void> showBtPeerInfoDialog({
                             color: AppColors.accentStart,
                             buttonKey: const ValueKey('bt-peer-open-chat'),
                             onPressed: () {
+                              final location = btPeerChatLocation(
+                                deviceId: shown.deviceId,
+                                messageFrom: messageFrom,
+                                messageReturnPath: messageReturnPath,
+                              );
                               close();
-                              if (!context.mounted) return;
-                              context.push(btChatPath(shown.deviceId));
+                              if (!hostContext.mounted) return;
+                              hostContext.push(location);
                             },
                           ),
                         _peerIcon(

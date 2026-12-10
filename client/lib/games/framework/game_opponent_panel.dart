@@ -58,6 +58,18 @@ enum GameOpponentLayout {
   seat,
 }
 
+/// Адрес страницы, на которой стоит карточка. Берём его у страницы:
+/// общий адрес роутера у стола поверх каталога остался бы адресом каталога.
+String? _pageAddress(BuildContext context) {
+  try {
+    final here = GoRouterState.of(context).uri.toString();
+    if (here.isEmpty) return null;
+    return here;
+  } catch (_) {
+    return null;
+  }
+}
+
 /// Открыть профиль соперника поверх партии — общий сценарий для всех игр.
 ///
 /// Из профиля можно написать сообщение; назад чат вернёт на стол партии.
@@ -79,6 +91,9 @@ void openGameOpponentProfile({
     unawaited(showBtPeerInfoDialog(
       context: context,
       ref: ref,
+      messageFrom: 'games',
+      messageReturnPath:
+          _pageAddress(context) ?? gamePathFor(gameId, gameType: gameType),
       entry: BtChatEntry(
         deviceId: bt,
         name: name,
@@ -411,20 +426,12 @@ class GameOpponentPanel extends ConsumerWidget {
   /// Переписка с соседом по Bluetooth. Партия по Bluetooth живёт по адресу
   /// `/games/<игра>/offline?…`, поэтому назад ведёт текущий адрес целиком.
   void _openBtChat(BuildContext context, String deviceId) {
-    // Адрес страницы, на которой стоит карточка: у открытого поверх
-    // каталога стола общий адрес роутера остался бы адресом каталога.
-    String? here;
-    try {
-      here = GoRouterState.of(context).uri.toString();
-    } catch (_) {}
     context.push(
-      Uri(
-        path: btChatPath(deviceId),
-        queryParameters: {
-          'from': 'games',
-          if (here != null && here.isNotEmpty) 'game': here,
-        },
-      ).toString(),
+      btPeerChatLocation(
+        deviceId: deviceId,
+        messageFrom: 'games',
+        messageReturnPath: _pageAddress(context),
+      ),
     );
   }
 

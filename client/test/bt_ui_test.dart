@@ -25,6 +25,8 @@ import 'package:multigames_client/core/gamepad/gamepad_dispatcher.dart';
 import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
 import 'package:multigames_client/core/gamepad/gamepad_service.dart';
 import 'package:multigames_client/core/offline_mode_provider.dart';
+import 'package:multigames_client/friends/friends_provider.dart';
+import 'package:multigames_client/friends/friends_repository.dart';
 import 'package:multigames_client/games/checkers/checkers_offline_session.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
 import 'package:multigames_client/games/offline_session_hold.dart';
@@ -159,6 +161,7 @@ class _Bench {
     Size size = _phone,
     bool offline = true,
     List<InventoryItem>? inventory,
+    List<Override> extraOverrides = const [],
   }) async {
     SharedPreferences.setMockInitialValues({'app_locale': 'ru'});
     tester.view.physicalSize = size;
@@ -216,6 +219,7 @@ class _Bench {
           btHubProvider.overrideWith((ref) => mine),
           if (inventory != null)
             inventoryListProvider.overrideWith((ref) async => inventory),
+          ...extraOverrides,
         ],
         child: MaterialApp.router(
           locale: const Locale('ru'),
@@ -1998,6 +2002,7 @@ void main() {
 
       final uri = Uri.parse(bench.location);
       expect(uri.path, btChatPath(bench.peerDevice));
+      expect(uri.queryParameters['from'], 'games');
       expect(uri.queryParameters['game'], '/panel?seat=1');
       expect(find.byKey(const ValueKey('bt-room-input')), findsOneWidget);
 
@@ -2006,6 +2011,162 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(bench.location, '/panel?seat=1');
+
+      // Та же карточка, что открывается с аватара: чат с тем же возвратом,
+      // а «в друзья» уже отправлена и смотрит очередь.
+      await tester.tap(find.byTooltip('Информация о пользователе').first);
+      await tester.pump();
+      await tester.pump();
+      final dialogFriend = find.byKey(const ValueKey('bt-peer-add-friend'));
+      expect(dialogFriend, findsOneWidget);
+      expect(tester.widget<IconButton>(dialogFriend).onPressed, isNull);
+      expect(
+        tester.widget<IconButton>(dialogFriend).tooltip,
+        'Заявка отправлена',
+      );
+      await tester.tap(find.byKey(const ValueKey('bt-peer-open-chat')));
+      await tester.pump();
+      await tester.pump();
+      final fromCard = Uri.parse(bench.location);
+      expect(fromCard.path, btChatPath(bench.peerDevice));
+      expect(fromCard.queryParameters['from'], 'games');
+      expect(fromCard.queryParameters['game'], '/panel?seat=1');
+      await tester.tap(find.byKey(const ValueKey('bt-room-back')));
+      await tester.pump();
+      await tester.pump();
+      expect(bench.location, '/panel?seat=1');
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('карточка соседа скрывает «в друзья», если уже друзья',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      bench.peerDevice = b.mesh.identity.deviceId;
+      await bench.pump(
+        a,
+        start: '/panel?seat=1',
+        extraOverrides: [
+          friendsSnapshotProvider.overrideWith(
+            (ref) => Stream.value(
+              FriendsSnapshot(
+                friends: [
+                  FriendItem(
+                    user: FriendUserItem(id: 'user-b', email: ''),
+                    createdAt: '',
+                  ),
+                ],
+                incoming: const [],
+                outgoing: const [],
+              ),
+            ),
+          ),
+        ],
+      );
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+
+      await tester.tap(find.byTooltip('Информация о пользователе').first);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(const ValueKey('bt-peer-add-friend')), findsNothing);
+      expect(a.chat.isFriendQueued('user-b'), isFalse);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets(
+        'карточка соседа считает исходящую заявку отправленной без очереди',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      bench.peerDevice = b.mesh.identity.deviceId;
+      await bench.pump(
+        a,
+        start: '/panel?seat=1',
+        extraOverrides: [
+          friendsSnapshotProvider.overrideWith(
+            (ref) => Stream.value(
+              FriendsSnapshot(
+                friends: const [],
+                incoming: const [],
+                outgoing: [
+                  FriendRequestItem(
+                    requestId: 'req-1',
+                    user: FriendUserItem(id: 'user-b', email: ''),
+                    createdAt: '',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+
+      await tester.tap(find.byTooltip('Информация о пользователе').first);
+      await tester.pump();
+      await tester.pump();
+      final sent = find.byKey(const ValueKey('bt-peer-add-friend'));
+      expect(sent, findsOneWidget);
+      expect(tester.widget<IconButton>(sent).onPressed, isNull);
+      expect(tester.widget<IconButton>(sent).tooltip, 'Заявка отправлена');
+      expect(a.chat.isFriendQueued('user-b'), isFalse);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('карточка соседа видит входящую заявку, а не только очередь',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      bench.peerDevice = b.mesh.identity.deviceId;
+      await bench.pump(
+        a,
+        start: '/panel?seat=1',
+        extraOverrides: [
+          friendsSnapshotProvider.overrideWith(
+            (ref) => Stream.value(
+              FriendsSnapshot(
+                friends: const [],
+                incoming: [
+                  FriendRequestItem(
+                    requestId: 'req-in',
+                    user: FriendUserItem(id: 'user-b', email: ''),
+                    createdAt: '',
+                  ),
+                ],
+                outgoing: const [],
+              ),
+            ),
+          ),
+        ],
+      );
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+
+      await tester.tap(find.byTooltip('Информация о пользователе').first);
+      await tester.pump();
+      await tester.pump();
+      final accept = find.byKey(const ValueKey('bt-peer-add-friend'));
+      expect(accept, findsOneWidget);
+      expect(tester.widget<IconButton>(accept).onPressed, isNotNull);
+      expect(tester.widget<IconButton>(accept).tooltip, 'Принять заявку');
+      expect(a.chat.isFriendQueued('user-b'), isFalse);
       expect(tester.takeException(), isNull);
       await bench.close();
     });
