@@ -199,6 +199,11 @@ class _Bench {
         ),
       ),
     );
+    // Как AppShell: список публикует кнопки только на своём пути.
+    final container =
+        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    container.read(currentRoutePathProvider.notifier).state =
+        Uri.parse(start).path;
     // Кадры: список кладёт действия в toolbar двойным post-frame.
     await tester.pump();
     await tester.pump();
@@ -532,6 +537,48 @@ void main() {
       );
       // В теле списка дубля кнопки не должно быть.
       expect(find.byKey(const ValueKey('bt-switch')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('после смены вкладки кнопки списка возвращаются',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      await a.init();
+      await bench.pump(a, start: '/chats');
+
+      final container =
+          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('bt-test-shell-toolbar')),
+          matching: find.byKey(const ValueKey('bt-switch')),
+        ),
+        findsOneWidget,
+      );
+
+      // Оболочка ушла с «Сообщений» и обнулила leading. Список жив.
+      container.read(currentRoutePathProvider.notifier).state = '/games';
+      container.read(mobileToolbarLeadingProvider.notifier).state = null;
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+      expect(container.read(mobileToolbarLeadingProvider), isNull);
+      expect(find.byKey(const ValueKey('bt-switch')), findsNothing);
+      expect(find.byKey(const ValueKey('bt-list-title')), findsOneWidget);
+
+      container.read(currentRoutePathProvider.notifier).state = '/chats';
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('bt-test-shell-toolbar')),
+          matching: find.byKey(const ValueKey('bt-switch')),
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
       await bench.close();
     });

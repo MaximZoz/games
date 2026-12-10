@@ -543,13 +543,17 @@ class _BtChatListState extends ConsumerState<_BtChatList>
       hub: hub,
       blockedVisible: blockedVisible,
     );
-    // Как онлайн: на узком экране действия уходят в shell toolbar,
-    // в теле остаётся только заголовок/статус.
+    // Как онлайн: на узком экране действия уходят в shell toolbar
+    // только пока открыт список. Оболочка при уходе с «Сообщений»
+    // обнуляет leading, а список в IndexedStack не пересоздаётся —
+    // без watch маршрута кнопки не вернутся.
+    final path = ref.watch(currentRoutePathProvider);
     final useShellToolbar = !isWide(context) && !widget.sidebarCompact;
-    if (useShellToolbar) {
+    if (useShellToolbar && path == '/chats') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted || !_toolbarLeading.mounted) return;
+          if (ref.read(currentRoutePathProvider) != '/chats') return;
           _publishedToolbar = toolbar;
           _toolbarLeading.state = toolbar;
         });
