@@ -20,6 +20,7 @@ import 'package:multigames_client/screens/bt_lobby_screen.dart';
 import 'package:multigames_client/screens/chats_layout_screen.dart';
 import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
+import 'package:multigames_client/ui/mobile_toolbar_provider.dart';
 import 'package:multigames_client/ui/widgets/framed_button.dart';
 import 'package:multigames_client/ui/widgets/game_card_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -39,6 +40,7 @@ class _BtUiAuth extends AuthStateNotifier {
 }
 
 const _phone = Size(390, 844);
+const _phoneLandscape = Size(844, 390);
 const _desktop = Size(1280, 800);
 
 /// Все таймеры эфира живут в подставном времени теста — двигаем его сами.
@@ -404,6 +406,48 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(a.chat.isBlocked(bId), isFalse);
       expect(find.byKey(ValueKey('bt-chat-$bId')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('landscape: шапка комнаты в shell toolbar как онлайн',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats', size: _phoneLandscape);
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+      // microtask кладёт chrome в mobileToolbarLeadingProvider.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final container =
+          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      expect(
+        container.read(mobileToolbarLeadingProvider),
+        isNotNull,
+        reason: 'chrome комнаты должен уйти в mobileToolbarLeadingProvider',
+      );
+      // Без AppShell leading не рисуется в дереве теста, но должен уйти в
+      // provider — а из тела комнаты пропасть (как онлайн → shell toolbar).
+      expect(find.byKey(const ValueKey('bt-sidebar-toggle')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('bt-room-menu')),
+        findsNothing,
+        reason: 'в landscape шапка не должна оставаться в теле комнаты',
+      );
+      expect(find.byKey(const ValueKey('bt-room-avatar')), findsNothing);
+      expect(find.byKey(const ValueKey('bt-room-back')), findsNothing);
+      expect(find.byKey(const ValueKey('bt-room-status')), findsNothing);
       expect(tester.takeException(), isNull);
       await bench.close();
     });

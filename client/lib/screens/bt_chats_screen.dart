@@ -1281,6 +1281,122 @@ class _BtTicks extends StatelessWidget {
 
 enum _BtRoomAction { clearChat, blockUser }
 
+/// Шапка BT-комнаты; строится на месте (в т.ч. в shell toolbar), чтобы
+/// `Expanded` получил нормальные constraints родителя.
+class _BtRoomToolbar extends StatelessWidget {
+  const _BtRoomToolbar({
+    required this.entry,
+    required this.backPath,
+    required this.leaving,
+    required this.onBack,
+    required this.onAvatarTap,
+    required this.onMenu,
+  });
+
+  final BtChatEntry entry;
+  final String? backPath;
+  final bool leaving;
+  final VoidCallback onBack;
+  final VoidCallback onAvatarTap;
+  final VoidCallback onMenu;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final backToGame = backPath != null && backPath != '/chats';
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Row(
+        children: [
+          if (backPath != null) ...[
+            Tooltip(
+              message:
+                  backToGame ? l10n.chatBackToGame : l10n.chatBackToChats,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  key: const ValueKey('bt-room-back'),
+                  onTap: leaving ? null : onBack,
+                  borderRadius: BorderRadius.circular(20),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 10,
+                    ),
+                    child: Icon(
+                      Icons.arrow_back_rounded,
+                      color: leaving
+                          ? AppColors.textSecondary.withValues(alpha: 0.4)
+                          : null,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
+          Tooltip(
+            message: l10n.userInfoTitle,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                key: const ValueKey('bt-room-avatar'),
+                onTap: onAvatarTap,
+                behavior: HitTestBehavior.opaque,
+                child: SizedBox(
+                  width: 36,
+                  height: 36,
+                  child: FittedBox(
+                    child: _BtAvatar(
+                      entry: entry,
+                      radius: 18,
+                      showNearby: entry.nearby,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _btPeerTitle(entry.name, l10n),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+                Text(
+                  entry.nearby ? l10n.btNearby : l10n.btAway,
+                  key: const ValueKey('bt-room-status'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            key: const ValueKey('bt-room-menu'),
+            tooltip: l10n.chatActions,
+            onPressed: onMenu,
+            icon: const Icon(Icons.more_vert_rounded),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _BtPendingImage {
   const _BtPendingImage.loading(this.id) : image = null;
   const _BtPendingImage.ready(this.id, this.image);
@@ -1317,6 +1433,8 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
   /// Кнопка «Отправить» снаружи поля — не снимать фокус при тапе (как онлайн).
   final GlobalKey _sendButtonKey = GlobalKey();
   late final BtChatController _chat = widget.hub.chat;
+  /// Кэш до dispose: в Flutter 3.27 `ref` уже закрыт в dispose.
+  late final StateController<Widget?> _toolbarLeading;
   final List<_BtPendingImage> _pending = [];
   final Map<String, GlobalKey> _messageKeys = {};
   int _pendingSeq = 0;
@@ -1333,6 +1451,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
   @override
   void initState() {
     super.initState();
+    _toolbarLeading = ref.read(mobileToolbarLeadingProvider.notifier);
     // open() снимает непрочитанные и оповещает слушателей — во время
     // построения дерева этого делать нельзя.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1500,12 +1619,30 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
 
   @override
   void dispose() {
+    final toolbarLeading = _toolbarLeading;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (toolbarLeading.mounted) toolbarLeading.state = null;
+    });
     _chat.close(widget.deviceId);
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _input.dispose();
     _focus.dispose();
     super.dispose();
+  }
+
+  /// Шапка комнаты: назад / аватар / имя / меню. В landscape уходит в shell.
+  Widget _buildRoomToolbar({required BtChatEntry entry}) {
+    return _BtRoomToolbar(
+      entry: entry,
+      backPath: widget.backPath,
+      leaving: _leaving,
+      onBack: _goBack,
+      onAvatarTap: () => unawaited(
+        _showBtPeerInfo(context: context, entry: entry),
+      ),
+      onMenu: () => unawaited(_showRoomMenu(entry)),
+    );
   }
 
   Widget _messageActionTile({
@@ -2072,7 +2209,14 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
     final narrowLandscape = isNarrow(context) &&
         MediaQuery.orientationOf(context) == Orientation.landscape;
     final canSwipeBack = widget.backPath != null && !_leaving;
-    final backToGame = widget.backPath != null && widget.backPath != '/chats';
+
+    // Как онлайн: в phone landscape шапка уходит в shell toolbar.
+    if (narrowLandscape) {
+      Future.microtask(() {
+        if (!mounted || !_toolbarLeading.mounted) return;
+        _toolbarLeading.state = _buildRoomToolbar(entry: entry);
+      });
+    }
 
     final room = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2080,88 +2224,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
         if (!narrowLandscape)
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-            child: Row(
-              children: [
-                if (widget.backPath != null) ...[
-                  Tooltip(
-                    message: backToGame
-                        ? l10n.chatBackToGame
-                        : l10n.chatBackToChats,
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        key: const ValueKey('bt-room-back'),
-                        onTap: _leaving ? null : _goBack,
-                        borderRadius: BorderRadius.circular(20),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 10,
-                          ),
-                          child: Icon(
-                            Icons.arrow_back_rounded,
-                            color: _leaving
-                                ? AppColors.textSecondary
-                                    .withValues(alpha: 0.4)
-                                : null,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                Tooltip(
-                  message: l10n.userInfoTitle,
-                  child: MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    child: GestureDetector(
-                      key: const ValueKey('bt-room-avatar'),
-                      onTap: () => unawaited(
-                        _showBtPeerInfo(context: context, entry: entry),
-                      ),
-                      behavior: HitTestBehavior.opaque,
-                      child: _BtAvatar(entry: entry, radius: 18),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        _btPeerTitle(entry.name, l10n),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style:
-                            Theme.of(context).textTheme.titleLarge?.copyWith(
-                                  color: AppColors.textPrimary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                      ),
-                      Text(
-                        entry.nearby ? l10n.btNearby : l10n.btAway,
-                        key: const ValueKey('bt-room-status'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  key: const ValueKey('bt-room-menu'),
-                  tooltip: l10n.chatActions,
-                  onPressed: () => unawaited(_showRoomMenu(entry)),
-                  icon: const Icon(Icons.more_vert_rounded),
-                ),
-              ],
-            ),
+            child: _buildRoomToolbar(entry: entry),
           ),
         Expanded(
           child: Stack(
