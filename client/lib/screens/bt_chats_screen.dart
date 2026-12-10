@@ -1,12 +1,25 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
+import 'package:multigames_client/chats/chat_image_pick.dart';
+import 'package:multigames_client/chats/chat_image_widgets.dart';
+import 'package:multigames_client/core/locale_provider.dart';
+import 'package:multigames_client/core/offline_disk_cache.dart';
 import 'package:multigames_client/l10n/l10n.dart';
+import 'package:multigames_client/shop/animated_emoji_util.dart';
+import 'package:multigames_client/shop/flag_emojis.dart';
+import 'package:multigames_client/shop/shop_provider.dart';
+import 'package:multigames_client/shop/shop_repository.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/keyboard_inset.dart';
 import 'package:multigames_client/ui/mobile_toolbar_provider.dart';
@@ -16,6 +29,8 @@ import 'package:multigames_client/ui/widgets/game_screen_widgets.dart';
 import 'package:multigames_client/ui/widgets/message_status_ticks.dart';
 import 'package:multigames_client/widgets/bt_status_panel.dart';
 import 'package:multigames_game_kit/theme/game_palette.dart';
+
+const Color _btComposerIconPurple = Color(0xFF8B5CF6);
 
 /// «Сообщения» в офлайн режиме: люди рядом и переписка с ними по Bluetooth.
 /// На телефоне — список или диалог, на широком экране — оба рядом.
@@ -219,23 +234,72 @@ class _BtChatListState extends ConsumerState<_BtChatList> {
         ),
         const Divider(height: 1, color: AppColors.buttonBorder),
         Expanded(
-          child: ListView(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            children: [
-              if (!on) BtStatusPanel(compact: entries.isNotEmpty),
-              if (on && entries.isEmpty) const _SearchingHint(),
-              for (final entry in entries)
-                _BtChatTile(
-                  entry: entry,
-                  selected: entry.deviceId == widget.selected,
-                  onTap: () => context.go(btChatPath(entry.deviceId)),
-                ),
-            ],
+          child: SlidableAutoCloseBehavior(
+            child: ListView(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              children: [
+                if (!on) BtStatusPanel(compact: entries.isNotEmpty),
+                if (on && entries.isEmpty) const _SearchingHint(),
+                for (final entry in entries)
+                  _BtChatTile(
+                    entry: entry,
+                    selected: entry.deviceId == widget.selected,
+                    onTap: () => context.go(btChatPath(entry.deviceId)),
+                    onClear: () => unawaited(_clearThread(entry)),
+                    onBlock: () => unawaited(_blockPeer(entry)),
+                  ),
+              ],
+            ),
           ),
         ),
       ],
     );
   }
+
+  Future<void> _clearThread(BtChatEntry entry) async {
+    final l10n = context.l10n;
+    final ok = await confirmGameActionDialog(
+      context: context,
+      title: l10n.chatsClearConfirm,
+      message: entry.name,
+      cancelLabel: l10n.commonCancel,
+      confirmLabel: l10n.chatsClearConfirm,
+    );
+    if (!ok || !mounted) return;
+    widget.hub.chat.deleteThread(entry.deviceId);
+    if (widget.selected == entry.deviceId) {
+      context.go('/chats');
+    }
+  }
+
+  Future<void> _blockPeer(BtChatEntry entry) async {
+    final l10n = context.l10n;
+    final ok = await confirmGameActionDialog(
+      context: context,
+      title: l10n.chatsBlockConfirm,
+      message: entry.name,
+      cancelLabel: l10n.commonCancel,
+      confirmLabel: l10n.chatsBlockConfirm,
+    );
+    if (!ok || !mounted) return;
+    widget.hub.chat.block(entry.deviceId);
+    if (widget.selected == entry.deviceId) {
+      context.go('/chats');
+    }
+  }
+}
+
+String _btPreviewText(BtChatMessage? last, AppLocalizations l10n) {
+  if (last == null) return '';
+  if (last.hasImage) {
+    final body = last.text.trim();
+    if (body.isEmpty || body == '📷') return l10n.photo;
+    if (isAnimatedEmojiMessage(body)) {
+      return '${l10n.photo}: ${formatChatMessagePreview(body)}';
+    }
+    return l10n.photoWithText(formatChatMessagePreview(body));
+  }
+  return formatChatMessagePreview(last.text).replaceAll('\n', ' ');
 }
 
 class _SearchingHint extends StatelessWidget {
@@ -336,11 +400,15 @@ class _BtChatTile extends StatelessWidget {
     required this.entry,
     required this.selected,
     required this.onTap,
+    required this.onClear,
+    required this.onBlock,
   });
 
   final BtChatEntry entry;
   final bool selected;
   final VoidCallback onTap;
+  final VoidCallback onClear;
+  final VoidCallback onBlock;
 
   @override
   Widget build(BuildContext context) {
@@ -348,8 +416,8 @@ class _BtChatTile extends StatelessWidget {
     final last = entry.last;
     final preview = last == null
         ? (entry.nearby ? l10n.btNearby : l10n.btAway)
-        : last.text.replaceAll('\n', ' ');
-    return Material(
+        : _btPreviewText(last, l10n);
+    final tile = Material(
       color: selected ? AppColors.accentSoft : Colors.transparent,
       child: InkWell(
         key: ValueKey('bt-chat-${entry.deviceId}'),
@@ -444,6 +512,55 @@ class _BtChatTile extends StatelessWidget {
         ),
       ),
     );
+
+    return Slidable(
+      key: ValueKey('bt-slide-${entry.deviceId}'),
+      endActionPane: ActionPane(
+        motion: const DrawerMotion(),
+        extentRatio: 0.46,
+        children: [
+          CustomSlidableAction(
+            onPressed: (_) => onClear(),
+            backgroundColor: const Color(0xFF64748B),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.delete_outline_rounded, color: Colors.white),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.chatsClearConfirm,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          CustomSlidableAction(
+            onPressed: (_) => onBlock(),
+            backgroundColor: const Color(0xFFDC2626),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.block_rounded, color: Colors.white),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.chatsBlockConfirm,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      child: tile,
+    );
   }
 }
 
@@ -471,7 +588,19 @@ class _BtTicks extends StatelessWidget {
   }
 }
 
-class _BtChatRoom extends StatefulWidget {
+enum _BtRoomAction { clearChat, blockUser }
+
+class _BtPendingImage {
+  const _BtPendingImage.loading(this.id) : image = null;
+  const _BtPendingImage.ready(this.id, this.image);
+
+  final String id;
+  final PickedChatImage? image;
+
+  bool get isLoading => image == null;
+}
+
+class _BtChatRoom extends ConsumerStatefulWidget {
   const _BtChatRoom({
     super.key,
     required this.hub,
@@ -486,13 +615,16 @@ class _BtChatRoom extends StatefulWidget {
   final String? backPath;
 
   @override
-  State<_BtChatRoom> createState() => _BtChatRoomState();
+  ConsumerState<_BtChatRoom> createState() => _BtChatRoomState();
 }
 
-class _BtChatRoomState extends State<_BtChatRoom> {
+class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
   final TextEditingController _input = TextEditingController();
   final FocusNode _focus = FocusNode();
   late final BtChatController _chat = widget.hub.chat;
+  final List<_BtPendingImage> _pending = [];
+  int _pendingSeq = 0;
+  bool _sending = false;
 
   @override
   void initState() {
@@ -515,23 +647,256 @@ class _BtChatRoomState extends State<_BtChatRoom> {
     super.dispose();
   }
 
-  void _send() {
-    if (!_chat.send(widget.deviceId, _input.text)) return;
-    _input.clear();
-    _focus.requestFocus();
+  bool get _canSend {
+    if (_sending) return false;
+    if (_pending.any((e) => e.isLoading)) return false;
+    if (_pending.any((e) => e.image != null)) return true;
+    return _input.text.trim().isNotEmpty;
   }
 
-  Future<void> _delete(BtChatEntry entry) async {
+  Future<void> _send() async {
+    if (!_canSend) return;
+    final text = _input.text;
+    final images = [
+      for (final e in _pending)
+        if (e.image != null) e.image!,
+    ];
+    setState(() => _sending = true);
+    try {
+      if (images.isEmpty) {
+        if (!_chat.send(widget.deviceId, text)) return;
+      } else {
+        // Как в онлайне: одно фото на сообщение, текст — к первому.
+        for (var i = 0; i < images.length; i++) {
+          final img = images[i];
+          final body = i == 0 ? text : '';
+          _chat.send(
+            widget.deviceId,
+            body,
+            imageBase64: img.base64,
+            imageMime: img.mime,
+          );
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _input.clear();
+        _pending.clear();
+      });
+      _focus.requestFocus();
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  Future<void> _sendEmoji(InventoryItem item) async {
+    final name = item.animatedName;
+    if (name == null || name.isEmpty || _sending) return;
+    if (item.quantity <= 0) return;
+    setState(() => _sending = true);
+    try {
+      await _consumeEmojiLocally(item);
+      if (!mounted) return;
+      _chat.send(widget.deviceId, encodeAnimatedEmojiMessage(name));
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  /// В офлайне сервера нет — уменьшаем кэш инвентаря на устройстве.
+  Future<void> _consumeEmojiLocally(InventoryItem item) async {
+    final user = ref.read(authStateProvider).valueOrNull;
+    if (user == null) return;
+    final cached =
+        List<InventoryItem>.from(ref.read(inventoryListProvider).valueOrNull ??
+            await OfflineDiskCache.loadInventory(user.id) ??
+            const []);
+    final next = <InventoryItem>[];
+    for (final it in cached) {
+      if (it.code != item.code) {
+        next.add(it);
+        continue;
+      }
+      final qty = it.quantity - 1;
+      if (qty > 0) {
+        next.add(InventoryItem(
+          code: it.code,
+          kind: it.kind,
+          title: it.title,
+          description: it.description,
+          payload: it.payload,
+          acquiredAt: it.acquiredAt,
+          quantity: qty,
+          conditionShift: it.conditionShift,
+          vintageAt: it.vintageAt,
+        ));
+      }
+    }
+    await OfflineDiskCache.saveInventory(user.id, next);
+    ref.invalidate(inventoryListProvider);
+  }
+
+  Future<void> _pickPhoto() async {
+    if (_sending || _pending.length >= 3) return;
+    final raw = await pickChatImageRawBytes(ImageSource.gallery);
+    if (!mounted || raw == null) return;
+    if (_pending.length >= 3) return;
+    final entryId = 'bt_pending_${_pendingSeq++}';
+    setState(() => _pending.add(_BtPendingImage.loading(entryId)));
+    await WidgetsBinding.instance.endOfFrame;
+    PickedChatImage? picked;
+    try {
+      picked = await compressRawBtChatImageAsync(raw);
+    } catch (_) {
+      picked = null;
+    }
+    if (!mounted) return;
+    setState(() {
+      final index = _pending.indexWhere((e) => e.id == entryId);
+      if (index < 0) return;
+      if (picked == null) {
+        _pending.removeAt(index);
+      } else {
+        _pending[index] = _BtPendingImage.ready(entryId, picked);
+      }
+    });
+  }
+
+  Future<void> _openEmojiPicker() async {
+    _focus.unfocus();
+    final cached = ref.read(inventoryListProvider).valueOrNull;
+    if (cached == null) {
+      unawaited(ref
+          .read(inventoryListProvider.future)
+          .then((_) {}, onError: (_, __) {}));
+    }
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return Consumer(
+          builder: (context, ref, _) {
+            final items = ref.watch(inventoryListProvider).valueOrNull ??
+                cached ??
+                const [];
+            final emojis = items
+                .where((e) => e.kind == 'emoji' && e.quantity > 0)
+                .toList();
+            return _BtEmojiPickerSheet(
+              emojis: emojis,
+              onPick: (it) {
+                Navigator.of(sheetContext).pop();
+                unawaited(_sendEmoji(it));
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _showRoomMenu(BtChatEntry entry) async {
     final l10n = context.l10n;
+    final action = await showGeneralDialog<_BtRoomAction>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+      barrierColor: Colors.black26,
+      transitionDuration: const Duration(milliseconds: 120),
+      pageBuilder: (ctx, animation, secondaryAnimation) {
+        return Stack(
+          children: [
+            Positioned(
+              right: 12,
+              top: MediaQuery.paddingOf(ctx).top + 48,
+              child: FadeTransition(
+                opacity: CurvedAnimation(
+                  parent: animation,
+                  curve: Curves.easeOut,
+                ),
+                child: Material(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(AppRadius.input),
+                  elevation: 8,
+                  clipBehavior: Clip.antiAlias,
+                  child: IntrinsicWidth(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        InkWell(
+                          key: const ValueKey('bt-room-menu-clear'),
+                          onTap: () =>
+                              Navigator.of(ctx).pop(_BtRoomAction.clearChat),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 12,
+                            ),
+                            child: Text(
+                              l10n.chatsClearConfirm,
+                              style: const TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ),
+                        InkWell(
+                          key: const ValueKey('bt-room-menu-block'),
+                          onTap: () =>
+                              Navigator.of(ctx).pop(_BtRoomAction.blockUser),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 12,
+                            ),
+                            child: Text(
+                              l10n.chatsBlockConfirm,
+                              style: TextStyle(
+                                color: Colors.red.shade700,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+    if (!mounted || action == null) return;
+    if (action == _BtRoomAction.clearChat) {
+      final ok = await confirmGameActionDialog(
+        context: context,
+        title: l10n.btDeleteChat,
+        message: entry.name,
+        cancelLabel: l10n.commonCancel,
+        confirmLabel: l10n.commonDelete,
+      );
+      if (!ok || !mounted) return;
+      _chat.deleteThread(widget.deviceId);
+      context.go('/chats');
+      return;
+    }
     final ok = await confirmGameActionDialog(
       context: context,
-      title: l10n.btDeleteChat,
+      title: l10n.chatsBlockConfirm,
       message: entry.name,
       cancelLabel: l10n.commonCancel,
-      confirmLabel: l10n.commonDelete,
+      confirmLabel: l10n.chatsBlockConfirm,
     );
     if (!ok || !mounted) return;
-    _chat.deleteThread(widget.deviceId);
+    _chat.block(widget.deviceId);
     context.go('/chats');
   }
 
@@ -540,8 +905,9 @@ class _BtChatRoomState extends State<_BtChatRoom> {
     final l10n = context.l10n;
     final entry = _chat.entry(widget.deviceId);
     final messages = _chat.messages(widget.deviceId);
-    final canSend = _input.text.trim().isNotEmpty;
     final now = DateTime.now();
+    final narrowLandscape = isNarrow(context) &&
+        MediaQuery.orientationOf(context) == Orientation.landscape;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -595,13 +961,15 @@ class _BtChatRoomState extends State<_BtChatRoom> {
                   ],
                 ),
               ),
-              if (messages.isNotEmpty)
-                FramedIconButton(
-                  key: const ValueKey('bt-room-delete'),
-                  icon: Icons.delete_outline_rounded,
-                  tooltip: l10n.btDeleteChat,
-                  onPressed: () => unawaited(_delete(entry)),
+              IconButton(
+                key: const ValueKey('bt-room-menu'),
+                tooltip: l10n.chatActions,
+                onPressed: () => unawaited(_showRoomMenu(entry)),
+                icon: const Icon(
+                  Icons.more_vert_rounded,
+                  color: AppColors.textPrimary,
                 ),
+              ),
             ],
           ),
         ),
@@ -617,14 +985,14 @@ class _BtChatRoomState extends State<_BtChatRoom> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            Icons.bluetooth_connected_rounded,
+                            Icons.chat_bubble_outline_rounded,
                             size: 44,
                             color:
                                 AppColors.accentStart.withValues(alpha: 0.7),
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           Text(
-                            l10n.btRoomEmpty,
+                            l10n.chatEmpty,
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               fontSize: 14,
@@ -668,55 +1036,182 @@ class _BtChatRoomState extends State<_BtChatRoom> {
               ),
             ),
           ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.sm,
-            AppSpacing.sm,
-            AppSpacing.sm,
+        if (_pending.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                children: [
+                  for (var i = 0; i < _pending.length; i++)
+                    SizedBox(
+                      width: 64,
+                      height: 64,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Positioned.fill(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: _pending[i].image == null
+                                  ? ColoredBox(
+                                      color: const Color(0xFFE9E4F8),
+                                      child: Center(
+                                        child: SizedBox(
+                                          width: 28,
+                                          height: 28,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 3,
+                                            color: _btComposerIconPurple,
+                                            backgroundColor: Colors.white
+                                                .withValues(alpha: 0.85),
+                                          ),
+                                        ),
+                                      ),
+                                    )
+                                  : GestureDetector(
+                                      onTap: () => ChatImageFullscreenViewer
+                                          .open(
+                                        context,
+                                        _pending[i].image!.bytes,
+                                      ),
+                                      child: Image.memory(
+                                        _pending[i].image!.bytes,
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                            ),
+                          ),
+                          Positioned(
+                            top: -4,
+                            right: -4,
+                            child: Material(
+                              color: Colors.white,
+                              shape: const CircleBorder(),
+                              child: InkWell(
+                                customBorder: const CircleBorder(),
+                                onTap: () => setState(
+                                  () => _pending.removeAt(i),
+                                ),
+                                child: const Padding(
+                                  padding: EdgeInsets.all(2),
+                                  child: Icon(
+                                    Icons.close_rounded,
+                                    size: 16,
+                                    color: _btComposerIconPurple,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
+              IconButton(
+                key: const ValueKey('bt-room-photo'),
+                onPressed: (_sending || _pending.length >= 3) ? null : _pickPhoto,
+                tooltip: l10n.photo,
+                padding: const EdgeInsets.all(10),
+                constraints: const BoxConstraints(
+                  minWidth: 48,
+                  minHeight: 48,
+                ),
+                icon: Icon(
+                  Icons.image_outlined,
+                  color: (_sending || _pending.length >= 3)
+                      ? _btComposerIconPurple.withValues(alpha: 0.35)
+                      : _btComposerIconPurple,
+                  size: 28,
+                ),
+              ),
               Expanded(
-                child: TextField(
-                  key: const ValueKey('bt-room-input'),
-                  controller: _input,
-                  focusNode: _focus,
-                  minLines: 1,
-                  maxLines: 4,
-                  maxLength: btChatMaxTextLength,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    hintText: l10n.chatMessageHint,
-                    counterText: '',
-                    isDense: true,
-                    filled: true,
-                    fillColor: AppColors.surfaceCard,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(26),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: TextField(
+                    key: const ValueKey('bt-room-input'),
+                    controller: _input,
+                    focusNode: _focus,
+                    minLines: 1,
+                    maxLines: narrowLandscape ? 1 : 4,
+                    maxLength: btChatMaxTextLength,
+                    textCapitalization: TextCapitalization.sentences,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      height: 1.3,
+                      color: AppColors.textPrimary,
                     ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.input),
-                      borderSide:
-                          const BorderSide(color: AppColors.buttonBorder),
+                    decoration: InputDecoration(
+                      hintText: l10n.chatMessageHint,
+                      hintStyle: TextStyle(
+                        fontSize: 16,
+                        color: AppColors.textSecondary.withValues(alpha: 0.85),
+                      ),
+                      counterText: '',
+                      filled: false,
+                      isDense: true,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                     ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.input),
-                      borderSide:
-                          const BorderSide(color: AppColors.buttonBorder),
-                    ),
+                    textInputAction: TextInputAction.send,
+                    onEditingComplete: () => unawaited(_send()),
                   ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
-              FramedIconButton(
+              IconButton(
+                key: const ValueKey('bt-room-emoji'),
+                onPressed: _sending ? null : () => unawaited(_openEmojiPicker()),
+                tooltip: l10n.chatEmoji,
+                padding: const EdgeInsets.all(10),
+                constraints: const BoxConstraints(
+                  minWidth: 48,
+                  minHeight: 48,
+                ),
+                icon: const Icon(
+                  Icons.emoji_emotions_outlined,
+                  color: _btComposerIconPurple,
+                  size: 28,
+                ),
+              ),
+              IconButton(
                 key: const ValueKey('bt-room-send'),
-                icon: Icons.send_rounded,
+                onPressed: _canSend ? () => unawaited(_send()) : null,
                 tooltip: l10n.commonSend,
-                iconColor: canSend ? AppColors.accentStart : null,
-                onPressed: canSend ? _send : null,
+                padding: const EdgeInsets.all(10),
+                constraints: const BoxConstraints(
+                  minWidth: 48,
+                  minHeight: 48,
+                ),
+                icon: _sending
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: _btComposerIconPurple,
+                        ),
+                      )
+                    : const Icon(
+                        Icons.send_rounded,
+                        color: _btComposerIconPurple,
+                        size: 28,
+                      ),
               ),
             ],
           ),
@@ -741,7 +1236,60 @@ class _BtBubble extends StatelessWidget {
     final stamp = sameDay
         ? _clock(at)
         : '${_two(at.day)}.${_two(at.month)} ${_clock(at)}';
+    final isEmoji = isAnimatedEmojiMessage(message.text) && !message.hasImage;
+
+    if (isEmoji) {
+      return Align(
+        alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 12, top: 4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment:
+                mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+            children: [
+              ShopAnimatedEmoji(
+                animatedName: parseAnimatedEmojiName(message.text)!,
+                size: 72,
+                fallback: formatChatMessagePreview(message.text),
+                animate: true,
+              ),
+              const SizedBox(height: 4),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    stamp,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textSecondary.withValues(alpha: 0.7),
+                    ),
+                  ),
+                  if (mine) ...[
+                    const SizedBox(width: 4),
+                    _BtTicks(state: message.state),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     const corner = Radius.circular(16);
+    Uint8List? imageBytes;
+    if (message.hasImage) {
+      try {
+        imageBytes = base64Decode(message.imageBase64!);
+      } catch (_) {
+        imageBytes = null;
+      }
+    }
+    final showCaption = message.text.trim().isNotEmpty &&
+        message.text.trim() != '📷' &&
+        !isAnimatedEmojiMessage(message.text);
+
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: ConstrainedBox(
@@ -765,18 +1313,38 @@ class _BtBubble extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                widthFactor: 1,
-                child: SelectableText(
-                  message.text,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    height: 1.3,
-                    color: AppColors.textPrimary,
+              if (imageBytes != null) ...[
+                GestureDetector(
+                  onTap: () =>
+                      ChatImageFullscreenViewer.open(context, imageBytes!),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.memory(
+                      imageBytes,
+                      width: 220,
+                      height: 220,
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
-              ),
+                if (showCaption) const SizedBox(height: 6),
+              ],
+              if (showCaption || imageBytes == null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: 1,
+                  child: isAnimatedEmojiMessage(message.text) ||
+                          animatedEmojiTokenAnywhereRe.hasMatch(message.text)
+                      ? _BtRichText(body: message.text)
+                      : SelectableText(
+                          message.text,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            height: 1.3,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                ),
               const SizedBox(height: 2),
               Row(
                 mainAxisSize: MainAxisSize.min,
@@ -798,6 +1366,259 @@ class _BtBubble extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _BtRichText extends StatelessWidget {
+  const _BtRichText({required this.body});
+
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = parseAnimatedEmojiName(body);
+    if (name != null) {
+      return ShopAnimatedEmoji(
+        animatedName: name,
+        size: 56,
+        fallback: formatChatMessagePreview(body),
+        animate: true,
+      );
+    }
+    if (!animatedEmojiTokenAnywhereRe.hasMatch(body)) {
+      return SelectableText(
+        body,
+        style: const TextStyle(
+          fontSize: 15,
+          height: 1.3,
+          color: AppColors.textPrimary,
+        ),
+      );
+    }
+    final spans = <InlineSpan>[];
+    var start = 0;
+    for (final m in animatedEmojiTokenAnywhereRe.allMatches(body)) {
+      if (m.start > start) {
+        spans.add(TextSpan(text: body.substring(start, m.start)));
+      }
+      final tokenName = m.group(1) ?? '';
+      spans.add(
+        WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 1),
+            child: ShopAnimatedEmoji(
+              animatedName: tokenName,
+              size: 22,
+              fallback: unicodeEmojiFromAnimatedName(tokenName) ?? '🙂',
+              animate: true,
+            ),
+          ),
+        ),
+      );
+      start = m.end;
+    }
+    if (start < body.length) {
+      spans.add(TextSpan(text: body.substring(start)));
+    }
+    return Text.rich(
+      TextSpan(
+        style: const TextStyle(
+          color: AppColors.textPrimary,
+          fontSize: 15,
+          height: 1.3,
+        ),
+        children: spans,
+      ),
+    );
+  }
+}
+
+class _BtEmojiPickerSheet extends StatefulWidget {
+  const _BtEmojiPickerSheet({
+    required this.emojis,
+    required this.onPick,
+  });
+
+  final List<InventoryItem> emojis;
+  final ValueChanged<InventoryItem> onPick;
+
+  @override
+  State<_BtEmojiPickerSheet> createState() => _BtEmojiPickerSheetState();
+}
+
+class _BtEmojiPickerSheetState extends State<_BtEmojiPickerSheet> {
+  Map<String, String> get _groupTitles {
+    final l10n = LocaleService.l10n;
+    return {
+      'emotions': l10n.emojiGroupEmotions,
+      'game': l10n.emojiGroupGame,
+      'flags': l10n.emojiGroupFlags,
+      'animals': l10n.emojiGroupAnimals,
+      'food': l10n.emojiGroupFood,
+      'travel': l10n.emojiGroupTravel,
+      'party': l10n.emojiGroupParty,
+      'objects': l10n.emojiGroupObjects,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final preferredFlagIso = preferredFlagIsoForLocale(LocaleService.locale);
+    final emojis = List<InventoryItem>.from(widget.emojis);
+    preferFlagIsoFirstInMixedList<InventoryItem>(
+      emojis,
+      preferredIso: preferredFlagIso,
+      isFlag: (e) => (e.group ?? '') == 'flags',
+      codeOf: (e) => e.code,
+      animatedNameOf: (e) => e.animatedName,
+    );
+    final grouped = <String, List<InventoryItem>>{};
+    for (final e in emojis) {
+      grouped.putIfAbsent(e.group ?? 'other', () => []).add(e);
+    }
+    const known = [
+      'emotions',
+      'game',
+      'flags',
+      'animals',
+      'food',
+      'travel',
+      'party',
+      'objects',
+    ];
+    final groupOrder = [
+      ...known.where(grouped.containsKey),
+      ...grouped.keys.where((k) => !known.contains(k)),
+    ];
+
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.28,
+      minChildSize: 0.22,
+      maxChildSize: 0.72,
+      builder: (context, scrollController) {
+        return Container(
+          decoration: const BoxDecoration(
+            color: AppColors.surfaceCard,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+          ),
+          child: CustomScrollView(
+            controller: scrollController,
+            slivers: [
+              SliverToBoxAdapter(
+                child: Column(
+                  children: [
+                    const SizedBox(height: 8),
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                  ],
+                ),
+              ),
+              if (emojis.isEmpty)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        context.l10n.chatBuyEmojiHint,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(8, 4, 8, 12 + bottom),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        final key = groupOrder[index];
+                        final items = grouped[key]!;
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+                                child: Text(
+                                  _groupTitles[key] ?? context.l10n.chatEmoji,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ),
+                              Wrap(
+                                spacing: 4,
+                                runSpacing: 4,
+                                children: [
+                                  for (final it in items)
+                                    InkWell(
+                                      onTap: () => widget.onPick(it),
+                                      borderRadius: BorderRadius.circular(12),
+                                      child: SizedBox(
+                                        width: 64,
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 4,
+                                            vertical: 2,
+                                          ),
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              ShopAnimatedEmoji(
+                                                animatedName:
+                                                    it.animatedName ?? 'smile',
+                                                size: 40,
+                                                fallback: it.emoji,
+                                              ),
+                                              Text(
+                                                '${it.quantity}',
+                                                style: const TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w700,
+                                                  color:
+                                                      AppColors.textSecondary,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                      childCount: groupOrder.length,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

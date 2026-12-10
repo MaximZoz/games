@@ -211,6 +211,58 @@ void main() {
     expect(a.chat.entries.single.nearby, isTrue);
   });
 
+  test('картинка доходит по Bluetooth и переживает перезапуск', () async {
+    final a = phone('a');
+    final b = phone('b');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+
+    const img = 'aGVsbG8='; // "hello"
+    expect(
+      a.chat.send('b', 'смотри', imageBase64: img, imageMime: 'image/jpeg'),
+      isTrue,
+    );
+    await btWaitFor(() => b.chat.messages('a').length == 1);
+    final got = b.chat.messages('a').single;
+    expect(got.text, 'смотри');
+    expect(got.hasImage, isTrue);
+    expect(got.imageBase64, img);
+    expect(got.imageMime, 'image/jpeg');
+
+    final disk = a.disk;
+    await a.dispose();
+    phones.remove(a);
+    final again = phone('a', disk: disk);
+    await again.chat.load();
+    final saved = again.chat.messages('b').single;
+    expect(saved.hasImage, isTrue);
+    expect(saved.imageBase64, img);
+  });
+
+  test('блок скрывает соседа и отбрасывает входящие', () async {
+    final a = phone('a');
+    final b = phone('b', name: 'Боря');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+    a.chat.send('b', 'привет');
+    await btWaitFor(() => b.chat.messages('a').isNotEmpty);
+
+    a.chat.block('b');
+    expect(a.chat.entries, isEmpty);
+    expect(a.chat.isBlocked('b'), isTrue);
+    expect(a.chat.messages('b'), isEmpty);
+
+    b.chat.send('a', 'ещё раз');
+    await btSettle();
+    expect(a.chat.messages('b'), isEmpty);
+
+    a.chat.unblock('b');
+    expect(a.chat.isBlocked('b'), isFalse);
+    expect(a.chat.entries.single.name, 'Боря');
+  });
+
   test('битый файл переписки не ломает запуск', () async {
     final disk = BtMemoryChatStorage()..value = '{"threads": [1, {"id": ""}, ';
     final a = phone('a', disk: disk);

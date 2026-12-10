@@ -277,6 +277,11 @@ void main() {
       expect(bench.location, btChatPath(bId));
       expect(find.text('Привет!'), findsOneWidget);
 
+      // Композер как в онлайне: фото, поле, смайлы, отправка.
+      expect(find.byKey(const ValueKey('bt-room-photo')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bt-room-emoji')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bt-room-menu')), findsOneWidget);
+
       await tester.enterText(
         find.byKey(const ValueKey('bt-room-input')),
         'И тебе привет',
