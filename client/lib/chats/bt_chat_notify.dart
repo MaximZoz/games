@@ -84,7 +84,7 @@ final btChatLocalNotifyProvider = Provider<void>((ref) {
       unawaited(
         showLocalNotification(
           title: title.isNotEmpty ? title : l10n.settingsPushChat,
-          body: _btNotifyBody(last, l10n),
+          body: btChatNotifyBody(last, l10n),
           tag: tag,
           id: notificationIdForTag(tag),
           payload: encodeNotificationPayload(
