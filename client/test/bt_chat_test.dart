@@ -241,6 +241,102 @@ void main() {
     final saved = again.chat.messages('b').single;
     expect(saved.hasImage, isTrue);
     expect(saved.imageBase64, img);
+    expect(saved.toJson().containsKey('imgs'), isFalse);
+  });
+
+  test('до трёх фото уходят одним сообщением и переживают перезапуск', () async {
+    final a = phone('a');
+    final b = phone('b');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+
+    expect(
+      a.chat.send(
+        'b',
+        'смотри',
+        images: const [
+          BtChatImage(base64: 'YQ==', mime: 'image/jpeg'),
+          BtChatImage(base64: 'Yg==', mime: 'image/png'),
+          BtChatImage(base64: 'Yw=='),
+          BtChatImage(base64: 'ZA=='),
+        ],
+      ),
+      isTrue,
+    );
+    final mine = a.chat.messages('b').single;
+    expect(mine.imageCount, 3);
+    expect(mine.images.map((e) => e.base64), ['YQ==', 'Yg==', 'Yw==']);
+    expect(mine.imageBase64, 'YQ==');
+    expect(mine.toJson()['imgs'], hasLength(3));
+
+    await btWaitFor(() => b.chat.messages('a').length == 1);
+    final got = b.chat.messages('a').single;
+    expect(got.text, 'смотри');
+    expect(got.imageCount, 3);
+    expect(got.images.map((e) => e.mime), [
+      'image/jpeg',
+      'image/png',
+      'image/jpeg',
+    ]);
+
+    final disk = a.disk;
+    await a.dispose();
+    phones.remove(a);
+    final again = phone('a', disk: disk);
+    await again.chat.load();
+    final saved = again.chat.messages('b').single;
+    expect(saved.images.map((e) => e.base64), ['YQ==', 'Yg==', 'Yw==']);
+  });
+
+  test('битое фото в альбоме не отправляет сообщение', () async {
+    final a = phone('a');
+    final b = phone('b');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+
+    expect(
+      a.chat.send(
+        'b',
+        'нет',
+        images: const [
+          BtChatImage(base64: 'YQ=='),
+          BtChatImage(base64: '***'),
+        ],
+      ),
+      isFalse,
+    );
+    expect(a.chat.messages('b'), isEmpty);
+    await btSettle();
+    expect(b.chat.messages('a'), isEmpty);
+  });
+
+  test('входящий альбом берёт imgs, битый кадр пропускает', () async {
+    final a = phone('a');
+    final b = phone('b');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+
+    final oversized = base64Encode(Uint8List(btChatImageMaxBytes + 8));
+    await a.device.mesh.send('b', btChatTopic, {
+      'id': 'alb-1',
+      'text': 'ряд',
+      'img': 'YQ==',
+      'mime': 'image/jpeg',
+      'imgs': [
+        {'b': 'YQ==', 'm': 'image/jpeg'},
+        {'b': oversized, 'm': 'image/jpeg'},
+        {'b': 'Yg==', 'm': 'image/png'},
+      ],
+      'at': DateTime.now().millisecondsSinceEpoch,
+    });
+    await btWaitFor(() => b.chat.messages('a').isNotEmpty);
+    final got = b.chat.messages('a').single;
+    expect(got.text, 'ряд');
+    expect(got.images.map((e) => e.base64), ['YQ==', 'Yg==']);
+    expect(got.images[1].mime, 'image/png');
   });
 
   test('блок скрывает соседа и отбрасывает входящие', () async {

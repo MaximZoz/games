@@ -37,6 +37,34 @@ import 'package:multigames_client/widgets/bt_status_panel.dart';
 
 const Color _btComposerIconPurple = Color(0xFF8B5CF6);
 
+/// Сторона превью в ряду фото — как в онлайн-пузыре: 1 → 168, 2 → 128, 3 → 88.
+@visibleForTesting
+double btChatAlbumSide(int count) {
+  if (count <= 1) return 168;
+  if (count == 2) return 128;
+  return 88;
+}
+
+/// Превью как [ChatMessageItem.previewText]: число фото и подпись.
+String btChatPreviewLabel(
+  BtChatMessage message,
+  AppLocalizations l10n, {
+  bool emptyHint = false,
+}) {
+  var text = message.text.trim();
+  if (text == '📷') text = '';
+  final preview = text.isEmpty
+      ? ''
+      : formatChatMessagePreview(text).replaceAll('\n', ' ');
+  final n = message.imageCount;
+  if (n > 1 && preview.isEmpty) return l10n.photoCount(n);
+  if (n > 1) return l10n.photoCountWithText(n, preview);
+  if (n == 1 && preview.isEmpty) return l10n.photo;
+  if (n == 1) return l10n.photoWithText(preview);
+  if (preview.isEmpty) return emptyHint ? l10n.chatMessageHint : '';
+  return preview;
+}
+
 /// «Сообщения» в офлайн режиме: люди рядом и переписка с ними по Bluetooth.
 /// На телефоне — список или диалог, на широком экране — оба рядом.
 class BtChatsScreen extends ConsumerWidget {
@@ -406,11 +434,13 @@ class _BtDesktopChatsLayoutState extends ConsumerState<_BtDesktopChatsLayout> {
         Expanded(
           child: peer == null
               ? const _SelectChatHint()
-              : _BtChatRoom(
-                  key: ValueKey('bt-room-$peer'),
-                  hub: widget.hub,
-                  deviceId: peer,
-                  backPath: widget.gameReturnPath,
+              : ClipRect(
+                  child: _BtChatRoom(
+                    key: ValueKey('bt-room-$peer'),
+                    hub: widget.hub,
+                    deviceId: peer,
+                    backPath: widget.gameReturnPath,
+                  ),
                 ),
         ),
       ],
@@ -920,15 +950,7 @@ class _BtBlockedPeersSheet extends StatelessWidget {
 
 String _btPreviewText(BtChatMessage? last, AppLocalizations l10n) {
   if (last == null) return '';
-  if (last.hasImage) {
-    final body = last.text.trim();
-    if (body.isEmpty || body == '📷') return l10n.photo;
-    if (isAnimatedEmojiMessage(body)) {
-      return '${l10n.photo}: ${formatChatMessagePreview(body)}';
-    }
-    return l10n.photoWithText(formatChatMessagePreview(body));
-  }
-  return formatChatMessagePreview(last.text).replaceAll('\n', ' ');
+  return btChatPreviewLabel(last, l10n);
 }
 
 class _SearchingHint extends StatelessWidget {
@@ -1643,15 +1665,11 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
   }
 
   String _replyPreviewLabel(BtChatMessage message) {
-    final l10n = context.l10n;
-    var text = message.text.trim();
-    if (text == '📷') text = '';
-    if (message.hasImage && text.isEmpty) return l10n.photo;
-    if (message.hasImage) {
-      return l10n.photoWithText(formatChatMessagePreview(text));
-    }
-    if (text.isEmpty) return l10n.chatMessageHint;
-    return formatChatMessagePreview(text);
+    return btChatPreviewLabel(
+      message,
+      context.l10n,
+      emptyHint: true,
+    );
   }
 
   void _goBack() {
@@ -1984,37 +2002,21 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
     final replyId = _replyTo?.id;
     final images = [
       for (final e in _pending)
-        if (e.image != null) e.image!,
+        if (e.image != null)
+          BtChatImage(base64: e.image!.base64, mime: e.image!.mime),
     ];
     setState(() {
       _sending = true;
       _composerAlert = null;
     });
     try {
-      var sentAny = false;
-      if (images.isEmpty) {
-        sentAny = _chat.send(
-          widget.deviceId,
-          text,
-          replyToMessageId: replyId,
-        );
-      } else {
-        // BLE: одно фото на сообщение (онлайн может паковать несколько в одно).
-        // Текст и цитату цепляем к первому.
-        for (var i = 0; i < images.length; i++) {
-          final img = images[i];
-          final body = i == 0 ? text : '';
-          if (_chat.send(
-            widget.deviceId,
-            body,
-            imageBase64: img.base64,
-            imageMime: img.mime,
-            replyToMessageId: i == 0 ? replyId : null,
-          )) {
-            sentAny = true;
-          }
-        }
-      }
+      // До трёх фото в одном пузыре, как онлайн. По BLE уходит одним сообщением.
+      final sentAny = _chat.send(
+        widget.deviceId,
+        text,
+        images: images.isEmpty ? null : images,
+        replyToMessageId: replyId,
+      );
       if (!mounted) return;
       if (!sentAny) {
         setState(() => _composerAlert = context.l10n.chatSendFailed);
@@ -2189,50 +2191,56 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                   borderRadius: BorderRadius.circular(AppRadius.input),
                   elevation: 8,
                   clipBehavior: Clip.antiAlias,
-                  child: IntrinsicWidth(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        InkWell(
-                          key: const ValueKey('bt-room-menu-clear'),
-                          onTap: () =>
-                              Navigator.of(ctx).pop(_BtRoomAction.clearChat),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 18,
-                              vertical: 12,
-                            ),
-                            child: Text(
-                              l10n.chatsClearConfirm,
-                              style: const TextStyle(
-                                color: AppColors.textPrimary,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w500,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: 168,
+                      maxWidth: 260,
+                    ),
+                    child: IntrinsicWidth(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          InkWell(
+                            key: const ValueKey('bt-room-menu-clear'),
+                            onTap: () =>
+                                Navigator.of(ctx).pop(_BtRoomAction.clearChat),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                                vertical: 12,
+                              ),
+                              child: Text(
+                                l10n.chatsClearConfirm,
+                                style: const TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        InkWell(
-                          key: const ValueKey('bt-room-menu-block'),
-                          onTap: () =>
-                              Navigator.of(ctx).pop(_BtRoomAction.blockUser),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 18,
-                              vertical: 12,
-                            ),
-                            child: Text(
-                              l10n.chatsBlockConfirm,
-                              style: TextStyle(
-                                color: Colors.red.shade700,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w500,
+                          InkWell(
+                            key: const ValueKey('bt-room-menu-block'),
+                            onTap: () =>
+                                Navigator.of(ctx).pop(_BtRoomAction.blockUser),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                                vertical: 12,
+                              ),
+                              child: Text(
+                                l10n.chatsBlockConfirm,
+                                style: TextStyle(
+                                  color: Colors.red.shade700,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -2839,6 +2847,121 @@ class _BtReplyQuote extends StatelessWidget {
   }
 }
 
+/// Ряд фото в пузыре: те же сторона, зазор и скругление, что в онлайн-чате.
+class _BtAlbumRow extends StatelessWidget {
+  const _BtAlbumRow({
+    required this.messageId,
+    required this.images,
+  });
+
+  final String messageId;
+  final List<BtChatImage> images;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = images.length > btChatMaxImages
+        ? images.sublist(0, btChatMaxImages)
+        : images;
+    final side = btChatAlbumSide(shown.length);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < shown.length; i++) ...[
+          if (i > 0) const SizedBox(width: 4),
+          _BtAlbumThumb(
+            key: ValueKey('bt-photo-$messageId-$i'),
+            base64: shown[i].base64,
+            side: side,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _BtAlbumThumb extends StatefulWidget {
+  const _BtAlbumThumb({
+    super.key,
+    required this.base64,
+    required this.side,
+  });
+
+  final String base64;
+  final double side;
+
+  @override
+  State<_BtAlbumThumb> createState() => _BtAlbumThumbState();
+}
+
+class _BtAlbumThumbState extends State<_BtAlbumThumb> {
+  Uint8List? _bytes;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _decode();
+  }
+
+  @override
+  void didUpdateWidget(covariant _BtAlbumThumb oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.base64 != widget.base64) setState(_decode);
+  }
+
+  void _decode() {
+    try {
+      final bytes = base64Decode(widget.base64);
+      _bytes = bytes.isEmpty ? null : bytes;
+      _failed = _bytes == null;
+    } catch (_) {
+      _bytes = null;
+      _failed = true;
+    }
+  }
+
+  void _open() {
+    final bytes = _bytes;
+    if (bytes == null || _failed) return;
+    ChatImageFullscreenViewer.open(context, bytes);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final side = widget.side;
+    return GestureDetector(
+      onTap: _bytes == null ? null : _open,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          width: side,
+          height: side,
+          color: AppColors.accentSoft,
+          child: _failed || _bytes == null
+              ? const Center(
+                  child: Icon(
+                    Icons.broken_image_outlined,
+                    color: AppColors.textSecondary,
+                  ),
+                )
+              : Image.memory(
+                  _bytes!,
+                  fit: BoxFit.cover,
+                  width: side,
+                  height: side,
+                  errorBuilder: (_, __, ___) => const Center(
+                    child: Icon(
+                      Icons.broken_image_outlined,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
 class _BtBubble extends StatelessWidget {
   const _BtBubble({
     super.key,
@@ -2913,14 +3036,7 @@ class _BtBubble extends StatelessWidget {
       );
     }
 
-    Uint8List? imageBytes;
-    if (message.hasImage) {
-      try {
-        imageBytes = base64Decode(message.imageBase64!);
-      } catch (_) {
-        imageBytes = null;
-      }
-    }
+    final album = message.images;
     final showCaption = message.text.trim().isNotEmpty &&
         message.text.trim() != '📷' &&
         !isAnimatedEmojiMessage(message.text);
@@ -2944,23 +3060,11 @@ class _BtBubble extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (quote != null) quote,
-            if (imageBytes != null) ...[
-              GestureDetector(
-                onTap: () =>
-                    ChatImageFullscreenViewer.open(context, imageBytes!),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: Image.memory(
-                    imageBytes,
-                    width: 168,
-                    height: 168,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-              ),
+            if (album.isNotEmpty) ...[
+              _BtAlbumRow(messageId: message.id, images: album),
               if (showCaption) const SizedBox(height: 6),
             ],
-            if (showCaption || imageBytes == null)
+            if (showCaption || album.isEmpty)
               isAnimatedEmojiMessage(message.text) ||
                       animatedEmojiTokenAnywhereRe.hasMatch(message.text)
                   ? _BtRichText(body: message.text)

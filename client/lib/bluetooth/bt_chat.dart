@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:multigames_client/bluetooth/bt_codec.dart';
+import 'package:multigames_client/bluetooth/bt_frame.dart';
 import 'package:multigames_client/bluetooth/bt_mesh.dart';
 
 const String btChatTopic = 'chat';
@@ -16,8 +18,23 @@ const int btChatMaxTextLength = 1000;
 
 /// Картинка в офлайн-чате компактнее онлайн: BLE медленный.
 const int btChatImageMaxBytes = 48 * 1024;
+
+/// Столько фото в одном сообщении, как в онлайн-чате.
+const int btChatMaxImages = 3;
 const int _maxMessagesPerThread = 300;
 const int _maxThreads = 40;
+
+/// Одно фото альбома. В эфире и на диске лежит base64, как у онлайн-чата.
+@immutable
+class BtChatImage {
+  const BtChatImage({
+    required this.base64,
+    this.mime = 'image/jpeg',
+  });
+
+  final String base64;
+  final String mime;
+}
 
 enum BtChatState {
   /// Собеседника нет рядом — уйдёт, когда он появится.
@@ -41,8 +58,7 @@ class BtChatMessage {
     required this.text,
     required this.at,
     this.state = BtChatState.delivered,
-    this.imageBase64,
-    this.imageMime,
+    this.images = const [],
     this.replyToId,
     this.replyToText,
     this.replyToHasImage = false,
@@ -56,9 +72,15 @@ class BtChatMessage {
   final DateTime at;
   final BtChatState state;
 
-  /// JPEG (или иной) в base64 — лежит на телефоне и уходит по BLE целиком.
-  final String? imageBase64;
-  final String? imageMime;
+  /// До [btChatMaxImages] фото в одном пузыре, как `images` онлайн-чата.
+  final List<BtChatImage> images;
+
+  /// Первое фото — то, что видит сосед со старым разбором одного `img`.
+  String? get imageBase64 => images.isEmpty ? null : images.first.base64;
+
+  String? get imageMime => images.isEmpty ? null : images.first.mime;
+
+  int get imageCount => images.length;
 
   /// Ответ на сообщение: id исходного, превью текста и флаги.
   final String? replyToId;
@@ -71,8 +93,7 @@ class BtChatMessage {
   /// Когда текст правили после отправки (как `editedAt` в онлайне).
   final DateTime? editedAt;
 
-  bool get hasImage =>
-      imageBase64 != null && imageBase64!.isNotEmpty;
+  bool get hasImage => images.isNotEmpty;
 
   bool get hasReply =>
       replyToId != null && replyToId!.isNotEmpty;
@@ -85,8 +106,7 @@ class BtChatMessage {
         text: text,
         at: at,
         state: next,
-        imageBase64: imageBase64,
-        imageMime: imageMime,
+        images: images,
         replyToId: replyToId,
         replyToText: replyToText,
         replyToHasImage: replyToHasImage,
@@ -101,8 +121,7 @@ class BtChatMessage {
         text: next,
         at: at,
         state: state,
-        imageBase64: imageBase64,
-        imageMime: imageMime,
+        images: images,
         replyToId: replyToId,
         replyToText: replyToText,
         replyToHasImage: replyToHasImage,
@@ -116,8 +135,13 @@ class BtChatMessage {
         't': text,
         'at': at.millisecondsSinceEpoch,
         's': state.name,
-        if (imageBase64 != null && imageBase64!.isNotEmpty) 'img': imageBase64,
-        if (imageMime != null && imageMime!.isNotEmpty) 'mime': imageMime,
+        if (images.isNotEmpty) 'img': images.first.base64,
+        if (images.isNotEmpty) 'mime': images.first.mime,
+        if (images.length > 1)
+          'imgs': [
+            for (final image in images)
+              {'b': image.base64, 'm': image.mime},
+          ],
         if (replyToId != null && replyToId!.isNotEmpty) 'rid': replyToId,
         if (replyToText != null && replyToText!.isNotEmpty) 'rt': replyToText,
         if (replyToHasImage) 'ri': true,
@@ -130,8 +154,6 @@ class BtChatMessage {
     final id = (raw['id'] ?? '').toString();
     final at = raw['at'];
     if (id.isEmpty || at is! num) return null;
-    final img = raw['img']?.toString();
-    final mime = raw['mime']?.toString();
     final rid = raw['rid']?.toString();
     final rt = raw['rt']?.toString();
     final edited = raw['ea'];
@@ -144,8 +166,7 @@ class BtChatMessage {
         (s) => s.name == raw['s'],
         orElse: () => BtChatState.delivered,
       ),
-      imageBase64: (img != null && img.isNotEmpty) ? img : null,
-      imageMime: (mime != null && mime.isNotEmpty) ? mime : null,
+      images: _storedImages(raw),
       replyToId: (rid != null && rid.isNotEmpty) ? rid : null,
       replyToText: (rt != null && rt.isNotEmpty) ? rt : null,
       replyToHasImage: raw['ri'] == true,
@@ -287,6 +308,29 @@ class BtBlockedPeer {
           : DateTime.fromMillisecondsSinceEpoch(0),
     );
   }
+}
+
+/// Фото с диска: альбом `imgs`, иначе одно старое поле `img`.
+List<BtChatImage> _storedImages(Map raw) {
+  final list = raw['imgs'];
+  if (list is List && list.isNotEmpty) {
+    final out = <BtChatImage>[];
+    for (final item in list) {
+      if (item is! Map) continue;
+      final bytes = (item['b'] ?? '').toString();
+      if (bytes.isEmpty) continue;
+      var mime = (item['m'] ?? '').toString().trim();
+      if (mime.isEmpty) mime = 'image/jpeg';
+      out.add(BtChatImage(base64: bytes, mime: mime));
+      if (out.length >= btChatMaxImages) break;
+    }
+    if (out.isNotEmpty) return out;
+  }
+  final img = (raw['img'] ?? '').toString();
+  if (img.isEmpty) return const [];
+  var mime = (raw['mime'] ?? '').toString().trim();
+  if (mime.isEmpty) mime = 'image/jpeg';
+  return [BtChatImage(base64: img, mime: mime)];
 }
 
 /// Размер декодированного JPEG из base64; null — битые данные.
@@ -604,34 +648,33 @@ class BtChatController extends ChangeNotifier {
     if (_openThread == deviceId) _openThread = null;
   }
 
-  /// Возвращает false, если нечего отправлять, собеседник в блоке
-  /// или картинка слишком большая / битая.
+  /// Возвращает false, если нечего отправлять, собеседник в блоке,
+  /// альбом не влезает в одно BLE-сообщение или фото битое.
+  ///
+  /// [images] — до [btChatMaxImages] фото одним пузырём (как онлайн).
+  /// [imageBase64] — прежний путь одного фото.
   bool send(
     String deviceId,
     String text, {
     String? imageBase64,
     String? imageMime,
+    List<BtChatImage>? images,
     String? replyToMessageId,
   }) {
     if (_blocked.containsKey(deviceId)) return false;
     var body = text.trim();
-    final img = (imageBase64 ?? '').trim();
-    final hasImage = img.isNotEmpty;
-    if (body.isEmpty && !hasImage) return false;
+    final album = _acceptAlbum(
+      images: images,
+      imageBase64: imageBase64,
+      imageMime: imageMime,
+    );
+    if (album == null) return false;
+    if (body.isEmpty && album.isEmpty) return false;
     if (body.length > btChatMaxTextLength) {
       body = body.substring(0, btChatMaxTextLength);
     }
     // Старые клиенты видят хотя бы подпись, если картинка им неизвестна.
-    if (hasImage && body.isEmpty) body = '📷';
-    String? mime;
-    if (hasImage) {
-      final bytes = btChatDecodedImageBytes(img);
-      if (bytes == null || bytes <= 0 || bytes > btChatImageMaxBytes) {
-        return false;
-      }
-      mime = (imageMime ?? '').trim();
-      if (mime.isEmpty) mime = 'image/jpeg';
-    }
+    if (album.isNotEmpty && body.isEmpty) body = '📷';
     final thread = _thread(deviceId);
     String? replyId;
     String? replyText;
@@ -653,23 +696,126 @@ class BtChatController extends ChangeNotifier {
         replyMine = source.mine;
       }
     }
-    thread.messages.add(BtChatMessage(
+    final message = BtChatMessage(
       id: _newId(),
       mine: true,
       text: body,
       at: _now(),
       state: BtChatState.waiting,
-      imageBase64: hasImage ? img : null,
-      imageMime: hasImage ? mime : null,
+      images: album,
       replyToId: replyId,
       replyToText: replyText,
       replyToHasImage: replyHasImage,
       replyToMine: replyMine,
-    ));
+    );
+    if (_encodedChat(message).length > btMaxMessageBytes) return false;
+    thread.messages.add(message);
     _trim(thread);
     _changed();
     unawaited(_pushOutgoing(deviceId));
     return true;
+  }
+
+  /// null — хотя бы одно фото битое или больше лимита.
+  /// Пустой список — сообщения без фото.
+  List<BtChatImage>? _acceptAlbum({
+    required List<BtChatImage>? images,
+    required String? imageBase64,
+    required String? imageMime,
+  }) {
+    final raw = <BtChatImage>[];
+    if (images != null) {
+      raw.addAll(images.take(btChatMaxImages));
+    } else {
+      final single = (imageBase64 ?? '').trim();
+      if (single.isNotEmpty) {
+        raw.add(BtChatImage(
+          base64: single,
+          mime: (imageMime ?? '').trim().isEmpty
+              ? 'image/jpeg'
+              : imageMime!.trim(),
+        ));
+      }
+    }
+    final out = <BtChatImage>[];
+    for (final image in raw) {
+      final checked = _checkedImage(image.base64, image.mime);
+      if (checked == null) return null;
+      out.add(checked);
+    }
+    return out;
+  }
+
+  BtChatImage? _checkedImage(String base64, String? mime) {
+    final img = base64.trim();
+    if (img.isEmpty) return null;
+    final bytes = btChatDecodedImageBytes(img);
+    if (bytes == null || bytes <= 0 || bytes > btChatImageMaxBytes) {
+      return null;
+    }
+    var nextMime = (mime ?? '').trim();
+    if (nextMime.isEmpty) nextMime = 'image/jpeg';
+    return BtChatImage(base64: img, mime: nextMime);
+  }
+
+  List<BtChatImage> _incomingImages(Map<String, dynamic> body) {
+    final raw = body['imgs'];
+    if (raw is List && raw.isNotEmpty) {
+      final out = <BtChatImage>[];
+      for (final item in raw) {
+        if (out.length >= btChatMaxImages) break;
+        if (item is! Map) continue;
+        final checked = _checkedImage(
+          (item['b'] ?? '').toString(),
+          item['m']?.toString(),
+        );
+        if (checked != null) out.add(checked);
+      }
+      if (out.isNotEmpty) return out;
+    }
+    final single = _checkedImage(
+      (body['img'] ?? '').toString(),
+      body['mime']?.toString(),
+    );
+    if (single == null) return const [];
+    return [single];
+  }
+
+  Map<String, dynamic> _outgoingBody(BtChatMessage message) {
+    final body = <String, dynamic>{
+      'id': message.id,
+      'text': message.text,
+      'at': message.at.millisecondsSinceEpoch,
+    };
+    if (message.hasImage) {
+      body['img'] = message.imageBase64;
+      body['mime'] = message.imageMime ?? 'image/jpeg';
+      if (message.imageCount > 1) {
+        body['imgs'] = [
+          for (final image in message.images)
+            {'b': image.base64, 'm': image.mime},
+        ];
+      }
+    }
+    if (message.hasReply) {
+      body['rid'] = message.replyToId;
+      if (message.replyToText != null && message.replyToText!.isNotEmpty) {
+        body['rt'] = message.replyToText;
+      }
+      if (message.replyToHasImage) body['ri'] = true;
+      if (message.replyToMine) body['rm'] = true;
+    }
+    if (message.wasEdited) {
+      body['ea'] = message.editedAt!.millisecondsSinceEpoch;
+    }
+    return body;
+  }
+
+  Uint8List _encodedChat(BtChatMessage message) {
+    return btEncodeMessage({
+      't': btChatTopic,
+      'b': _outgoingBody(message),
+    });
   }
 
   /// Короткое превью исходного сообщения для цитаты в ответе.
@@ -773,8 +919,7 @@ class BtChatController extends ChangeNotifier {
         text: m.text,
         at: m.at,
         state: m.state,
-        imageBase64: m.imageBase64,
-        imageMime: m.imageMime,
+        images: m.images,
         replyToId: m.replyToId,
         replyToText: preview.isEmpty ? null : preview,
         replyToHasImage: hasImage,
@@ -980,27 +1125,7 @@ class BtChatController extends ChangeNotifier {
       final message = thread.messages[index];
       final messageId = message.id;
       try {
-        final body = <String, dynamic>{
-          'id': messageId,
-          'text': message.text,
-          'at': message.at.millisecondsSinceEpoch,
-        };
-        if (message.hasImage) {
-          body['img'] = message.imageBase64;
-          body['mime'] = message.imageMime ?? 'image/jpeg';
-        }
-        if (message.hasReply) {
-          body['rid'] = message.replyToId;
-          if (message.replyToText != null &&
-              message.replyToText!.isNotEmpty) {
-            body['rt'] = message.replyToText;
-          }
-          if (message.replyToHasImage) body['ri'] = true;
-          if (message.replyToMine) body['rm'] = true;
-        }
-        if (message.wasEdited) {
-          body['ea'] = message.editedAt!.millisecondsSinceEpoch;
-        }
+        final body = _outgoingBody(message);
         // Пауза после снимка — как долгий BLE send: правка не должна пропасть.
         final hold = debugHoldChatSend;
         if (hold != null) await hold(deviceId, messageId);
@@ -1180,16 +1305,8 @@ class BtChatController extends ChangeNotifier {
     if (_blocked.containsKey(message.from)) return;
     final id = (message.body['id'] ?? '').toString();
     var text = (message.body['text'] ?? '').toString();
-    final imgRaw = message.body['img']?.toString();
-    final img = (imgRaw ?? '').trim();
-    var hasImage = img.isNotEmpty;
-    if (hasImage) {
-      final bytes = btChatDecodedImageBytes(img);
-      if (bytes == null || bytes <= 0 || bytes > btChatImageMaxBytes) {
-        // Слишком большая / битая — принимаем только текст, если он есть.
-        hasImage = false;
-      }
-    }
+    final images = _incomingImages(message.body);
+    final hasImage = images.isNotEmpty;
     if (id.isEmpty || (text.isEmpty && !hasImage)) return;
     if (text.length > btChatMaxTextLength) {
       text = text.substring(0, btChatMaxTextLength);
@@ -1231,7 +1348,6 @@ class BtChatController extends ChangeNotifier {
       return;
     }
     final at = message.body['at'];
-    final mime = message.body['mime']?.toString();
     final rid = message.body['rid']?.toString();
     final rt = message.body['rt']?.toString();
     // У отправителя replyToMine — «исходное его»; у нас mine входящего
@@ -1245,10 +1361,7 @@ class BtChatController extends ChangeNotifier {
       at: at is num && at.toInt() <= _now().millisecondsSinceEpoch
           ? _later(thread, DateTime.fromMillisecondsSinceEpoch(at.toInt()))
           : _now(),
-      imageBase64: hasImage ? img : null,
-      imageMime: hasImage
-          ? ((mime != null && mime.isNotEmpty) ? mime : 'image/jpeg')
-          : null,
+      images: images,
       replyToId: (rid != null && rid.isNotEmpty) ? rid : null,
       replyToText: (rt != null && rt.isNotEmpty) ? rt : null,
       replyToHasImage: message.body['ri'] == true,
