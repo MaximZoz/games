@@ -334,6 +334,36 @@ void main() {
       await bench.close();
     });
 
+    testWidgets('системный назад из комнаты ведёт в список как онлайн',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+      expect(bench.location, btChatPath(bId));
+      expect(find.byKey(const ValueKey('bt-room-input')), findsOneWidget);
+
+      // Системный back (PopScope), не кнопка в шапке.
+      final handled = await tester.binding.handlePopRoute();
+      expect(handled, isTrue);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(bench.location, '/chats');
+      expect(find.byKey(ValueKey('bt-chat-$bId')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
     testWidgets('меню комнаты: очистить и заблокировать как в онлайне',
         (tester) async {
       final bench = _Bench(tester);
