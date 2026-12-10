@@ -305,7 +305,7 @@ void main() {
     expect(a.chat.entries, isEmpty);
   });
 
-  test('удаление своего сообщения только локально', () async {
+  test('удаление своего сообщения уходит соседу', () async {
     final a = phone('a');
     final b = phone('b');
     await a.start();
@@ -318,8 +318,63 @@ void main() {
 
     expect(a.chat.deleteMessage('b', id), isTrue);
     expect(a.chat.messages('b'), isEmpty);
-    expect(b.chat.messages('a').single.text, 'удали меня');
+    await btWaitFor(() => b.chat.messages('a').isEmpty);
     expect(a.chat.deleteMessage('b', id), isFalse);
+  });
+
+  test('ранний chat_delete отбрасывает поздний chat', () async {
+    final a = phone('a');
+    final b = phone('b');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+
+    const id = 'early-del-1';
+    final at = DateTime.now().millisecondsSinceEpoch;
+    await a.device.mesh.send('b', 'chat_delete', {'id': id});
+    await btSettle();
+    expect(b.chat.messages('a'), isEmpty);
+
+    await a.device.mesh.send('b', 'chat', {
+      'id': id,
+      'text': 'не должен остаться',
+      'at': at,
+    });
+    await btSettle();
+    expect(b.chat.messages('a'), isEmpty);
+  });
+
+  test('очередь удаления переживает перезапуск', () async {
+    final a = phone('a');
+    final b = phone('b');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+
+    expect(a.chat.send('b', 'потом удалю'), isTrue);
+    await btWaitFor(() => b.chat.messages('a').length == 1);
+    final id = a.chat.messages('b').single.id;
+
+    air.setReachable('addr-a', 'addr-b', false);
+    await btWaitFor(() => a.device.mesh.peers.isEmpty);
+
+    expect(a.chat.deleteMessage('b', id), isTrue);
+    expect(a.chat.messages('b'), isEmpty);
+    await btSettle();
+
+    final disk = a.disk;
+    await a.dispose();
+    phones.remove(a);
+
+    expect(b.chat.messages('a').single.text, 'потом удалю');
+
+    final again = phone('a', disk: disk);
+    await again.start();
+    expect(again.chat.messages('b'), isEmpty);
+
+    air.setReachable('addr-a', 'addr-b', true);
+    await meet(again, b);
+    await btWaitFor(() => b.chat.messages('a').isEmpty);
   });
 
   test('ответ на сообщение доходит с цитатой и переживает перезапуск', () async {
