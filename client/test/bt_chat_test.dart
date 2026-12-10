@@ -752,7 +752,6 @@ void main() {
   });
 
   test('мост: список сообщений как в онлайн-комнате', () async {
-    final air = BtMemoryAir();
     final a = phone('a', name: 'Аня');
     final b = phone('b', name: 'Боря');
     await a.start();

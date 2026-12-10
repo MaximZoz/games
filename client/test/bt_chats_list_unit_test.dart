@@ -1,22 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:multigames_client/auth/auth_provider.dart';
-import 'package:multigames_client/auth/auth_repository.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_memory_radio.dart';
-import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/bt_chat_bridge.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 
 import 'support/bt_test_kit.dart';
-
-class _BtListAuth extends AuthStateNotifier {
-  _BtListAuth(super.ref) {
-    state = AsyncValue.data(
-      AuthUser(id: 'u-bt-ui', email: 'bt@test.com', displayName: 'Аня'),
-    );
-  }
-}
 
 void main() {
   test('btHubChatPreviews видит соседа после enable', () async {
