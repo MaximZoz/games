@@ -951,7 +951,7 @@ class _BtChatTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           color: AppColors.textPrimary,
                         ),
                       ),
@@ -1007,7 +1007,7 @@ class _BtChatTile extends StatelessWidget {
                           entry.unread > 99 ? '99+' : '${entry.unread}',
                           style: const TextStyle(
                             fontSize: 11,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: Colors.white,
                           ),
                         ),
@@ -1114,6 +1114,9 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
   final TextEditingController _input = TextEditingController();
   final FocusNode _focus = FocusNode();
   final ScrollController _scrollController = ScrollController();
+
+  /// Кнопка «Отправить» снаружи поля — не снимать фокус при тапе (как онлайн).
+  final GlobalKey _sendButtonKey = GlobalKey();
   late final BtChatController _chat = widget.hub.chat;
   final List<_BtPendingImage> _pending = [];
   final Map<String, GlobalKey> _messageKeys = {};
@@ -1121,6 +1124,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
   bool _sending = false;
   bool _showScrollToBottomButton = false;
   bool _jumpingToMessage = false;
+  bool _leaving = false;
   BtChatMessage? _replyTo;
   BtChatMessage? _editingMessage;
   String? _highlightedMessageID;
@@ -1286,6 +1290,13 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
     }
     if (text.isEmpty) return l10n.chatMessageHint;
     return formatChatMessagePreview(text);
+  }
+
+  void _goBack() {
+    final path = widget.backPath;
+    if (path == null || _leaving) return;
+    setState(() => _leaving = true);
+    context.go(path);
   }
 
   @override
@@ -1829,29 +1840,45 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
     final timeline = _buildTimeline(messages);
     final narrowLandscape = isNarrow(context) &&
         MediaQuery.orientationOf(context) == Orientation.landscape;
-    final canSwipeBack = widget.backPath != null;
+    final canSwipeBack = widget.backPath != null && !_leaving;
+    final backToGame = widget.backPath != null && widget.backPath != '/chats';
 
     final room = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: 6,
-          ),
+          padding: const EdgeInsets.only(left: 4, top: 6, bottom: 6, right: 4),
           child: Row(
             children: [
               if (widget.backPath != null) ...[
-                FramedIconButton(
-                  key: const ValueKey('bt-room-back'),
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: l10n.commonBack,
-                  onPressed: () => context.go(widget.backPath!),
+                Tooltip(
+                  message:
+                      backToGame ? l10n.chatBackToGame : l10n.chatBackToChats,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      key: const ValueKey('bt-room-back'),
+                      onTap: _leaving ? null : _goBack,
+                      borderRadius: BorderRadius.circular(20),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 10,
+                        ),
+                        child: Icon(
+                          Icons.arrow_back_rounded,
+                          color: _leaving
+                              ? AppColors.textSecondary.withValues(alpha: 0.4)
+                              : null,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: 8),
               ],
               _BtAvatar(entry: entry),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1871,21 +1898,19 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
                       key: const ValueKey('bt-room-status'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 12,
-                        color: entry.nearby
-                            ? GamePalette.goDeep
-                            : AppColors.textSecondary,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ],
                 ),
               ),
-              FramedIconButton(
+              IconButton(
                 key: const ValueKey('bt-room-menu'),
                 tooltip: l10n.chatActions,
                 onPressed: () => unawaited(_showRoomMenu(entry)),
-                icon: Icons.more_vert_rounded,
+                icon: const Icon(Icons.more_vert_rounded),
               ),
             ],
           ),
@@ -2214,10 +2239,31 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,
                           focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          errorBorder: InputBorder.none,
+                          focusedErrorBorder: InputBorder.none,
                           contentPadding:
                               const EdgeInsets.fromLTRB(16, 14, 16, 14),
                         ),
                         textInputAction: TextInputAction.send,
+                        onTap: _scrollToBottom,
+                        // Не снимать фокус при тапе по «Отправить» снаружи поля.
+                        onTapOutside: (event) {
+                          final sendCtx = _sendButtonKey.currentContext;
+                          if (sendCtx != null) {
+                            final box =
+                                sendCtx.findRenderObject() as RenderBox?;
+                            if (box != null && box.hasSize) {
+                              final local = box.globalToLocal(event.position);
+                              if (box.paintBounds
+                                  .inflate(8)
+                                  .contains(local)) {
+                                return;
+                              }
+                            }
+                          }
+                          _focus.unfocus();
+                        },
                         onEditingComplete: () => unawaited(_send()),
                       ),
                     ],
@@ -2243,33 +2289,36 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
                   size: 28,
                 ),
               ),
-              IconButton(
+              KeyedSubtree(
                 key: const ValueKey('bt-room-send'),
-                onPressed: _canSend ? () => unawaited(_send()) : null,
-                tooltip: _editingMessage != null
-                    ? l10n.commonSave
-                    : l10n.commonSend,
-                padding: const EdgeInsets.all(10),
-                constraints: const BoxConstraints(
-                  minWidth: 48,
-                  minHeight: 48,
-                ),
-                icon: _sending
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
+                child: IconButton(
+                  key: _sendButtonKey,
+                  onPressed: _canSend ? () => unawaited(_send()) : null,
+                  tooltip: _editingMessage != null
+                      ? l10n.commonSave
+                      : l10n.commonSend,
+                  padding: const EdgeInsets.all(10),
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  icon: _sending
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: _btComposerIconPurple,
+                          ),
+                        )
+                      : Icon(
+                          _editingMessage != null
+                              ? Icons.check_rounded
+                              : Icons.send_rounded,
                           color: _btComposerIconPurple,
+                          size: 28,
                         ),
-                      )
-                    : Icon(
-                        _editingMessage != null
-                            ? Icons.check_rounded
-                            : Icons.send_rounded,
-                        color: _btComposerIconPurple,
-                        size: 28,
-                      ),
+                ),
               ),
             ],
           ),
@@ -2277,11 +2326,21 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
       ],
     );
 
-    if (!canSwipeBack) return room;
-    return SwipeBackScope(
-      onBack: () => context.go(widget.backPath!),
-      bottomInset: 72,
+    // Как онлайн: системный «назад» не уводит из приложения, а в список.
+    final withBack = PopScope(
+      canPop: widget.backPath == null || _leaving,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _goBack();
+      },
       child: room,
+    );
+
+    if (!canSwipeBack) return withBack;
+    return SwipeBackScope(
+      onBack: _goBack,
+      bottomInset: 72,
+      child: withBack,
     );
   }
 }
