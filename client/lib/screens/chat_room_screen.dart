@@ -11,6 +11,7 @@ import 'package:multigames_client/chats/chat_image_pick.dart';
 import 'package:multigames_client/chats/chat_image_widgets.dart';
 import 'package:multigames_client/chats/chat_room_gamepad.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
+import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/chats/chats_repository.dart';
@@ -2409,7 +2410,12 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
       if (deviceId != null) {
         for (final entry in ref.read(btHubProvider).chat.entries) {
           if (entry.deviceId == deviceId) {
-            await showBtPeerInfoDialog(context: context, entry: entry);
+            await showBtPeerInfoDialog(
+              context: context,
+              ref: ref,
+              entry: entry,
+              showMessage: false,
+            );
             return;
           }
         }
@@ -2495,6 +2501,54 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
         gifted;
   }
 
+  Widget _btRoomNotice() {
+    final device = btChatDeviceId(widget.chatID);
+    final hub = ref.watch(btHubProvider);
+    final l10n = context.l10n;
+    if (hub.phase != BtHubPhase.on) {
+      return Container(
+        key: const ValueKey('bt-room-radio'),
+        width: double.infinity,
+        color: AppColors.danger.withValues(alpha: 0.16),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: 6,
+        ),
+        child: Text(
+          l10n.btRadioOffRoom,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: AppColors.danger,
+          ),
+        ),
+      );
+    }
+    final linked =
+        device != null && hub.ready && hub.mesh.isConnected(device);
+    if (linked) return const SizedBox.shrink();
+    final inRange =
+        device != null && hub.ready && hub.mesh.isInRange(device);
+    return Container(
+      key: ValueKey(inRange ? 'bt-room-queued' : 'bt-room-away'),
+      width: double.infinity,
+      color: AppColors.accentSoft,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: 6,
+      ),
+      child: Text(
+        inRange ? l10n.btRoomQueued : l10n.btRoomAway,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontSize: 12,
+          color: AppColors.textSecondary,
+        ),
+      ),
+    );
+  }
+
   Widget _buildChatToolbar({
     required ChatUserItem? peerUser,
     required ChatPreviewItem? chat,
@@ -2504,9 +2558,25 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
     final infoUser = peerUser;
     final isGroup = chat?.isGroup == true;
     final String? statusText;
+    var statusDanger = false;
     if (_isBtRoom && !isGroup) {
-      statusText =
-          peerUser?.isOnline == true ? context.l10n.btNearby : context.l10n.btAway;
+      final device = btChatDeviceId(widget.chatID);
+      final hub = ref.watch(btHubProvider);
+      // Пока адаптер не включён, «Не рядом» врёт: человек может быть рядом.
+      // Та же фраза, что у красной плашки над полем ввода.
+      if (hub.phase != BtHubPhase.on) {
+        statusText = context.l10n.btRadioOffRoom;
+        statusDanger = true;
+      } else {
+        final linked = device != null &&
+            hub.ready &&
+            hub.mesh.isConnected(device);
+        final inRange = linked ||
+            (device != null && hub.ready && hub.mesh.isInRange(device));
+        statusText = linked
+            ? context.l10n.btOnLink
+            : (inRange ? context.l10n.btNearby : context.l10n.btAway);
+      }
     } else if (isGroup || presence == null) {
       statusText = null;
     } else {
@@ -2709,8 +2779,10 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                   : null,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
+                              style: TextStyle(
+                                color: statusDanger
+                                    ? AppColors.danger
+                                    : AppColors.textSecondary,
                                 fontSize: 12,
                               ),
                             ),
@@ -3540,24 +3612,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                     ],
                   ),
                 ),
-                if (_isBtRoom && peerUser?.isOnline != true)
-                  Container(
-                    key: const ValueKey('bt-room-away'),
-                    width: double.infinity,
-                    color: AppColors.accentSoft,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: 6,
-                    ),
-                    child: Text(
-                      context.l10n.btRoomAway,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ),
+                if (_isBtRoom) _btRoomNotice(),
                 if (_composerAlert != null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),

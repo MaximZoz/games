@@ -3476,6 +3476,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get btRoomAway => 'This person is not nearby. The message will be sent when they appear.';
 
   @override
+  String get btOnLink => 'Connected';
+
+  @override
+  String get btRadioOffRoom => 'Bluetooth is off. Turn it on on this device.';
+
+  @override
+  String get btRoomQueued => 'This person is nearby. The message will send when a channel opens.';
+
+  @override
+  String get btFriendWhenOnline => 'The request will be sent when you are back online.';
+
+
+  @override
   String get btDeleteChat => 'Delete conversation';
 
   @override

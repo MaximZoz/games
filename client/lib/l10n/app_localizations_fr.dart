@@ -3476,6 +3476,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get btRoomAway => 'Cette personne n’est pas à proximité. Le message partira dès qu’elle apparaîtra.';
 
   @override
+  String get btOnLink => 'En ligne';
+
+  @override
+  String get btRadioOffRoom => 'Le Bluetooth est désactivé. Activez-le sur l’appareil.';
+
+  @override
+  String get btRoomQueued => 'Cette personne est à proximité. Le message partira à l’ouverture du canal.';
+
+  @override
+  String get btFriendWhenOnline => 'La demande partira quand vous serez de nouveau en ligne.';
+
+
+  @override
   String get btDeleteChat => 'Supprimer la conversation';
 
   @override

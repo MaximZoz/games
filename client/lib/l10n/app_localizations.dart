@@ -6527,6 +6527,30 @@ abstract class AppLocalizations {
   /// **'Собеседник не рядом. Сообщение уйдёт, когда он появится.'**
   String get btRoomAway;
 
+  /// No description provided for @btOnLink.
+  ///
+  /// In ru, this message translates to:
+  /// **"На связи"**
+  String get btOnLink;
+
+  /// No description provided for @btRadioOffRoom.
+  ///
+  /// In ru, this message translates to:
+  /// **"Bluetooth не включён. Включите его на устройстве."**
+  String get btRadioOffRoom;
+
+  /// No description provided for @btRoomQueued.
+  ///
+  /// In ru, this message translates to:
+  /// **"Собеседник рядом. Сообщение уйдёт, когда откроется канал."**
+  String get btRoomQueued;
+
+  /// No description provided for @btFriendWhenOnline.
+  ///
+  /// In ru, this message translates to:
+  /// **"Заявка уйдёт, когда вы подключитесь к интернету."**
+  String get btFriendWhenOnline;
+
   /// No description provided for @btDeleteChat.
   ///
   /// In ru, this message translates to:

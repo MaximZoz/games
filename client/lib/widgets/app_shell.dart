@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:multigames_client/achievements/achievements_provider.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
+import 'package:multigames_client/bluetooth/bt_sync.dart';
 import 'package:multigames_client/bluetooth/bt_table.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/core/app_update_provider.dart';
@@ -54,6 +55,39 @@ import 'package:multigames_client/shop/unread_gifted_collections.dart';
 import 'package:multigames_client/admin/admin_provider.dart';
 import 'package:multigames_client/ui/widgets/app_snack_bar.dart';
 import 'package:multigames_client/widgets/server_unreachable_gate.dart';
+
+Future<void> _flushBluetoothOnline(WidgetRef ref) async {
+  final hub = ref.read(btHubProvider);
+  try {
+    await hub.init();
+  } catch (_) {
+    return;
+  }
+  if (!hub.ready) return;
+  final chats = ref.read(chatsRepositoryProvider);
+  final friends = ref.read(friendsRepositoryProvider);
+  final shop = ref.read(shopRepositoryProvider);
+  await flushBtOfflineQueue(
+    chat: hub.chat,
+    sendFriend: friends.sendRequest,
+    consumeEmoji: (code) async {
+      await shop.consumeEmoji(code);
+    },
+    startChat: chats.startChat,
+    sendMessage: (chatId, message) async {
+      await chats.sendMessage(
+        chatId,
+        message.text,
+        images: message.images.isEmpty
+            ? null
+            : [
+                for (final image in message.images)
+                  (base64: image.base64, mime: image.mime),
+              ],
+      );
+    },
+  );
+}
 
 bool _activeGameUsable(ActiveGameItem? active) {
   if (active == null) return false;
@@ -331,6 +365,9 @@ class AppShell extends ConsumerWidget {
     // Тост — только про медленную сеть. Полную потерю связи ведёт
     // ServerUnreachableGate: диалог «Повторить / Перейти в офлайн».
     ref.listen<OfflineModeState>(offlineModeProvider, (prev, next) {
+      if (prev?.isOffline == true && !next.isOffline) {
+        unawaited(_flushBluetoothOnline(ref));
+      }
       if (next.isOffline) return;
       if (!next.shouldOfferOffline || !next.hasNetwork) return;
       if (prev != null && prev.shouldOfferOffline && prev.hasNetwork) return;

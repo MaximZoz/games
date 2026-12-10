@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:multigames_client/bluetooth/bt_channels.dart';
 import 'package:multigames_client/bluetooth/bt_games.dart';
 import 'package:multigames_client/bluetooth/bt_memory_radio.dart';
 import 'package:multigames_client/bluetooth/bt_mesh.dart';
@@ -33,6 +34,7 @@ BtMesh btFastMesh(BtRadio radio, BtIdentity identity) => BtMesh(
       retireDelay: const Duration(milliseconds: 30),
       retryBase: const Duration(milliseconds: 20),
       yieldFor: const Duration(milliseconds: 400),
+      timing: BtTiming.fast,
     );
 
 /// Устройство в подставном эфире: радио и слой соседей.

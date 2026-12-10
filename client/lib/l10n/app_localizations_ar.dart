@@ -3476,6 +3476,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get btRoomAway => 'هذا الشخص ليس بالجوار. ستُرسل الرسالة عند ظهوره.';
 
   @override
+  String get btOnLink => 'متصل';
+
+  @override
+  String get btRadioOffRoom => 'البلوتوث مغلق. شغّله على الجهاز.';
+
+  @override
+  String get btRoomQueued => 'هذا الشخص قريب. ستُرسل الرسالة عند فتح قناة.';
+
+  @override
+  String get btFriendWhenOnline => 'سيُرسل الطلب عندما تعود إلى الإنترنت.';
+
+
+  @override
   String get btDeleteChat => 'حذف المحادثة';
 
   @override

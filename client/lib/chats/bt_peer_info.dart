@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
+import 'package:multigames_client/bluetooth/bt_providers.dart';
+import 'package:multigames_client/core/sfx.dart';
+import 'package:multigames_client/friends/friends_provider.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
 import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
@@ -73,7 +78,7 @@ class BtPeerAvatar extends StatelessWidget {
       frameColor: entry.frameColor,
       child: avatar,
     );
-    if (showNearby && entry.nearby) {
+    if (showNearby && entry.linked) {
       return Stack(
         clipBehavior: Clip.none,
         children: [
@@ -115,13 +120,34 @@ class BtPeerAvatar extends StatelessWidget {
   }
 }
 
+/// Адрес переписки с соседом. С партии — те же `from` и `game`, что у
+/// кнопки «Написать» и онлайн-профиля, чтобы «Назад» вернуло на стол.
+String btPeerChatLocation({
+  required String deviceId,
+  String messageFrom = 'chats',
+  String? messageReturnPath,
+}) {
+  final params = <String, String>{};
+  final from = messageFrom.trim();
+  final back = messageReturnPath?.trim() ?? '';
+  if (from == 'games' || from == 'friends') {
+    params['from'] = from;
+  }
+  if (back.isNotEmpty) params['game'] = back;
+  return Uri(path: btChatPath(deviceId), queryParameters: params).toString();
+}
+
 /// Карточка соседа — как профиль в онлайн-чате, без серверных разделов.
+/// «Написать» открывает переписку, даже если человек сейчас не рядом.
 Future<void> showBtPeerInfoDialog({
   required BuildContext context,
+  required WidgetRef ref,
   required BtChatEntry entry,
+  bool showMessage = true,
+  String messageFrom = 'chats',
+  String? messageReturnPath,
 }) {
-  final l10n = context.l10n;
-  final title = btPeerDisplayTitle(entry.name, l10n);
+  final hostContext = context;
   final future = showDialog<void>(
     context: context,
     builder: (dialogContext) {
@@ -158,63 +184,169 @@ Future<void> showBtPeerInfoDialog({
                 animate: false,
                 margin: EdgeInsets.zero,
                 padding: const EdgeInsets.all(14),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    BtPeerAvatar(
-                      entry: entry,
-                      radius: 22,
-                      showNearby: entry.nearby,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: Text(
-                              entry.nearby ? l10n.btNearby : l10n.btAway,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    GamepadFocusBlock(
-                      autofocus: true,
-                      radius: 18,
-                      onActivate: close,
-                      child: IconButton(
-                        key: const ValueKey('bt-peer-info-close'),
-                        tooltip: l10n.commonClose,
-                        visualDensity: VisualDensity.compact,
-                        padding: const EdgeInsets.all(6),
-                        constraints: const BoxConstraints(
-                          minWidth: 36,
-                          minHeight: 36,
+                child: Consumer(
+                  builder: (context, dialogRef, _) {
+                    final l10n = context.l10n;
+                    final hub = dialogRef.watch(btHubProvider);
+                    final live = hub.ready
+                        ? hub.chat.entry(entry.deviceId)
+                        : entry;
+                    final shown = live.name.trim().isEmpty ? entry : live;
+                    final title = btPeerDisplayTitle(shown.name, l10n);
+                    final account = hub.ready
+                        ? hub.chat.accountIdFor(shown.deviceId)
+                        : null;
+                    final friends =
+                        dialogRef.watch(friendsSnapshotProvider).valueOrNull;
+                    var isFriend = false;
+                    var hasOutgoing = false;
+                    String? incomingRequestId;
+                    if (account != null) {
+                      isFriend = friends?.friends
+                              .any((f) => f.user.id == account) ==
+                          true;
+                      hasOutgoing = friends?.outgoing
+                              .any((r) => r.user.id == account) ==
+                          true;
+                      final incoming = friends?.incoming;
+                      if (incoming != null) {
+                        for (final request in incoming) {
+                          if (request.user.id == account) {
+                            incomingRequestId = request.requestId;
+                            break;
+                          }
+                        }
+                      }
+                    }
+                    final queued = account != null &&
+                        hub.ready &&
+                        hub.chat.isFriendQueued(account);
+                    // Входящая заявка важнее своей очереди: её можно принять,
+                    // как в онлайн-профиле.
+                    final sent = incomingRequestId == null &&
+                        (queued || hasOutgoing);
+                    final status = shown.linked
+                        ? l10n.btOnLink
+                        : (shown.nearby ? l10n.btNearby : l10n.btAway);
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        BtPeerAvatar(
+                          entry: shown,
+                          radius: 22,
+                          showNearby: shown.linked,
                         ),
-                        onPressed: close,
-                        icon: const Icon(Icons.close_rounded),
-                      ),
-                    ),
-                  ],
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Text(
+                                  status,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (account != null && !isFriend)
+                          _peerIcon(
+                            tooltip: incomingRequestId != null
+                                ? l10n.friendsAcceptRequest
+                                : (sent
+                                    ? l10n.friendsRequestSent
+                                    : l10n.friendsAdd),
+                            icon: Icons.person_add_alt_1_rounded,
+                            color: sent
+                                ? AppColors.accentStart.withValues(alpha: 0.35)
+                                : AppColors.accentStart,
+                            buttonKey: const ValueKey('bt-peer-add-friend'),
+                            onPressed: sent
+                                ? null
+                                : () async {
+                                    final incoming = incomingRequestId;
+                                    if (incoming != null &&
+                                        incoming.isNotEmpty) {
+                                      try {
+                                        await ref
+                                            .read(friendsRepositoryProvider)
+                                            .acceptRequest(incoming);
+                                        await refreshFriendsSnapshot(ref);
+                                        if (!hostContext.mounted) return;
+                                        showAppSnackBar(
+                                          hostContext,
+                                          message:
+                                              l10n.friendsRequestAccepted,
+                                          kind: AppSnackKind.success,
+                                        );
+                                      } catch (_) {
+                                        if (!hostContext.mounted) return;
+                                        showAppSnackBar(
+                                          hostContext,
+                                          message: l10n.commonError,
+                                          kind: AppSnackKind.error,
+                                        );
+                                      }
+                                      return;
+                                    }
+                                    ref
+                                        .read(btHubProvider)
+                                        .chat
+                                        .queueFriend(account);
+                                    AlertSfx.playNotify();
+                                    if (!hostContext.mounted) return;
+                                    showAppSnackBar(
+                                      hostContext,
+                                      message: l10n.btFriendWhenOnline,
+                                      kind: AppSnackKind.info,
+                                    );
+                                  },
+                          ),
+                        if (showMessage)
+                          _peerIcon(
+                            tooltip: l10n.navChats,
+                            icon: Icons.chat_bubble_outline_rounded,
+                            color: AppColors.accentStart,
+                            buttonKey: const ValueKey('bt-peer-open-chat'),
+                            onPressed: () {
+                              final location = btPeerChatLocation(
+                                deviceId: shown.deviceId,
+                                messageFrom: messageFrom,
+                                messageReturnPath: messageReturnPath,
+                              );
+                              close();
+                              if (!hostContext.mounted) return;
+                              hostContext.push(location);
+                            },
+                          ),
+                        _peerIcon(
+                          tooltip: l10n.commonClose,
+                          icon: Icons.close_rounded,
+                          buttonKey: const ValueKey('bt-peer-info-close'),
+                          autofocus: true,
+                          onPressed: close,
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
@@ -227,4 +359,28 @@ Future<void> showBtPeerInfoDialog({
     focusFirstVisibleGamepadTarget();
   });
   return future;
+}
+
+Widget _peerIcon({
+  required String tooltip,
+  required IconData icon,
+  required VoidCallback? onPressed,
+  Key? buttonKey,
+  Color? color,
+  bool autofocus = false,
+}) {
+  return GamepadFocusBlock(
+    autofocus: autofocus,
+    radius: 18,
+    onActivate: onPressed,
+    child: IconButton(
+      key: buttonKey,
+      tooltip: tooltip,
+      visualDensity: VisualDensity.compact,
+      padding: const EdgeInsets.all(6),
+      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+      onPressed: onPressed,
+      icon: Icon(icon, color: color),
+    ),
+  );
 }

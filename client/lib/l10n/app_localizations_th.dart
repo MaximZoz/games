@@ -3476,6 +3476,19 @@ class AppLocalizationsTh extends AppLocalizations {
   String get btRoomAway => 'คู่สนทนาไม่ได้อยู่ใกล้ ข้อความจะถูกส่งเมื่อเขาปรากฏ';
 
   @override
+  String get btOnLink => 'เชื่อมต่อแล้ว';
+
+  @override
+  String get btRadioOffRoom => 'บลูทูธปิดอยู่ เปิดบนอุปกรณ์';
+
+  @override
+  String get btRoomQueued => 'คนนี้อยู่ใกล้ ข้อความจะส่งเมื่อช่องเปิด';
+
+  @override
+  String get btFriendWhenOnline => 'คำขอจะส่งเมื่อคุณกลับมาออนไลน์';
+
+
+  @override
   String get btDeleteChat => 'ลบการสนทนา';
 
   @override

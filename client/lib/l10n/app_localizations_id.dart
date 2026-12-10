@@ -3476,6 +3476,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get btRoomAway => 'Orang ini tidak di sekitar. Pesan akan terkirim saat ia muncul.';
 
   @override
+  String get btOnLink => 'Terhubung';
+
+  @override
+  String get btRadioOffRoom => 'Bluetooth mati. Nyalakan di perangkat.';
+
+  @override
+  String get btRoomQueued => 'Orang ini ada di dekat. Pesan terkirim saat saluran terbuka.';
+
+  @override
+  String get btFriendWhenOnline => 'Permintaan terkirim saat Anda kembali online.';
+
+
+  @override
   String get btDeleteChat => 'Hapus percakapan';
 
   @override

@@ -3476,6 +3476,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get btRoomAway => '对方不在附近。等对方出现后消息会自动发送。';
 
   @override
+  String get btOnLink => '已接通';
+
+  @override
+  String get btRadioOffRoom => '蓝牙已关闭。请在设备上打开。';
+
+  @override
+  String get btRoomQueued => '对方在附近。通道打开后消息会发出。';
+
+  @override
+  String get btFriendWhenOnline => '申请会在你重新联网后发送。';
+
+
+  @override
   String get btDeleteChat => '删除对话';
 
   @override

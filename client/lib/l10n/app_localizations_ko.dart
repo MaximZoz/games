@@ -3476,6 +3476,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get btRoomAway => '상대가 주변에 없습니다. 상대가 나타나면 메시지가 전송됩니다.';
 
   @override
+  String get btOnLink => '연결됨';
+
+  @override
+  String get btRadioOffRoom => 'Bluetooth가 꺼져 있습니다. 기기에서 켜 주세요.';
+
+  @override
+  String get btRoomQueued => '이 사람은 가까이 있습니다. 채널이 열리면 메시지가 갑니다.';
+
+  @override
+  String get btFriendWhenOnline => '요청은 인터넷에 연결되면 전송됩니다.';
+
+
+  @override
   String get btDeleteChat => '대화 삭제';
 
   @override

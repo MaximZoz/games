@@ -3476,6 +3476,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get btRoomAway => 'Người này không ở gần. Tin nhắn sẽ được gửi khi họ xuất hiện.';
 
   @override
+  String get btOnLink => 'Đang nối';
+
+  @override
+  String get btRadioOffRoom => 'Bluetooth đang tắt. Hãy bật trên thiết bị.';
+
+  @override
+  String get btRoomQueued => 'Người này ở gần. Tin sẽ gửi khi kênh mở.';
+
+  @override
+  String get btFriendWhenOnline => 'Lời mời sẽ gửi khi bạn có internet trở lại.';
+
+
+  @override
   String get btDeleteChat => 'Xóa cuộc trò chuyện';
 
   @override

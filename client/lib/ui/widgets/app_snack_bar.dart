@@ -28,7 +28,6 @@ void showAppSnackBar(
   if (messenger == null) return;
 
   void present() {
-    if (!context.mounted) return;
     messenger
       ..clearSnackBars()
       ..showSnackBar(

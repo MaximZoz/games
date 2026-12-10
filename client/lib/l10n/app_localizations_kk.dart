@@ -3476,6 +3476,19 @@ class AppLocalizationsKk extends AppLocalizations {
   String get btRoomAway => 'Әңгімелесуші жақында емес. Ол пайда болғанда хабар жіберіледі.';
 
   @override
+  String get btOnLink => 'Байланыста';
+
+  @override
+  String get btRadioOffRoom => 'Bluetooth өшірулі. Оны құрылғыда қосыңыз.';
+
+  @override
+  String get btRoomQueued => 'Әңгімелесуші жақын. Хабар арна ашылғанда кетеді.';
+
+  @override
+  String get btFriendWhenOnline => 'Өтінім интернетке қосылғанда жіберіледі.';
+
+
+  @override
   String get btDeleteChat => 'Хат алмасуды жою';
 
   @override

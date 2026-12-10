@@ -285,6 +285,20 @@ void main() {
     await btWaitFor(() => air.openLinkPairs == 0);
     expect(a.mesh.peers, isEmpty);
   });
+
+  test('восьмой сосед не получает седьмой канал', () async {
+    final devices = [for (var i = 0; i < 8; i++) device('n$i')];
+    for (final item in devices) {
+      await item.mesh.start();
+    }
+    await btWaitFor(
+      () =>
+          devices.every((item) => item.mesh.peers.length <= 6) &&
+          devices.any((item) => item.mesh.peers.length == 6),
+      timeout: const Duration(seconds: 15),
+      reason: 'шесть каналов должны заполниться и не вырасти до семи',
+    );
+  });
 }
 
 Uint8List _hello({required int version}) => btEncodeMessage({

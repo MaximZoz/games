@@ -3476,6 +3476,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get btRoomAway => 'यह व्यक्ति आस-पास नहीं है। उनके आते ही संदेश भेज दिया जाएगा।';
 
   @override
+  String get btOnLink => 'जुड़े हुए';
+
+  @override
+  String get btRadioOffRoom => 'Bluetooth बंद है. इसे डिवाइस पर चालू करें.';
+
+  @override
+  String get btRoomQueued => 'यह व्यक्ति पास है. चैनल खुलते ही संदेश चला जाएगा.';
+
+  @override
+  String get btFriendWhenOnline => 'अनुरोध तब जाएगा जब आप इंटरनेट से जुड़ेंगे.';
+
+
+  @override
   String get btDeleteChat => 'बातचीत हटाएँ';
 
   @override

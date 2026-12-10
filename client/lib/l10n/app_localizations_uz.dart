@@ -3476,6 +3476,19 @@ class AppLocalizationsUz extends AppLocalizations {
   String get btRoomAway => 'Suhbatdosh yaqinda emas. U paydo bo‘lganda xabar yuboriladi.';
 
   @override
+  String get btOnLink => 'Aloqada';
+
+  @override
+  String get btRadioOffRoom => 'Bluetooth o‘chiq. Uni qurilmada yoqing.';
+
+  @override
+  String get btRoomQueued => 'Suhbatdosh yaqin. Xabar kanal ochilganda ketadi.';
+
+  @override
+  String get btFriendWhenOnline => 'So‘rov internetga ulanganingizda yuboriladi.';
+
+
+  @override
   String get btDeleteChat => 'Yozishmani o‘chirish';
 
   @override

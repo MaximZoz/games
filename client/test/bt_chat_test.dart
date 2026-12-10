@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_memory_radio.dart';
+import 'package:multigames_client/bluetooth/bt_mesh.dart';
+import 'package:multigames_client/bluetooth/bt_sync.dart';
 import 'package:multigames_client/chats/bt_chat_bridge.dart';
 
 import 'support/bt_test_kit.dart';
@@ -773,5 +775,50 @@ void main() {
     expect(items.single.body, 'привет');
     expect(items.single.senderUserID, 'self');
     expect(a.chat.deviceIdForMessage(items.single.id), 'b');
+  });
+
+  test('на связи только открытый канал, заявка и смайлик уходят на сервер',
+      () async {
+    final a = phone('a', name: 'Аня');
+    final b = phone('b', name: 'Боря');
+    b.device.mesh.setIdentity(const BtIdentity(
+      deviceId: 'b',
+      name: 'Боря',
+      accountId: 'user-b',
+    ));
+    await a.start();
+    await b.start();
+    await meet(a, b);
+    expect(a.chat.entries.single.linked, isTrue);
+    expect(a.chat.accountIdFor('b'), 'user-b');
+    a.chat.send('b', 'привет');
+    await btWaitFor(() => b.chat.messages('a').isNotEmpty);
+    a.chat.queueFriend('user-b');
+    a.chat.queueEmoji('smile');
+
+    air.setReachable('addr-a', 'addr-b', false);
+    await btWaitFor(() => a.device.mesh.peers.isEmpty);
+    final away = a.chat.entries.single;
+    expect(away.linked, isFalse);
+    expect(away.nearby, isFalse);
+
+    final friends = <String>[];
+    final emojis = <String>[];
+    final uploaded = <String>[];
+    await flushBtOfflineQueue(
+      chat: a.chat,
+      sendFriend: (id) async => friends.add(id),
+      consumeEmoji: (code) async => emojis.add(code),
+      startChat: (id) async => 'room-$id',
+      sendMessage: (chatId, message) async {
+        uploaded.add('$chatId:${message.text}');
+      },
+    );
+    expect(friends, ['user-b']);
+    expect(emojis, ['smile']);
+    expect(uploaded, ['room-user-b:привет']);
+    expect(a.chat.isFriendQueued('user-b'), isFalse);
+    expect(a.chat.pendingEmojis, isEmpty);
+    expect(a.chat.pendingUploads(), isEmpty);
   });
 }
