@@ -1120,7 +1120,10 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
   int _pendingSeq = 0;
   bool _sending = false;
   bool _showScrollToBottomButton = false;
+  bool _jumpingToMessage = false;
   BtChatMessage? _replyTo;
+  BtChatMessage? _editingMessage;
+  String? _highlightedMessageID;
   static const double _scrollToBottomThreshold = 80;
 
   @override
@@ -1161,13 +1164,109 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
       _messageKeys.putIfAbsent(id, GlobalKey.new);
 
   void _startReply(BtChatMessage message) {
-    setState(() => _replyTo = message);
+    setState(() {
+      _replyTo = message;
+      _editingMessage = null;
+    });
     _focus.requestFocus();
   }
 
   void _cancelReply() {
     if (_replyTo == null) return;
     setState(() => _replyTo = null);
+  }
+
+  bool _canEditMessage(BtChatMessage message) {
+    if (!message.mine) return false;
+    if (isAnimatedEmojiMessage(message.text)) return false;
+    return message.text.trim().isNotEmpty || message.hasImage;
+  }
+
+  void _startEdit(BtChatMessage message) {
+    var body = message.text.trim();
+    if (body == '📷') body = '';
+    setState(() {
+      _editingMessage = message;
+      _replyTo = null;
+      _pending.clear();
+      _input.text = body;
+      _input.selection = TextSelection.collapsed(offset: _input.text.length);
+    });
+    _focus.requestFocus();
+  }
+
+  void _cancelComposerContext() {
+    final wasEditing = _editingMessage != null;
+    setState(() {
+      _replyTo = null;
+      _editingMessage = null;
+      if (wasEditing) _input.clear();
+    });
+  }
+
+  Future<void> _jumpToMessage(String messageId) async {
+    final targetId = messageId.trim();
+    if (targetId.isEmpty || _jumpingToMessage) return;
+    _jumpingToMessage = true;
+    try {
+      final messages = _chat.messages(widget.deviceId);
+      final found = messages.any((m) => m.id == targetId);
+      if (!mounted) return;
+      if (!found) {
+        showAppSnackBar(
+          context,
+          message: context.l10n.chatReplySourceMissing,
+          kind: AppSnackKind.error,
+        );
+        return;
+      }
+      setState(() => _highlightedMessageID = targetId);
+
+      if (_scrollController.hasClients) {
+        final timeline = _buildTimeline(messages);
+        final ti = timeline.indexWhere((e) => e.message?.id == targetId);
+        if (ti >= 0) {
+          var itemsFromEnd = 0;
+          for (var i = timeline.length - 1; i > ti; i--) {
+            itemsFromEnd++;
+          }
+          final estimated = (itemsFromEnd * 96.0)
+              .clamp(0.0, _scrollController.position.maxScrollExtent);
+          _scrollController.jumpTo(estimated);
+        }
+      }
+
+      for (var attempt = 0; attempt < 12; attempt++) {
+        await Future<void>.delayed(Duration.zero);
+        if (!mounted) return;
+        await WidgetsBinding.instance.endOfFrame;
+        final ctx = _keyForMessage(targetId).currentContext;
+        if (ctx != null && ctx.mounted) {
+          await Scrollable.ensureVisible(
+            ctx,
+            duration: attempt == 0
+                ? Duration.zero
+                : const Duration(milliseconds: 280),
+            curve: Curves.easeOutCubic,
+            alignment: 0.28,
+          );
+          break;
+        }
+        if (_scrollController.hasClients) {
+          final next = (_scrollController.offset + 220)
+              .clamp(0.0, _scrollController.position.maxScrollExtent);
+          _scrollController.jumpTo(next);
+        }
+      }
+
+      await Future<void>.delayed(const Duration(milliseconds: 1400));
+      if (!mounted) return;
+      if (_highlightedMessageID == targetId) {
+        setState(() => _highlightedMessageID = null);
+      }
+    } finally {
+      _jumpingToMessage = false;
+    }
   }
 
   String _replyAuthorLabel(BtChatMessage message) {
@@ -1225,11 +1324,12 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
 
   Future<void> _showMessageActions(BtChatMessage message) async {
     final mine = message.mine;
+    final canEdit = _canEditMessage(message);
     final media = MediaQuery.of(context);
     final screen = media.size;
     final pad = media.padding;
     const menuWidth = 180.0;
-    const menuMaxHeight = 120.0;
+    final menuMaxHeight = mine && canEdit ? 168.0 : 120.0;
     const gap = 6.0;
 
     double? left;
@@ -1308,6 +1408,13 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
                             label: context.l10n.commonReply,
                             onSelect: close,
                           ),
+                          if (canEdit)
+                            _messageActionTile(
+                              key: ValueKey('bt-msg-edit-${message.id}'),
+                              value: 'edit',
+                              label: context.l10n.commonEdit,
+                              onSelect: close,
+                            ),
                           if (mine)
                             _messageActionTile(
                               key: ValueKey('bt-msg-delete-${message.id}'),
@@ -1331,8 +1438,11 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
     switch (action) {
       case 'reply':
         _startReply(message);
+      case 'edit':
+        _startEdit(message);
       case 'delete':
         if (_replyTo?.id == message.id) _cancelReply();
+        if (_editingMessage?.id == message.id) _cancelComposerContext();
         _chat.deleteMessage(widget.deviceId, message.id);
     }
   }
@@ -1392,6 +1502,11 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
 
   bool get _canSend {
     if (_sending) return false;
+    if (_editingMessage != null) {
+      final body = _input.text.trim();
+      if (body.isNotEmpty) return true;
+      return _editingMessage!.hasImage;
+    }
     if (_pending.any((e) => e.isLoading)) return false;
     if (_pending.any((e) => e.image != null)) return true;
     return _input.text.trim().isNotEmpty;
@@ -1399,6 +1514,36 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
 
   Future<void> _send() async {
     if (!_canSend) return;
+    final editing = _editingMessage;
+    if (editing != null) {
+      setState(() => _sending = true);
+      try {
+        final ok = _chat.editMessage(
+          widget.deviceId,
+          editing.id,
+          _input.text,
+        );
+        if (!mounted) return;
+        if (!ok) {
+          showAppSnackBar(
+            context,
+            message: context.l10n.chatSendFailed,
+            kind: AppSnackKind.error,
+          );
+          return;
+        }
+        setState(() {
+          _input.clear();
+          _editingMessage = null;
+          _replyTo = null;
+          _pending.clear();
+        });
+        _focus.requestFocus();
+      } finally {
+        if (mounted) setState(() => _sending = false);
+      }
+      return;
+    }
     final text = _input.text;
     final replyId = _replyTo?.id;
     final images = [
@@ -1454,6 +1599,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
   Future<void> _sendEmoji(InventoryItem item) async {
     final name = item.animatedName;
     if (name == null || name.isEmpty || _sending) return;
+    if (_editingMessage != null) return;
     if (item.quantity <= 0) return;
     final replyId = _replyTo?.id;
     setState(() => _sending = true);
@@ -1506,7 +1652,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
   }
 
   Future<void> _pickPhoto() async {
-    if (_sending || _pending.length >= 3) return;
+    if (_sending || _editingMessage != null || _pending.length >= 3) return;
     final raw = await pickChatImageRawBytes(ImageSource.gallery);
     if (!mounted || raw == null) return;
     if (_pending.length >= 3) return;
@@ -1539,6 +1685,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
   }
 
   Future<void> _openEmojiPicker() async {
+    if (_editingMessage != null) return;
     _focus.unfocus();
     final cached = ref.read(inventoryListProvider).valueOrNull;
     if (cached == null) {
@@ -1783,11 +1930,19 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
                           return _BtDateChip(label: entryItem.header!);
                         }
                         final message = entryItem.message!;
+                        final highlighted =
+                            _highlightedMessageID == message.id;
                         return _wrapSwipeReply(
                           message: message,
                           child: _BtBubble(
                             key: ValueKey('bt-bubble-${message.id}'),
                             message: message,
+                            highlighted: highlighted,
+                            onJumpToReply: message.hasReply
+                                ? () => unawaited(
+                                      _jumpToMessage(message.replyToId!),
+                                    )
+                                : null,
                           ),
                         );
                       },
@@ -1935,7 +2090,11 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
             children: [
               IconButton(
                 key: const ValueKey('bt-room-photo'),
-                onPressed: (_sending || _pending.length >= 3) ? null : _pickPhoto,
+                onPressed: (_sending ||
+                        _editingMessage != null ||
+                        _pending.length >= 3)
+                    ? null
+                    : _pickPhoto,
                 tooltip: l10n.photo,
                 padding: const EdgeInsets.all(10),
                 constraints: const BoxConstraints(
@@ -1944,7 +2103,9 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
                 ),
                 icon: Icon(
                   Icons.image_outlined,
-                  color: (_sending || _pending.length >= 3)
+                  color: (_sending ||
+                          _editingMessage != null ||
+                          _pending.length >= 3)
                       ? _btComposerIconPurple.withValues(alpha: 0.35)
                       : _btComposerIconPurple,
                   size: 28,
@@ -1961,9 +2122,13 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (_replyTo != null)
+                      if (_replyTo != null || _editingMessage != null)
                         Padding(
-                          key: ValueKey('bt-reply-banner-${_replyTo!.id}'),
+                          key: ValueKey(
+                            _editingMessage != null
+                                ? 'bt-edit-banner-${_editingMessage!.id}'
+                                : 'bt-reply-banner-${_replyTo!.id}',
+                          ),
                           padding: const EdgeInsets.fromLTRB(12, 8, 4, 0),
                           child: Row(
                             children: [
@@ -1981,9 +2146,11 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      l10n.chatReplyingTo(
-                                        _replyAuthorLabel(_replyTo!),
-                                      ),
+                                      _editingMessage != null
+                                          ? l10n.chatEditing
+                                          : l10n.chatReplyingTo(
+                                              _replyAuthorLabel(_replyTo!),
+                                            ),
                                       style: const TextStyle(
                                         color: _btComposerIconPurple,
                                         fontWeight: FontWeight.w600,
@@ -1991,7 +2158,9 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
                                       ),
                                     ),
                                     Text(
-                                      _replyPreviewLabel(_replyTo!),
+                                      _replyPreviewLabel(
+                                        _editingMessage ?? _replyTo!,
+                                      ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
@@ -2003,8 +2172,12 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
                                 ),
                               ),
                               IconButton(
-                                key: const ValueKey('bt-reply-cancel'),
-                                onPressed: _cancelReply,
+                                key: ValueKey(
+                                  _editingMessage != null
+                                      ? 'bt-edit-cancel'
+                                      : 'bt-reply-cancel',
+                                ),
+                                onPressed: _cancelComposerContext,
                                 visualDensity: VisualDensity.compact,
                                 icon: const Icon(
                                   Icons.close_rounded,
@@ -2053,23 +2226,29 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
               ),
               IconButton(
                 key: const ValueKey('bt-room-emoji'),
-                onPressed: _sending ? null : () => unawaited(_openEmojiPicker()),
+                onPressed: (_sending || _editingMessage != null)
+                    ? null
+                    : () => unawaited(_openEmojiPicker()),
                 tooltip: l10n.chatEmoji,
                 padding: const EdgeInsets.all(10),
                 constraints: const BoxConstraints(
                   minWidth: 48,
                   minHeight: 48,
                 ),
-                icon: const Icon(
+                icon: Icon(
                   Icons.emoji_emotions_outlined,
-                  color: _btComposerIconPurple,
+                  color: (_sending || _editingMessage != null)
+                      ? _btComposerIconPurple.withValues(alpha: 0.35)
+                      : _btComposerIconPurple,
                   size: 28,
                 ),
               ),
               IconButton(
                 key: const ValueKey('bt-room-send'),
                 onPressed: _canSend ? () => unawaited(_send()) : null,
-                tooltip: l10n.commonSend,
+                tooltip: _editingMessage != null
+                    ? l10n.commonSave
+                    : l10n.commonSend,
                 padding: const EdgeInsets.all(10),
                 constraints: const BoxConstraints(
                   minWidth: 48,
@@ -2084,8 +2263,10 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
                           color: _btComposerIconPurple,
                         ),
                       )
-                    : const Icon(
-                        Icons.send_rounded,
+                    : Icon(
+                        _editingMessage != null
+                            ? Icons.check_rounded
+                            : Icons.send_rounded,
                         color: _btComposerIconPurple,
                         size: 28,
                       ),
@@ -2148,9 +2329,13 @@ class _BtDateChip extends StatelessWidget {
 }
 
 class _BtReplyQuote extends StatelessWidget {
-  const _BtReplyQuote({required this.message});
+  const _BtReplyQuote({
+    required this.message,
+    this.onTap,
+  });
 
   final BtChatMessage message;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -2164,28 +2349,35 @@ class _BtReplyQuote extends StatelessWidget {
         : (text.isNotEmpty
             ? formatChatMessagePreview(text)
             : l10n.chatMessageHint);
-    return Container(
-      key: ValueKey('bt-reply-quote-${message.id}'),
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 6),
-      padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.05),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: ValueKey('bt-reply-quote-${message.id}'),
+        onTap: onTap,
         borderRadius: BorderRadius.circular(8),
-        border: const Border(
-          left: BorderSide(
-            color: AppColors.accentStart,
-            width: 3,
+        child: Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(bottom: 6),
+          padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(8),
+            border: const Border(
+              left: BorderSide(
+                color: AppColors.accentStart,
+                width: 3,
+              ),
+            ),
           ),
-        ),
-      ),
-      child: Text(
-        label,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          color: AppColors.textSecondary,
-          fontSize: 12,
+          child: Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12,
+            ),
+          ),
         ),
       ),
     );
@@ -2196,55 +2388,92 @@ class _BtBubble extends StatelessWidget {
   const _BtBubble({
     super.key,
     required this.message,
+    this.highlighted = false,
+    this.onJumpToReply,
   });
 
   final BtChatMessage message;
+  final bool highlighted;
+  final VoidCallback? onJumpToReply;
 
   @override
   Widget build(BuildContext context) {
     final mine = message.mine;
     final stamp = _btBubbleDateTime(message.at);
     final isEmoji = isAnimatedEmojiMessage(message.text) && !message.hasImage;
-    final quote = message.hasReply ? _BtReplyQuote(message: message) : null;
+    final quote = message.hasReply
+        ? _BtReplyQuote(message: message, onTap: onJumpToReply)
+        : null;
+    final highlightDecoration = highlighted
+        ? BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: AppColors.accentStart.withValues(alpha: 0.55),
+              width: 1.5,
+            ),
+            color: AppColors.accentSoft.withValues(alpha: 0.35),
+          )
+        : null;
+
+    Widget stampRow({required bool showEdited}) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (showEdited) ...[
+            Text(
+              context.l10n.messageEdited,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 10,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            stamp,
+            style: const TextStyle(
+              fontSize: 11,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          if (mine) ...[
+            const SizedBox(width: 4),
+            _BtTicks(state: message.state),
+          ],
+        ],
+      );
+    }
 
     if (isEmoji) {
       return Align(
         alignment: mine ? Alignment.centerRight : Alignment.center,
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 12, top: 4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (quote != null)
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 320),
-                  child: quote,
-                ),
-              ShopAnimatedEmoji(
-                animatedName: parseAnimatedEmojiName(message.text)!,
-                size: 168,
-                fallback: formatChatMessagePreview(message.text),
-                animate: true,
-              ),
-              const SizedBox(height: 6),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    stamp,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textSecondary,
-                    ),
+        child: Container(
+          decoration: highlightDecoration,
+          padding: highlighted
+              ? const EdgeInsets.symmetric(horizontal: 6, vertical: 4)
+              : null,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 12, top: 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (quote != null)
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 320),
+                    child: quote,
                   ),
-                  if (mine) ...[
-                    const SizedBox(width: 4),
-                    _BtTicks(state: message.state),
-                  ],
-                ],
-              ),
-            ],
+                ShopAnimatedEmoji(
+                  animatedName: parseAnimatedEmojiName(message.text)!,
+                  size: 168,
+                  fallback: formatChatMessagePreview(message.text),
+                  animate: true,
+                ),
+                const SizedBox(height: 6),
+                stampRow(showEdited: message.wasEdited),
+              ],
+            ),
           ),
         ),
       );
@@ -2264,74 +2493,65 @@ class _BtBubble extends StatelessWidget {
 
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 320),
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-          decoration: BoxDecoration(
-            color: mine ? AppColors.accentSoft : AppColors.surfaceCard,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: mine
-                  ? AppColors.accentStart.withValues(alpha: 0.35)
-                  : Colors.black.withValues(alpha: 0.08),
+      child: Container(
+        decoration: highlightDecoration,
+        padding: highlighted
+            ? const EdgeInsets.symmetric(horizontal: 4, vertical: 2)
+            : null,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 320),
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            decoration: BoxDecoration(
+              color: mine ? AppColors.accentSoft : AppColors.surfaceCard,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: mine
+                    ? AppColors.accentStart.withValues(alpha: 0.35)
+                    : Colors.black.withValues(alpha: 0.08),
+              ),
             ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (quote != null) quote,
-              if (imageBytes != null) ...[
-                GestureDetector(
-                  onTap: () =>
-                      ChatImageFullscreenViewer.open(context, imageBytes!),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: Image.memory(
-                      imageBytes,
-                      width: 168,
-                      height: 168,
-                      fit: BoxFit.cover,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (quote != null) quote,
+                if (imageBytes != null) ...[
+                  GestureDetector(
+                    onTap: () =>
+                        ChatImageFullscreenViewer.open(context, imageBytes!),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.memory(
+                        imageBytes,
+                        width: 168,
+                        height: 168,
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
-                ),
-                if (showCaption) const SizedBox(height: 6),
-              ],
-              if (showCaption || imageBytes == null)
-                isAnimatedEmojiMessage(message.text) ||
-                        animatedEmojiTokenAnywhereRe.hasMatch(message.text)
-                    ? _BtRichText(body: message.text)
-                    : Text(
-                        message.text,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          height: 1.3,
-                          color: AppColors.textPrimary,
+                  if (showCaption) const SizedBox(height: 6),
+                ],
+                if (showCaption || imageBytes == null)
+                  isAnimatedEmojiMessage(message.text) ||
+                          animatedEmojiTokenAnywhereRe.hasMatch(message.text)
+                      ? _BtRichText(body: message.text)
+                      : Text(
+                          message.text,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            height: 1.3,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
-                      ),
-              const SizedBox(height: 4),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      stamp,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    if (mine) ...[
-                      const SizedBox(width: 4),
-                      _BtTicks(state: message.state),
-                    ],
-                  ],
+                const SizedBox(height: 4),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: stampRow(showEdited: message.wasEdited),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
