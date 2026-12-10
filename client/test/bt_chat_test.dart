@@ -476,4 +476,59 @@ void main() {
     );
     expect(b.chat.messages('a').single.wasEdited, isTrue);
   });
+
+  test('ранний chat_edit буферизуется и применяется после chat', () async {
+    final a = phone('a');
+    final b = phone('b');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+
+    const id = 'early-edit-1';
+    final editedAt = DateTime.now().millisecondsSinceEpoch;
+    // Правка пришла раньше самого сообщения (гонка / старый клиент).
+    await a.device.mesh.send('b', 'chat_edit', {
+      'id': id,
+      'text': 'готово',
+      'at': editedAt,
+    });
+    await btSettle();
+    expect(b.chat.messages('a'), isEmpty);
+
+    await a.device.mesh.send('b', 'chat', {
+      'id': id,
+      'text': 'черновик',
+      'at': editedAt - 1000,
+    });
+    await btWaitFor(() => b.chat.messages('a').length == 1);
+    final got = b.chat.messages('a').single;
+    expect(got.text, 'готово');
+    expect(got.wasEdited, isTrue);
+  });
+
+  test('правка waiting-сообщения уходит с chat и меткой изменено', () async {
+    final a = phone('a');
+    final b = phone('b');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+
+    air.setReachable('addr-a', 'addr-b', false);
+    await btWaitFor(() => a.device.mesh.peers.isEmpty);
+
+    expect(a.chat.send('b', 'черновик'), isTrue);
+    final id = a.chat.messages('b').single.id;
+    expect(a.chat.messages('b').single.state, BtChatState.waiting);
+    expect(a.chat.editMessage('b', id, 'финал'), isTrue);
+    expect(a.chat.messages('b').single.text, 'финал');
+    expect(a.chat.messages('b').single.wasEdited, isTrue);
+    expect(b.chat.messages('a'), isEmpty);
+
+    air.setReachable('addr-a', 'addr-b', true);
+    await meet(a, b);
+    await btWaitFor(() => b.chat.messages('a').length == 1);
+    final got = b.chat.messages('a').single;
+    expect(got.text, 'финал');
+    expect(got.wasEdited, isTrue);
+  });
 }

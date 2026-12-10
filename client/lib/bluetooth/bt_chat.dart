@@ -346,9 +346,14 @@ class BtChatController extends ChangeNotifier {
   final List<StreamSubscription<dynamic>> _subs = [];
   final Map<String, BtChatThread> _threads = {};
   final Map<String, BtBlockedPeer> _blocked = {};
-  final Set<String> _flushing = {};
+  /// Устройство сейчас в `_pushOutgoing` (сначала chat, потом edits).
+  final Set<String> _outgoingBusy = {};
+  /// Пока шёл sync, снова позвали `_pushOutgoing` — нужен ещё один проход.
+  final Set<String> _outgoingAgain = {};
   /// Правки, которые ещё не ушли соседу (тот был вне зоны).
   final Map<String, Map<String, _BtPendingEdit>> _pendingEdits = {};
+  /// Входящий `chat_edit` пришёл раньше самого сообщения — применим после `chat`.
+  final Map<String, Map<String, _BtPendingEdit>> _earlyEdits = {};
   String? _openThread;
   bool _loaded = false;
   bool _saveQueued = false;
@@ -441,8 +446,7 @@ class BtChatController extends ChangeNotifier {
     _queueSave();
     for (final peer in _mesh.peers) {
       if (_blocked.containsKey(peer.deviceId)) continue;
-      unawaited(_flush(peer.deviceId));
-      unawaited(_flushEdits(peer.deviceId));
+      unawaited(_pushOutgoing(peer.deviceId));
     }
   }
 
@@ -580,7 +584,7 @@ class BtChatController extends ChangeNotifier {
     ));
     _trim(thread);
     _changed();
-    unawaited(_flush(deviceId));
+    unawaited(_pushOutgoing(deviceId));
     return true;
   }
 
@@ -595,7 +599,8 @@ class BtChatController extends ChangeNotifier {
   void deleteThread(String deviceId) {
     final removed = _threads.remove(deviceId) != null;
     final cleared = _pendingEdits.remove(deviceId) != null;
-    if (!removed && !cleared) return;
+    final clearedEarly = _earlyEdits.remove(deviceId) != null;
+    if (!removed && !cleared && !clearedEarly) return;
     _changed();
   }
 
@@ -609,6 +614,10 @@ class BtChatController extends ChangeNotifier {
     _pendingEdits[deviceId]?.remove(messageId);
     if (_pendingEdits[deviceId]?.isEmpty == true) {
       _pendingEdits.remove(deviceId);
+    }
+    _earlyEdits[deviceId]?.remove(messageId);
+    if (_earlyEdits[deviceId]?.isEmpty == true) {
+      _earlyEdits.remove(deviceId);
     }
     _changed();
     return true;
@@ -638,7 +647,8 @@ class BtChatController extends ChangeNotifier {
     // Сначала очередь — иначе _changed() сохранит диск без правки.
     _queueEdit(deviceId, messageId, body, editedAt);
     _changed();
-    unawaited(_flushEdits(deviceId));
+    // Через общий sync: если сообщение ещё waiting — уйдёт вместе с chat.
+    unawaited(_pushOutgoing(deviceId));
     return true;
   }
 
@@ -692,10 +702,24 @@ class BtChatController extends ChangeNotifier {
     }
     final pending = _pendingEdits[deviceId];
     if (pending == null || pending.isEmpty) return;
+    final thread = _threads[deviceId];
     final entries = pending.entries.toList();
     var deliveredAny = false;
     for (final entry in entries) {
       if (_disposed || !_mesh.isConnected(deviceId)) break;
+      // Waiting ещё уйдёт через chat с актуальным текстом и ea.
+      BtChatMessage? local;
+      if (thread != null) {
+        for (final m in thread.messages) {
+          if (m.id == entry.key && m.mine) {
+            local = m;
+            break;
+          }
+        }
+      }
+      if (local != null && local.state == BtChatState.waiting) {
+        continue;
+      }
       try {
         await _mesh.send(deviceId, _editTopic, {
           'id': entry.key,
@@ -715,6 +739,26 @@ class BtChatController extends ChangeNotifier {
     if (deliveredAny && !_disposed) _queueSave();
   }
 
+  /// Сначала недоставленные chat, потом правки — без гонки «edit раньше chat».
+  Future<void> _pushOutgoing(String deviceId) async {
+    if (_disposed || _blocked.containsKey(deviceId)) return;
+    if (!_outgoingBusy.add(deviceId)) {
+      _outgoingAgain.add(deviceId);
+      return;
+    }
+    try {
+      do {
+        _outgoingAgain.remove(deviceId);
+        await _flush(deviceId);
+        await _flushEdits(deviceId);
+      } while (!_disposed &&
+          !_blocked.containsKey(deviceId) &&
+          _outgoingAgain.remove(deviceId));
+    } finally {
+      _outgoingBusy.remove(deviceId);
+    }
+  }
+
   /// Скрыть соседа, стереть локальную переписку и отбрасывать входящие.
   void block(String deviceId) {
     final snap = _entry(deviceId);
@@ -730,8 +774,9 @@ class BtChatController extends ChangeNotifier {
     }
     final removed = _threads.remove(deviceId) != null;
     final clearedEdits = _pendingEdits.remove(deviceId) != null;
+    final clearedEarly = _earlyEdits.remove(deviceId) != null;
     if (_openThread == deviceId) _openThread = null;
-    if (already && !removed && !clearedEdits) return;
+    if (already && !removed && !clearedEdits && !clearedEarly) return;
     _changed();
   }
 
@@ -780,49 +825,62 @@ class BtChatController extends ChangeNotifier {
 
   /// Шлёт всё, что ещё не подтверждено, строго по порядку.
   Future<void> _flush(String deviceId) async {
-    if (_disposed ||
-        _blocked.containsKey(deviceId) ||
-        !_flushing.add(deviceId)) {
-      return;
-    }
-    try {
-      while (!_disposed &&
-          !_blocked.containsKey(deviceId) &&
-          _mesh.isConnected(deviceId)) {
-        final thread = _threads[deviceId];
-        if (thread == null) return;
-        final index = thread.messages
-            .indexWhere((m) => m.mine && m.state == BtChatState.waiting);
-        if (index < 0) return;
-        final message = thread.messages[index];
-        try {
-          final body = <String, dynamic>{
-            'id': message.id,
-            'text': message.text,
-            'at': message.at.millisecondsSinceEpoch,
-          };
-          if (message.hasImage) {
-            body['img'] = message.imageBase64;
-            body['mime'] = message.imageMime ?? 'image/jpeg';
-          }
-          if (message.hasReply) {
-            body['rid'] = message.replyToId;
-            if (message.replyToText != null &&
-                message.replyToText!.isNotEmpty) {
-              body['rt'] = message.replyToText;
-            }
-            if (message.replyToHasImage) body['ri'] = true;
-            if (message.replyToMine) body['rm'] = true;
-          }
-          await _mesh.send(deviceId, btChatTopic, body);
-        } on BtPeerUnreachable {
-          return;
+    while (!_disposed &&
+        !_blocked.containsKey(deviceId) &&
+        _mesh.isConnected(deviceId)) {
+      final thread = _threads[deviceId];
+      if (thread == null) return;
+      final index = thread.messages
+          .indexWhere((m) => m.mine && m.state == BtChatState.waiting);
+      if (index < 0) return;
+      // Свежий снимок: пока ждали send, сообщение могли поправить.
+      final message = thread.messages[index];
+      final messageId = message.id;
+      try {
+        final body = <String, dynamic>{
+          'id': messageId,
+          'text': message.text,
+          'at': message.at.millisecondsSinceEpoch,
+        };
+        if (message.hasImage) {
+          body['img'] = message.imageBase64;
+          body['mime'] = message.imageMime ?? 'image/jpeg';
         }
-        _setState(deviceId, message.id, BtChatState.sent);
+        if (message.hasReply) {
+          body['rid'] = message.replyToId;
+          if (message.replyToText != null &&
+              message.replyToText!.isNotEmpty) {
+            body['rt'] = message.replyToText;
+          }
+          if (message.replyToHasImage) body['ri'] = true;
+          if (message.replyToMine) body['rm'] = true;
+        }
+        if (message.wasEdited) {
+          body['ea'] = message.editedAt!.millisecondsSinceEpoch;
+        }
+        await _mesh.send(deviceId, btChatTopic, body);
+      } on BtPeerUnreachable {
+        return;
       }
-    } finally {
-      _flushing.remove(deviceId);
+      _setState(deviceId, messageId, BtChatState.sent);
+      // Текст уже ушёл в chat — снимаем совпадающую правку из очереди.
+      _dropPendingEditIfNotNewer(deviceId, messageId, message.editedAt);
     }
+  }
+
+  void _dropPendingEditIfNotNewer(
+    String deviceId,
+    String messageId,
+    DateTime? sentEditedAt,
+  ) {
+    final pending = _pendingEdits[deviceId];
+    if (pending == null) return;
+    final edit = pending[messageId];
+    if (edit == null) return;
+    if (sentEditedAt != null && edit.at.isAfter(sentEditedAt)) return;
+    pending.remove(messageId);
+    if (pending.isEmpty) _pendingEdits.remove(deviceId);
+    _queueSave();
   }
 
   void _setState(String deviceId, String id, BtChatState state) {
@@ -851,8 +909,7 @@ class BtChatController extends ChangeNotifier {
         _queueSave();
       }
     }
-    unawaited(_flush(peer.deviceId));
-    unawaited(_flushEdits(peer.deviceId));
+    unawaited(_pushOutgoing(peer.deviceId));
   }
 
   void _onEdit(BtMessage message) {
@@ -863,7 +920,46 @@ class BtChatController extends ChangeNotifier {
     if (text.length > btChatMaxTextLength) {
       text = text.substring(0, btChatMaxTextLength);
     }
+    final atRaw = message.body['at'];
+    final editedAt = atRaw is num
+        ? DateTime.fromMillisecondsSinceEpoch(atRaw.toInt())
+        : _now();
     final thread = _threads[message.from];
+    if (thread == null ||
+        !thread.messages.any((m) => m.id == id && !m.mine)) {
+      // Сообщения ещё нет — запомним правку до прихода chat.
+      _bufferEarlyEdit(message.from, id, text, editedAt);
+      return;
+    }
+    _applyIncomingEdit(message.from, id, text, editedAt);
+  }
+
+  void _bufferEarlyEdit(
+    String from,
+    String id,
+    String text,
+    DateTime editedAt,
+  ) {
+    final bucket = _earlyEdits.putIfAbsent(from, () => {});
+    final existing = bucket[id];
+    if (existing != null && !editedAt.isAfter(existing.at)) return;
+    bucket[id] = _BtPendingEdit(text: text, at: editedAt);
+    // Не раздуваем память, если chat так и не придёт.
+    if (bucket.length > 40) {
+      final oldest = bucket.entries.reduce(
+        (a, b) => a.value.at.isBefore(b.value.at) ? a : b,
+      );
+      bucket.remove(oldest.key);
+    }
+  }
+
+  void _applyIncomingEdit(
+    String from,
+    String id,
+    String text,
+    DateTime editedAt,
+  ) {
+    final thread = _threads[from];
     if (thread == null) return;
     final index = thread.messages.indexWhere((m) => m.id == id && !m.mine);
     if (index < 0) return;
@@ -872,14 +968,11 @@ class BtChatController extends ChangeNotifier {
     if (text.trim().isEmpty && !current.hasImage) return;
     var body = text.trim();
     if (body.isEmpty && current.hasImage) body = '📷';
-    final atRaw = message.body['at'];
-    final editedAt = atRaw is num
-        ? DateTime.fromMillisecondsSinceEpoch(atRaw.toInt())
-        : _now();
     // Более старую правку игнорируем.
     if (current.editedAt != null && !editedAt.isAfter(current.editedAt!)) {
       return;
     }
+    if (body == current.text && current.wasEdited) return;
     thread.messages[index] = current.withText(body, editedAt: editedAt);
     _refreshReplyPreviews(thread, id, body, current.hasImage);
     _changed();
@@ -906,7 +999,28 @@ class BtChatController extends ChangeNotifier {
     if (hasImage && text.isEmpty) text = '📷';
     _sendQuietly(message.from, _ackTopic, {'id': id});
     final thread = _thread(message.from);
-    if (thread.messages.any((m) => m.id == id && !m.mine)) return;
+    final eaRaw = message.body['ea'];
+    final editedAt = eaRaw is num
+        ? DateTime.fromMillisecondsSinceEpoch(eaRaw.toInt())
+        : null;
+    if (thread.messages.any((m) => m.id == id && !m.mine)) {
+      // Повтор chat: могли прийти только ранняя правка — применим её.
+      final earlyDup = _earlyEdits[message.from]?.remove(id);
+      if (earlyDup != null) {
+        _applyIncomingEdit(
+          message.from,
+          id,
+          earlyDup.text,
+          earlyDup.at,
+        );
+      } else if (editedAt != null) {
+        _applyIncomingEdit(message.from, id, text, editedAt);
+      }
+      if (_earlyEdits[message.from]?.isEmpty == true) {
+        _earlyEdits.remove(message.from);
+      }
+      return;
+    }
     final at = message.body['at'];
     final mime = message.body['mime']?.toString();
     final rid = message.body['rid']?.toString();
@@ -931,6 +1045,7 @@ class BtChatController extends ChangeNotifier {
       replyToHasImage: message.body['ri'] == true,
       // Храним с точки зрения локального зрителя: чьё исходное.
       replyToMine: (rid != null && rid.isNotEmpty) ? !replyFromAuthor : false,
+      editedAt: editedAt,
     ));
     _trim(thread);
     if (_openThread == message.from) {
@@ -939,6 +1054,14 @@ class BtChatController extends ChangeNotifier {
       thread.unread++;
     }
     _changed();
+    // Правка успела прийти раньше самого сообщения.
+    final early = _earlyEdits[message.from]?.remove(id);
+    if (early != null) {
+      _applyIncomingEdit(message.from, id, early.text, early.at);
+    }
+    if (_earlyEdits[message.from]?.isEmpty == true) {
+      _earlyEdits.remove(message.from);
+    }
   }
 
   /// Не даёт входящему встать раньше уже показанных сообщений.
