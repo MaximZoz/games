@@ -1584,6 +1584,10 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
   ChatRoomGamepadZone _gamepadZone = ChatRoomGamepadZone.messages;
   int _gamepadMessageIndex = 0;
 
+  /// В телефонном альбоме шапка уезжает в тулбар оболочки microtask'ом.
+  /// Фокус на её кнопки — только после кадра, когда они уже в дереве.
+  bool _focusShellToolbar = false;
+
   /// Пока пользователь не ушёл со хвоста, A и стик попадают в последнее
   /// сообщение — как `_gamepadMessageIndex = list.length - 1` при открытии
   /// онлайн-комнаты. Список Bluetooth идёт от старых к новым.
@@ -1983,13 +1987,21 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
   }
 
   void _enterGamepadZone(ChatRoomGamepadZone zone) {
-    setState(() => _gamepadZone = zone);
+    final shellToolbar = zone == ChatRoomGamepadZone.toolbar &&
+        isNarrow(context) &&
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+    setState(() {
+      _gamepadZone = zone;
+      if (shellToolbar) _focusShellToolbar = true;
+    });
     if (zone == ChatRoomGamepadZone.messages) {
       FocusManager.instance.primaryFocus?.unfocus();
       _anchorGamepadIndex();
       if (_roomMessages.isNotEmpty) _ensureGamepadMessageVisible();
       return;
     }
+    // В альбоме кнопки шапки ещё не focusable: их вставит microtask сборки.
+    if (shellToolbar) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _gamepadZone != zone) return;
       focusFirstVisibleGamepadTarget();
@@ -2720,14 +2732,23 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
 
     // Как онлайн: в phone landscape шапка уходит в shell toolbar.
     // Виджет собран здесь: в microtask ref.watch уже нельзя.
+    // Фокус Y ждёт следующий кадр: иначе post-frame садится на поле,
+    // пока кнопки шапки ещё не в дереве.
     if (narrowLandscape) {
       final toolbar = _buildRoomToolbar(
         entry: entry,
         notifyCount: notifyCount,
       );
+      final focusToolbar = _focusShellToolbar;
+      _focusShellToolbar = false;
       Future.microtask(() {
         if (!mounted || !_toolbarLeading.mounted) return;
         _toolbarLeading.state = toolbar;
+        if (!focusToolbar) return;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _gamepadZone != ChatRoomGamepadZone.toolbar) return;
+          focusFirstVisibleGamepadTarget();
+        });
       });
     }
 

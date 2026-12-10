@@ -587,6 +587,48 @@ void main() {
       await bench.close();
     });
 
+    testWidgets('landscape: первый Y фокусирует шапку в shell toolbar',
+        (tester) async {
+      GamepadDispatcher.reset();
+      addTearDown(GamepadDispatcher.reset);
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats', size: _phoneLandscape);
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('bt-test-shell-toolbar')),
+          matching: find.byKey(const ValueKey('bt-room-back')),
+        ),
+        findsOneWidget,
+      );
+
+      expect(GamepadDispatcher.dispatch(GamepadAction.actionY), isTrue);
+      // Кадр зоны, затем кадр шапки в оболочке — фокус только после неё.
+      await tester.pump();
+      await tester.pump();
+
+      final back = GamepadFocusBlock.maybeOf(
+        tester.element(find.byKey(const ValueKey('bt-room-back'))),
+      );
+      final field = GamepadFocusBlock.maybeOf(
+        tester.element(find.byKey(const ValueKey('bt-room-input'))),
+      );
+      expect(back?.focusNode.hasFocus, isTrue);
+      expect(field?.focusNode.hasFocus, isFalse);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
     testWidgets('список на телефоне: BT-действия в shell toolbar как онлайн',
         (tester) async {
       final bench = _Bench(tester);
