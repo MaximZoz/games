@@ -24,9 +24,9 @@ import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/keyboard_inset.dart';
 import 'package:multigames_client/ui/mobile_toolbar_provider.dart';
 import 'package:multigames_client/ui/responsive.dart';
-import 'package:multigames_client/ui/widgets/framed_icon_button.dart';
 import 'package:multigames_client/ui/widgets/game_screen_widgets.dart';
 import 'package:multigames_client/ui/widgets/message_status_ticks.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 import 'package:multigames_client/widgets/bt_status_panel.dart';
 import 'package:multigames_game_kit/theme/game_palette.dart';
 
@@ -166,6 +166,7 @@ class _BtChatListState extends ConsumerState<_BtChatList> {
     final l10n = context.l10n;
     final phase = hub.phase;
     final entries = hub.chat.entries;
+    final blocked = hub.chat.blockedPeers;
     final on = phase == BtHubPhase.on;
     final nearby = entries.where((e) => e.nearby).length;
 
@@ -219,6 +220,16 @@ class _BtChatListState extends ConsumerState<_BtChatList> {
                   ],
                 ),
               ),
+              if (blocked.isNotEmpty)
+                IconButton(
+                  key: const ValueKey('bt-blocked-open'),
+                  tooltip: l10n.chatsBlockedUsers,
+                  onPressed: () => unawaited(_openBlockedPeers()),
+                  icon: const Icon(
+                    Icons.block_rounded,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
               Tooltip(
                 message: hub.wanted ? l10n.btDisable : l10n.btEnable,
                 child: Switch(
@@ -286,6 +297,161 @@ class _BtChatListState extends ConsumerState<_BtChatList> {
     if (widget.selected == entry.deviceId) {
       context.go('/chats');
     }
+  }
+
+  Future<void> _openBlockedPeers() async {
+    final wide = isWide(context);
+    if (wide) {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) {
+          return Dialog(
+            alignment: Alignment.center,
+            backgroundColor: Colors.transparent,
+            insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: 420,
+                maxHeight: MediaQuery.sizeOf(dialogContext).height * 0.85,
+              ),
+              child: _BtBlockedPeersSheet(hub: widget.hub),
+            ),
+          );
+        },
+      );
+      return;
+    }
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: EdgeInsets.only(
+              left: 12,
+              right: 12,
+              bottom: MediaQuery.viewInsetsOf(context).bottom + 10,
+            ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.85,
+              ),
+              child: _BtBlockedPeersSheet(hub: widget.hub),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _BtBlockedPeersSheet extends StatelessWidget {
+  const _BtBlockedPeersSheet({required this.hub});
+
+  final BtHub hub;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final maxListHeight = MediaQuery.sizeOf(context).height * 0.5;
+    return ListenableBuilder(
+      listenable: hub.chat,
+      builder: (context, _) {
+        final blocked = hub.chat.blockedPeers;
+        return GradientCard(
+          animate: false,
+          margin: EdgeInsets.zero,
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.chatsBlockedUsers,
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 12),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: maxListHeight.clamp(160.0, 420.0),
+                ),
+                child: blocked.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 48),
+                          child: Text(
+                            l10n.chatsBlockedEmpty,
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      )
+                    : ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: blocked.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        itemBuilder: (context, index) {
+                          final peer = blocked[index];
+                          return Container(
+                            key: ValueKey('bt-blocked-${peer.deviceId}'),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: Colors.black.withValues(alpha: 0.08),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                GamePlayerAvatar(
+                                  displayName: peer.name,
+                                  avatarKind: peer.avatarKind,
+                                  avatarValue: peer.avatarValue,
+                                  compact: true,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    peer.name.isEmpty
+                                        ? peer.deviceId
+                                        : peer.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: AppColors.textPrimary,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                TextButton(
+                                  key: ValueKey(
+                                    'bt-unblock-${peer.deviceId}',
+                                  ),
+                                  onPressed: () =>
+                                      hub.chat.unblock(peer.deviceId),
+                                  child: Text(l10n.chatsUnblock),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -695,9 +861,11 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
     if (item.quantity <= 0) return;
     setState(() => _sending = true);
     try {
+      // Сначала отправка: при false (блок и т.п.) quantity не трогаем.
+      final sent =
+          _chat.send(widget.deviceId, encodeAnimatedEmojiMessage(name));
+      if (!sent || !mounted) return;
       await _consumeEmojiLocally(item);
-      if (!mounted) return;
-      _chat.send(widget.deviceId, encodeAnimatedEmojiMessage(name));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -760,6 +928,13 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
         _pending[index] = _BtPendingImage.ready(entryId, picked);
       }
     });
+    if (picked == null && mounted) {
+      showAppSnackBar(
+        context,
+        message: context.l10n.commonGenericError,
+        kind: AppSnackKind.error,
+      );
+    }
   }
 
   Future<void> _openEmojiPicker() async {
