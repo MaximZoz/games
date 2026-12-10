@@ -501,15 +501,31 @@ class AppShell extends ConsumerWidget {
         ref.watch(supportInboxRealtimeProvider);
       }
     }
-    ref.listen<int>(chatsUnreadCountProvider, (prev, next) {
-      if (AlertSfx.shouldPlayChatUnread(
-        previous: prev,
-        next: next,
-        path: path,
-      )) {
-        AlertSfx.playNotify();
-      }
-    });
+    final bluetooth = ref.watch(btAvailableProvider);
+    if (bluetooth) {
+      ref.listen<int>(
+        btHubProvider.select((h) => h.ready ? h.chat.totalUnread : 0),
+        (prev, next) {
+          if (AlertSfx.shouldPlayChatUnread(
+            previous: prev,
+            next: next,
+            path: path,
+          )) {
+            AlertSfx.playNotify();
+          }
+        },
+      );
+    } else {
+      ref.listen<int>(chatsUnreadCountProvider, (prev, next) {
+        if (AlertSfx.shouldPlayChatUnread(
+          previous: prev,
+          next: next,
+          path: path,
+        )) {
+          AlertSfx.playNotify();
+        }
+      });
+    }
     ref.listen<int>(friendsIncomingCountProvider, (prev, next) {
       if (AlertSfx.shouldPlayCountBump(prev, next)) AlertSfx.playNotify();
     });
@@ -524,7 +540,6 @@ class AppShell extends ConsumerWidget {
         isMyTurn: next > 0,
       );
     });
-    final bluetooth = ref.watch(btAvailableProvider);
     final unreadChats = bluetooth
         ? ref.watch(
             btHubProvider.select((h) => h.ready ? h.chat.totalUnread : 0),

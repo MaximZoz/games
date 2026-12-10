@@ -4,7 +4,6 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
-import 'package:multigames_client/chats/bt_chat_bridge.dart';
 import 'package:multigames_client/chats/chats_repository.dart';
 import 'package:multigames_client/chats/chats_repository_delegate.dart';
 import 'package:multigames_client/core/push_notification_nav_stub.dart'
@@ -140,18 +139,6 @@ final chatsListProvider = StreamProvider.autoDispose<List<ChatPreviewItem>>((ref
   var loadInFlight = false;
   var loadQueued = false;
 
-  void scheduleBtReload() {
-    if (!btAvailable) return;
-    unawaited(load());
-  }
-
-  if (btAvailable) {
-    final chat = ref.read(btHubProvider).chat;
-    void onBtChanged() => scheduleBtReload();
-    chat.addListener(onBtChanged);
-    ref.onDispose(() => chat.removeListener(onBtChanged));
-  }
-
   Future<void> load() async {
     if (loadInFlight) {
       loadQueued = true;
@@ -190,6 +177,18 @@ final chatsListProvider = StreamProvider.autoDispose<List<ChatPreviewItem>>((ref
     } finally {
       loadInFlight = false;
     }
+  }
+
+  void scheduleBtReload() {
+    if (!btAvailable) return;
+    unawaited(load());
+  }
+
+  if (btAvailable) {
+    final chat = ref.read(btHubProvider).chat;
+    void onBtChanged() => scheduleBtReload();
+    chat.addListener(onBtChanged);
+    ref.onDispose(() => chat.removeListener(onBtChanged));
   }
 
   ref.listen<AsyncValue<Map<String, dynamic>>>(
@@ -259,13 +258,6 @@ final blockedUsersProvider = StreamProvider.autoDispose<List<BlockedChatUserItem
   final controller = StreamController<List<BlockedChatUserItem>>();
   var loadInFlight = false;
 
-  if (btAvailable) {
-    final chat = ref.read(btHubProvider).chat;
-    void onBtChanged() => unawaited(load());
-    chat.addListener(onBtChanged);
-    ref.onDispose(() => chat.removeListener(onBtChanged));
-  }
-
   Future<void> load() async {
     if (loadInFlight) return;
     loadInFlight = true;
@@ -281,6 +273,13 @@ final blockedUsersProvider = StreamProvider.autoDispose<List<BlockedChatUserItem
     } finally {
       loadInFlight = false;
     }
+  }
+
+  if (btAvailable) {
+    final chat = ref.read(btHubProvider).chat;
+    void onBtChanged() => unawaited(load());
+    chat.addListener(onBtChanged);
+    ref.onDispose(() => chat.removeListener(onBtChanged));
   }
 
   ref.listen<AsyncValue<Map<String, dynamic>>>(
