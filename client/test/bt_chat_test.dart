@@ -388,4 +388,55 @@ void main() {
     // B писал исходное → у B replyToMine на ответе a == true.
     expect(got.replyToMine, isTrue);
   });
+
+  test('правка своего сообщения доходит и переживает перезапуск', () async {
+    final a = phone('a');
+    final b = phone('b');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+
+    expect(a.chat.send('b', 'черновик'), isTrue);
+    await btWaitFor(() => b.chat.messages('a').length == 1);
+    final id = a.chat.messages('b').single.id;
+
+    expect(a.chat.editMessage('b', id, 'готово'), isTrue);
+    expect(a.chat.messages('b').single.text, 'готово');
+    expect(a.chat.messages('b').single.wasEdited, isTrue);
+
+    await btWaitFor(() => b.chat.messages('a').single.text == 'готово');
+    expect(b.chat.messages('a').single.wasEdited, isTrue);
+
+    final disk = a.disk;
+    await a.dispose();
+    phones.remove(a);
+    final again = phone('a', disk: disk);
+    await again.chat.load();
+    final saved = again.chat.messages('b').single;
+    expect(saved.text, 'готово');
+    expect(saved.wasEdited, isTrue);
+  });
+
+  test('правка ждёт соседа вне зоны и уходит, когда он вернулся', () async {
+    final a = phone('a');
+    final b = phone('b');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+
+    expect(a.chat.send('b', 'было'), isTrue);
+    await btWaitFor(() => b.chat.messages('a').length == 1);
+    final id = a.chat.messages('b').single.id;
+
+    air.setReachable('addr-a', 'addr-b', false);
+    await btWaitFor(() => a.device.mesh.peers.isEmpty);
+
+    expect(a.chat.editMessage('b', id, 'стало'), isTrue);
+    expect(a.chat.messages('b').single.text, 'стало');
+    expect(b.chat.messages('a').single.text, 'было');
+
+    air.setReachable('addr-a', 'addr-b', true);
+    await btWaitFor(() => b.chat.messages('a').single.text == 'стало');
+    expect(b.chat.messages('a').single.wasEdited, isTrue);
+  });
 }

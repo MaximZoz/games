@@ -8,6 +8,7 @@ import 'package:multigames_client/bluetooth/bt_mesh.dart';
 const String btChatTopic = 'chat';
 const String _ackTopic = 'chat_ack';
 const String _readTopic = 'chat_read';
+const String _editTopic = 'chat_edit';
 
 /// Длиннее сообщение не шлём: одно сообщение — несколько записей BLE.
 const int btChatMaxTextLength = 1000;
@@ -45,6 +46,7 @@ class BtChatMessage {
     this.replyToText,
     this.replyToHasImage = false,
     this.replyToMine = false,
+    this.editedAt,
   });
 
   final String id;
@@ -65,11 +67,16 @@ class BtChatMessage {
   /// Исходное сообщение написал автор этого ответа (с его точки зрения).
   final bool replyToMine;
 
+  /// Когда текст правили после отправки (как `editedAt` в онлайне).
+  final DateTime? editedAt;
+
   bool get hasImage =>
       imageBase64 != null && imageBase64!.isNotEmpty;
 
   bool get hasReply =>
       replyToId != null && replyToId!.isNotEmpty;
+
+  bool get wasEdited => editedAt != null;
 
   BtChatMessage withState(BtChatState next) => BtChatMessage(
         id: id,
@@ -83,6 +90,23 @@ class BtChatMessage {
         replyToText: replyToText,
         replyToHasImage: replyToHasImage,
         replyToMine: replyToMine,
+        editedAt: editedAt,
+      );
+
+  BtChatMessage withText(String next, {required DateTime editedAt}) =>
+      BtChatMessage(
+        id: id,
+        mine: mine,
+        text: next,
+        at: at,
+        state: state,
+        imageBase64: imageBase64,
+        imageMime: imageMime,
+        replyToId: replyToId,
+        replyToText: replyToText,
+        replyToHasImage: replyToHasImage,
+        replyToMine: replyToMine,
+        editedAt: editedAt,
       );
 
   Map<String, dynamic> toJson() => {
@@ -97,6 +121,7 @@ class BtChatMessage {
         if (replyToText != null && replyToText!.isNotEmpty) 'rt': replyToText,
         if (replyToHasImage) 'ri': true,
         if (replyToMine) 'rm': true,
+        if (editedAt != null) 'ea': editedAt!.millisecondsSinceEpoch,
       };
 
   static BtChatMessage? fromJson(Object? raw) {
@@ -108,6 +133,7 @@ class BtChatMessage {
     final mime = raw['mime']?.toString();
     final rid = raw['rid']?.toString();
     final rt = raw['rt']?.toString();
+    final edited = raw['ea'];
     return BtChatMessage(
       id: id,
       mine: raw['m'] == true,
@@ -123,6 +149,9 @@ class BtChatMessage {
       replyToText: (rt != null && rt.isNotEmpty) ? rt : null,
       replyToHasImage: raw['ri'] == true,
       replyToMine: raw['rm'] == true,
+      editedAt: edited is num
+          ? DateTime.fromMillisecondsSinceEpoch(edited.toInt())
+          : null,
     );
   }
 }
@@ -250,6 +279,13 @@ int? btChatDecodedImageBytes(String base64) {
   }
 }
 
+class _BtPendingEdit {
+  const _BtPendingEdit({required this.text, required this.at});
+
+  final String text;
+  final DateTime at;
+}
+
 /// Где лежит переписка между запусками.
 abstract class BtChatStorage {
   Future<String?> read();
@@ -282,6 +318,7 @@ class BtChatController extends ChangeNotifier {
       ..add(mesh.on(btChatTopic).listen(_onChat))
       ..add(mesh.on(_ackTopic).listen(_onAck))
       ..add(mesh.on(_readTopic).listen(_onRead))
+      ..add(mesh.on(_editTopic).listen(_onEdit))
       ..add(mesh.peerFound.listen(_onPeerFound));
     mesh.addListener(_onMeshChanged);
   }
@@ -294,6 +331,8 @@ class BtChatController extends ChangeNotifier {
   final Map<String, BtChatThread> _threads = {};
   final Map<String, BtBlockedPeer> _blocked = {};
   final Set<String> _flushing = {};
+  /// Правки, которые ещё не ушли соседу (тот был вне зоны).
+  final Map<String, Map<String, _BtPendingEdit>> _pendingEdits = {};
   String? _openThread;
   bool _loaded = false;
   bool _saveQueued = false;
@@ -517,7 +556,9 @@ class BtChatController extends ChangeNotifier {
   }
 
   void deleteThread(String deviceId) {
-    if (_threads.remove(deviceId) == null) return;
+    final removed = _threads.remove(deviceId) != null;
+    final cleared = _pendingEdits.remove(deviceId) != null;
+    if (!removed && !cleared) return;
     _changed();
   }
 
@@ -528,8 +569,108 @@ class BtChatController extends ChangeNotifier {
     final before = thread.messages.length;
     thread.messages.removeWhere((m) => m.id == messageId);
     if (thread.messages.length == before) return false;
+    _pendingEdits[deviceId]?.remove(messageId);
+    if (_pendingEdits[deviceId]?.isEmpty == true) {
+      _pendingEdits.remove(deviceId);
+    }
     _changed();
     return true;
+  }
+
+  /// Правит своё текстовое сообщение (подпись к фото тоже). Как в онлайне.
+  bool editMessage(String deviceId, String messageId, String text) {
+    if (_blocked.containsKey(deviceId)) return false;
+    final thread = _threads[deviceId];
+    if (thread == null) return false;
+    final index = thread.messages.indexWhere((m) => m.id == messageId);
+    if (index < 0) return false;
+    final current = thread.messages[index];
+    if (!current.mine) return false;
+    var body = text.trim();
+    if (body.length > btChatMaxTextLength) {
+      body = body.substring(0, btChatMaxTextLength);
+    }
+    // Пустой текст оставляем только у фото (подпись сняли).
+    if (body.isEmpty && !current.hasImage) return false;
+    if (body.isEmpty && current.hasImage) body = '📷';
+    if (body == current.text) return true;
+    final editedAt = _now();
+    thread.messages[index] = current.withText(body, editedAt: editedAt);
+    // Цитаты у ответов на это сообщение обновляем локально.
+    _refreshReplyPreviews(thread, messageId, body, current.hasImage);
+    _changed();
+    _queueEdit(deviceId, messageId, body, editedAt);
+    unawaited(_flushEdits(deviceId));
+    return true;
+  }
+
+  void _refreshReplyPreviews(
+    BtChatThread thread,
+    String sourceId,
+    String body,
+    bool hasImage,
+  ) {
+    var preview = body.trim();
+    if (preview == '📷') preview = '';
+    if (preview.length > 120) preview = preview.substring(0, 120);
+    for (var i = 0; i < thread.messages.length; i++) {
+      final m = thread.messages[i];
+      if (m.replyToId != sourceId) continue;
+      thread.messages[i] = BtChatMessage(
+        id: m.id,
+        mine: m.mine,
+        text: m.text,
+        at: m.at,
+        state: m.state,
+        imageBase64: m.imageBase64,
+        imageMime: m.imageMime,
+        replyToId: m.replyToId,
+        replyToText: preview.isEmpty ? null : preview,
+        replyToHasImage: hasImage,
+        replyToMine: m.replyToMine,
+        editedAt: m.editedAt,
+      );
+    }
+  }
+
+  void _queueEdit(
+    String deviceId,
+    String messageId,
+    String text,
+    DateTime editedAt,
+  ) {
+    _pendingEdits
+        .putIfAbsent(deviceId, () => {})[messageId] = _BtPendingEdit(
+      text: text,
+      at: editedAt,
+    );
+  }
+
+  Future<void> _flushEdits(String deviceId) async {
+    if (_disposed ||
+        _blocked.containsKey(deviceId) ||
+        !_mesh.isConnected(deviceId)) {
+      return;
+    }
+    final pending = _pendingEdits[deviceId];
+    if (pending == null || pending.isEmpty) return;
+    final entries = pending.entries.toList();
+    for (final entry in entries) {
+      if (_disposed || !_mesh.isConnected(deviceId)) return;
+      try {
+        await _mesh.send(deviceId, _editTopic, {
+          'id': entry.key,
+          'text': entry.value.text,
+          'at': entry.value.at.millisecondsSinceEpoch,
+        });
+        pending.remove(entry.key);
+      } on BtPeerUnreachable {
+        return;
+      } catch (_) {
+        return;
+      }
+    }
+    if (pending.isEmpty) _pendingEdits.remove(deviceId);
   }
 
   /// Скрыть соседа, стереть локальную переписку и отбрасывать входящие.
@@ -546,8 +687,9 @@ class BtChatController extends ChangeNotifier {
       );
     }
     final removed = _threads.remove(deviceId) != null;
+    final clearedEdits = _pendingEdits.remove(deviceId) != null;
     if (_openThread == deviceId) _openThread = null;
-    if (already && !removed) return;
+    if (already && !removed && !clearedEdits) return;
     _changed();
   }
 
@@ -668,6 +810,37 @@ class BtChatController extends ChangeNotifier {
       }
     }
     unawaited(_flush(peer.deviceId));
+    unawaited(_flushEdits(peer.deviceId));
+  }
+
+  void _onEdit(BtMessage message) {
+    if (_blocked.containsKey(message.from)) return;
+    final id = (message.body['id'] ?? '').toString();
+    var text = (message.body['text'] ?? '').toString();
+    if (id.isEmpty) return;
+    if (text.length > btChatMaxTextLength) {
+      text = text.substring(0, btChatMaxTextLength);
+    }
+    final thread = _threads[message.from];
+    if (thread == null) return;
+    final index = thread.messages.indexWhere((m) => m.id == id && !m.mine);
+    if (index < 0) return;
+    final current = thread.messages[index];
+    // Пустой текст принимаем только у фото.
+    if (text.trim().isEmpty && !current.hasImage) return;
+    var body = text.trim();
+    if (body.isEmpty && current.hasImage) body = '📷';
+    final atRaw = message.body['at'];
+    final editedAt = atRaw is num
+        ? DateTime.fromMillisecondsSinceEpoch(atRaw.toInt())
+        : _now();
+    // Более старую правку игнорируем.
+    if (current.editedAt != null && !editedAt.isAfter(current.editedAt!)) {
+      return;
+    }
+    thread.messages[index] = current.withText(body, editedAt: editedAt);
+    _refreshReplyPreviews(thread, id, body, current.hasImage);
+    _changed();
   }
 
   void _onChat(BtMessage message) {
