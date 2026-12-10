@@ -13,6 +13,7 @@ import 'package:multigames_client/l10n/app_localizations.dart';
 import 'core/ios_viewport_sync.dart';
 import 'core/android_notify_bridge.dart';
 import 'core/gamepad/gamepad_host.dart';
+import 'package:multigames_client/chats/bt_chat_notify.dart';
 import 'core/local_notify.dart';
 import 'core/offline_mode_provider.dart';
 import 'core/haptics.dart';
@@ -149,6 +150,7 @@ class MultiGamesApp extends ConsumerWidget {
     // Клик по push: navigate внутри SPA, без reload и splash.
     ref.watch(_pushNotificationNavProvider);
     ref.watch(androidNotifyBridgeProvider);
+    ref.watch(btChatLocalNotifyProvider);
     ref.watch(iosTraySyncProvider);
     final soundOn = ref.watch(soundEnabledProvider);
     Sfx.setEnabled(soundOn);

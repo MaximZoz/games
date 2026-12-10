@@ -16,7 +16,8 @@ import 'package:multigames_client/bluetooth/bt_radio.dart';
 import 'package:multigames_client/core/offline_mode_provider.dart';
 import 'package:multigames_client/core/server_link.dart';
 import 'package:multigames_client/main.dart';
-import 'package:multigames_client/screens/bt_chats_screen.dart';
+import 'package:multigames_client/screens/chats_layout_screen.dart';
+import 'package:multigames_client/screens/chats_screen.dart';
 import 'package:multigames_client/screens/games_screen.dart';
 import 'package:multigames_client/screens/settings_screen.dart';
 import 'package:multigames_client/ui/widgets/zozu_boot_splash.dart';
@@ -121,14 +122,15 @@ void main() {
 
     await _tap(tester, _tab(_mobileNav, Icons.sports_esports));
     expect(find.byType(GamesScreen), findsOneWidget);
-    expect(find.byType(BtChatsScreen), findsNothing);
+    expect(find.byType(ChatsLayoutScreen), findsNothing);
 
     await _tap(tester, _tab(_mobileNav, Icons.settings));
     expect(find.byType(SettingsScreen), findsOneWidget);
     expect(find.byType(GamesScreen), findsNothing);
 
     await _tap(tester, _tab(_mobileNav, Icons.chat_bubble_outline_rounded));
-    expect(find.byType(BtChatsScreen), findsOneWidget);
+    expect(find.byType(ChatsLayoutScreen), findsOneWidget);
+    expect(find.byType(ChatsScreen), findsOneWidget);
     // Bluetooth включают здесь же, кнопкой.
     expect(find.byKey(const ValueKey('bt-enable')), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -162,7 +164,8 @@ void main() {
         tester,
         _tab(_landscapeNav, Icons.chat_bubble_outline_rounded),
       );
-      expect(find.byType(BtChatsScreen), findsOneWidget);
+      expect(find.byType(ChatsLayoutScreen), findsOneWidget);
+      expect(find.byType(ChatsScreen), findsOneWidget);
       expect(tester.takeException(), isNull);
       await _close(tester);
     } finally {

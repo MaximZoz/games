@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
+import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/chats_repository.dart';
+import 'package:multigames_client/chats/chats_repository_delegate.dart';
 import 'package:multigames_client/core/push_notification_nav_stub.dart'
     if (dart.library.html)
         'package:multigames_client/core/push_notification_nav_web.dart'
@@ -12,8 +14,8 @@ import 'package:multigames_client/core/push_notification_nav_stub.dart'
     show clearPushNotificationsForChat;
 import 'package:multigames_client/core/realtime_events_provider.dart';
 
-final chatsRepositoryProvider = Provider<ChatsRepository>((ref) {
-  return ChatsRepository(authRepository: ref.watch(authRepositoryProvider));
+final chatsRepositoryProvider = Provider<ChatsRepositoryDelegate>((ref) {
+  return ChatsRepositoryDelegate(ref);
 });
 
 /// Всегда активный ACK доставки входящих по WebSocket (не зависит от экрана чатов).
@@ -127,6 +129,7 @@ final chatsSidebarCollapsedProvider = StateProvider<bool>((ref) => false);
 final chatsListProvider = StreamProvider.autoDispose<List<ChatPreviewItem>>((ref) {
   final keepAliveLink = ref.keepAlive();
   final user = ref.watch(authStateProvider).valueOrNull;
+  final btAvailable = ref.watch(btAvailableProvider);
   if (user == null) {
     keepAliveLink.close();
     return Stream<List<ChatPreviewItem>>.value(const []);
@@ -148,7 +151,7 @@ final chatsListProvider = StreamProvider.autoDispose<List<ChatPreviewItem>>((ref
         try {
           final chats = await ref
               .read(chatsRepositoryProvider)
-              .listChats(limit: 10, offset: 0);
+              .listChats(limit: btAvailable ? 200 : 10, offset: 0);
           final localRead = ref.read(locallyReadChatIdsProvider);
           if (localRead.isNotEmpty) {
             final next = <String>{...localRead};
@@ -176,9 +179,22 @@ final chatsListProvider = StreamProvider.autoDispose<List<ChatPreviewItem>>((ref
     }
   }
 
+  void scheduleBtReload() {
+    if (!btAvailable) return;
+    unawaited(load());
+  }
+
+  if (btAvailable) {
+    final chat = ref.read(btHubProvider).chat;
+    void onBtChanged() => scheduleBtReload();
+    chat.addListener(onBtChanged);
+    ref.onDispose(() => chat.removeListener(onBtChanged));
+  }
+
   ref.listen<AsyncValue<Map<String, dynamic>>>(
     realtimeEventsProvider,
     (_, next) {
+      if (btAvailable) return;
       final event = next.valueOrNull;
       if (event == null) return;
       final type = event['type']?.toString() ?? '';
@@ -233,6 +249,7 @@ final chatsListProvider = StreamProvider.autoDispose<List<ChatPreviewItem>>((ref
 final blockedUsersProvider = StreamProvider.autoDispose<List<BlockedChatUserItem>>((ref) {
   final keepAliveLink = ref.keepAlive();
   final user = ref.watch(authStateProvider).valueOrNull;
+  final btAvailable = ref.watch(btAvailableProvider);
   if (user == null) {
     keepAliveLink.close();
     return Stream<List<BlockedChatUserItem>>.value(const []);
@@ -258,9 +275,17 @@ final blockedUsersProvider = StreamProvider.autoDispose<List<BlockedChatUserItem
     }
   }
 
+  if (btAvailable) {
+    final chat = ref.read(btHubProvider).chat;
+    void onBtChanged() => unawaited(load());
+    chat.addListener(onBtChanged);
+    ref.onDispose(() => chat.removeListener(onBtChanged));
+  }
+
   ref.listen<AsyncValue<Map<String, dynamic>>>(
     realtimeEventsProvider,
     (_, next) {
+      if (btAvailable) return;
       final type = next.valueOrNull?['type']?.toString() ?? '';
       if (type == 'chat_list_changed' ||
           type == 'friends_updated' ||

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/core/offline_disk_cache.dart';
 import 'package:multigames_client/core/offline_mode_provider.dart';
+import 'package:multigames_client/shop/offline_inventory.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
 
 final shopRepositoryProvider = Provider<ShopRepository>((ref) {
@@ -100,3 +101,19 @@ final collectionIncomeProvider =
 final collectionIncomeAvailableProvider = Provider<bool>((ref) {
   return ref.watch(collectionIncomeProvider).valueOrNull?.available == true;
 });
+
+/// Списать один экземпляр смайлика в офлайн-кэше (без API).
+Future<void> consumeInventoryEmojiLocally(
+  WidgetRef ref,
+  InventoryItem item,
+) async {
+  final user = ref.read(authStateProvider).valueOrNull;
+  if (user == null) return;
+  final cached = List<InventoryItem>.from(
+    ref.read(inventoryListProvider).valueOrNull ??
+        await OfflineDiskCache.loadInventory(user.id) ??
+        const [],
+  );
+  await saveInventoryAfterConsumingItem(user.id, cached, item.code);
+  ref.invalidate(inventoryListProvider);
+}

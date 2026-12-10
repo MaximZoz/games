@@ -6,6 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multigames_client/router.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
+import 'package:multigames_client/bluetooth/bt_chat.dart';
+import 'package:multigames_client/bluetooth/bt_hub.dart';
+import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/chats/chats_repository.dart';
 import 'package:multigames_client/chats/chats_gamepad.dart';
@@ -35,6 +38,7 @@ import 'package:multigames_client/ui/widgets/framed_avatar.dart';
 import 'package:multigames_client/ui/widgets/message_status_ticks.dart';
 import 'package:multigames_client/ui/widgets/screen_load_error.dart';
 import 'package:multigames_client/ui/widgets/ui_kit.dart';
+import 'package:multigames_client/widgets/bt_status_panel.dart';
 import 'package:multigames_client/ui/widgets/user_profile_dialog.dart';
 import 'package:multigames_client/admin/admin_provider.dart';
 import 'package:multigames_client/core/locale_provider.dart';
@@ -106,6 +110,8 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
   DateTime? _friendsCachedAt;
   Timer? _navigationLockTimer;
   late final StateController<Widget?> _toolbarLeading;
+  BtChatController? _btChatListenable;
+  VoidCallback? _btChatListChanged;
 
   static const Duration _friendsCacheTTL = Duration(minutes: 2);
 
@@ -165,6 +171,15 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
     unawaited(
       ref.read(blockedUsersProvider.future).then((_) {}, onError: (_, __) {}),
     );
+    if (ref.read(btAvailableProvider)) {
+      _btChatListenable = ref.read(btHubProvider).chat;
+      void onChanged() {
+        if (!mounted) return;
+        unawaited(_loadChats(showLoading: false));
+      }
+      _btChatListChanged = onChanged;
+      _btChatListenable!.addListener(onChanged);
+    }
   }
 
   @override
@@ -182,6 +197,11 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
     _chatsScrollController.dispose();
     _navigationLockTimer?.cancel();
     _chatsRecoverTimer?.cancel();
+    final btChat = _btChatListenable;
+    final btListener = _btChatListChanged;
+    if (btChat != null && btListener != null) {
+      btChat.removeListener(btListener);
+    }
     super.dispose();
   }
 
@@ -258,6 +278,9 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
   static const _chatsCacheTTL = Duration(seconds: 60);
 
   Future<void> _loadChatsOrUseCache() async {
+    if (ref.read(btAvailableProvider)) {
+      return unawaited(_loadChats(refreshOnline: false));
+    }
     final cache = ref.read(chatsListCacheProvider);
     if (cache != null &&
         DateTime.now().difference(cache.at) <= _chatsCacheTTL &&
@@ -304,16 +327,20 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
       _isLoadingMoreChats = false;
     });
     try {
+      final btList = ref.read(btAvailableProvider);
+      final pageSize = btList ? 200 : _chatsPageSize;
       final raw = await ref
           .read(chatsRepositoryProvider)
-          .listChats(limit: _chatsPageSize, offset: 0);
+          .listChats(limit: pageSize, offset: 0);
       if (!mounted) return;
       final chats = _sortChats(raw);
-      ref.read(chatsListCacheProvider.notifier).state =
-          (chats: chats, at: DateTime.now());
+      if (!btList) {
+        ref.read(chatsListCacheProvider.notifier).state =
+            (chats: chats, at: DateTime.now());
+      }
       setState(() {
         _chats = chats;
-        _hasMoreChats = raw.length >= _chatsPageSize;
+        _hasMoreChats = !btList && raw.length >= _chatsPageSize;
         _isLoadingChats = false;
         _isLoadingMoreChats = false;
         _error = null;
@@ -329,9 +356,11 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
           unawaited(_loadMoreChats());
         }
       });
-      unawaited(refreshBlockedUsers(ref, force: true).catchError((_) {}));
+      if (!ref.read(btAvailableProvider)) {
+        unawaited(refreshBlockedUsers(ref, force: true).catchError((_) {}));
+      }
       // Онлайн — только по явному pull-to-refresh / первому загрузу.
-      if (refreshOnline) {
+      if (refreshOnline && !ref.read(btAvailableProvider)) {
         try {
           refreshPresence(ref);
           await ref.read(presenceMapProvider.future);
@@ -382,6 +411,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
   }
 
   Future<void> _loadMoreChats() async {
+    if (ref.read(btAvailableProvider)) return;
     if (_isLoadingChats || _isLoadingMoreChats || !_hasMoreChats) return;
     setState(() => _isLoadingMoreChats = true);
     try {
@@ -1673,20 +1703,40 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
   Widget _buildChatsToolbarActions({
     required bool hasBlockedUsers,
     required bool actionBusy,
+    required bool btMode,
+    required BtHub hub,
   }) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(right: 4),
-          child: ChatsGamepadLtHint(
+        if (btMode)
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
             child: _buildHeaderFrameIconButton(
-            icon: Icons.add_comment_rounded,
-            tooltip: context.l10n.chatsNewChat,
-            onPressed: actionBusy ? null : _openStartChatDialog,
+              key: const ValueKey('bt-switch'),
+              icon: hub.wanted
+                  ? Icons.bluetooth_connected_rounded
+                  : Icons.bluetooth_rounded,
+              tooltip: hub.wanted ? context.l10n.btDisable : context.l10n.btEnable,
+              iconColor: hub.wanted
+                  ? AppColors.accentStart
+                  : AppColors.textSecondary,
+              onPressed: actionBusy
+                  ? null
+                  : () => unawaited(hub.wanted ? hub.disable() : hub.enable()),
+            ),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: ChatsGamepadLtHint(
+              child: _buildHeaderFrameIconButton(
+                icon: Icons.add_comment_rounded,
+                tooltip: context.l10n.chatsNewChat,
+                onPressed: actionBusy ? null : _openStartChatDialog,
+              ),
             ),
           ),
-        ),
         if (hasBlockedUsers)
           Padding(
             padding: const EdgeInsets.only(right: 4),
@@ -1702,12 +1752,14 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
 
   /// Мягкая лавандовая рамка как у свайп-действий и поиска друзей.
   Widget _buildHeaderFrameIconButton({
+    Key? key,
     required IconData icon,
     required String tooltip,
     required VoidCallback? onPressed,
     Color? iconColor,
   }) {
     return FramedIconButton(
+      key: key,
       icon: icon,
       tooltip: tooltip,
       onPressed: onPressed,
@@ -1718,6 +1770,8 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
   Widget _buildChatsHeaderRow({
     required bool hasBlockedUsers,
     required bool actionBusy,
+    required bool btMode,
+    required BtHub hub,
   }) {
     return Row(
       children: [
@@ -1725,8 +1779,46 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
         _buildChatsToolbarActions(
           hasBlockedUsers: hasBlockedUsers,
           actionBusy: actionBusy,
+          btMode: btMode,
+          hub: hub,
         ),
       ],
+    );
+  }
+
+  Widget _btChatsEmptyHints({
+    required bool btOn,
+    required bool listEmpty,
+  }) {
+    if (!listEmpty) return const SizedBox.shrink();
+    if (!btOn) return const BtStatusPanel(compact: true);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            context.l10n.btSearching,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 14,
+            ),
+          ),
+          const SizedBox(height: 8),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: Text(
+              context.l10n.btSearchingHint,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppColors.textSecondary.withValues(alpha: 0.85),
+                fontSize: 13,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1811,9 +1903,12 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
             _chats.where((c) => c.chatID != chatId).toList(growable: false);
       });
     });
+    final btMode = ref.watch(btAvailableProvider);
+    final hub = ref.watch(btHubProvider);
     ref.listen<AsyncValue<Map<String, dynamic>>>(
       realtimeEventsProvider,
       (_, next) {
+        if (ref.read(btAvailableProvider)) return;
         final type = next.valueOrNull?['type']?.toString() ?? '';
         if (type == 'chat_message' ||
             type == 'chat_list_changed' ||
@@ -1825,6 +1920,19 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
         }
       },
     );
+    ref.listen<AsyncValue<List<ChatPreviewItem>>>(chatsListProvider, (_, next) {
+      if (!ref.read(btAvailableProvider)) return;
+      final list = next.valueOrNull;
+      if (list == null || !mounted) return;
+      setState(() {
+        _chats = _sortChats(list);
+        _hasMoreChats = list.length >= _chatsPageSize;
+        _isLoadingChats = false;
+        _isLoadingMoreChats = false;
+        _error = null;
+        _chatsLoadError = null;
+      });
+    });
 
     final presence = ref.watch(presenceMapProvider).valueOrNull ?? const {};
     final blockedUsers = ref.watch(blockedUsersProvider).valueOrNull ?? const <BlockedChatUserItem>[];
@@ -1842,10 +1950,13 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
         _isOpeningBlockedUsersDialog ||
         _isStartingChat ||
         _isNavigatingToChat;
+    final btOn = btMode && hub.phase == BtHubPhase.on;
 
     final headerRow = _buildChatsHeaderRow(
       hasBlockedUsers: hasBlockedUsers,
       actionBusy: actionBusy,
+      btMode: btMode,
+      hub: hub,
     );
     final narrow = !isWide(context) && !widget.inSplitView;
     final path = ref.watch(currentRoutePathProvider);
@@ -1857,6 +1968,8 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
               _buildChatsToolbarActions(
                 hasBlockedUsers: hasBlockedUsers,
                 actionBusy: actionBusy,
+                btMode: btMode,
+                hub: hub,
               );
         });
       });
@@ -1875,18 +1988,40 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
         body: SafeArea(
           child: Column(
             children: [
-              SizedBox(
-                height: 48,
-                child: Center(
-                  child: ChatsGamepadLtHint(
-                    child: IconButton(
-                    onPressed: actionBusy ? null : _openStartChatDialog,
-                    tooltip: context.l10n.chatsNewChat,
-                    icon: const Icon(Icons.add_comment_rounded),
+              if (!btMode)
+                SizedBox(
+                  height: 48,
+                  child: Center(
+                    child: ChatsGamepadLtHint(
+                      child: IconButton(
+                        onPressed: actionBusy ? null : _openStartChatDialog,
+                        tooltip: context.l10n.chatsNewChat,
+                        icon: const Icon(Icons.add_comment_rounded),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                SizedBox(
+                  height: 48,
+                  child: Center(
+                    child: _buildHeaderFrameIconButton(
+                      key: const ValueKey('bt-switch'),
+                      icon: hub.wanted
+                          ? Icons.bluetooth_connected_rounded
+                          : Icons.bluetooth_rounded,
+                      tooltip:
+                          hub.wanted ? context.l10n.btDisable : context.l10n.btEnable,
+                      iconColor: hub.wanted
+                          ? AppColors.accentStart
+                          : AppColors.textSecondary,
+                      onPressed: actionBusy
+                          ? null
+                          : () =>
+                              unawaited(hub.wanted ? hub.disable() : hub.enable()),
                     ),
                   ),
                 ),
-              ),
               Expanded(
                 child: loading
                     ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
@@ -2059,19 +2194,29 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                       )
                     else if (chats.isEmpty)
                       SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 24),
-                          child: Text(
-                            context.l10n.chatsEmpty,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
+                        child: btMode
+                            ? _btChatsEmptyHints(btOn: btOn, listEmpty: true)
+                            : Padding(
+                                padding: const EdgeInsets.only(top: 24),
+                                child: Text(
+                                  context.l10n.chatsEmpty,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
                       )
-                    else
+                    else ...[
+                      if (btMode && !btOn)
+                        const SliverToBoxAdapter(
+                          child: BtStatusPanel(compact: true),
+                        ),
+                      if (btMode && btOn && chats.isEmpty)
+                        SliverToBoxAdapter(
+                          child: _btChatsEmptyHints(btOn: true, listEmpty: true),
+                        ),
                       SliverPadding(
                         // Сверху запас под фиолетовую тень GradientCard —
                         // иначе CustomScrollView обрезает её о хедер (линия среза).
@@ -2110,7 +2255,8 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                   item.user.displayName?.trim() == 'Поддержка';
                               final blockDisabled =
                                   isSupportPeer || item.isGroup;
-                              final showAddFriend = peerId.isNotEmpty &&
+                              final showAddFriend = !btMode &&
+                                  peerId.isNotEmpty &&
                                   !isFriend &&
                                   !isSupportPeer &&
                                   !item.isGroup;
@@ -2448,6 +2594,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                           ),
                         ),
                       ),
+                    ],
                     if (_isLoadingMoreChats)
                       const SliverToBoxAdapter(
                         child: Padding(
