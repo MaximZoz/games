@@ -20,6 +20,7 @@ import 'package:multigames_client/screens/bt_lobby_screen.dart';
 import 'package:multigames_client/screens/chats_layout_screen.dart';
 import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
+import 'package:multigames_client/ui/mobile_toolbar_provider.dart';
 import 'package:multigames_client/ui/widgets/framed_button.dart';
 import 'package:multigames_client/ui/widgets/game_card_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -39,6 +40,7 @@ class _BtUiAuth extends AuthStateNotifier {
 }
 
 const _phone = Size(390, 844);
+const _phoneLandscape = Size(844, 390);
 const _desktop = Size(1280, 800);
 
 /// Все таймеры эфира живут в подставном времени теста — двигаем его сами.
@@ -404,6 +406,48 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(a.chat.isBlocked(bId), isFalse);
       expect(find.byKey(ValueKey('bt-chat-$bId')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('landscape: шапка комнаты в shell toolbar как онлайн',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats', size: _phoneLandscape);
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+      // microtask кладёт chrome в mobileToolbarLeadingProvider.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final container =
+          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      expect(
+        container.read(mobileToolbarLeadingProvider),
+        isNotNull,
+        reason: 'chrome комнаты должен уйти в mobileToolbarLeadingProvider',
+      );
+      // Без AppShell leading не рисуется в дереве теста, но должен уйти в
+      // provider — а из тела комнаты пропасть (как онлайн → shell toolbar).
+      expect(find.byKey(const ValueKey('bt-sidebar-toggle')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('bt-room-menu')),
+        findsNothing,
+        reason: 'в landscape шапка не должна оставаться в теле комнаты',
+      );
+      expect(find.byKey(const ValueKey('bt-room-avatar')), findsNothing);
+      expect(find.byKey(const ValueKey('bt-room-back')), findsNothing);
+      expect(find.byKey(const ValueKey('bt-room-status')), findsNothing);
       expect(tester.takeException(), isNull);
       await bench.close();
     });
@@ -794,6 +838,282 @@ void main() {
       expect(find.text('готово'), findsOneWidget);
       expect(find.text('изменено'), findsOneWidget);
       expect(find.byKey(ValueKey('bt-edit-banner-${mine.id}')), findsNothing);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('ошибка отправки — алерт над композером как онлайн',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+
+      a.chat.block(bId);
+      await tester.enterText(
+        find.byKey(const ValueKey('bt-room-input')),
+        'не уйдёт',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('bt-room-send')));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('bt-composer-alert')), findsOneWidget);
+      expect(find.text('Не удалось отправить сообщение'), findsOneWidget);
+
+      // Как онлайн: набор текста снимает алерт.
+      await tester.enterText(
+        find.byKey(const ValueKey('bt-room-input')),
+        'ещё раз',
+      );
+      await tester.pump();
+      expect(find.byKey(const ValueKey('bt-composer-alert')), findsNothing);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('системный назад сначала снимает ответ/правку как онлайн',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      final aId = a.mesh.identity.deviceId;
+
+      expect(b.chat.send(aId, 'вопрос'), isTrue);
+      await _pumpUntil(tester, () => a.chat.messages(bId).isNotEmpty);
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+
+      final incoming = a.chat.messages(bId).single;
+      await tester.longPress(find.byKey(ValueKey('bt-bubble-${incoming.id}')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.tap(find.byKey(ValueKey('bt-msg-reply-${incoming.id}')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(
+        find.byKey(ValueKey('bt-reply-banner-${incoming.id}')),
+        findsOneWidget,
+      );
+      expect(bench.location, btChatPath(bId));
+
+      final handled = await tester.binding.handlePopRoute();
+      expect(handled, isTrue);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      // Первый back — только снять reply, комната остаётся.
+      expect(bench.location, btChatPath(bId));
+      expect(
+        find.byKey(ValueKey('bt-reply-banner-${incoming.id}')),
+        findsNothing,
+      );
+      expect(find.byKey(const ValueKey('bt-room-input')), findsOneWidget);
+
+      final handledAgain = await tester.binding.handlePopRoute();
+      expect(handledAgain, isTrue);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(bench.location, '/chats');
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('смайл в режиме ответа не становится цитатой', (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(
+        a,
+        start: '/chats',
+        inventory: const [
+          InventoryItem(
+            code: 'emoji_smile',
+            kind: 'emoji',
+            title: 'Улыбка',
+            description: '',
+            quantity: 2,
+            payload: {
+              'emoji': '🙂',
+              'animated_name': 'smile',
+              'group': 'emotions',
+            },
+          ),
+        ],
+      );
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+
+      expect(b.chat.send(a.mesh.identity.deviceId, 'вопрос'), isTrue);
+      await _pumpUntil(tester, () => a.chat.messages(bId).isNotEmpty);
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+
+      final incoming = a.chat.messages(bId).single;
+      await tester.longPress(find.byKey(ValueKey('bt-bubble-${incoming.id}')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.tap(find.byKey(ValueKey('bt-msg-reply-${incoming.id}')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(
+        find.byKey(ValueKey('bt-reply-banner-${incoming.id}')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('bt-room-emoji')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(find.byKey(const ValueKey('bt-emoji-tile-emoji_smile')));
+      await tester.pump();
+      await _pumpUntil(
+        tester,
+        () => a.chat.messages(bId).any((m) => m.text.contains('smile')),
+      );
+
+      final emoji = a.chat.messages(bId).lastWhere((m) => m.text.contains('smile'));
+      expect(
+        emoji.hasReply,
+        isFalse,
+        reason: 'как онлайн: смайл без replyToMessageId',
+      );
+      expect(
+        find.byKey(ValueKey('bt-reply-banner-${incoming.id}')),
+        findsOneWidget,
+        reason: 'баннер ответа остаётся — смайл его не сбрасывает',
+      );
+      expect(find.byKey(ValueKey('bt-reply-quote-${emoji.id}')), findsNothing);
+
+      // Текстовый ответ после смайла всё ещё привязан к исходной цитате.
+      await tester.enterText(
+        find.byKey(const ValueKey('bt-room-input')),
+        'ответ после смайла',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('bt-room-send')));
+      await _pumpUntil(
+        tester,
+        () => a.chat.messages(bId).any(
+              (m) => m.text == 'ответ после смайла' && m.hasReply,
+            ),
+      );
+      expect(
+        find.byKey(ValueKey('bt-reply-banner-${incoming.id}')),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('смайл во время правки не сбрасывает черновик', (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(
+        a,
+        start: '/chats',
+        inventory: const [
+          InventoryItem(
+            code: 'emoji_smile',
+            kind: 'emoji',
+            title: 'Улыбка',
+            description: '',
+            quantity: 2,
+            payload: {
+              'emoji': '🙂',
+              'animated_name': 'smile',
+              'group': 'emotions',
+            },
+          ),
+        ],
+      );
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      final aId = a.mesh.identity.deviceId;
+
+      expect(a.chat.send(bId, 'правлю'), isTrue);
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+
+      final mine = a.chat.messages(bId).single;
+      await tester.longPress(find.byKey(ValueKey('bt-bubble-${mine.id}')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.tap(find.byKey(ValueKey('bt-msg-edit-${mine.id}')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(ValueKey('bt-edit-banner-${mine.id}')), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('bt-room-input')),
+        'после смайла',
+      );
+      await tester.pump();
+
+      final emojiButton = tester.widget<IconButton>(
+        find.byKey(const ValueKey('bt-room-emoji')),
+      );
+      expect(emojiButton.onPressed, isNotNull);
+      await tester.tap(find.byKey(const ValueKey('bt-room-emoji')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.byKey(const ValueKey('bt-emoji-sheet')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('bt-emoji-tile-emoji_smile')));
+      await tester.pump();
+      await _pumpUntil(
+        tester,
+        () => a.chat.messages(bId).any((m) => m.text.contains('smile')),
+      );
+      await _pumpUntil(
+        tester,
+        () => b.chat.messages(aId).any((m) => m.text.contains('smile')),
+      );
+
+      // Как онлайн: баннер правки и черновик остаются после смайла.
+      expect(find.byKey(ValueKey('bt-edit-banner-${mine.id}')), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byKey(const ValueKey('bt-room-input')))
+            .controller
+            ?.text,
+        'после смайла',
+      );
+
+      await tester.tap(find.byKey(const ValueKey('bt-room-send')));
+      await _pumpUntil(
+        tester,
+        () => a.chat.messages(bId).any((m) => m.id == mine.id && m.text == 'после смайла'),
+      );
+      expect(
+        a.chat.messages(bId).where((m) => m.text == 'после смайла').length,
+        1,
+        reason: 'черновик правки не должен уйти как новое сообщение',
+      );
       expect(tester.takeException(), isNull);
       await bench.close();
     });
