@@ -304,4 +304,21 @@ void main() {
     expect(a.chat.loaded, isTrue);
     expect(a.chat.entries, isEmpty);
   });
+
+  test('удаление своего сообщения только локально', () async {
+    final a = phone('a');
+    final b = phone('b');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+
+    expect(a.chat.send('b', 'удали меня'), isTrue);
+    await btWaitFor(() => b.chat.messages('a').length == 1);
+    final id = a.chat.messages('b').single.id;
+
+    expect(a.chat.deleteMessage('b', id), isTrue);
+    expect(a.chat.messages('b'), isEmpty);
+    expect(b.chat.messages('a').single.text, 'удали меня');
+    expect(a.chat.deleteMessage('b', id), isFalse);
+  });
 }

@@ -29,9 +29,15 @@ List<String> _monthShort(AppLocalizations l10n) => [
 /// Компактный формат даты/времени для списка чатов: сегодня — только время,
 /// вчера — «вчера», на неделе — день, иначе краткая дата.
 String formatChatListDateTime(String? raw) {
-  final l10n = LocaleService.l10n;
   final dt = DateTime.tryParse(raw ?? '');
   if (dt == null) return '';
+  return formatChatListDateTimeFromDateTime(dt);
+}
+
+/// То же, что [formatChatListDateTime], для уже разобранного [DateTime]
+/// (офлайн Bluetooth-чат хранит метки без ISO-строк).
+String formatChatListDateTimeFromDateTime(DateTime dt) {
+  final l10n = LocaleService.l10n;
   final local = dt.toLocal();
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
