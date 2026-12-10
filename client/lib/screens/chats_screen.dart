@@ -9,6 +9,7 @@ import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
+import 'package:multigames_client/chats/bt_chat_bridge.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/chats/chats_repository.dart';
 import 'package:multigames_client/chats/chats_gamepad.dart';
@@ -172,13 +173,29 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
       ref.read(blockedUsersProvider.future).then((_) {}, onError: (_, __) {}),
     );
     if (ref.read(btAvailableProvider)) {
-      _btChatListenable = ref.read(btHubProvider).chat;
+      final hub = ref.read(btHubProvider);
+      _btChatListenable = hub.chat;
       void onChanged() {
         if (!mounted) return;
+        final self = ref.read(authStateProvider).valueOrNull?.id;
+        final hubNow = ref.read(btHubProvider);
+        final sid = (self != null && self.isNotEmpty)
+            ? self
+            : hubNow.selfSeat.authId;
+        if (sid.isNotEmpty) {
+          setState(() {
+            _chats = _sortChats(btHubChatPreviews(hubNow, sid));
+            _isLoadingChats = false;
+          });
+        }
         unawaited(_loadChats(showLoading: false));
       }
       _btChatListChanged = onChanged;
       _btChatListenable!.addListener(onChanged);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        onChanged();
+      });
     }
   }
 
@@ -689,9 +706,11 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
           final entry = blocked[index];
           final user = entry.user;
           final busy = unblocking.contains(user.id);
+          final btMode = modalRef.read(btAvailableProvider);
           return Material(
             color: Colors.transparent,
             child: Container(
+              key: btMode ? ValueKey('bt-blocked-${user.id}') : null,
               padding: const EdgeInsets.symmetric(
                 horizontal: 8,
                 vertical: 8,
@@ -732,6 +751,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                     ),
                   ),
                   TextButton(
+                    key: btMode ? ValueKey('bt-unblock-${user.id}') : null,
                     onPressed: busy
                         ? null
                         : () async {
@@ -1741,6 +1761,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
           Padding(
             padding: const EdgeInsets.only(right: 4),
             child: _buildHeaderFrameIconButton(
+              key: btMode ? const ValueKey('bt-blocked-open') : null,
               icon: Icons.block_rounded,
               tooltip: context.l10n.chatsBlockedUsers,
               onPressed: actionBusy ? null : _openBlockedUsersDialog,
@@ -1905,6 +1926,13 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
     });
     final btMode = ref.watch(btAvailableProvider);
     final hub = ref.watch(btHubProvider);
+    if (btMode) {
+      ref.watch(
+        btHubProvider.select(
+          (h) => h.peers.map((p) => p.deviceId).join(','),
+        ),
+      );
+    }
     ref.listen<AsyncValue<Map<String, dynamic>>>(
       realtimeEventsProvider,
       (_, next) {
@@ -1938,14 +1966,21 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
     final blockedUsers = ref.watch(blockedUsersProvider).valueOrNull ?? const <BlockedChatUserItem>[];
     final friendsSnapshot = ref.watch(friendsSnapshotProvider).valueOrNull;
     final meID = ref.watch(authStateProvider).valueOrNull?.id;
+    final btListAsync = ref.watch(chatsListProvider);
     final chats = _chats;
     final hasBlockedUsers = blockedUsers.isNotEmpty;
     final errorText = _error;
     final loadError = _chatsLoadError;
-    final loading = _isLoadingChats &&
-        chats.isEmpty &&
-        errorText == null &&
-        loadError == null;
+    final loading = btMode
+        ? hub.phase == BtHubPhase.on &&
+            chats.isEmpty &&
+            btListAsync.isLoading &&
+            errorText == null &&
+            loadError == null
+        : _isLoadingChats &&
+            chats.isEmpty &&
+            errorText == null &&
+            loadError == null;
     final actionBusy = _isOpeningStartChatDialog ||
         _isOpeningBlockedUsersDialog ||
         _isStartingChat ||
@@ -2050,6 +2085,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                               itemCount: chats.length,
                               itemBuilder: (context, index) {
                                 final item = chats[index];
+                                final btDeviceId = btChatDeviceId(item.chatID);
                                 return Padding(
                                   padding: const EdgeInsets.only(bottom: 10),
                                   child: Center(
@@ -2060,6 +2096,9 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                       child: Material(
                                       color: Colors.transparent,
                                       child: InkWell(
+                                        key: btDeviceId != null
+                                            ? ValueKey('bt-chat-$btDeviceId')
+                                            : null,
                                         onTap: _isNavigatingToChat
                                             ? null
                                             : () {
@@ -2091,6 +2130,11 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                                 right: -2,
                                                 top: -2,
                                                 child: Container(
+                                                  key: btDeviceId != null
+                                                      ? ValueKey(
+                                                          'bt-unread-$btDeviceId',
+                                                        )
+                                                      : null,
                                                   padding: const EdgeInsets.symmetric(
                                                     horizontal: 5,
                                                     vertical: 2,
@@ -2225,6 +2269,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                           delegate: SliverChildBuilderDelegate(
                             (context, index) {
                               final item = chats[index];
+                              final btDeviceId = btChatDeviceId(item.chatID);
                               final lastMessage = item.lastMessage;
                               final unread = item.unreadCount;
                               final subtitle =
@@ -2261,7 +2306,9 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                   !isSupportPeer &&
                                   !item.isGroup;
                               return Padding(
-                                key: _gamepadKeyForChat(item.chatID),
+                                key: btDeviceId != null
+                                    ? ValueKey('bt-chat-$btDeviceId')
+                                    : _gamepadKeyForChat(item.chatID),
                                 padding: EdgeInsets.only(
                                   top: index == 0 ? 0 : 10,
                                 ),
@@ -2554,6 +2601,11 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                                 const SizedBox(height: 6),
                                                 if (unread > 0)
                                                   Container(
+                                                    key: btDeviceId != null
+                                                        ? ValueKey(
+                                                            'bt-unread-$btDeviceId',
+                                                          )
+                                                        : null,
                                                     padding:
                                                         const EdgeInsets
                                                             .symmetric(
