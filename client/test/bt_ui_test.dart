@@ -453,12 +453,46 @@ void main() {
       final bId = b.mesh.identity.deviceId;
 
       expect(find.text('Выберите чат'), findsOneWidget);
+      expect(find.byKey(const ValueKey('bt-sidebar-toggle')), findsOneWidget);
       await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
       await tester.pump();
       await tester.pump();
       expect(find.byKey(ValueKey('bt-chat-$bId')), findsOneWidget);
       expect(find.byKey(const ValueKey('bt-room-input')), findsOneWidget);
       expect(find.byKey(const ValueKey('bt-room-back')), findsNothing);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('разделитель даты и удаление своего сообщения', (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+
+      expect(a.chat.send(bId, 'сегодняшнее'), isTrue);
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('сегодняшнее'), findsOneWidget);
+      expect(find.byKey(const ValueKey('bt-date-Сегодня')), findsOneWidget);
+
+      final message = a.chat.messages(bId).single;
+      await tester.longPress(find.byKey(ValueKey('bt-bubble-${message.id}')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.byKey(ValueKey('bt-msg-delete-${message.id}')), findsOneWidget);
+      await tester.tap(find.byKey(ValueKey('bt-msg-delete-${message.id}')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(a.chat.messages(bId), isEmpty);
+      expect(find.text('сегодняшнее'), findsNothing);
       expect(tester.takeException(), isNull);
       await bench.close();
     });

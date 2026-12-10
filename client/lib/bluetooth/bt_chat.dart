@@ -459,6 +459,17 @@ class BtChatController extends ChangeNotifier {
     _changed();
   }
 
+  /// Удалить одно сообщение только у себя (как «удалить у меня» в онлайне).
+  bool deleteMessage(String deviceId, String messageId) {
+    final thread = _threads[deviceId];
+    if (thread == null) return false;
+    final before = thread.messages.length;
+    thread.messages.removeWhere((m) => m.id == messageId);
+    if (thread.messages.length == before) return false;
+    _changed();
+    return true;
+  }
+
   /// Скрыть соседа, стереть локальную переписку и отбрасывать входящие.
   void block(String deviceId) {
     final snap = _entry(deviceId);
