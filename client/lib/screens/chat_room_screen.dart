@@ -230,6 +230,17 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
   }
 
   void _markReadLocally(String chatId) {
+    // Пустой или уже прочитанный Bluetooth-диалог не кладём в locallyRead:
+    // open() не шлёт _changed, флаг не снимается, список и баннер iPhone
+    // потом прячут новое входящее. Онлайн по-прежнему маскирует, пока
+    // сервер не подтвердит 0.
+    if (_isBtRoom) {
+      final device = btChatDeviceId(chatId);
+      final unread = device == null
+          ? 0
+          : ref.read(btHubProvider).chat.entry(device).unread;
+      if (unread <= 0) return;
+    }
     markChatReadInChatsCache(ref, chatId);
     widget.onMarkedRead?.call();
   }

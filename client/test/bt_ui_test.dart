@@ -14,8 +14,10 @@ import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_memory_radio.dart';
 import 'package:multigames_client/bluetooth/bt_nav.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
+import 'package:multigames_client/chats/bt_chat_bridge.dart';
 import 'package:multigames_client/chats/bt_chat_notify.dart';
 import 'package:multigames_client/chats/chat_room_gamepad.dart';
+import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/bluetooth/bt_radio.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
@@ -522,6 +524,59 @@ void main() {
       container.read(currentRoutePathProvider.notifier).state = btChatPath(bId);
       await tester.pump();
       await _pumpUntil(tester, () => a.chat.totalUnread == 0);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('пустой диалог не глушит список и баннер после ухода',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      final aId = a.mesh.identity.deviceId;
+      final chatId = '$btChatPathPrefix$bId';
+
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await _pumpUntil(tester, () => bench.routePath == btChatPath(bId));
+      await tester.pump();
+      expect(a.chat.totalUnread, 0);
+
+      bench.stopPublishingShellPath();
+      final container =
+          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      container.read(currentRoutePathProvider.notifier).state = '/games';
+      await tester.pump();
+      expect(
+        container.read(locallyReadChatIdsProvider).contains(chatId),
+        isFalse,
+      );
+
+      expect(b.chat.send(aId, 'после пустого'), isTrue);
+      await _pumpUntil(tester, () => a.chat.totalUnread == 1);
+      final masked = applyLocallyReadChats(
+        btHubChatPreviews(a, 'user-a'),
+        container.read(locallyReadChatIdsProvider),
+      );
+      expect(
+        masked.firstWhere((c) => c.chatID == chatId).unreadCount,
+        1,
+      );
+      final entry = a.chat.entries.firstWhere((e) => e.deviceId == bId);
+      expect(
+        shouldShowBtChatTrayNotification(
+          entry: entry,
+          currentPath: '/games',
+          lastNotifiedMessageId: null,
+        ),
+        isTrue,
+      );
       expect(tester.takeException(), isNull);
       await bench.close();
     });
