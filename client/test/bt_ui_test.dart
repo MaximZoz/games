@@ -301,6 +301,46 @@ void main() {
       await bench.close();
     });
 
+    testWidgets('тап по аватару открывает карточку соседа', (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис')
+        ..setProfile(const BtProfile(
+          authId: 'user-b',
+          name: 'Борис',
+          avatarKind: 'preset',
+          avatarValue: '2',
+          frameCode: 'frame_gold',
+        ));
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+
+      expect(a.chat.entries.single.frameCode, 'frame_gold');
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(bench.location, btChatPath(bId));
+
+      await tester.tap(find.byKey(const ValueKey('bt-room-avatar')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.byKey(const ValueKey('bt-peer-info-close')), findsOneWidget);
+      expect(find.text('Борис'), findsWidgets);
+      expect(find.text('Рядом'), findsWidgets);
+
+      await tester.tap(find.byKey(const ValueKey('bt-peer-info-close')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const ValueKey('bt-peer-info-close')), findsNothing);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
     testWidgets('блок и разблокировка из списка «Заблокированные»',
         (tester) async {
       final bench = _Bench(tester);

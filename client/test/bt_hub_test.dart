@@ -141,12 +141,15 @@ void main() {
       name: 'Аня',
       avatarKind: 'file',
       avatarValue: 'https://example.test/a.jpg',
+      frameCode: 'frame_gold',
     ));
     b.setProfile(const BtProfile(
       authId: 'user-b',
       name: 'Боря',
       avatarKind: 'preset',
       avatarValue: '3',
+      frameCode: 'frame_silver',
+      frameColor: '#9CA3AF',
     ));
     await a.enable();
     await b.enable();
@@ -155,13 +158,21 @@ void main() {
     expect(b.peers.single.name, 'Аня');
     expect(b.peers.single.avatarKind, 'letter');
     expect(b.peers.single.avatarValue, isNull);
+    expect(b.peers.single.frameCode, 'frame_gold');
     expect(a.peers.single.name, 'Боря');
     expect(a.peers.single.avatarKind, 'preset');
     expect(a.peers.single.avatarValue, '3');
+    expect(a.peers.single.frameCode, 'frame_silver');
+    expect(a.peers.single.frameColor, '#9CA3AF');
 
     // Имя сменили — сосед узнаёт без переподключения.
-    b.setProfile(const BtProfile(authId: 'user-b', name: 'Борис'));
+    b.setProfile(const BtProfile(
+      authId: 'user-b',
+      name: 'Борис',
+      frameCode: 'frame_bronze',
+    ));
     await btWaitFor(() => a.peers.single.name == 'Борис');
+    expect(a.peers.single.frameCode, 'frame_bronze');
   });
 
   test('без аккаунта игрок садится за стол как локальный', () async {

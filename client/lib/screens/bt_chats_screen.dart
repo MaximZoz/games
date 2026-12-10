@@ -23,16 +23,16 @@ import 'package:multigames_client/shop/flag_emojis.dart';
 import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
 import 'package:multigames_client/ui/app_theme.dart';
+import 'package:multigames_client/ui/avatar_memory_cache.dart';
 import 'package:multigames_client/ui/keyboard_inset.dart';
 import 'package:multigames_client/ui/mobile_toolbar_provider.dart';
 import 'package:multigames_client/ui/responsive.dart';
-import 'package:multigames_client/ui/widgets/game_screen_widgets.dart';
+import 'package:multigames_client/ui/widgets/framed_avatar.dart';
 import 'package:multigames_client/ui/widgets/message_status_ticks.dart';
 import 'package:multigames_client/ui/widgets/swipe_back.dart';
 import 'package:multigames_client/ui/widgets/ui_kit.dart';
 import 'package:multigames_client/utils/relative_time.dart';
 import 'package:multigames_client/widgets/bt_status_panel.dart';
-import 'package:multigames_game_kit/theme/game_palette.dart';
 
 const Color _btComposerIconPurple = Color(0xFF8B5CF6);
 
@@ -157,28 +157,98 @@ Future<bool> _btConfirmAction({
   );
 }
 
-/// Кнопки свайпа как в онлайн-списке: иконка в рамке, без подписи.
+/// Кнопки свайпа как в онлайн-списке: иконка в анимированной рамке.
 Widget _btSlidableActionIcon({
   required IconData icon,
   required Color iconColor,
+  required AnimationController borderAnimation,
+  required double phaseShift,
 }) {
-  return Container(
-    width: 44,
-    height: 44,
-    padding: const EdgeInsets.all(2),
-    decoration: BoxDecoration(
-      border: Border.all(color: AppColors.buttonBorder),
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceCard,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Center(
-        child: Icon(icon, color: iconColor, size: 22),
-      ),
-    ),
+  return AnimatedBuilder(
+    animation: borderAnimation,
+    builder: (context, _) {
+      final phase = (borderAnimation.value + phaseShift) % 1.0;
+      return Container(
+        width: 44,
+        height: 44,
+        padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(
+          gradient: AppGradients.borderAt(phase),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.surfaceCard,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Center(
+            child: Icon(icon, color: iconColor, size: 22),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+String _btPeerTitle(String name, AppLocalizations l10n) {
+  final trimmed = name.trim();
+  return trimmed.isEmpty ? l10n.commonUser : trimmed;
+}
+
+Future<void> _showBtPeerInfo({
+  required BuildContext context,
+  required BtChatEntry entry,
+}) {
+  final l10n = context.l10n;
+  final title = _btPeerTitle(entry.name, l10n);
+  return showDialog<void>(
+    context: context,
+    builder: (dialogContext) {
+      return Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        backgroundColor: Colors.transparent,
+        child: GradientCard(
+          animate: false,
+          margin: EdgeInsets.zero,
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  key: const ValueKey('bt-peer-info-close'),
+                  tooltip: l10n.commonClose,
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ),
+              _BtAvatar(entry: entry, radius: 36, showNearby: true),
+              const SizedBox(height: 12),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                entry.nearby ? l10n.btNearby : l10n.btAway,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      );
+    },
   );
 }
 
@@ -388,15 +458,28 @@ class _BtChatList extends ConsumerStatefulWidget {
   ConsumerState<_BtChatList> createState() => _BtChatListState();
 }
 
-class _BtChatListState extends ConsumerState<_BtChatList> {
+class _BtChatListState extends ConsumerState<_BtChatList>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _borderAnimationController;
+
   @override
   void initState() {
     super.initState();
+    _borderAnimationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2600),
+    )..repeat();
     // Кнопки тулбара остались от серверных чатов — здесь они не работают.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(mobileToolbarLeadingProvider.notifier).state = null;
     });
+  }
+
+  @override
+  void dispose() {
+    _borderAnimationController.dispose();
+    super.dispose();
   }
 
   @override
@@ -569,22 +652,40 @@ class _BtChatListState extends ConsumerState<_BtChatList> {
         ),
         const Divider(height: 1, color: AppColors.buttonBorder),
         Expanded(
-          child: SlidableAutoCloseBehavior(
-            child: ListView(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-              children: [
-                if (!on) BtStatusPanel(compact: entries.isNotEmpty),
-                if (on && entries.isEmpty) const _SearchingHint(),
-                for (final entry in entries)
-                  _BtChatTile(
-                    entry: entry,
-                    selected: entry.deviceId == widget.selected,
-                    onTap: () => context.go(btChatPath(entry.deviceId)),
-                    onClear: () => unawaited(_clearThread(entry)),
-                    onBlock: () => unawaited(_blockPeer(entry)),
-                  ),
-              ],
-            ),
+          child: ListenableBuilder(
+            listenable: hub.chat,
+            builder: (context, _) {
+              final liveEntries = hub.chat.entries;
+              return SlidableAutoCloseBehavior(
+                child: ListView(
+                  // Как онлайн: запас сверху под тень GradientCard.
+                  padding: const EdgeInsets.fromLTRB(0, 20, 0, 12),
+                  children: [
+                    if (!on) BtStatusPanel(compact: liveEntries.isNotEmpty),
+                    if (on && liveEntries.isEmpty) const _SearchingHint(),
+                    for (var i = 0; i < liveEntries.length; i++)
+                      _BtChatTile(
+                        entry: liveEntries[i],
+                        selected: liveEntries[i].deviceId == widget.selected,
+                        isFirst: i == 0 && on,
+                        borderAnimation: _borderAnimationController,
+                        onTap: () =>
+                            context.go(btChatPath(liveEntries[i].deviceId)),
+                        onClear: () =>
+                            unawaited(_clearThread(liveEntries[i])),
+                        onBlock: () =>
+                            unawaited(_blockPeer(liveEntries[i])),
+                        onAvatarTap: () => unawaited(
+                          _showBtPeerInfo(
+                            context: context,
+                            entry: liveEntries[i],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
           ),
         ),
       ],
@@ -693,7 +794,7 @@ class _BtBlockedPeersSheet extends StatelessWidget {
                 l10n.chatsBlockedUsers,
                 style: const TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 22,
+                  fontSize: 24,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -720,6 +821,16 @@ class _BtBlockedPeersSheet extends StatelessWidget {
                         separatorBuilder: (_, __) => const SizedBox(height: 8),
                         itemBuilder: (context, index) {
                           final peer = blocked[index];
+                          final entry = BtChatEntry(
+                            deviceId: peer.deviceId,
+                            name: peer.name,
+                            avatarKind: peer.avatarKind,
+                            avatarValue: peer.avatarValue,
+                            frameCode: peer.frameCode,
+                            frameColor: peer.frameColor,
+                            nearby: false,
+                            unread: 0,
+                          );
                           return Container(
                             key: ValueKey('bt-blocked-${peer.deviceId}'),
                             padding: const EdgeInsets.symmetric(
@@ -734,12 +845,7 @@ class _BtBlockedPeersSheet extends StatelessWidget {
                             ),
                             child: Row(
                               children: [
-                                GamePlayerAvatar(
-                                  displayName: peer.name,
-                                  avatarKind: peer.avatarKind,
-                                  avatarValue: peer.avatarValue,
-                                  compact: true,
-                                ),
+                                _BtAvatar(entry: entry, showNearby: false),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Column(
@@ -748,9 +854,7 @@ class _BtBlockedPeersSheet extends StatelessWidget {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        peer.name.isEmpty
-                                            ? peer.deviceId
-                                            : peer.name,
+                                        _btPeerTitle(peer.name, l10n),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
@@ -866,38 +970,107 @@ class _SearchingHint extends StatelessWidget {
   }
 }
 
-/// Аватар соседа с отметкой «рядом».
+const List<IconData> _btPresetAvatarIcons = <IconData>[
+  Icons.face_rounded,
+  Icons.face_2_rounded,
+  Icons.face_3_rounded,
+  Icons.face_4_rounded,
+  Icons.face_5_rounded,
+  Icons.face_6_rounded,
+  Icons.man_rounded,
+  Icons.woman_rounded,
+  Icons.elderly_rounded,
+  Icons.elderly_woman_rounded,
+  Icons.person_rounded,
+  Icons.child_care_rounded,
+];
+
+/// Аватар соседа как в онлайн-списке: рамка, буква/пресет/файл, зелёная точка.
 class _BtAvatar extends StatelessWidget {
-  const _BtAvatar({required this.entry});
+  const _BtAvatar({
+    required this.entry,
+    this.radius = 20,
+    this.showNearby = true,
+  });
 
   final BtChatEntry entry;
+  final double radius;
+  final bool showNearby;
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        GamePlayerAvatar(
-          displayName: entry.name,
-          avatarKind: entry.avatarKind,
-          avatarValue: entry.avatarValue,
-          compact: true,
-        ),
-        if (entry.nearby)
+    Widget avatar;
+    final kind = entry.avatarKind;
+    final value = entry.avatarValue;
+    if (kind == 'file' && value != null && value.trim().isNotEmpty) {
+      final memoryImage = AvatarMemoryCache.fromAvatarValue(value);
+      avatar = memoryImage != null
+          ? CircleAvatar(radius: radius, backgroundImage: memoryImage)
+          : _letterAvatar();
+    } else if (kind == 'preset') {
+      final iconIndex = int.tryParse(value ?? '');
+      if (iconIndex != null) {
+        final idx = iconIndex % _btPresetAvatarIcons.length;
+        avatar = CircleAvatar(
+          radius: radius,
+          backgroundColor: AppColors.accentSoft,
+          child: Icon(
+            _btPresetAvatarIcons[idx],
+            color: AppColors.accentStart,
+            size: radius,
+          ),
+        );
+      } else {
+        avatar = _letterAvatar();
+      }
+    } else {
+      avatar = _letterAvatar();
+    }
+    avatar = FramedAvatar(
+      size: radius * 2,
+      borderWidth: radius < 18 ? 2.2 : 2.8,
+      frameCode: entry.frameCode,
+      frameColor: entry.frameColor,
+      child: avatar,
+    );
+    if (showNearby && entry.nearby) {
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          avatar,
           Positioned(
             right: -1,
             bottom: -1,
             child: Container(
-              width: 12,
-              height: 12,
+              width: radius * 0.4,
+              height: radius * 0.4,
               decoration: BoxDecoration(
-                color: GamePalette.goDeep,
+                color: const Color(0xFF4CAF50),
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.surfaceCard, width: 2),
+                border: Border.all(color: AppColors.surfaceCard, width: 1),
               ),
             ),
           ),
-      ],
+        ],
+      );
+    }
+    return avatar;
+  }
+
+  Widget _letterAvatar() {
+    final raw = entry.name.trim();
+    final letter = raw.isNotEmpty ? raw.substring(0, 1).toUpperCase() : '?';
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: AppColors.accentSoft,
+      child: Text(
+        letter,
+        style: TextStyle(
+          color: AppColors.accentStart,
+          fontWeight: FontWeight.w700,
+          fontSize: radius * 0.8,
+        ),
+      ),
     );
   }
 }
@@ -906,16 +1079,22 @@ class _BtChatTile extends StatelessWidget {
   const _BtChatTile({
     required this.entry,
     required this.selected,
+    required this.isFirst,
+    required this.borderAnimation,
     required this.onTap,
     required this.onClear,
     required this.onBlock,
+    required this.onAvatarTap,
   });
 
   final BtChatEntry entry;
   final bool selected;
+  final bool isFirst;
+  final AnimationController borderAnimation;
   final VoidCallback onTap;
   final VoidCallback onClear;
   final VoidCallback onBlock;
+  final VoidCallback onAvatarTap;
 
   @override
   Widget build(BuildContext context) {
@@ -925,6 +1104,7 @@ class _BtChatTile extends StatelessWidget {
     final status = entry.nearby ? l10n.btNearby : l10n.btAway;
     final body = last == null ? null : _btPreviewText(last, l10n);
     final preview = body == null || body.isEmpty ? status : '$status · $body';
+    final title = _btPeerTitle(entry.name, l10n);
     final tile = Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 20, 0),
       child: GradientCard(
@@ -939,7 +1119,17 @@ class _BtChatTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadius.card),
             child: Row(
               children: [
-                _BtAvatar(entry: entry),
+                Tooltip(
+                  message: l10n.userInfoTitle,
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: onAvatarTap,
+                      behavior: HitTestBehavior.opaque,
+                      child: _BtAvatar(entry: entry),
+                    ),
+                  ),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -947,7 +1137,7 @@ class _BtChatTile extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        entry.name,
+                        title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -1024,9 +1214,10 @@ class _BtChatTile extends StatelessWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.only(top: 10),
+      padding: EdgeInsets.only(top: isFirst ? 0 : 10),
       child: Slidable(
         key: ValueKey('bt-slide-${entry.deviceId}'),
+        groupTag: 'bt_chats_list',
         endActionPane: ActionPane(
           motion: const DrawerMotion(),
           extentRatio: 0.40,
@@ -1038,6 +1229,8 @@ class _BtChatTile extends StatelessWidget {
               child: _btSlidableActionIcon(
                 icon: Icons.delete_sweep_rounded,
                 iconColor: const Color(0xFF1E88E5),
+                borderAnimation: borderAnimation,
+                phaseShift: 0.0,
               ),
             ),
             CustomSlidableAction(
@@ -1047,6 +1240,8 @@ class _BtChatTile extends StatelessWidget {
               child: _btSlidableActionIcon(
                 icon: Icons.block_rounded,
                 iconColor: const Color(0xFFD32F2F),
+                borderAnimation: borderAnimation,
+                phaseShift: 0.5,
               ),
             ),
           ],
@@ -1878,7 +2073,20 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
                 ),
                 const SizedBox(width: 8),
               ],
-              _BtAvatar(entry: entry),
+              Tooltip(
+                message: l10n.userInfoTitle,
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    key: const ValueKey('bt-room-avatar'),
+                    onTap: () => unawaited(
+                      _showBtPeerInfo(context: context, entry: entry),
+                    ),
+                    behavior: HitTestBehavior.opaque,
+                    child: _BtAvatar(entry: entry, radius: 18),
+                  ),
+                ),
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(
@@ -1886,7 +2094,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      entry.name,
+                      _btPeerTitle(entry.name, l10n),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
