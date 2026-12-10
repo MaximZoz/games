@@ -798,6 +798,92 @@ void main() {
       await bench.close();
     });
 
+    testWidgets('ошибка отправки — алерт над композером как онлайн',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+
+      a.chat.block(bId);
+      await tester.enterText(
+        find.byKey(const ValueKey('bt-room-input')),
+        'не уйдёт',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('bt-room-send')));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('bt-composer-alert')), findsOneWidget);
+      expect(find.text('Не удалось отправить сообщение'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('смайл доступен во время правки как в онлайне', (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(
+        a,
+        start: '/chats',
+        inventory: const [
+          InventoryItem(
+            code: 'emoji_smile',
+            kind: 'emoji',
+            title: 'Улыбка',
+            description: '',
+            quantity: 2,
+            payload: {
+              'emoji': '🙂',
+              'animated_name': 'smile',
+              'group': 'emotions',
+            },
+          ),
+        ],
+      );
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+
+      expect(a.chat.send(bId, 'правлю'), isTrue);
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+
+      final mine = a.chat.messages(bId).single;
+      await tester.longPress(find.byKey(ValueKey('bt-bubble-${mine.id}')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.tap(find.byKey(ValueKey('bt-msg-edit-${mine.id}')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(ValueKey('bt-edit-banner-${mine.id}')), findsOneWidget);
+
+      final emojiButton = tester.widget<IconButton>(
+        find.byKey(const ValueKey('bt-room-emoji')),
+      );
+      expect(emojiButton.onPressed, isNotNull);
+      await tester.tap(find.byKey(const ValueKey('bt-room-emoji')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.byKey(const ValueKey('bt-emoji-sheet')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
     testWidgets('компактный сайдбар показывает непрочитанные', (tester) async {
       final bench = _Bench(tester);
       final a = bench.hub('a', name: 'Аня');
