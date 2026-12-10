@@ -1748,7 +1748,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
   }
 
   void _handleRealtimeEvent(Map<String, dynamic> payload) {
-    if (!mounted) return;
+    if (!mounted || _isBtRoom) return;
     final type = payload['type']?.toString() ?? '';
     final chatID = payload['chat_id']?.toString() ?? '';
     if (type == 'chat_message') {
@@ -2820,6 +2820,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
     ref.listen<AsyncValue<Map<String, dynamic>>>(
       realtimeEventsProvider,
       (_, next) {
+        if (_isBtRoom) return;
         final event = next.valueOrNull;
         if (event == null) return;
         _handleRealtimeEvent(event);

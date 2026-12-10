@@ -278,6 +278,9 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
   static const _chatsCacheTTL = Duration(seconds: 60);
 
   Future<void> _loadChatsOrUseCache() async {
+    if (ref.read(btAvailableProvider)) {
+      return unawaited(_loadChats(refreshOnline: false));
+    }
     final cache = ref.read(chatsListCacheProvider);
     if (cache != null &&
         DateTime.now().difference(cache.at) <= _chatsCacheTTL &&
@@ -324,16 +327,20 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
       _isLoadingMoreChats = false;
     });
     try {
+      final btList = ref.read(btAvailableProvider);
+      final pageSize = btList ? 200 : _chatsPageSize;
       final raw = await ref
           .read(chatsRepositoryProvider)
-          .listChats(limit: _chatsPageSize, offset: 0);
+          .listChats(limit: pageSize, offset: 0);
       if (!mounted) return;
       final chats = _sortChats(raw);
-      ref.read(chatsListCacheProvider.notifier).state =
-          (chats: chats, at: DateTime.now());
+      if (!btList) {
+        ref.read(chatsListCacheProvider.notifier).state =
+            (chats: chats, at: DateTime.now());
+      }
       setState(() {
         _chats = chats;
-        _hasMoreChats = raw.length >= _chatsPageSize;
+        _hasMoreChats = !btList && raw.length >= _chatsPageSize;
         _isLoadingChats = false;
         _isLoadingMoreChats = false;
         _error = null;
@@ -349,9 +356,11 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
           unawaited(_loadMoreChats());
         }
       });
-      unawaited(refreshBlockedUsers(ref, force: true).catchError((_) {}));
+      if (!ref.read(btAvailableProvider)) {
+        unawaited(refreshBlockedUsers(ref, force: true).catchError((_) {}));
+      }
       // Онлайн — только по явному pull-to-refresh / первому загрузу.
-      if (refreshOnline) {
+      if (refreshOnline && !ref.read(btAvailableProvider)) {
         try {
           refreshPresence(ref);
           await ref.read(presenceMapProvider.future);
@@ -402,6 +411,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
   }
 
   Future<void> _loadMoreChats() async {
+    if (ref.read(btAvailableProvider)) return;
     if (_isLoadingChats || _isLoadingMoreChats || !_hasMoreChats) return;
     setState(() => _isLoadingMoreChats = true);
     try {
@@ -1893,9 +1903,12 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
             _chats.where((c) => c.chatID != chatId).toList(growable: false);
       });
     });
+    final btMode = ref.watch(btAvailableProvider);
+    final hub = ref.watch(btHubProvider);
     ref.listen<AsyncValue<Map<String, dynamic>>>(
       realtimeEventsProvider,
       (_, next) {
+        if (ref.read(btAvailableProvider)) return;
         final type = next.valueOrNull?['type']?.toString() ?? '';
         if (type == 'chat_message' ||
             type == 'chat_list_changed' ||
@@ -1907,6 +1920,19 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
         }
       },
     );
+    ref.listen<AsyncValue<List<ChatPreviewItem>>>(chatsListProvider, (_, next) {
+      if (!ref.read(btAvailableProvider)) return;
+      final list = next.valueOrNull;
+      if (list == null || !mounted) return;
+      setState(() {
+        _chats = _sortChats(list);
+        _hasMoreChats = list.length >= _chatsPageSize;
+        _isLoadingChats = false;
+        _isLoadingMoreChats = false;
+        _error = null;
+        _chatsLoadError = null;
+      });
+    });
 
     final presence = ref.watch(presenceMapProvider).valueOrNull ?? const {};
     final blockedUsers = ref.watch(blockedUsersProvider).valueOrNull ?? const <BlockedChatUserItem>[];
@@ -1924,8 +1950,6 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
         _isOpeningBlockedUsersDialog ||
         _isStartingChat ||
         _isNavigatingToChat;
-    final btMode = ref.watch(btAvailableProvider);
-    final hub = ref.watch(btHubProvider);
     final btOn = btMode && hub.phase == BtHubPhase.on;
 
     final headerRow = _buildChatsHeaderRow(
