@@ -321,4 +321,71 @@ void main() {
     expect(b.chat.messages('a').single.text, 'удали меня');
     expect(a.chat.deleteMessage('b', id), isFalse);
   });
+
+  test('ответ на сообщение доходит с цитатой и переживает перезапуск', () async {
+    final a = phone('a');
+    final b = phone('b');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+
+    expect(a.chat.send('b', 'основа'), isTrue);
+    await btWaitFor(() => b.chat.messages('a').length == 1);
+    final sourceId = a.chat.messages('b').single.id;
+
+    expect(
+      a.chat.send('b', 'ответ', replyToMessageId: sourceId),
+      isTrue,
+    );
+    await btWaitFor(() => b.chat.messages('a').length == 2);
+    final replyA = a.chat.messages('b').last;
+    expect(replyA.hasReply, isTrue);
+    expect(replyA.replyToId, sourceId);
+    expect(replyA.replyToText, 'основа');
+    expect(replyA.replyToMine, isTrue);
+
+    final replyB = b.chat.messages('a').last;
+    expect(replyB.hasReply, isTrue);
+    expect(replyB.replyToId, sourceId);
+    expect(replyB.replyToText, 'основа');
+    // У получателя исходное — чужое (от a), значит replyToMine == false.
+    expect(replyB.replyToMine, isFalse);
+
+    final disk = a.disk;
+    await a.dispose();
+    phones.remove(a);
+    final again = phone('a', disk: disk);
+    await again.chat.load();
+    final saved = again.chat.messages('b').last;
+    expect(saved.replyToId, sourceId);
+    expect(saved.replyToText, 'основа');
+    expect(saved.replyToMine, isTrue);
+  });
+
+  test('ответ на входящее помечает replyToMine локально верно', () async {
+    final a = phone('a');
+    final b = phone('b');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+
+    expect(b.chat.send('a', 'от Бори'), isTrue);
+    await btWaitFor(() => a.chat.messages('b').length == 1);
+    final sourceId = a.chat.messages('b').single.id;
+    expect(a.chat.messages('b').single.mine, isFalse);
+
+    expect(
+      a.chat.send('b', 'ок', replyToMessageId: sourceId),
+      isTrue,
+    );
+    await btWaitFor(() => b.chat.messages('a').length == 2);
+    final reply = a.chat.messages('b').last;
+    expect(reply.replyToId, sourceId);
+    expect(reply.replyToMine, isFalse);
+
+    final got = b.chat.messages('a').last;
+    expect(got.replyToId, sourceId);
+    // B писал исходное → у B replyToMine на ответе a == true.
+    expect(got.replyToMine, isTrue);
+  });
 }

@@ -487,12 +487,92 @@ void main() {
       await tester.longPress(find.byKey(ValueKey('bt-bubble-${message.id}')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 150));
+      expect(find.byKey(ValueKey('bt-msg-reply-${message.id}')), findsOneWidget);
       expect(find.byKey(ValueKey('bt-msg-delete-${message.id}')), findsOneWidget);
       await tester.tap(find.byKey(ValueKey('bt-msg-delete-${message.id}')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(a.chat.messages(bId), isEmpty);
       expect(find.text('сегодняшнее'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('ответ на входящее: меню, баннер и цитата как в онлайне',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      final aId = a.mesh.identity.deviceId;
+
+      expect(b.chat.send(aId, 'вопрос'), isTrue);
+      await _pumpUntil(tester, () => a.chat.messages(bId).isNotEmpty);
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+
+      final incoming = a.chat.messages(bId).single;
+      await tester.longPress(find.byKey(ValueKey('bt-bubble-${incoming.id}')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.byKey(ValueKey('bt-msg-reply-${incoming.id}')), findsOneWidget);
+      expect(
+        find.byKey(ValueKey('bt-msg-delete-${incoming.id}')),
+        findsNothing,
+      );
+      await tester.tap(find.byKey(ValueKey('bt-msg-reply-${incoming.id}')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(
+        find.byKey(ValueKey('bt-reply-banner-${incoming.id}')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('В ответ'), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('bt-room-input')),
+        'ответ',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('bt-room-send')));
+      await _pumpUntil(
+        tester,
+        () => a.chat.messages(bId).any((m) => m.text == 'ответ' && m.hasReply),
+      );
+      final reply = a.chat.messages(bId).last;
+      expect(find.byKey(ValueKey('bt-reply-quote-${reply.id}')), findsOneWidget);
+      expect(find.byKey(ValueKey('bt-reply-banner-${incoming.id}')), findsNothing);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('компактный сайдбар показывает непрочитанные', (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats', size: _desktop);
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      final aId = a.mesh.identity.deviceId;
+
+      await tester.tap(find.byKey(const ValueKey('bt-sidebar-toggle')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      expect(b.chat.send(aId, 'пинг'), isTrue);
+      await _pumpUntil(tester, () => a.chat.totalUnread == 1);
+      expect(find.byKey(ValueKey('bt-unread-$bId')), findsOneWidget);
       expect(tester.takeException(), isNull);
       await bench.close();
     });
