@@ -2558,20 +2558,25 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
     final infoUser = peerUser;
     final isGroup = chat?.isGroup == true;
     final String? statusText;
+    var statusDanger = false;
     if (_isBtRoom && !isGroup) {
       final device = btChatDeviceId(widget.chatID);
       final hub = ref.watch(btHubProvider);
-      final linked = device != null &&
-          hub.ready &&
-          hub.mesh.isConnected(device);
-      final inRange = linked ||
-          (device != null &&
-              hub.ready &&
-              hub.phase == BtHubPhase.on &&
-              hub.mesh.isInRange(device));
-      statusText = linked
-          ? context.l10n.btOnLink
-          : (inRange ? context.l10n.btNearby : context.l10n.btAway);
+      // Пока адаптер не включён, «Не рядом» врёт: человек может быть рядом.
+      // Та же фраза, что у красной плашки над полем ввода.
+      if (hub.phase != BtHubPhase.on) {
+        statusText = context.l10n.btRadioOffRoom;
+        statusDanger = true;
+      } else {
+        final linked = device != null &&
+            hub.ready &&
+            hub.mesh.isConnected(device);
+        final inRange = linked ||
+            (device != null && hub.ready && hub.mesh.isInRange(device));
+        statusText = linked
+            ? context.l10n.btOnLink
+            : (inRange ? context.l10n.btNearby : context.l10n.btAway);
+      }
     } else if (isGroup || presence == null) {
       statusText = null;
     } else {
@@ -2774,8 +2779,10 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                   : null,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
+                              style: TextStyle(
+                                color: statusDanger
+                                    ? AppColors.danger
+                                    : AppColors.textSecondary,
                                 fontSize: 12,
                               ),
                             ),

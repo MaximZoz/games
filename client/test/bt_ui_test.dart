@@ -1055,6 +1055,10 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.byKey(const ValueKey('bt-room-away')), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const ValueKey('bt-room-status'))).data,
+        'Не рядом',
+      );
 
       await tester.enterText(
         find.byKey(const ValueKey('bt-room-input')),
@@ -1863,9 +1867,18 @@ void main() {
       await tester.pump();
       expect(find.byKey(const ValueKey('bt-room-radio')), findsOneWidget);
       expect(find.byKey(const ValueKey('bt-room-away')), findsNothing);
+      expect(find.text('Не рядом'), findsNothing);
+      final header = tester.widget<Text>(
+        find.byKey(const ValueKey('bt-room-status')),
+      );
+      expect(
+        header.data,
+        'Bluetooth не включён. Включите его на устройстве.',
+      );
+      expect(header.style?.color, AppColors.danger);
       expect(
         find.text('Bluetooth не включён. Включите его на устройстве.'),
-        findsOneWidget,
+        findsNWidgets(2),
       );
       expect(tester.takeException(), isNull);
       await bench.close();
