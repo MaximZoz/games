@@ -2463,47 +2463,13 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
         return;
       }
       setState(() => _composerAlert = null);
-      await _consumeEmojiLocally(item);
+      await consumeInventoryEmojiLocally(ref, item);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _scrollToBottom();
       });
     } finally {
       if (mounted) setState(() => _sending = false);
     }
-  }
-
-  /// В офлайне сервера нет — уменьшаем кэш инвентаря на устройстве.
-  Future<void> _consumeEmojiLocally(InventoryItem item) async {
-    final user = ref.read(authStateProvider).valueOrNull;
-    if (user == null) return;
-    final cached = List<InventoryItem>.from(
-        ref.read(inventoryListProvider).valueOrNull ??
-            await OfflineDiskCache.loadInventory(user.id) ??
-            const []);
-    final next = <InventoryItem>[];
-    for (final it in cached) {
-      if (it.code != item.code) {
-        next.add(it);
-        continue;
-      }
-      final qty = it.quantity - 1;
-      if (qty > 0) {
-        next.add(InventoryItem(
-          code: it.code,
-          kind: it.kind,
-          title: it.title,
-          description: it.description,
-          payload: it.payload,
-          acquiredAt: it.acquiredAt,
-          quantity: qty,
-          conditionShift: it.conditionShift,
-          vintageAt: it.vintageAt,
-        ));
-      }
-    }
-    await OfflineDiskCache.saveInventory(user.id, next);
-    if (!mounted) return;
-    ref.invalidate(inventoryListProvider);
   }
 
   Future<void> _pickPhoto() async {

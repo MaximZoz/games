@@ -100,3 +100,40 @@ final collectionIncomeProvider =
 final collectionIncomeAvailableProvider = Provider<bool>((ref) {
   return ref.watch(collectionIncomeProvider).valueOrNull?.available == true;
 });
+
+/// Списать один экземпляр смайлика в офлайн-кэше (без API).
+Future<void> consumeInventoryEmojiLocally(
+  Ref ref,
+  InventoryItem item,
+) async {
+  final user = ref.read(authStateProvider).valueOrNull;
+  if (user == null) return;
+  final cached = List<InventoryItem>.from(
+    ref.read(inventoryListProvider).valueOrNull ??
+        await OfflineDiskCache.loadInventory(user.id) ??
+        const [],
+  );
+  final next = <InventoryItem>[];
+  for (final it in cached) {
+    if (it.code != item.code) {
+      next.add(it);
+      continue;
+    }
+    final qty = it.quantity - 1;
+    if (qty > 0) {
+      next.add(InventoryItem(
+        code: it.code,
+        kind: it.kind,
+        title: it.title,
+        description: it.description,
+        payload: it.payload,
+        acquiredAt: it.acquiredAt,
+        quantity: qty,
+        conditionShift: it.conditionShift,
+        vintageAt: it.vintageAt,
+      ));
+    }
+  }
+  await OfflineDiskCache.saveInventory(user.id, next);
+  ref.invalidate(inventoryListProvider);
+}

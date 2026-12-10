@@ -1195,7 +1195,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
 
     PickedChatImage? picked;
     try {
-      picked = await compressRawChatImageAsync(raw);
+      picked = _isBtRoom
+          ? await compressRawBtChatImageAsync(raw)
+          : await compressRawChatImageAsync(raw);
     } catch (_) {
       picked = null;
     }
@@ -1504,9 +1506,22 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
       _sending = true;
     });
     try {
+      final body = encodeAnimatedEmojiMessage(name);
+      if (_isBtRoom) {
+        final sent = await ref
+            .read(chatsRepositoryProvider)
+            .sendMessage(widget.chatID, body);
+        if (!mounted) return;
+        _upsertMessage(sent);
+        await consumeInventoryEmojiLocally(ref, item);
+        setState(() {
+          _sending = false;
+          _composerAlert = null;
+        });
+        return;
+      }
       await ref.read(shopRepositoryProvider).consumeEmoji(item.code);
       ref.invalidate(inventoryListProvider);
-      final body = encodeAnimatedEmojiMessage(name);
       final sent = await ref
           .read(chatsRepositoryProvider)
           .sendMessage(widget.chatID, body);
