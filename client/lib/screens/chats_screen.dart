@@ -82,7 +82,7 @@ class ChatsScreen extends ConsumerStatefulWidget {
 enum _ChatSwipeAction { clear, block }
 
 class _ChatsScreenState extends ConsumerState<ChatsScreen>
-    with SingleTickerProviderStateMixin, RouteAware {
+    with TickerProviderStateMixin, RouteAware {
   static const int _chatsPageSize = 10;
   static const int _modalPageSize = 10;
 
@@ -168,7 +168,10 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
       duration: const Duration(milliseconds: 2600),
     )..repeat();
     unawaited(_loadChatsOrUseCache());
-    unawaited(_warmUpStartChatData());
+    // «Новый чат» по друзьям — только онлайн; в Bluetooth список соседей.
+    if (!ref.read(btAvailableProvider)) {
+      unawaited(_warmUpStartChatData());
+    }
     unawaited(
       ref.read(blockedUsersProvider.future).then((_) {}, onError: (_, __) {}),
     );
