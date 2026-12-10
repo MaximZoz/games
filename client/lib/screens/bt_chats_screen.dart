@@ -1638,6 +1638,11 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
       if (!mounted) return;
       if (_focus.hasFocus) _scrollToBottom();
     });
+    // Как онлайн: фокус поля (правка, тап, ответ) сразу отдаёт зону композеру.
+    if (!_focus.hasFocus) return;
+    if (gamepadConnected() && _gamepadZone != ChatRoomGamepadZone.composer) {
+      setState(() => _gamepadZone = ChatRoomGamepadZone.composer);
+    }
   }
 
   @override

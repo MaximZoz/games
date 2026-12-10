@@ -1210,6 +1210,73 @@ void main() {
       await bench.close();
     });
 
+    testWidgets('фокус поля и правка с геймпада оставляют зону композера',
+        (tester) async {
+      GamepadDispatcher.reset();
+      GamepadService.instance.reset();
+      GamepadService.debugPollNative = false;
+      addTearDown(() {
+        GamepadService.instance.stop();
+        GamepadDispatcher.reset();
+        GamepadService.instance.reset();
+      });
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      expect(a.chat.send(bId, 'черновик'), isTrue);
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+
+      GamepadService.instance.start();
+      GamepadService.instance.setDevicesForTest(const [
+        GamepadDevice(id: 'pad', name: 'Xbox Wireless Controller', index: 0),
+      ]);
+      await tester.pump();
+
+      await tester.tap(find.byKey(const ValueKey('bt-room-input')));
+      await tester.pump();
+      final photo = GamepadFocusBlock.maybeOf(
+        tester.element(find.byKey(const ValueKey('bt-room-photo'))),
+      );
+      expect(photo?.focusNode.canRequestFocus, isTrue);
+
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+
+      final id = a.chat.messages(bId).single.id;
+      await tester.longPress(find.byKey(ValueKey('bt-bubble-$id')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.tap(find.byKey(ValueKey('bt-msg-edit-$id')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(ValueKey('bt-edit-banner-$id')), findsOneWidget);
+      expect(photo?.focusNode.canRequestFocus, isTrue);
+
+      // Тап мимо поля не возвращает зону в ленту: влево не заменяет правку ответом.
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('bt-room-input')))
+          .focusNode
+          ?.unfocus();
+      await tester.pump();
+      GamepadDispatcher.dispatch(GamepadAction.left);
+      await tester.pump();
+      expect(find.byKey(ValueKey('bt-edit-banner-$id')), findsOneWidget);
+      expect(find.byKey(ValueKey('bt-reply-banner-$id')), findsNothing);
+      expect(photo?.focusNode.canRequestFocus, isTrue);
+      expect(tester.takeException(), isNull);
+      GamepadService.instance.stop();
+      await bench.close();
+    });
+
     testWidgets('правка своего сообщения: меню, баннер и метка как в онлайне',
         (tester) async {
       final bench = _Bench(tester);
