@@ -1583,9 +1583,40 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
   String? _composerAlert;
   ChatRoomGamepadZone _gamepadZone = ChatRoomGamepadZone.messages;
   int _gamepadMessageIndex = 0;
+
+  /// Пока пользователь не ушёл со хвоста, A и стик попадают в последнее
+  /// сообщение — как `_gamepadMessageIndex = list.length - 1` при открытии
+  /// онлайн-комнаты. Список Bluetooth идёт от старых к новым.
+  bool _gamepadFollowsTail = true;
   static const double _scrollToBottomThreshold = 80;
 
   List<BtChatMessage> get _roomMessages => _chat.messages(widget.deviceId);
+
+  /// Хвост ленты, пока выбор не сдвинули. Иначе индекс зажимается в список.
+  void _anchorGamepadIndex() {
+    final messages = _roomMessages;
+    if (messages.isEmpty) {
+      _gamepadMessageIndex = 0;
+      return;
+    }
+    if (_gamepadFollowsTail) {
+      _gamepadMessageIndex = messages.length - 1;
+      return;
+    }
+    if (_gamepadMessageIndex >= messages.length) {
+      _gamepadMessageIndex = messages.length - 1;
+    }
+  }
+
+  void _rememberGamepadIndex(int index, int count) {
+    if (count <= 0) {
+      _gamepadMessageIndex = 0;
+      _gamepadFollowsTail = true;
+      return;
+    }
+    _gamepadMessageIndex = index.clamp(0, count - 1);
+    _gamepadFollowsTail = _gamepadMessageIndex == count - 1;
+  }
 
   @override
   void initState() {
@@ -1888,10 +1919,8 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
     if (action == GamepadAction.cancel) {
       return _handleRoomBack();
     }
+    _anchorGamepadIndex();
     final messages = _roomMessages;
-    if (messages.isNotEmpty) {
-      _gamepadMessageIndex = _gamepadMessageIndex.clamp(0, messages.length - 1);
-    }
     if (chatRoomStickReturnsToMessages(zone: _gamepadZone, action: action)) {
       _enterGamepadZone(ChatRoomGamepadZone.messages);
       return true;
@@ -1899,10 +1928,13 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
     if (action == GamepadAction.up || action == GamepadAction.down) {
       if (_gamepadZone == ChatRoomGamepadZone.messages && messages.isNotEmpty) {
         setState(() {
-          _gamepadMessageIndex = chatRoomMessageIndexAfterMove(
-            index: _gamepadMessageIndex,
-            count: messages.length,
-            action: action,
+          _rememberGamepadIndex(
+            chatRoomMessageIndexAfterMove(
+              index: _gamepadMessageIndex,
+              count: messages.length,
+              action: action,
+            ),
+            messages.length,
           );
         });
         _ensureGamepadMessageVisible();
@@ -1943,12 +1975,8 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
     setState(() => _gamepadZone = zone);
     if (zone == ChatRoomGamepadZone.messages) {
       FocusManager.instance.primaryFocus?.unfocus();
-      final messages = _roomMessages;
-      if (messages.isNotEmpty) {
-        _gamepadMessageIndex =
-            _gamepadMessageIndex.clamp(0, messages.length - 1);
-        _ensureGamepadMessageVisible();
-      }
+      _anchorGamepadIndex();
+      if (_roomMessages.isNotEmpty) _ensureGamepadMessageVisible();
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1994,11 +2022,14 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
     } else {
       final step = chatRoomPageStep(viewport: viewport, itemExtent: 72);
       setState(() {
-        _gamepadMessageIndex = chatRoomPageIndex(
-          index: _gamepadMessageIndex,
-          count: messages.length,
-          step: step,
-          visualUp: visualUp,
+        _rememberGamepadIndex(
+          chatRoomPageIndex(
+            index: _gamepadMessageIndex,
+            count: messages.length,
+            step: step,
+            visualUp: visualUp,
+          ),
+          messages.length,
         );
       });
       _ensureGamepadMessageVisible();
@@ -2042,7 +2073,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
     if (index < 0) return;
     setState(() {
       _gamepadZone = ChatRoomGamepadZone.messages;
-      _gamepadMessageIndex = index;
+      _rememberGamepadIndex(index, messages.length);
     });
   }
 
@@ -2667,6 +2698,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final entry = _chat.entry(widget.deviceId);
+    _anchorGamepadIndex();
     final messages = _chat.messages(widget.deviceId);
     final timeline = _buildTimeline(messages);
     final narrowLandscape = isNarrow(context) &&

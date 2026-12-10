@@ -16,6 +16,8 @@ import 'package:multigames_client/bluetooth/bt_nav.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/chat_room_gamepad.dart';
 import 'package:multigames_client/bluetooth/bt_radio.dart';
+import 'package:multigames_client/core/gamepad/gamepad_action.dart';
+import 'package:multigames_client/core/gamepad/gamepad_dispatcher.dart';
 import 'package:multigames_client/core/offline_mode_provider.dart';
 import 'package:multigames_client/games/checkers/checkers_offline_session.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
@@ -1086,6 +1088,56 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
       expect(find.byKey(const ValueKey('bt-emoji-empty')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('геймпад открывает последнее сообщение, не начало истории',
+        (tester) async {
+      GamepadDispatcher.reset();
+      addTearDown(GamepadDispatcher.reset);
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      expect(a.chat.send(bId, 'старое'), isTrue);
+      expect(a.chat.send(bId, 'новое'), isTrue);
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+
+      final messages = a.chat.messages(bId);
+      expect(messages.map((m) => m.text), ['старое', 'новое']);
+      expect(GamepadDispatcher.dispatch(GamepadAction.confirm), isTrue);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(
+        find.byKey(ValueKey('bt-msg-reply-${messages.last.id}')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(ValueKey('bt-msg-reply-${messages.first.id}')),
+        findsNothing,
+      );
+
+      // Меню закрываем и шагаем вверх: теперь выделено предыдущее.
+      GamepadDispatcher.dispatch(GamepadAction.cancel);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(GamepadDispatcher.dispatch(GamepadAction.up), isTrue);
+      expect(GamepadDispatcher.dispatch(GamepadAction.confirm), isTrue);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(
+        find.byKey(ValueKey('bt-msg-reply-${messages.first.id}')),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
       await bench.close();
     });
