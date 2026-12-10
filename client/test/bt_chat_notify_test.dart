@@ -1,10 +1,69 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
+import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/bt_chat_notify.dart';
 import 'package:multigames_client/l10n/app_localizations.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('баннер не показываем для прочитанного диалога', () {
+    final entry = BtChatEntry(
+      deviceId: 'peer-1',
+      name: 'Anna',
+      avatarKind: 'letter',
+      avatarValue: 'A',
+      nearby: true,
+      unread: 0,
+      last: BtChatMessage(
+        id: 'm1',
+        mine: false,
+        text: 'hi',
+        at: DateTime.utc(2026, 1, 1),
+      ),
+    );
+    expect(
+      shouldShowBtChatTrayNotification(
+        entry: entry,
+        currentPath: '/chats',
+        lastNotifiedMessageId: null,
+      ),
+      isFalse,
+    );
+  });
+
+  test('баннер для непрочитанного входящего вне комнаты', () {
+    final entry = BtChatEntry(
+      deviceId: 'peer-1',
+      name: 'Anna',
+      avatarKind: 'letter',
+      avatarValue: 'A',
+      nearby: true,
+      unread: 2,
+      last: BtChatMessage(
+        id: 'm2',
+        mine: false,
+        text: 'ping',
+        at: DateTime.utc(2026, 1, 2),
+      ),
+    );
+    expect(
+      shouldShowBtChatTrayNotification(
+        entry: entry,
+        currentPath: '/chats',
+        lastNotifiedMessageId: null,
+      ),
+      isTrue,
+    );
+    expect(
+      shouldShowBtChatTrayNotification(
+        entry: entry,
+        currentPath: btChatPath('peer-1'),
+        lastNotifiedMessageId: null,
+      ),
+      isFalse,
+    );
+  });
 
   test('тело уведомления для фото без подписи', () {
     final l10n = lookupAppLocalizations(const Locale('ru'));

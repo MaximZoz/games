@@ -27,6 +27,24 @@ class _BtNotifyLifecycle with WidgetsBindingObserver {
   }
 }
 
+/// Как онлайн-баннер (`mapAndroidNotifyEvent`): только непрочитанный входящий
+/// и не на экране этого чата; повторно то же сообщение не шлём.
+@visibleForTesting
+bool shouldShowBtChatTrayNotification({
+  required BtChatEntry entry,
+  required String currentPath,
+  required String? lastNotifiedMessageId,
+}) {
+  final last = entry.last;
+  if (last == null || last.mine) return false;
+  if (entry.unread <= 0) return false;
+  final chatId = '$btChatPathPrefix${entry.deviceId}';
+  final url = attachChatPeerName('/chats/$chatId', entry.name);
+  if (pathsMatch(currentPath, url.split('?').first)) return false;
+  if (lastNotifiedMessageId == last.id) return false;
+  return true;
+}
+
 @visibleForTesting
 String btChatNotifyBody(BtChatMessage message, AppLocalizations l10n) {
   var text = message.text.trim();
@@ -70,15 +88,18 @@ final btChatLocalNotifyProvider = Provider<void>((ref) {
 
     for (final entry in chat.entries) {
       final last = entry.last;
-      if (last == null || last.mine) continue;
-      final chatId = '$btChatPathPrefix${entry.deviceId}';
-      final url = attachChatPeerName('/chats/$chatId', entry.name);
-      if (pathsMatch(path, url.split('?').first)) continue;
-
-      final prev = lastNotifiedMessageId[entry.deviceId];
-      if (prev == last.id) continue;
+      if (last == null) continue;
+      if (!shouldShowBtChatTrayNotification(
+        entry: entry,
+        currentPath: path,
+        lastNotifiedMessageId: lastNotifiedMessageId[entry.deviceId],
+      )) {
+        continue;
+      }
       lastNotifiedMessageId[entry.deviceId] = last.id;
 
+      final chatId = '$btChatPathPrefix${entry.deviceId}';
+      final url = attachChatPeerName('/chats/$chatId', entry.name);
       final tag = 'chat_$chatId';
       final title = localizeDisplayName(entry.name);
       unawaited(
