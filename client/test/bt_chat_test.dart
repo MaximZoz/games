@@ -531,4 +531,71 @@ void main() {
     expect(got.text, 'финал');
     expect(got.wasEdited, isTrue);
   });
+
+  test('правка во время отправки chat не теряется', () async {
+    final a = phone('a');
+    final b = phone('b');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+
+    a.chat.debugHoldChatSend = (deviceId, messageId) async {
+      // Снимок chat уже без ea; правка должна остаться в pending → chat_edit.
+      expect(a.chat.editMessage(deviceId, messageId, 'финал'), isTrue);
+      expect(a.chat.messages(deviceId).single.text, 'финал');
+    };
+
+    expect(a.chat.send('b', 'черновик'), isTrue);
+    await btWaitFor(() {
+      final got = b.chat.messages('a');
+      return got.length == 1 && got.single.text == 'финал';
+    });
+    expect(b.chat.messages('a').single.wasEdited, isTrue);
+    expect(a.chat.messages('b').single.text, 'финал');
+  });
+
+  test('ранний chat_edit применяется к сообщению с диска при load', () async {
+    final a = phone('a');
+    await a.start();
+
+    const id = 'disk-early-1';
+    final at = DateTime.now().millisecondsSinceEpoch;
+    final disk = BtMemoryChatStorage()
+      ..value = jsonEncode({
+        'v': 1,
+        'threads': [
+          {
+            'id': 'a',
+            'n': 'Аня',
+            'ak': 'letter',
+            'u': 0,
+            'ms': [
+              {
+                'id': id,
+                'm': false,
+                't': 'черновик',
+                'at': at - 1000,
+                's': 'delivered',
+              },
+            ],
+          },
+        ],
+      });
+    final b = phone('b', disk: disk);
+    // Mesh уже слушает, load ещё нет — правка уйдёт в _earlyEdits.
+    await b.device.mesh.start();
+    await meet(a, b);
+
+    await a.device.mesh.send('b', 'chat_edit', {
+      'id': id,
+      'text': 'готово',
+      'at': at,
+    });
+    await btSettle();
+    expect(b.chat.messages('a'), isEmpty);
+
+    await b.chat.load();
+    expect(b.chat.messages('a').single.text, 'готово');
+    expect(b.chat.messages('a').single.wasEdited, isTrue);
+  });
 }

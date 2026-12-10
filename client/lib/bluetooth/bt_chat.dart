@@ -359,6 +359,10 @@ class BtChatController extends ChangeNotifier {
   bool _saveQueued = false;
   bool _disposed = false;
 
+  /// Тестовый крюк: пауза перед отправкой `chat` (гонка правки во время flush).
+  @visibleForTesting
+  Future<void> Function(String deviceId, String messageId)? debugHoldChatSend;
+
   bool get loaded => _loaded;
 
   /// Локальный чёрный список deviceId (без сервера).
@@ -442,11 +446,30 @@ class BtChatController extends ChangeNotifier {
     for (final thread in _threads.values) {
       _requeueUnconfirmed(thread);
     }
+    // Сообщение могло прийти с диска, а chat_edit — раньше в _earlyEdits.
+    _applyBufferedEarlyEdits();
     notifyListeners();
     _queueSave();
     for (final peer in _mesh.peers) {
       if (_blocked.containsKey(peer.deviceId)) continue;
       unawaited(_pushOutgoing(peer.deviceId));
+    }
+  }
+
+  void _applyBufferedEarlyEdits() {
+    for (final from in _earlyEdits.keys.toList()) {
+      final bucket = _earlyEdits[from];
+      if (bucket == null || bucket.isEmpty) continue;
+      for (final entry in bucket.entries.toList()) {
+        final thread = _threads[from];
+        if (thread == null ||
+            !thread.messages.any((m) => m.id == entry.key && !m.mine)) {
+          continue;
+        }
+        bucket.remove(entry.key);
+        _applyIncomingEdit(from, entry.key, entry.value.text, entry.value.at);
+      }
+      if (bucket.isEmpty) _earlyEdits.remove(from);
     }
   }
 
@@ -833,7 +856,7 @@ class BtChatController extends ChangeNotifier {
       final index = thread.messages
           .indexWhere((m) => m.mine && m.state == BtChatState.waiting);
       if (index < 0) return;
-      // Свежий снимок: пока ждали send, сообщение могли поправить.
+      // Снимок того, что уйдёт в chat; правка во время await останется в pending.
       final message = thread.messages[index];
       final messageId = message.id;
       try {
@@ -858,12 +881,20 @@ class BtChatController extends ChangeNotifier {
         if (message.wasEdited) {
           body['ea'] = message.editedAt!.millisecondsSinceEpoch;
         }
+        // Пауза после снимка — как долгий BLE send: правка не должна пропасть.
+        final hold = debugHoldChatSend;
+        if (hold != null) await hold(deviceId, messageId);
+        if (_disposed ||
+            _blocked.containsKey(deviceId) ||
+            !_mesh.isConnected(deviceId)) {
+          return;
+        }
         await _mesh.send(deviceId, btChatTopic, body);
       } on BtPeerUnreachable {
         return;
       }
       _setState(deviceId, messageId, BtChatState.sent);
-      // Текст уже ушёл в chat — снимаем совпадающую правку из очереди.
+      // Только правку, уже ушедшую в этом chat (с ea); без ea — оставить pending.
       _dropPendingEditIfNotNewer(deviceId, messageId, message.editedAt);
     }
   }
@@ -877,7 +908,9 @@ class BtChatController extends ChangeNotifier {
     if (pending == null) return;
     final edit = pending[messageId];
     if (edit == null) return;
-    if (sentEditedAt != null && edit.at.isAfter(sentEditedAt)) return;
+    // Chat ушёл без ea — правку ещё доставит _flushEdits.
+    if (sentEditedAt == null) return;
+    if (edit.at.isAfter(sentEditedAt)) return;
     pending.remove(messageId);
     if (pending.isEmpty) _pendingEdits.remove(deviceId);
     _queueSave();
