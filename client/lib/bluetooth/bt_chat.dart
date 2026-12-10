@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:multigames_client/bluetooth/bt_channels.dart';
 import 'package:multigames_client/bluetooth/bt_codec.dart';
+import 'package:multigames_client/bluetooth/bt_ids.dart';
 import 'package:multigames_client/bluetooth/bt_frame.dart';
 import 'package:multigames_client/bluetooth/bt_mesh.dart';
 
@@ -186,9 +188,12 @@ class BtChatThread {
     this.avatarValue,
     this.frameCode,
     this.frameColor,
+    this.accountId,
     List<BtChatMessage>? messages,
     this.unread = 0,
-  }) : messages = messages ?? [];
+    Set<String>? synced,
+  })  : messages = messages ?? [],
+        synced = synced ?? <String>{};
 
   final String deviceId;
   String name;
@@ -196,8 +201,14 @@ class BtChatThread {
   String? avatarValue;
   String? frameCode;
   String? frameColor;
+
+  /// Id аккаунта соседа из рукопожатия. Нужен, чтобы унести переписку на сервер.
+  String? accountId;
   final List<BtChatMessage> messages;
   int unread;
+
+  /// Сообщения, которые уже ушли на сервер после выхода в онлайн.
+  final Set<String> synced;
 
   BtChatMessage? get last => messages.isEmpty ? null : messages.last;
 
@@ -208,8 +219,10 @@ class BtChatThread {
         if (avatarValue != null) 'av': avatarValue,
         if (frameCode != null && frameCode!.isNotEmpty) 'fc': frameCode,
         if (frameColor != null && frameColor!.isNotEmpty) 'fl': frameColor,
+        if (accountId != null && accountId!.isNotEmpty) 'ac': accountId,
         'u': unread,
         'ms': [for (final m in messages) m.toJson()],
+        if (synced.isNotEmpty) 'sy': synced.toList(),
       };
 
   static BtChatThread? fromJson(Object? raw) {
@@ -217,6 +230,7 @@ class BtChatThread {
     final id = (raw['id'] ?? '').toString();
     if (id.isEmpty) return null;
     final list = raw['ms'];
+    final syncedRaw = raw['sy'];
     return BtChatThread(
       deviceId: id,
       name: (raw['n'] ?? '').toString(),
@@ -224,14 +238,33 @@ class BtChatThread {
       avatarValue: raw['av']?.toString(),
       frameCode: raw['fc']?.toString(),
       frameColor: raw['fl']?.toString(),
+      accountId: raw['ac']?.toString(),
       unread: raw['u'] is num ? (raw['u'] as num).toInt() : 0,
       messages: [
         if (list is List)
           for (final item in list)
             if (BtChatMessage.fromJson(item) case final message?) message,
       ],
+      synced: {
+        if (syncedRaw is List)
+          for (final item in syncedRaw)
+            if (item.toString().isNotEmpty) item.toString(),
+      },
     );
   }
+}
+
+/// Своё сообщение, которое ещё не ушло на сервер.
+class BtPendingUpload {
+  const BtPendingUpload({
+    required this.deviceId,
+    required this.accountId,
+    required this.message,
+  });
+
+  final String deviceId;
+  final String accountId;
+  final BtChatMessage message;
 }
 
 /// Строка списка: сосед рядом и/или сохранённая переписка.
@@ -245,6 +278,7 @@ class BtChatEntry {
     this.frameCode,
     this.frameColor,
     required this.nearby,
+    this.linked = false,
     required this.unread,
     this.last,
   });
@@ -255,7 +289,12 @@ class BtChatEntry {
   final String? avatarValue;
   final String? frameCode;
   final String? frameColor;
+
+  /// Телефон виден: канал может быть занят, текст ждёт следующий заход.
   final bool nearby;
+
+  /// Канал открыт — сообщение уходит сразу. Только тогда зелёная точка.
+  final bool linked;
   final int unread;
   final BtChatMessage? last;
 }
@@ -424,6 +463,8 @@ class BtChatController extends ChangeNotifier {
   final Map<String, Set<String>> _pendingDeletes = {};
   /// Входящий `chat_delete` раньше самого `chat` — сообщение не принимаем.
   final Map<String, Set<String>> _earlyDeletes = {};
+  final List<String> _friendQueue = [];
+  final List<String> _emojiQueue = [];
   String? _openThread;
   bool _loaded = false;
   bool _saveQueued = false;
@@ -459,7 +500,7 @@ class BtChatController extends ChangeNotifier {
             final thread = BtChatThread.fromJson(item);
             // Сообщение могло прийти, пока читался диск: оно новее.
             if (thread != null) {
-              _threads.putIfAbsent(thread.deviceId, () => thread);
+              _keepLoadedThread(thread);
             }
           }
         }
@@ -508,6 +549,22 @@ class BtChatController extends ChangeNotifier {
         }
         // Недоставленные удаления — как правки, переживают перезапуск.
         final deletes = decoded is Map ? decoded['deletes'] : null;
+        final friends = decoded is Map ? decoded['friends'] : null;
+        if (friends is List) {
+          for (final item in friends) {
+            final id = item.toString().trim();
+            if (btIsAccountId(id) && !_friendQueue.contains(id)) {
+              _friendQueue.add(id);
+            }
+          }
+        }
+        final emojis = decoded is Map ? decoded['emojis'] : null;
+        if (emojis is List) {
+          for (final item in emojis) {
+            final code = item.toString().trim();
+            if (code.isNotEmpty) _emojiQueue.add(code);
+          }
+        }
         if (deletes is Map) {
           deletes.forEach((deviceKey, idsRaw) {
             final deviceId = deviceKey.toString();
@@ -598,6 +655,7 @@ class BtChatController extends ChangeNotifier {
       for (final id in ids) _entry(id),
     ];
     list.sort((a, b) {
+      if (a.linked != b.linked) return a.linked ? -1 : 1;
       if (a.nearby != b.nearby) return a.nearby ? -1 : 1;
       final at = a.last?.at.millisecondsSinceEpoch ?? 0;
       final bt = b.last?.at.millisecondsSinceEpoch ?? 0;
@@ -619,7 +677,8 @@ class BtChatController extends ChangeNotifier {
       avatarValue: peer != null ? peer.avatarValue : thread?.avatarValue,
       frameCode: peer != null ? peer.frameCode : thread?.frameCode,
       frameColor: peer != null ? peer.frameColor : thread?.frameColor,
-      nearby: peer != null,
+      nearby: _mesh.isInRange(deviceId),
+      linked: peer != null,
       unread: thread?.unread ?? 0,
       last: thread?.last,
     );
@@ -643,21 +702,131 @@ class BtChatController extends ChangeNotifier {
   int get totalUnread =>
       _threads.values.fold(0, (sum, thread) => sum + thread.unread);
 
+  /// Какой диалог открыт: его канал не отдаём под чужой заход.
+  String? get openDeviceId => _openThread;
+
   /// Переписка открыта на экране: входящие сразу считаются прочитанными.
   void open(String deviceId) {
+    final changed = _openThread != deviceId;
     _openThread = deviceId;
     final thread = _threads[deviceId];
-    if (thread == null) return;
+    if (thread == null) {
+      if (changed) notifyListeners();
+      return;
+    }
     final hadUnread = thread.unread > 0;
     thread.unread = 0;
     if (hadUnread) {
       _changed();
       _sendQuietly(deviceId, _readTopic);
+    } else if (changed) {
+      notifyListeners();
     }
   }
 
   void close(String deviceId) {
-    if (_openThread == deviceId) _openThread = null;
+    if (_openThread != deviceId) return;
+    _openThread = null;
+    // Комната зовёт close из dispose. Синхронный notify попадает в элемент,
+    // который уже снимают.
+    scheduleMicrotask(() {
+      if (!_disposed) notifyListeners();
+    });
+  }
+
+  /// Сводка для круга каналов: тепло, очередь, открытый диалог.
+  Map<String, BtPeerHeat> heatMap() {
+    final now = _now();
+    final window = now.subtract(const Duration(minutes: 10));
+    final map = <String, BtPeerHeat>{};
+    for (final thread in _threads.values) {
+      DateTime? last;
+      var count = 0;
+      var unsent = false;
+      for (final message in thread.messages) {
+        if (last == null || message.at.isAfter(last)) last = message.at;
+        if (!message.at.isBefore(window)) count++;
+        if (message.mine && message.state == BtChatState.waiting) {
+          unsent = true;
+        }
+      }
+      if (_pendingEdits[thread.deviceId]?.isNotEmpty == true) unsent = true;
+      if (_pendingDeletes[thread.deviceId]?.isNotEmpty == true) unsent = true;
+      map[thread.deviceId] = BtPeerHeat(
+        lastMessageAt: last,
+        messagesIn10Min: count,
+        unsent: unsent,
+      );
+    }
+    return map;
+  }
+
+  String? accountIdFor(String deviceId) {
+    final stored = _threads[deviceId]?.accountId?.trim();
+    if (btIsAccountId(stored)) return stored!.trim();
+    final live = _mesh.peer(deviceId)?.accountId?.trim();
+    if (btIsAccountId(live)) return live!.trim();
+    return null;
+  }
+
+  List<String> get pendingFriends => List.unmodifiable(_friendQueue);
+
+  bool isFriendQueued(String? accountId) {
+    final id = accountId?.trim() ?? '';
+    return id.isNotEmpty && _friendQueue.contains(id);
+  }
+
+  void queueFriend(String accountId) {
+    final id = accountId.trim();
+    if (!btIsAccountId(id) || _friendQueue.contains(id)) return;
+    _friendQueue.add(id);
+    _changed();
+  }
+
+  void ackFriend(String accountId) {
+    if (_friendQueue.remove(accountId.trim())) _changed();
+  }
+
+  List<String> get pendingEmojis => List.unmodifiable(_emojiQueue);
+
+  void queueEmoji(String code) {
+    final id = code.trim();
+    if (id.isEmpty) return;
+    _emojiQueue.add(id);
+    _changed();
+  }
+
+  void ackEmoji(String code) {
+    final id = code.trim();
+    final index = _emojiQueue.indexOf(id);
+    if (index < 0) return;
+    _emojiQueue.removeAt(index);
+    _changed();
+  }
+
+  /// Свои сообщения, которые сервер ещё не видел.
+  List<BtPendingUpload> pendingUploads() {
+    final out = <BtPendingUpload>[];
+    for (final thread in _threads.values) {
+      final account = accountIdFor(thread.deviceId);
+      if (!btIsAccountId(account)) continue;
+      for (final message in thread.messages) {
+        if (!message.mine || thread.synced.contains(message.id)) continue;
+        out.add(BtPendingUpload(
+          deviceId: thread.deviceId,
+          accountId: account!.trim(),
+          message: message,
+        ));
+      }
+    }
+    return out;
+  }
+
+  void markSynced(String deviceId, String messageId) {
+    final thread = _threads[deviceId];
+    if (thread == null || messageId.isEmpty) return;
+    if (!thread.synced.add(messageId)) return;
+    _changed();
   }
 
   /// Возвращает false, если нечего отправлять, собеседник в блоке,
@@ -1102,6 +1271,9 @@ class BtChatController extends ChangeNotifier {
         ..avatarValue = peer.avatarValue
         ..frameCode = peer.frameCode
         ..frameColor = peer.frameColor;
+      if (btIsAccountId(peer.accountId)) {
+        thread.accountId = peer.accountId!.trim();
+      }
     }
     return thread;
   }
@@ -1193,24 +1365,45 @@ class BtChatController extends ChangeNotifier {
 
   void _onPeerFound(BtPeer peer) {
     if (_blocked.containsKey(peer.deviceId)) return;
-    final thread = _threads[peer.deviceId];
-    if (thread != null) {
-      _requeueUnconfirmed(thread);
-      if (thread.name != peer.name ||
-          thread.avatarKind != peer.avatarKind ||
-          thread.avatarValue != peer.avatarValue ||
-          thread.frameCode != peer.frameCode ||
-          thread.frameColor != peer.frameColor) {
-        thread
-          ..name = peer.name
-          ..avatarKind = peer.avatarKind
-          ..avatarValue = peer.avatarValue
-          ..frameCode = peer.frameCode
-          ..frameColor = peer.frameColor;
-        _queueSave();
-      }
-    }
+    final created = !_threads.containsKey(peer.deviceId);
+    final thread = _thread(peer.deviceId);
+    _rememberAccount(thread, peer.accountId);
+    _queueSave();
+    if (created) notifyListeners();
+    _requeueUnconfirmed(thread);
     unawaited(_pushOutgoing(peer.deviceId));
+  }
+
+  /// Рукопожатие могло создать пустой диалог, пока с диска ещё не прочитали
+  /// переписку. Пустую оболочку наполняем диском, уже пришедшие сообщения
+  /// не затираем.
+  void _keepLoadedThread(BtChatThread loaded) {
+    final existing = _threads[loaded.deviceId];
+    if (existing == null) {
+      _threads[loaded.deviceId] = loaded;
+      return;
+    }
+    if (existing.messages.isEmpty && loaded.messages.isNotEmpty) {
+      existing.messages.addAll(loaded.messages);
+    }
+    if (existing.unread == 0 && loaded.unread > 0) {
+      existing.unread = loaded.unread;
+    }
+    if (!btIsAccountId(existing.accountId) && btIsAccountId(loaded.accountId)) {
+      existing.accountId = loaded.accountId;
+    }
+    existing.synced.addAll(loaded.synced);
+    if (existing.name.isEmpty && loaded.name.isNotEmpty) {
+      existing.name = loaded.name;
+    }
+  }
+
+  void _rememberAccount(BtChatThread thread, String? accountId) {
+    if (!btIsAccountId(accountId)) return;
+    final id = accountId!.trim();
+    if (thread.accountId == id) return;
+    thread.accountId = id;
+    _queueSave();
   }
 
   void _onEdit(BtMessage message) {
@@ -1438,7 +1631,13 @@ class BtChatController extends ChangeNotifier {
   }
 
   void _onMeshChanged() {
-    if (!_disposed) notifyListeners();
+    if (_disposed) return;
+    for (final peer in _mesh.peers) {
+      final thread = _threads[peer.deviceId];
+      if (thread == null) continue;
+      _rememberAccount(thread, peer.accountId);
+    }
+    notifyListeners();
   }
 
   void _changed() {
@@ -1473,6 +1672,8 @@ class BtChatController extends ChangeNotifier {
                 if (device.value.isNotEmpty)
                   device.key: device.value.toList(),
             },
+          if (_friendQueue.isNotEmpty) 'friends': _friendQueue,
+          if (_emojiQueue.isNotEmpty) 'emojis': _emojiQueue,
         }));
       } catch (error) {
         debugPrint('bt chat: save failed: $error');

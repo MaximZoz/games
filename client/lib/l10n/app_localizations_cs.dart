@@ -3479,6 +3479,19 @@ class AppLocalizationsCs extends AppLocalizations {
   String get btRoomAway => 'Tento člověk není poblíž. Zpráva se odešle, až se objeví.';
 
   @override
+  String get btOnLink => 'Ve spojení';
+
+  @override
+  String get btRadioOffRoom => 'Bluetooth je vypnutý. Zapněte ho na zařízení.';
+
+  @override
+  String get btRoomQueued => 'Tato osoba je poblíž. Zpráva odejde, až se otevře kanál.';
+
+  @override
+  String get btFriendWhenOnline => 'Žádost odejde, až se připojíte k internetu.';
+
+
+  @override
   String get btDeleteChat => 'Smazat konverzaci';
 
   @override

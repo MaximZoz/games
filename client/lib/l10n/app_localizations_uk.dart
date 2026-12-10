@@ -3482,6 +3482,19 @@ class AppLocalizationsUk extends AppLocalizations {
   String get btRoomAway => 'Співрозмовник не поруч. Повідомлення піде, коли він з’явиться.';
 
   @override
+  String get btOnLink => 'На зв’язку';
+
+  @override
+  String get btRadioOffRoom => 'Bluetooth вимкнено. Увімкніть його на пристрої.';
+
+  @override
+  String get btRoomQueued => 'Співрозмовник поруч. Повідомлення піде, коли відкриється канал.';
+
+  @override
+  String get btFriendWhenOnline => 'Заявка піде, коли ви підключитеся до інтернету.';
+
+
+  @override
   String get btDeleteChat => 'Видалити листування';
 
   @override

@@ -74,6 +74,12 @@ final btHubProvider = ChangeNotifierProvider<BtHub>((ref) {
       );
     })
     ..listen<bool>(isOfflineProvider, (_, offline) => hub.setOffline(offline));
+  offlineEmojiConsumed = (code) {
+    if (hub.ready) hub.chat.queueEmoji(code);
+  };
+  ref.onDispose(() {
+    if (offlineEmojiConsumed != null) offlineEmojiConsumed = null;
+  });
   unawaited(_syncBtProfile(hub, ref.read(authStateProvider).valueOrNull));
   unawaited(hub.init());
   return hub;

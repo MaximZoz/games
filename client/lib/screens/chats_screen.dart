@@ -9,6 +9,7 @@ import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
+import 'package:multigames_client/chats/bt_peer_info.dart';
 import 'package:multigames_client/chats/bt_chat_bridge.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/chats/chats_repository.dart';
@@ -39,7 +40,7 @@ import 'package:multigames_client/ui/widgets/framed_avatar.dart';
 import 'package:multigames_client/ui/widgets/message_status_ticks.dart';
 import 'package:multigames_client/ui/widgets/screen_load_error.dart';
 import 'package:multigames_client/ui/widgets/ui_kit.dart';
-import 'package:multigames_client/widgets/bt_status_panel.dart';
+import 'package:multigames_client/widgets/bt_signal_button.dart';
 import 'package:multigames_client/ui/widgets/user_profile_dialog.dart';
 import 'package:multigames_client/admin/admin_provider.dart';
 import 'package:multigames_client/core/locale_provider.dart';
@@ -94,6 +95,8 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
   bool _isOpeningBlockedUsersDialog = false;
   bool _isStartingChat = false;
   bool _isNavigatingToChat = false;
+  bool _btArming = false;
+  int _toolbarGen = 0;
   bool _isLoadingChats = true;
   bool _isLoadingMoreChats = false;
   bool _hasMoreChats = true;
@@ -1711,12 +1714,50 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
     return _peerTitle(item.user);
   }
 
-  String _chatSubtitle(ChatPreviewItem item, String subtitle, PresenceEntry? presence) {
+  String _chatSubtitle(
+    ChatPreviewItem item,
+    String subtitle,
+    PresenceEntry? presence, {
+    bool btMode = false,
+    BtHub? hub,
+  }) {
     if (item.isGroup) {
       final preview = formatChatMessagePreview(subtitle);
       return preview.isEmpty ? context.l10n.chatsNoMessages : preview;
     }
+    if (btMode && hub != null) return _btSubtitle(item, subtitle, hub);
     return _chatSubtitleWithPresence(subtitle, presence);
+  }
+
+  String _btSubtitle(ChatPreviewItem item, String subtitle, BtHub hub) {
+    final preview = formatChatMessagePreview(subtitle);
+    final id = btChatDeviceId(item.chatID);
+    String? status;
+    if (id != null && hub.ready && hub.phase == BtHubPhase.on) {
+      if (hub.mesh.isConnected(id)) {
+        status = context.l10n.btOnLink;
+      } else if (hub.mesh.isInRange(id)) {
+        status = context.l10n.btNearby;
+      } else {
+        status = context.l10n.btAway;
+      }
+    }
+    if (status == null || status.isEmpty) {
+      return preview.isEmpty ? context.l10n.chatsNoMessages : preview;
+    }
+    return preview.isEmpty ? status : '$status · $preview';
+  }
+
+  bool? _rowOnline(
+    ChatPreviewItem item, {
+    required bool btMode,
+    required BtHub hub,
+    required Map<String, PresenceEntry> presence,
+  }) {
+    if (!btMode) return presence[item.user.id]?.online;
+    final id = btChatDeviceId(item.chatID);
+    if (id == null || !hub.ready) return false;
+    return hub.mesh.isConnected(id);
   }
 
   String _chatSubtitleWithPresence(String subtitle, PresenceEntry? presence) {
@@ -1732,6 +1773,30 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
   }
 
   Future<void> _showUserInfoDialog(ChatUserItem user, {PresenceEntry? presence}) async {
+    if (ref.read(btAvailableProvider)) {
+      final hub = ref.read(btHubProvider);
+      final live = hub.ready ? hub.chat.entry(user.id) : null;
+      final name = (live?.name.trim().isNotEmpty == true)
+          ? live!.name
+          : (user.displayName ?? '');
+      await showBtPeerInfoDialog(
+        context: context,
+        ref: ref,
+        entry: BtChatEntry(
+          deviceId: user.id,
+          name: name,
+          avatarKind: live?.avatarKind ?? user.avatarKind,
+          avatarValue: live?.avatarValue ?? user.avatarValue,
+          frameCode: live?.frameCode ?? user.frameCode,
+          frameColor: live?.frameColor ?? user.frameColor,
+          nearby: live?.nearby ?? false,
+          linked: live?.linked ?? false,
+          unread: live?.unread ?? 0,
+          last: live?.last,
+        ),
+      );
+      return;
+    }
     await showUserProfileDialog(
       context: context,
       ref: ref,
@@ -1753,7 +1818,6 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
     required bool hasBlockedUsers,
     required bool actionBusy,
     required bool btMode,
-    required BtHub hub,
   }) {
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -1761,19 +1825,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
         if (btMode)
           Padding(
             padding: const EdgeInsets.only(right: 4),
-            child: _buildHeaderFrameIconButton(
-              key: const ValueKey('bt-switch'),
-              icon: hub.wanted
-                  ? Icons.bluetooth_connected_rounded
-                  : Icons.bluetooth_rounded,
-              tooltip: hub.wanted ? context.l10n.btDisable : context.l10n.btEnable,
-              iconColor: hub.wanted
-                  ? AppColors.accentStart
-                  : AppColors.textSecondary,
-              onPressed: actionBusy
-                  ? null
-                  : () => unawaited(hub.wanted ? hub.disable() : hub.enable()),
-            ),
+            child: BtSignalButton(enabled: !actionBusy),
           )
         else
           Padding(
@@ -1821,7 +1873,6 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
     required bool hasBlockedUsers,
     required bool actionBusy,
     required bool btMode,
-    required BtHub hub,
   }) {
     return Row(
       children: [
@@ -1830,7 +1881,6 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
           hasBlockedUsers: hasBlockedUsers,
           actionBusy: actionBusy,
           btMode: btMode,
-          hub: hub,
         ),
       ],
     );
@@ -1840,8 +1890,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
     required bool btOn,
     required bool listEmpty,
   }) {
-    if (!listEmpty) return const SizedBox.shrink();
-    if (!btOn) return const BtStatusPanel(compact: true);
+    if (!listEmpty || !btOn) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
       child: Column(
@@ -2015,27 +2064,46 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
         _isStartingChat ||
         _isNavigatingToChat;
     final btOn = btMode && hub.phase == BtHubPhase.on;
+    if (btMode && hub.ready && !hub.wanted && !_btArming) {
+      _btArming = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        unawaited(ref.read(btHubProvider).enable());
+      });
+    }
 
     final headerRow = _buildChatsHeaderRow(
       hasBlockedUsers: hasBlockedUsers,
       actionBusy: actionBusy,
       btMode: btMode,
-      hub: hub,
     );
     final narrow = !isWide(context) && !widget.inSplitView;
     final path = ref.watch(currentRoutePathProvider);
     if (narrow && path == '/chats') {
+      final actions = _buildChatsToolbarActions(
+        hasBlockedUsers: hasBlockedUsers,
+        actionBusy: actionBusy,
+        btMode: btMode,
+      );
+      final gen = ++_toolbarGen;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
-          ref.read(mobileToolbarLeadingProvider.notifier).state =
-              _buildChatsToolbarActions(
-                hasBlockedUsers: hasBlockedUsers,
-                actionBusy: actionBusy,
-                btMode: btMode,
-                hub: hub,
-              );
-        });
+        if (!mounted || gen != _toolbarGen) return;
+        if (ref.read(currentRoutePathProvider) != '/chats') return;
+        ref.read(mobileToolbarLeadingProvider.notifier).state = actions;
+      });
+    } else if (narrow && path != '/chats') {
+      _toolbarGen++;
+      final portraitRoom = path.startsWith('/chats/') && !isPhoneLandscape(context);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final pathNow = ref.read(currentRoutePathProvider);
+        if (pathNow == '/chats') return;
+        if (!portraitRoom && !pathNow.startsWith('/chats/')) {
+          final notifier = ref.read(mobileToolbarLeadingProvider.notifier);
+          if (notifier.state == null) return;
+        }
+        if (pathNow.startsWith('/chats/') && isPhoneLandscape(context)) return;
+        ref.read(mobileToolbarLeadingProvider.notifier).state = null;
       });
     }
 
@@ -2069,21 +2137,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                 SizedBox(
                   height: 48,
                   child: Center(
-                    child: _buildHeaderFrameIconButton(
-                      key: const ValueKey('bt-switch'),
-                      icon: hub.wanted
-                          ? Icons.bluetooth_connected_rounded
-                          : Icons.bluetooth_rounded,
-                      tooltip:
-                          hub.wanted ? context.l10n.btDisable : context.l10n.btEnable,
-                      iconColor: hub.wanted
-                          ? AppColors.accentStart
-                          : AppColors.textSecondary,
-                      onPressed: actionBusy
-                          ? null
-                          : () =>
-                              unawaited(hub.wanted ? hub.disable() : hub.enable()),
-                    ),
+                    child: BtSignalButton(enabled: !actionBusy),
                   ),
                 ),
               Expanded(
@@ -2150,9 +2204,12 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                                 : _AvatarDot(
                                                     user: item.user,
                                                     radius: 24,
-                                                    isOnline:
-                                                        presence[item.user.id]
-                                                            ?.online,
+                                                    isOnline: _rowOnline(
+                                                      item,
+                                                      btMode: btMode,
+                                                      hub: hub,
+                                                      presence: presence,
+                                                    ),
                                                   ),
                                             if (item.unreadCount > 0)
                                               Positioned(
@@ -2282,10 +2339,6 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                               ),
                       )
                     else ...[
-                      if (btMode && !btOn)
-                        const SliverToBoxAdapter(
-                          child: BtStatusPanel(compact: true),
-                        ),
                       if (btMode && btOn && chats.isEmpty)
                         SliverToBoxAdapter(
                           child: _btChatsEmptyHints(btOn: true, listEmpty: true),
@@ -2465,9 +2518,12 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                                                 .opaque,
                                                         child: _AvatarDot(
                                                           user: item.user,
-                                                          isOnline: presence[
-                                                                  item.user.id]
-                                                              ?.online,
+                                                          isOnline: _rowOnline(
+                                                            item,
+                                                            btMode: btMode,
+                                                            hub: hub,
+                                                            presence: presence,
+                                                          ),
                                                         ),
                                                       ),
                                                     ),
@@ -2577,6 +2633,8 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                                       item,
                                                       subtitle,
                                                       presence[item.user.id],
+                                                      btMode: btMode,
+                                                      hub: hub,
                                                     ),
                                                     maxLines: 1,
                                                     overflow:

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:multigames_client/bluetooth/bt_channels.dart';
 import 'package:multigames_client/bluetooth/bt_codec.dart';
 import 'package:multigames_client/bluetooth/bt_radio.dart';
 
@@ -23,6 +24,7 @@ class BtIdentity {
     this.avatarValue,
     this.frameCode,
     this.frameColor,
+    this.accountId,
   });
 
   final String deviceId;
@@ -32,6 +34,9 @@ class BtIdentity {
   final String? frameCode;
   final String? frameColor;
 
+  /// Id аккаунта, если телефон им вошёл. Без него «в друзья» некому слать.
+  final String? accountId;
+
   Map<String, dynamic> toJson() => {
         'id': deviceId,
         'n': name,
@@ -39,6 +44,7 @@ class BtIdentity {
         if (avatarValue != null) 'av': avatarValue,
         if (frameCode != null && frameCode!.isNotEmpty) 'fc': frameCode,
         if (frameColor != null && frameColor!.isNotEmpty) 'fl': frameColor,
+        if (accountId != null && accountId!.isNotEmpty) 'uid': accountId,
       };
 }
 
@@ -51,6 +57,7 @@ class BtPeer {
     this.avatarValue,
     this.frameCode,
     this.frameColor,
+    this.accountId,
     this.status = const {},
   });
 
@@ -60,6 +67,9 @@ class BtPeer {
   final String? avatarValue;
   final String? frameCode;
   final String? frameColor;
+
+  /// Id аккаунта из рукопожатия. Пусто — человек без аккаунта.
+  final String? accountId;
 
   /// Чем сосед занят: например, ждёт игроков в лобби.
   final Map<String, dynamic> status;
@@ -71,6 +81,7 @@ class BtPeer {
         avatarValue: avatarValue,
         frameCode: frameCode,
         frameColor: frameColor,
+        accountId: accountId,
         status: status ?? this.status,
       );
 }
@@ -117,6 +128,7 @@ class BtMesh extends ChangeNotifier {
     this.retireDelay = const Duration(seconds: 2),
     this.retryBase = const Duration(seconds: 2),
     this.yieldFor = const Duration(seconds: 8),
+    this.timing = const BtTiming(),
     Random? random,
   })  : _radio = radio,
         _identity = identity,
@@ -133,6 +145,9 @@ class BtMesh extends ChangeNotifier {
   /// переподключится сам, прежде чем стучаться к нему.
   final Duration yieldFor;
 
+  /// Как часто менять свободные каналы.
+  final BtTiming timing;
+
   BtIdentity _identity;
   Map<String, dynamic> _status = const {};
   bool _running = false;
@@ -147,7 +162,18 @@ class BtMesh extends ChangeNotifier {
   final Map<String, int> _failures = {};
   final Map<String, DateTime> _retryAt = {};
   final Map<String, DateTime> _lostAt = {};
+  final Map<String, DateTime> _connectedAt = {};
+  final Map<String, DateTime> _lastLinkAt = {};
+  final Map<String, DateTime> _seenAt = {};
+  final Map<String, int> _rssi = {};
+  final Map<String, String> _deviceHandle = {};
+  final Set<String> _awaitFresh = {};
   final Set<String> _banned = {};
+  BtSchedule _schedule = const BtSchedule();
+  BtChannelHints _hints = const BtChannelHints();
+  String _hintSig = '';
+  String _rangeSig = '';
+  Timer? _stepTimer;
 
   final StreamController<BtMessage> _messages = StreamController.broadcast();
   final StreamController<BtPeer> _found = StreamController.broadcast();
@@ -168,6 +194,22 @@ class BtMesh extends ChangeNotifier {
 
   bool isConnected(String deviceId) => _peers.containsKey(deviceId);
 
+  /// Телефон виден, даже если канал сейчас занят кем-то другим.
+  bool isInRange(String deviceId) => _inRangeNow(deviceId);
+
+  /// Чат и партия говорят, кого не снимать и у кого лежит неотправленное.
+  void setChannelHints(BtChannelHints hints) {
+    final sig = _hintSignature(hints);
+    if (sig == _hintSig) return;
+    _hintSig = sig;
+    _hints = hints;
+    if (!_running || _disposed) return;
+    scheduleMicrotask(() {
+      if (_disposed) return;
+      _steer();
+    });
+  }
+
   Stream<BtMessage> get messages => _messages.stream;
 
   /// Сообщения одной темы.
@@ -187,6 +229,10 @@ class BtMesh extends ChangeNotifier {
     _sightingSub ??= _radio.sightings.listen(_onSighting);
     _incomingSub ??= _radio.incoming.listen(_attach);
     _running = true;
+    _stepTimer ??= Timer.periodic(timing.step, (_) {
+      _syncRange();
+      _steer();
+    });
     if (state == BtRadioState.ready) await _applyDiscovery();
     notifyListeners();
     return state;
@@ -195,6 +241,7 @@ class BtMesh extends ChangeNotifier {
   Future<void> stop() async {
     if (!_running) return;
     _running = false;
+    _stopStep();
     await _stopDiscovery();
     for (final session in List.of(_sessions)) {
       unawaited(session.link.close().catchError((_) {}));
@@ -209,6 +256,7 @@ class BtMesh extends ChangeNotifier {
     _discovery = enabled;
     if (!_running || _radio.state != BtRadioState.ready) return;
     await _applyDiscovery();
+    if (enabled) _steer();
   }
 
   void setIdentity(BtIdentity identity) {
@@ -217,7 +265,8 @@ class BtMesh extends ChangeNotifier {
         identity.avatarKind == _identity.avatarKind &&
         identity.avatarValue == _identity.avatarValue &&
         identity.frameCode == _identity.frameCode &&
-        identity.frameColor == _identity.frameColor) {
+        identity.frameColor == _identity.frameColor &&
+        identity.accountId == _identity.accountId) {
       return;
     }
     _identity = identity;
@@ -293,11 +342,107 @@ class BtMesh extends ChangeNotifier {
   }
 
   void _onSighting(BtSighting sighting) {
-    if (!_running || !_discovery || _disposed) return;
-    final handle = sighting.handle;
+    if (!_running || _disposed) return;
+    _noteSighting(sighting);
+    if (!_discovery) return;
+    _steer();
+  }
+
+  void _noteSighting(BtSighting sighting) {
+    _seenAt[sighting.handle] = DateTime.now();
+    _rssi[sighting.handle] = sighting.rssi;
+    final known = _handleDevice[sighting.handle];
+    if (known != null) _awaitFresh.remove(known);
+    _syncRange();
+  }
+
+  bool _inRangeNow(String deviceId) {
+    if (isConnected(deviceId)) return true;
+    if (_awaitFresh.contains(deviceId)) return false;
+    final handle = _deviceHandle[deviceId];
+    if (handle == null) return false;
+    final seen = _seenAt[handle];
+    if (seen == null) return false;
+    return DateTime.now().difference(seen) <= timing.inRangeFor;
+  }
+
+  void _syncRange() {
+    final ids = _deviceHandle.keys.where(_inRangeNow).toList()..sort();
+    final sig = ids.join(',');
+    if (sig == _rangeSig) return;
+    _rangeSig = sig;
+    if (!_disposed) notifyListeners();
+  }
+
+  void _steer() {
+    if (!_running || !_discovery || _disposed || _hints.gameActive) return;
+    final now = DateTime.now();
+    final choice = btChooseLink(
+      now: now,
+      maxPeers: maxPeers,
+      slots: _slots(now),
+      waiters: _waiters(now),
+      schedule: _schedule,
+      gameActive: false,
+      timing: timing,
+    );
+    _schedule = choice.schedule;
+    final drop = choice.dropId;
+    if (drop != null) {
+      _release(drop);
+      return;
+    }
+    final handle = choice.dialHandle;
+    if (handle != null) _dial(handle);
+  }
+
+  List<BtLiveSlot> _slots(DateTime now) {
+    return [
+      for (final peer in _peers.values)
+        BtLiveSlot(
+          deviceId: peer.deviceId,
+          connectedAt: _connectedAt[peer.deviceId] ?? now,
+          protected: peer.deviceId == _hints.openDialog ||
+              _hints.protected.contains(peer.deviceId),
+          lastMessageAt: _hints.heat[peer.deviceId]?.lastMessageAt,
+          messagesIn10Min: _hints.heat[peer.deviceId]?.messagesIn10Min ?? 0,
+        ),
+    ];
+  }
+
+  List<BtWaiter> _waiters(DateTime now) {
+    final list = <BtWaiter>[];
+    for (final seen in _seenAt.entries) {
+      if (now.difference(seen.value) > timing.inRangeFor) continue;
+      final handle = seen.key;
+      if (_banned.contains(handle) || _connecting.contains(handle)) continue;
+      final retryAt = _retryAt[handle];
+      if (retryAt != null && now.isBefore(retryAt)) continue;
+      if (_sessions.any((s) => s.link.isOpen && s.link.handle == handle)) {
+        continue;
+      }
+      final device = _handleDevice[handle];
+      if (device != null && isConnected(device)) continue;
+      if (device != null && _awaitFresh.contains(device)) continue;
+      final heat = device == null ? null : _hints.heat[device];
+      list.add(BtWaiter(
+        handle: handle,
+        deviceId: device,
+        rssi: _rssi[handle] ?? 0,
+        unsent: heat?.unsent ?? false,
+        opened: device != null && device == _hints.openDialog,
+        lastLinkAt: device == null ? null : _lastLinkAt[device],
+      ));
+    }
+    return list;
+  }
+
+  void _dial(String handle) {
     if (_connecting.contains(handle) || _banned.contains(handle)) return;
     if (_sessions.any((s) => s.link.isOpen && s.link.handle == handle)) return;
     final now = DateTime.now();
+    final retryAt = _retryAt[handle];
+    if (retryAt != null && now.isBefore(retryAt)) return;
     final known = _handleDevice[handle];
     if (known != null) {
       if (_primary[known]?.link.isOpen == true) return;
@@ -313,10 +458,54 @@ class BtMesh extends ChangeNotifier {
       }
     }
     if (_peers.length + _connecting.length >= maxPeers) return;
-    final retryAt = _retryAt[handle];
-    if (retryAt != null && now.isBefore(retryAt)) return;
     _connecting.add(handle);
     unawaited(_connect(handle));
+  }
+
+  /// Слот освобождаем сразу, чтобы следующий шаг занял его через паузу.
+  void _release(String deviceId) {
+    final session = _primary.remove(deviceId);
+    final removed = _peers.remove(deviceId);
+    _forgetLink(deviceId);
+    if (session != null) {
+      unawaited(session.link.close().catchError((Object _) {}));
+    }
+    if (removed != null && !_disposed) {
+      _lost.add(deviceId);
+      notifyListeners();
+    }
+    _syncRange();
+  }
+
+  void _forgetLink(String deviceId) {
+    _connectedAt.remove(deviceId);
+    final now = DateTime.now();
+    _lastLinkAt[deviceId] = now;
+    _lostAt[deviceId] = now;
+    _awaitFresh.add(deviceId);
+  }
+
+  void _stopStep() {
+    _stepTimer?.cancel();
+    _stepTimer = null;
+  }
+
+  String? _accountOf(Object? raw) {
+    final id = raw?.toString().trim() ?? '';
+    if (id.isEmpty) return null;
+    return id;
+  }
+
+  String _hintSignature(BtChannelHints hints) {
+    final heat = hints.heat.entries
+        .map(
+          (e) =>
+              '${e.key}:${e.value.unsent}:${e.value.messagesIn10Min}:${e.value.lastMessageAt?.millisecondsSinceEpoch ?? 0}',
+        )
+        .toList()
+      ..sort();
+    final protected = hints.protected.toList()..sort();
+    return '${hints.gameActive}|${hints.openDialog}|${protected.join(',')}|${heat.join(',')}';
   }
 
   Future<void> _connect(String handle) async {
@@ -351,6 +540,25 @@ class BtMesh extends ChangeNotifier {
       unawaited(link.close().catchError((_) {}));
       return;
     }
+    final known = _handleDevice[link.handle];
+    final decision = btDecideIncoming(
+      gameActive: _hints.gameActive,
+      alreadyConnected:
+          known != null && _primary[known]?.link.isOpen == true,
+      protected: known != null &&
+          (known == _hints.openDialog || _hints.protected.contains(known)),
+      occupied: _peers.length,
+      maxPeers: maxPeers,
+      slots: _slots(DateTime.now()),
+      now: DateTime.now(),
+      timing: timing,
+    );
+    if (!decision.accept) {
+      unawaited(link.close().catchError((Object _) {}));
+      return;
+    }
+    final drop = decision.dropId;
+    if (drop != null) _release(drop);
     final session = _Session(link);
     _sessions.add(session);
     session.sub = link.messages.listen(
@@ -440,14 +648,38 @@ class BtMesh extends ChangeNotifier {
       avatarValue: message['av']?.toString(),
       frameCode: message['fc']?.toString(),
       frameColor: message['fl']?.toString(),
+      accountId: _accountOf(message['uid']),
       status: status is Map ? Map<String, dynamic>.from(status) : const {},
     );
     final fresh = !_peers.containsKey(peerId);
     if (known == null) {
       session.peerId = peerId;
       _handleDevice[session.link.handle] = peerId;
+      _deviceHandle[peerId] = session.link.handle;
       _adopt(session, peerId);
       if (!session.link.isOpen) return;
+    }
+    if (fresh || !_connectedAt.containsKey(peerId)) {
+      _connectedAt[peerId] = DateTime.now();
+    }
+    _awaitFresh.remove(peerId);
+    // Две стороны могли открыть канал одновременно, пока обе видели
+    // свободное место. Седьмого не оставляем: холодный уступает, иначе
+    // закрываем это рукопожатие.
+    final protected = peerId == _hints.openDialog ||
+        _hints.protected.contains(peerId);
+    if (fresh && _peers.length >= maxPeers && !protected) {
+      final victim = btPickVictim(
+        slots: _slots(DateTime.now()),
+        now: DateTime.now(),
+        timing: timing,
+        allowWarm: false,
+      );
+      if (victim == null) {
+        unawaited(session.link.close().catchError((Object _) {}));
+        return;
+      }
+      _release(victim);
     }
     _peers[peerId] = peer;
     notifyListeners();
@@ -511,7 +743,7 @@ class BtMesh extends ChangeNotifier {
       return;
     }
     _primary.remove(peerId);
-    _lostAt[peerId] = DateTime.now();
+    _forgetLink(peerId);
     if (_peers.remove(peerId) == null || _disposed) return;
     _lost.add(peerId);
     notifyListeners();
@@ -522,6 +754,7 @@ class BtMesh extends ChangeNotifier {
     if (_disposed) return;
     _disposed = true;
     _running = false;
+    _stopStep();
     unawaited(_sightingSub?.cancel());
     unawaited(_incomingSub?.cancel());
     unawaited(_stateSub?.cancel());

@@ -3476,6 +3476,19 @@ class AppLocalizationsNb extends AppLocalizations {
   String get btRoomAway => 'Personen er ikke i nærheten. Meldingen sendes når vedkommende dukker opp.';
 
   @override
+  String get btOnLink => 'Tilkoblet';
+
+  @override
+  String get btRadioOffRoom => 'Bluetooth er av. Slå det på på enheten.';
+
+  @override
+  String get btRoomQueued => 'Personen er i nærheten. Meldingen sendes når en kanal åpnes.';
+
+  @override
+  String get btFriendWhenOnline => 'Forespørselen sendes når du er på nett igjen.';
+
+
+  @override
   String get btDeleteChat => 'Slett samtale';
 
   @override

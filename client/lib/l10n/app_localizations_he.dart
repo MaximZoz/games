@@ -3476,6 +3476,19 @@ class AppLocalizationsHe extends AppLocalizations {
   String get btRoomAway => 'האדם הזה לא בקרבת מקום. ההודעה תישלח כשיופיע.';
 
   @override
+  String get btOnLink => 'מחובר';
+
+  @override
+  String get btRadioOffRoom => 'Bluetooth כבוי. הפעילו אותו במכשיר.';
+
+  @override
+  String get btRoomQueued => 'האדם הזה בקרבת מקום. ההודעה תישלח כשייפתח ערוץ.';
+
+  @override
+  String get btFriendWhenOnline => 'הבקשה תישלח כשתחזרו לאינטרנט.';
+
+
+  @override
   String get btDeleteChat => 'מחיקת השיחה';
 
   @override

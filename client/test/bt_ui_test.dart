@@ -34,8 +34,10 @@ import 'package:multigames_client/screens/bt_lobby_screen.dart';
 import 'package:multigames_client/screens/chats_layout_screen.dart';
 import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
+import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/mobile_toolbar_provider.dart';
 import 'package:multigames_client/ui/widgets/framed_button.dart';
+import 'package:multigames_client/ui/widgets/framed_icon_button.dart';
 import 'package:multigames_client/ui/widgets/game_card_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -389,18 +391,14 @@ void main() {
       await b.init();
       await bench.pump(a, start: '/chats');
 
-      // Пока пользователь не нажал — радио молчит.
-      // Как онлайн: в теле списка нет заголовка «Чаты».
+      // Режим в «Сообщениях» включается сам, отдельной кнопки нет.
       expect(find.byKey(const ValueKey('bt-list-title')), findsNothing);
       expect(find.text('Чаты'), findsNothing);
       expect(find.text('Bluetooth рядом'), findsNothing);
-      expect(find.byKey(const ValueKey('bt-enable')), findsOneWidget);
-      expect(find.byKey(const ValueKey('bt-switch')), findsOneWidget);
-      expect(a.phase, BtHubPhase.off);
-
-      await tester.tap(find.byKey(const ValueKey('bt-enable')));
-      await _pumpUntil(tester, () => a.phase == BtHubPhase.on);
       expect(find.byKey(const ValueKey('bt-enable')), findsNothing);
+      expect(find.byKey(const ValueKey('bt-switch')), findsOneWidget);
+      await _pumpUntil(tester, () => a.phase == BtHubPhase.on);
+      expect(find.byKey(const ValueKey('bt-signal-dots')), findsOneWidget);
       expect(find.text('Чаты'), findsNothing);
       expect(find.text('Ищем людей рядом…'), findsOneWidget);
 
@@ -420,7 +418,7 @@ void main() {
 
       await tester.tap(tile);
       await _pumpUntil(tester, () => a.chat.totalUnread == 0);
-      expect(bench.location, btChatPath(bId));
+      expect(bench.routePath, btChatPath(bId));
       expect(find.text('Привет!'), findsOneWidget);
 
       // Композер как в онлайне: фото, поле, смайлы, отправка.
@@ -432,12 +430,7 @@ void main() {
       // Пустое поле не гасит кнопку «Отправить».
       expect(
         tester
-            .widget<IconButton>(
-              find.descendant(
-                of: find.byKey(const ValueKey('bt-room-send')),
-                matching: find.byType(IconButton),
-              ),
-            )
+            .widget<IconButton>(find.byKey(const ValueKey('bt-room-send')))
             .onPressed,
         isNotNull,
       );
@@ -635,14 +628,14 @@ void main() {
       await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
-      expect(bench.location, btChatPath(bId));
+      expect(bench.routePath, btChatPath(bId));
 
       await tester.tap(find.byKey(const ValueKey('bt-room-avatar')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
       expect(find.byKey(const ValueKey('bt-peer-info-close')), findsOneWidget);
       expect(find.text('Борис'), findsWidgets);
-      expect(find.text('Рядом'), findsWidgets);
+      expect(find.text('На связи'), findsWidgets);
       // Как шапка профиля в онлайн-чате: имя в одной строке с крестиком, слева.
       final close =
           tester.getRect(find.byKey(const ValueKey('bt-peer-info-close')));
@@ -960,7 +953,7 @@ void main() {
       await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
       await tester.pump();
       await tester.pump();
-      expect(bench.location, btChatPath(bId));
+      expect(bench.routePath, btChatPath(bId));
       expect(find.byKey(const ValueKey('bt-room-input')), findsOneWidget);
 
       // Системный back (PopScope), не кнопка в шапке.
@@ -1593,14 +1586,14 @@ void main() {
         find.byKey(ValueKey('bt-reply-banner-${incoming.id}')),
         findsOneWidget,
       );
-      expect(bench.location, btChatPath(bId));
+      expect(bench.routePath, btChatPath(bId));
 
       final handled = await tester.binding.handlePopRoute();
       expect(handled, isTrue);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       // Первый back — только снять reply, комната остаётся.
-      expect(bench.location, btChatPath(bId));
+      expect(bench.routePath, btChatPath(bId));
       expect(
         find.byKey(ValueKey('bt-reply-banner-${incoming.id}')),
         findsNothing,
@@ -1837,14 +1830,39 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(a.phase, BtHubPhase.blocked);
+      expect(find.byKey(const ValueKey('bt-enable')), findsNothing);
+      expect(find.byKey(const ValueKey('bt-retry')), findsNothing);
+      expect(find.byKey(const ValueKey('bt-open-settings')), findsNothing);
+      expect(find.byKey(const ValueKey('bt-signal-dots')), findsNothing);
+      final button = tester.widget<FramedIconButton>(
+        find.byKey(const ValueKey('bt-switch')),
+      );
+      expect(button.borderColor, AppColors.danger);
+      expect(button.icon, Icons.bluetooth_rounded);
+
+      await tester.tap(find.byKey(const ValueKey('bt-switch')));
+      await tester.pump();
+      await tester.pump();
       expect(
         find.text('Bluetooth выключен. Включите его на телефоне.'),
         findsOneWidget,
       );
-      expect(find.byKey(const ValueKey('bt-retry')), findsOneWidget);
-      // Настройки приложения нужны только при отказе в разрешении.
-      expect(find.byKey(const ValueKey('bt-open-settings')), findsNothing);
-      expect(find.byKey(const ValueKey('bt-enable')), findsNothing);
+      expect(a.phase, BtHubPhase.blocked);
+      expect(a.wanted, isTrue);
+      expect(
+        tester.widget<FramedIconButton>(find.byKey(const ValueKey('bt-switch'))).icon,
+        Icons.bluetooth_rounded,
+      );
+
+      bench.router!.go(btChatPath('gone'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(const ValueKey('bt-room-radio')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bt-room-away')), findsNothing);
+      expect(
+        find.text('Bluetooth не включён. Включите его на устройстве.'),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
       await bench.close();
     });
@@ -1961,8 +1979,16 @@ void main() {
       await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
 
       expect(find.text('Борис'), findsOneWidget);
-      expect(find.byTooltip('Добавить в друзья'), findsNothing);
-      expect(find.byTooltip('Информация о пользователе'), findsNothing);
+      // В рукопожатии есть аккаунт: «в друзья» копится до интернета.
+      expect(find.byTooltip('Добавить в друзья'), findsOneWidget);
+      await tester.tap(find.byTooltip('Добавить в друзья'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(
+        find.text('Заявка уйдёт, когда вы подключитесь к интернету.'),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('Заявка отправлена'), findsOneWidget);
 
       final message = find.byTooltip('Написать сообщение');
       expect(message, findsOneWidget);

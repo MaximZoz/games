@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:multigames_client/bluetooth/bt_channels.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_game_list.dart';
 import 'package:multigames_client/bluetooth/bt_games.dart';
@@ -222,10 +223,45 @@ class BtHub extends ChangeNotifier {
     _lobby = BtLobby(mesh: mesh, self: () => selfSeat, random: _random)
       ..addListener(notifyListeners);
     _gameSub = mesh.on(btGameTopic).listen(_onGameMessage);
-    mesh.addListener(notifyListeners);
-    chat.addListener(notifyListeners);
+    mesh.addListener(_onChild);
+    chat.addListener(_onChild);
+    _publishHints();
     notifyListeners();
     await _sync();
+  }
+
+  void _onChild() {
+    _publishHints();
+    if (!_disposed) notifyListeners();
+  }
+
+  void _publishHints() {
+    final mesh = _mesh;
+    final chat = _chat;
+    if (mesh == null || chat == null || _disposed) return;
+    final open = chat.openDeviceId;
+    mesh.setChannelHints(BtChannelHints(
+      openDialog: open,
+      protected: {
+        ..._gamePeerIds(),
+        if (open != null && open.isNotEmpty) open,
+      },
+      gameActive: inTable,
+      heat: chat.heatMap(),
+    ));
+  }
+
+  Set<String> _gamePeerIds() {
+    final ids = <String>{};
+    final host = _host;
+    if (host != null && !host.closed) {
+      ids.addAll(host.remoteDeviceIds);
+    }
+    final guest = _guest;
+    if (guest != null && !guest.closed && guest.hostDeviceId.isNotEmpty) {
+      ids.add(guest.hostDeviceId);
+    }
+    return ids;
   }
 
   String _newDeviceId() {
@@ -250,6 +286,8 @@ class BtHub extends ChangeNotifier {
       frameCode: (frameCode == null || frameCode.isEmpty) ? null : frameCode,
       frameColor:
           (frameColor == null || frameColor.isEmpty) ? null : frameColor,
+      accountId:
+          btIsAccountId(_profile.authId) ? _profile.authId.trim() : null,
     );
   }
 
@@ -381,6 +419,7 @@ class BtHub extends ChangeNotifier {
       ));
       guest.attach(table);
     }
+    _publishHints();
     notifyListeners();
     return adapter.route(settings, players: start.seats.length);
   }
@@ -396,6 +435,7 @@ class BtHub extends ChangeNotifier {
     _host = null;
     _guest?.leave();
     _guest = null;
+    _publishHints();
   }
 
   @override
@@ -406,11 +446,11 @@ class BtHub extends ChangeNotifier {
     unawaited(_gameSub?.cancel());
     _lobby?.removeListener(notifyListeners);
     _lobby?.dispose();
-    _chat?.removeListener(notifyListeners);
+    _chat?.removeListener(_onChild);
     _chat?.dispose();
     final mesh = _mesh;
     if (mesh != null) {
-      mesh.removeListener(notifyListeners);
+      mesh.removeListener(_onChild);
       mesh.dispose();
     }
     unawaited(_notices.close());

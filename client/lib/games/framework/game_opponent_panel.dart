@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_ids.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
+import 'package:multigames_client/chats/bt_peer_info.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
+import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/friends/friends_provider.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
 import 'package:multigames_client/games/game_navigation.dart';
@@ -66,7 +69,32 @@ void openGameOpponentProfile({
   required String gameId,
   String? displayName,
 }) {
-  if (opponent.isBotLike || opponent.btDeviceId != null) return;
+  final bt = opponent.btDeviceId;
+  if (bt != null) {
+    final hub = ref.read(btHubProvider);
+    final live = hub.ready ? hub.chat.entry(bt) : null;
+    final name = (live?.name.trim().isNotEmpty == true)
+        ? live!.name
+        : (displayName ?? opponent.displayName ?? '');
+    unawaited(showBtPeerInfoDialog(
+      context: context,
+      ref: ref,
+      entry: BtChatEntry(
+        deviceId: bt,
+        name: name,
+        avatarKind: live?.avatarKind ?? opponent.avatarKind,
+        avatarValue: live?.avatarValue ?? opponent.avatarValue,
+        frameCode: live?.frameCode ?? opponent.frameCode,
+        frameColor: live?.frameColor ?? opponent.frameColor,
+        nearby: live?.nearby ?? false,
+        linked: live?.linked ?? false,
+        unread: live?.unread ?? 0,
+        last: live?.last,
+      ),
+    ));
+    return;
+  }
+  if (opponent.isBotLike) return;
   unawaited(showUserProfileDialog(
     context: context,
     ref: ref,
@@ -175,7 +203,7 @@ class GameOpponentPanel extends ConsumerWidget {
       return _seat(
         context,
         name: name,
-        bot: local,
+        bot: bot,
         onTap: () => openGameOpponentProfile(
           context: context,
           ref: ref,
@@ -192,10 +220,23 @@ class GameOpponentPanel extends ConsumerWidget {
     var isFriend = false;
     String? incomingRequestId;
     var requestSent = false;
+    String? btAccount;
     if (btDevice != null) {
-      unread = ref.watch(btHubProvider.select(
-        (hub) => hub.ready ? hub.chat.entry(btDevice).unread : 0,
-      ));
+      final hub = ref.watch(btHubProvider);
+      unread = hub.ready ? hub.chat.entry(btDevice).unread : 0;
+      if (hub.ready) {
+        btAccount = hub.chat.accountIdFor(btDevice);
+        if (btAccount != null && hub.chat.isFriendQueued(btAccount)) {
+          requestSent = true;
+        }
+      }
+      final friends = ref.watch(friendsSnapshotProvider).valueOrNull;
+      if (btAccount != null) {
+        isFriend = friends?.friends.any((f) => f.user.id == btAccount) == true;
+        if (friends?.outgoing.any((r) => r.user.id == btAccount) == true) {
+          requestSent = true;
+        }
+      }
     }
     if (!local) {
       final chats = ref.watch(chatsListProvider).valueOrNull;
@@ -253,21 +294,29 @@ class GameOpponentPanel extends ConsumerWidget {
       isBot: bot,
       messageUnread: unread,
       theirTurn: isTheirTurn,
-      infoTooltip: local ? '' : l10n.userInfoTitle,
+      infoTooltip: bot ? '' : l10n.userInfoTitle,
       messageTooltip: l10n.gameWriteMessage,
       compact: tight,
       maxWidth: maxWidth,
       // Рамку рисует таймер хода — своя у карточки не нужна.
       borderWidth: 0,
-      showAddFriend: !local && !isFriend,
+      showAddFriend:
+          !bot && !isFriend && (btDevice == null || btAccount != null),
       addFriendEnabled: !requestSent,
       addFriendBadge: incomingRequestId != null ? 1 : 0,
       addFriendTooltip: incomingRequestId != null
           ? l10n.friendsAcceptRequest
           : (requestSent ? l10n.friendsRequestSent : l10n.friendsAdd),
-      onAddFriendTap: () => unawaited(
-        _addFriend(context, ref, id, requestId: incomingRequestId),
-      ),
+      onAddFriendTap: () {
+        final account = btAccount;
+        if (btDevice != null && account != null) {
+          _queueBtFriend(context, ref, account);
+          return;
+        }
+        unawaited(
+          _addFriend(context, ref, id, requestId: incomingRequestId),
+        );
+      },
       onInfoTap: openProfile,
       onMessageTap: bot
           ? null
@@ -407,6 +456,16 @@ class GameOpponentPanel extends ConsumerWidget {
         ).toString(),
       );
     }
+  }
+
+  void _queueBtFriend(BuildContext context, WidgetRef ref, String accountId) {
+    ref.read(btHubProvider).chat.queueFriend(accountId);
+    AlertSfx.playNotify();
+    showAppSnackBar(
+      context,
+      message: context.l10n.btFriendWhenOnline,
+      kind: AppSnackKind.info,
+    );
   }
 
   Future<void> _addFriend(

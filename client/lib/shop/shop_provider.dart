@@ -102,6 +102,9 @@ final collectionIncomeAvailableProvider = Provider<bool>((ref) {
   return ref.watch(collectionIncomeProvider).valueOrNull?.available == true;
 });
 
+/// Куда Bluetooth кладёт списанный в офлайне смайлик, чтобы унести его на сервер.
+void Function(String code)? offlineEmojiConsumed;
+
 /// Списать один экземпляр смайлика в офлайн-кэше (без API).
 Future<void> consumeInventoryEmojiLocally(
   WidgetRef ref,
@@ -115,5 +118,6 @@ Future<void> consumeInventoryEmojiLocally(
         const [],
   );
   await saveInventoryAfterConsumingItem(user.id, cached, item.code);
+  offlineEmojiConsumed?.call(item.code);
   ref.invalidate(inventoryListProvider);
 }

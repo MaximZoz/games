@@ -3476,6 +3476,19 @@ class AppLocalizationsFi extends AppLocalizations {
   String get btRoomAway => 'Henkilö ei ole lähellä. Viesti lähetetään, kun hän ilmestyy.';
 
   @override
+  String get btOnLink => 'Yhteydessä';
+
+  @override
+  String get btRadioOffRoom => 'Bluetooth on pois päältä. Käynnistä se laitteessa.';
+
+  @override
+  String get btRoomQueued => 'Henkilö on lähellä. Viesti lähtee, kun kanava aukeaa.';
+
+  @override
+  String get btFriendWhenOnline => 'Pyyntö lähtee, kun olet taas verkossa.';
+
+
+  @override
   String get btDeleteChat => 'Poista keskustelu';
 
   @override

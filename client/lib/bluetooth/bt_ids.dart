@@ -4,6 +4,17 @@ const String btPlayerIdPrefix = 'bt:';
 
 bool isBtPlayerId(String id) => id.startsWith(btPlayerIdPrefix);
 
+/// Настоящий id аккаунта, а не локальный игрок офлайна и не сосед по радио.
+bool btIsAccountId(String? id) {
+  final value = id?.trim() ?? '';
+  if (value.isEmpty) return false;
+  if (value == 'local:player') return false;
+  if (value.startsWith(btPlayerIdPrefix) || value.startsWith('bot:')) {
+    return false;
+  }
+  return true;
+}
+
 /// Id устройства соседа из id игрока; null — это не сосед по Bluetooth.
 String? btDeviceIdOf(String playerId) {
   final id = playerId.trim();

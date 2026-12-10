@@ -275,6 +275,10 @@ class BtTableHost {
 
   bool get closed => _closed;
 
+  /// Соперники за этим столом: их канал во время партии не снимаем.
+  List<String> get remoteDeviceIds =>
+      [for (final seat in _seats.skip(1)) seat.deviceId];
+
   /// Вид места [seat] в том виде, в каком он уйдёт гостю: гость видит
   /// себя под id своего аккаунта, остальных — под Bluetooth-id.
   Map<String, dynamic> viewFor(int seat) {

@@ -3476,6 +3476,19 @@ class AppLocalizationsEl extends AppLocalizations {
   String get btRoomAway => 'Το άτομο δεν είναι κοντά. Το μήνυμα θα σταλεί μόλις εμφανιστεί.';
 
   @override
+  String get btOnLink => 'Σε σύνδεση';
+
+  @override
+  String get btRadioOffRoom => 'Το Bluetooth είναι κλειστό. Ενεργοποιήστε το στη συσκευή.';
+
+  @override
+  String get btRoomQueued => 'Αυτό το άτομο είναι κοντά. Το μήνυμα θα φύγει όταν ανοίξει κανάλι.';
+
+  @override
+  String get btFriendWhenOnline => 'Το αίτημα θα σταλεί όταν συνδεθείτε ξανά στο διαδίκτυο.';
+
+
+  @override
   String get btDeleteChat => 'Διαγραφή συνομιλίας';
 
   @override

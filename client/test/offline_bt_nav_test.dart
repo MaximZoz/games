@@ -129,10 +129,13 @@ void main() {
     expect(find.byType(GamesScreen), findsNothing);
 
     await _tap(tester, _tab(_mobileNav, Icons.chat_bubble_outline_rounded));
+    await tester.pump();
+    await tester.pump();
     expect(find.byType(ChatsLayoutScreen), findsOneWidget);
     expect(find.byType(ChatsScreen), findsOneWidget);
-    // Bluetooth включают здесь же, кнопкой.
-    expect(find.byKey(const ValueKey('bt-enable')), findsOneWidget);
+    // В сообщениях Bluetooth уже включён, отдельной кнопки нет.
+    expect(find.byKey(const ValueKey('bt-enable')), findsNothing);
+    expect(find.byKey(const ValueKey('bt-switch')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await _close(tester);
   });

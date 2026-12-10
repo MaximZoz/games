@@ -17,6 +17,7 @@ class FramedIconButton extends StatelessWidget {
     this.filled = true,
     this.borderWidth = 2,
     this.borderRadius = 12,
+    this.borderColor,
   });
 
   final IconData icon;
@@ -31,6 +32,9 @@ class FramedIconButton extends StatelessWidget {
   final bool filled;
   final double borderWidth;
   final double borderRadius;
+
+  /// Сплошная рамка вместо фиолетового градиента.
+  final Color? borderColor;
 
   static const _gradientStop = 0.22;
 
@@ -65,7 +69,10 @@ class FramedIconButton extends StatelessWidget {
               height: size,
               padding: EdgeInsets.all(borderWidth),
               decoration: BoxDecoration(
-                gradient: AppGradients.borderAt(_gradientStop),
+                color: borderColor,
+                gradient: borderColor == null
+                    ? AppGradients.borderAt(_gradientStop)
+                    : null,
                 borderRadius: BorderRadius.circular(borderRadius),
               ),
               child: DecoratedBox(

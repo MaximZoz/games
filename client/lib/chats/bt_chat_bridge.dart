@@ -87,7 +87,7 @@ ChatPreviewItem btEntryToPreview({
       avatarValue: entry.avatarValue,
       frameCode: entry.frameCode,
       frameColor: entry.frameColor,
-      isOnline: entry.nearby,
+      isOnline: entry.linked,
     ),
     lastMessage: last == null
         ? null
