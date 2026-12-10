@@ -462,23 +462,30 @@ class _BtChatList extends ConsumerStatefulWidget {
 class _BtChatListState extends ConsumerState<_BtChatList>
     with SingleTickerProviderStateMixin {
   late final AnimationController _borderAnimationController;
+  /// Кэш до dispose: в Flutter 3.27 `ref` уже закрыт в dispose.
+  late final StateController<Widget?> _toolbarLeading;
+  Widget? _publishedToolbar;
 
   @override
   void initState() {
     super.initState();
+    _toolbarLeading = ref.read(mobileToolbarLeadingProvider.notifier);
     _borderAnimationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2600),
     )..repeat();
-    // Кнопки тулбара остались от серверных чатов — здесь они не работают.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      ref.read(mobileToolbarLeadingProvider.notifier).state = null;
-    });
   }
 
   @override
   void dispose() {
+    final toolbarLeading = _toolbarLeading;
+    final published = _publishedToolbar;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Комната могла уже положить свою шапку — не затирать её.
+      if (toolbarLeading.mounted && toolbarLeading.state == published) {
+        toolbarLeading.state = null;
+      }
+    });
     _borderAnimationController.dispose();
     super.dispose();
   }
@@ -536,6 +543,22 @@ class _BtChatListState extends ConsumerState<_BtChatList>
       hub: hub,
       blockedVisible: blockedVisible,
     );
+    // Как онлайн: на узком экране действия уходят в shell toolbar
+    // только пока открыт список. Оболочка при уходе с «Сообщений»
+    // обнуляет leading, а список в IndexedStack не пересоздаётся —
+    // без watch маршрута кнопки не вернутся.
+    final path = ref.watch(currentRoutePathProvider);
+    final useShellToolbar = !isWide(context) && !widget.sidebarCompact;
+    if (useShellToolbar && path == '/chats') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !_toolbarLeading.mounted) return;
+          if (ref.read(currentRoutePathProvider) != '/chats') return;
+          _publishedToolbar = toolbar;
+          _toolbarLeading.state = toolbar;
+        });
+      });
+    }
 
     final compact = widget.sidebarCompact;
     if (compact) {
@@ -627,7 +650,7 @@ class _BtChatListState extends ConsumerState<_BtChatList>
       );
     }
 
-    // Шапка как онлайн: «Чаты» + действия справа; BT-статус — вторичная строка.
+    // Шапка как онлайн: «Чаты» + (на wide) действия справа; BT-статус — вторичная.
     // Высоту не фиксируем: при статусе две строки, иначе overflow на 56px.
     final headerRow = Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -663,7 +686,7 @@ class _BtChatListState extends ConsumerState<_BtChatList>
             ],
           ),
         ),
-        toolbar,
+        if (!useShellToolbar) toolbar,
       ],
     );
 
@@ -1343,16 +1366,10 @@ class _BtRoomToolbar extends StatelessWidget {
                 key: const ValueKey('bt-room-avatar'),
                 onTap: onAvatarTap,
                 behavior: HitTestBehavior.opaque,
-                child: SizedBox(
-                  width: 36,
-                  height: 36,
-                  child: FittedBox(
-                    child: _BtAvatar(
-                      entry: entry,
-                      radius: 18,
-                      showNearby: entry.nearby,
-                    ),
-                  ),
+                child: _BtAvatar(
+                  entry: entry,
+                  radius: 16,
+                  showNearby: entry.nearby,
                 ),
               ),
             ),
@@ -1425,7 +1442,8 @@ class _BtChatRoom extends ConsumerStatefulWidget {
   ConsumerState<_BtChatRoom> createState() => _BtChatRoomState();
 }
 
-class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
+class _BtChatRoomState extends ConsumerState<_BtChatRoom>
+    with WidgetsBindingObserver {
   final TextEditingController _input = TextEditingController();
   final FocusNode _focus = FocusNode();
   final ScrollController _scrollController = ScrollController();
@@ -1451,14 +1469,32 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _toolbarLeading = ref.read(mobileToolbarLeadingProvider.notifier);
     // open() снимает непрочитанные и оповещает слушателей — во время
     // построения дерева этого делать нельзя.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _chat.open(widget.deviceId);
     });
+    _focus.addListener(_onComposerFocusChanged);
     _input.addListener(_onInput);
     _scrollController.addListener(_onScroll);
+  }
+
+  void _onComposerFocusChanged() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_focus.hasFocus) _scrollToBottom();
+    });
+  }
+
+  @override
+  void didChangeMetrics() {
+    super.didChangeMetrics();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_focus.hasFocus) _scrollToBottom();
+    });
   }
 
   void _onInput() {
@@ -1644,10 +1680,13 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (toolbarLeading.mounted) toolbarLeading.state = null;
     });
+    WidgetsBinding.instance.removeObserver(this);
     _chat.close(widget.deviceId);
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _input.removeListener(_onInput);
     _input.dispose();
+    _focus.removeListener(_onComposerFocusChanged);
     _focus.dispose();
     super.dispose();
   }
@@ -1926,10 +1965,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
           _pending.clear();
           _composerAlert = null;
         });
-        _focus.requestFocus();
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _scrollToBottom();
-        });
+        // Как онлайн: после правки не requestFocus и ленту не уводим вниз.
       } finally {
         if (mounted) setState(() => _sending = false);
       }
@@ -2051,6 +2087,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
       }
     }
     await OfflineDiskCache.saveInventory(user.id, next);
+    if (!mounted) return;
     ref.invalidate(inventoryListProvider);
   }
 
@@ -2991,7 +3028,6 @@ class _BtRichText extends StatelessWidget {
         style: const TextStyle(
           color: AppColors.textPrimary,
           fontSize: 14,
-          height: 1.3,
         ),
         children: spans,
       ),

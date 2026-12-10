@@ -173,9 +173,40 @@ class _Bench {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: router,
+          // Мини-shell: как AppShell рисует mobileToolbarLeadingProvider.
+          // Overlay нужен тултипам; полоса 48px — как shellToolbarHeight.
+          builder: (context, child) {
+            return Consumer(
+              builder: (context, ref, _) {
+                final leading = ref.watch(mobileToolbarLeadingProvider);
+                return Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    child ?? const SizedBox.shrink(),
+                    if (leading != null)
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        height: 48,
+                        child: _TestShellToolbar(leading: leading),
+                      ),
+                  ],
+                );
+              },
+            );
+          },
         ),
       ),
     );
+    // Как AppShell: список публикует кнопки только на своём пути.
+    final container =
+        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    container.read(currentRoutePathProvider.notifier).state =
+        Uri.parse(start).path;
+    // Кадры: список кладёт действия в toolbar двойным post-frame.
+    await tester.pump();
+    await tester.pump();
     await tester.pump();
   }
 
@@ -192,6 +223,29 @@ class _Bench {
     }
     OfflineCheckersRegistry.instance.disposeAll();
     await tester.pump(const Duration(seconds: 2));
+  }
+}
+
+/// Полоса тулбара с собственным Overlay: тултипы кнопок его требуют.
+class _TestShellToolbar extends StatelessWidget {
+  const _TestShellToolbar({required this.leading});
+
+  final Widget leading;
+
+  @override
+  Widget build(BuildContext context) {
+    return Overlay(
+      key: ObjectKey(leading),
+      initialEntries: [
+        OverlayEntry(
+          builder: (context) => Material(
+            key: const ValueKey('bt-test-shell-toolbar'),
+            type: MaterialType.transparency,
+            child: SizedBox.expand(child: leading),
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -392,6 +446,8 @@ void main() {
 
       a.chat.block(bId);
       await tester.pump();
+      await tester.pump();
+      await tester.pump();
       expect(find.byKey(ValueKey('bt-chat-$bId')), findsNothing);
       expect(find.byKey(const ValueKey('bt-blocked-open')), findsOneWidget);
 
@@ -437,17 +493,174 @@ void main() {
         isNotNull,
         reason: 'chrome комнаты должен уйти в mobileToolbarLeadingProvider',
       );
-      // Без AppShell leading не рисуется в дереве теста, но должен уйти в
-      // provider — а из тела комнаты пропасть (как онлайн → shell toolbar).
+      // Мини-shell рисует leading; в теле комнаты дубля шапки быть не должно.
+      expect(find.byKey(const ValueKey('bt-test-shell-toolbar')), findsOneWidget);
       expect(find.byKey(const ValueKey('bt-sidebar-toggle')), findsNothing);
+      expect(find.byKey(const ValueKey('bt-room-menu')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bt-room-avatar')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bt-room-back')), findsOneWidget);
       expect(
-        find.byKey(const ValueKey('bt-room-menu')),
-        findsNothing,
-        reason: 'в landscape шапка не должна оставаться в теле комнаты',
+        find.descendant(
+          of: find.byKey(const ValueKey('bt-test-shell-toolbar')),
+          matching: find.byKey(const ValueKey('bt-room-menu')),
+        ),
+        findsOneWidget,
+        reason: 'в landscape шапка комнаты только в shell toolbar',
       );
-      expect(find.byKey(const ValueKey('bt-room-avatar')), findsNothing);
-      expect(find.byKey(const ValueKey('bt-room-back')), findsNothing);
-      expect(find.byKey(const ValueKey('bt-room-status')), findsNothing);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('список на телефоне: BT-действия в shell toolbar как онлайн',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      await a.init();
+      await bench.pump(a, start: '/chats');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final container =
+          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      expect(
+        container.read(mobileToolbarLeadingProvider),
+        isNotNull,
+        reason: 'действия списка должны уйти в mobileToolbarLeadingProvider',
+      );
+      expect(find.byKey(const ValueKey('bt-list-title')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('bt-test-shell-toolbar')),
+          matching: find.byKey(const ValueKey('bt-switch')),
+        ),
+        findsOneWidget,
+      );
+      // В теле списка дубля кнопки не должно быть.
+      expect(find.byKey(const ValueKey('bt-switch')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('после смены вкладки кнопки списка возвращаются',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      await a.init();
+      await bench.pump(a, start: '/chats');
+
+      final container =
+          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('bt-test-shell-toolbar')),
+          matching: find.byKey(const ValueKey('bt-switch')),
+        ),
+        findsOneWidget,
+      );
+
+      // Оболочка ушла с «Сообщений» и обнулила leading. Список жив.
+      container.read(currentRoutePathProvider.notifier).state = '/games';
+      container.read(mobileToolbarLeadingProvider.notifier).state = null;
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+      expect(container.read(mobileToolbarLeadingProvider), isNull);
+      expect(find.byKey(const ValueKey('bt-switch')), findsNothing);
+      expect(find.byKey(const ValueKey('bt-list-title')), findsOneWidget);
+
+      container.read(currentRoutePathProvider.notifier).state = '/chats';
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('bt-test-shell-toolbar')),
+          matching: find.byKey(const ValueKey('bt-switch')),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('фокус композера и правка: скролл как онлайн', (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+
+      for (var i = 0; i < 24; i++) {
+        expect(a.chat.send(bId, 'строка $i'), isTrue);
+      }
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final reversed = tester
+          .widgetList<ListView>(find.byType(ListView))
+          .where((list) => list.reverse && list.controller != null)
+          .map((list) => list.controller!)
+          .toList();
+      expect(reversed, isNotEmpty, reason: 'лента комнаты должна быть на экране');
+      final scroll = reversed.first;
+      expect(scroll.hasClients, isTrue);
+      // Уезжаем от низа (reverse list: низ = 0).
+      scroll.jumpTo(400);
+      await tester.pump();
+      expect(scroll.offset, greaterThan(80));
+
+      // Фокус поля (как тап по композеру) возвращает ленту вниз.
+      await tester.showKeyboard(find.byKey(const ValueKey('bt-room-input')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        scroll.offset,
+        lessThan(20),
+        reason: 'фокус композера должен вернуть ленту вниз как онлайн',
+      );
+
+      // Правка старого сообщения не должна снова уводить ленту вниз.
+      // В reverse-ленте старые сообщения — у максимального offset.
+      scroll.jumpTo(scroll.position.maxScrollExtent);
+      await tester.pump();
+      expect(scroll.offset, greaterThan(80));
+
+      final mine = a.chat.messages(bId).firstWhere((m) => m.mine);
+      expect(find.byKey(ValueKey('bt-bubble-${mine.id}')), findsOneWidget);
+      await tester.longPress(find.byKey(ValueKey('bt-bubble-${mine.id}')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.byKey(ValueKey('bt-msg-edit-${mine.id}')), findsOneWidget);
+      await tester.tap(find.byKey(ValueKey('bt-msg-edit-${mine.id}')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      // Старт правки даёт focus → лента может уехать вниз; снова уезжаем вверх.
+      scroll.jumpTo(scroll.position.maxScrollExtent);
+      await tester.pump();
+      expect(scroll.offset, greaterThan(80));
+      await tester.enterText(
+        find.byKey(const ValueKey('bt-room-input')),
+        'правка без скролла',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('bt-room-send')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(
+        a.chat.messages(bId).any((m) => m.id == mine.id && m.text == 'правка без скролла'),
+        isTrue,
+      );
+      expect(
+        scroll.offset,
+        greaterThan(80),
+        reason: 'после правки лента не должна уезжать вниз (как онлайн)',
+      );
       expect(tester.takeException(), isNull);
       await bench.close();
     });
