@@ -1854,11 +1854,8 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
         setState(() => _composerAlert = context.l10n.chatEmojiSendFailed);
         return;
       }
-      setState(() {
-        _replyTo = null;
-        _editingMessage = null;
-        _composerAlert = null;
-      });
+      // Как онлайн: смайл — отдельное сообщение, режим правки/ответа не сбрасываем.
+      setState(() => _composerAlert = null);
       await _consumeEmojiLocally(item);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _scrollToBottom();

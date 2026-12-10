@@ -829,7 +829,7 @@ void main() {
       await bench.close();
     });
 
-    testWidgets('смайл доступен во время правки как в онлайне', (tester) async {
+    testWidgets('смайл во время правки не сбрасывает черновик', (tester) async {
       final bench = _Bench(tester);
       final a = bench.hub('a', name: 'Аня');
       final b = bench.hub('b', name: 'Борис');
@@ -857,6 +857,7 @@ void main() {
       );
       await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
       final bId = b.mesh.identity.deviceId;
+      final aId = a.mesh.identity.deviceId;
 
       expect(a.chat.send(bId, 'правлю'), isTrue);
       await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
@@ -872,6 +873,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.byKey(ValueKey('bt-edit-banner-${mine.id}')), findsOneWidget);
 
+      await tester.enterText(
+        find.byKey(const ValueKey('bt-room-input')),
+        'после смайла',
+      );
+      await tester.pump();
+
       final emojiButton = tester.widget<IconButton>(
         find.byKey(const ValueKey('bt-room-emoji')),
       );
@@ -880,6 +887,36 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
       expect(find.byKey(const ValueKey('bt-emoji-sheet')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('bt-emoji-tile-emoji_smile')));
+      await tester.pump();
+      await _pumpUntil(
+        tester,
+        () => a.chat.messages(bId).any((m) => m.text.contains('smile')),
+      );
+      await _pumpUntil(
+        tester,
+        () => b.chat.messages(aId).any((m) => m.text.contains('smile')),
+      );
+
+      // Как онлайн: баннер правки и черновик остаются после смайла.
+      expect(find.byKey(ValueKey('bt-edit-banner-${mine.id}')), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byKey(const ValueKey('bt-room-input')))
+            .controller
+            ?.text,
+        'после смайла',
+      );
+
+      await tester.tap(find.byKey(const ValueKey('bt-room-send')));
+      await _pumpUntil(
+        tester,
+        () => a.chat.messages(bId).any((m) => m.id == mine.id && m.text == 'после смайла'),
+      );
+      expect(
+        a.chat.messages(bId).where((m) => m.text == 'после смайла').length,
+        1,
+        reason: 'черновик правки не должен уйти как новое сообщение',
+      );
       expect(tester.takeException(), isNull);
       await bench.close();
     });
