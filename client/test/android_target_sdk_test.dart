@@ -23,13 +23,24 @@ void main() {
     expect(rules.readAsStringSync(), contains('com.zozugames.app.MainActivity'));
   });
 
-  test('release R8: Play Core для Flutter deferred components', () {
+  test('release R8: Play Core не дублирует in_app_update', () {
     final gradle = File('android/app/build.gradle.kts').readAsStringSync();
+    final rules = File('android/app/proguard-rules.pro').readAsStringSync();
     expect(
-      gradle,
-      contains('com.google.android.play:core:1.10.3'),
+      gradle.contains('implementation("com.google.android.play:core:'),
+      isFalse,
       reason:
-          'без Play Core minifyDevRelease падает на классах splitcompat/splitinstall',
+          'play:core:1.10.x дублирует app-update из in_app_update и роняет checkDevReleaseDuplicateClasses',
+    );
+    expect(
+      gradle.contains("implementation('com.google.android.play:core:"),
+      isFalse,
+    );
+    expect(
+      rules,
+      contains('-dontwarn com.google.android.play.core.**'),
+      reason:
+          'embedding Flutter ссылается на splitinstall; deferred components нет, классы не грузятся',
     );
   });
 }

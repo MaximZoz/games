@@ -27,4 +27,31 @@ void main() {
       1,
     );
   });
+
+  test('Bluetooth снимает маску, когда хаб уже видит новое входящее', () {
+    final chats = [
+      _chat('bt-peer', unread: 1),
+      _chat('bt-other', unread: 0),
+    ];
+    final kept = locallyReadIdsToForget(
+      localRead: {'bt-peer', 'bt-other', 'gone'},
+      chats: chats,
+      bluetooth: true,
+    );
+    expect(kept, {'gone'});
+    final visible = applyLocallyReadChats(chats, kept);
+    expect(visible[0].unreadCount, 1);
+    expect(visible[1].unreadCount, 0);
+  });
+
+  test('онлайн держит маску, пока сервер отдаёт старый unread', () {
+    final chats = [_chat('a', unread: 2)];
+    final kept = locallyReadIdsToForget(
+      localRead: {'a'},
+      chats: chats,
+      bluetooth: false,
+    );
+    expect(kept, {'a'});
+    expect(applyLocallyReadChats(chats, kept).single.unreadCount, 0);
+  });
 }

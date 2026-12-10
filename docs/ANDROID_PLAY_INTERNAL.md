@@ -349,6 +349,8 @@ CI кладёт файл внутрь AAB перед сборкой. В репо
 
 **DEX.** Игра с несжатым DEX больше 50 МБ (приложение — больше 10 МБ) должна иметь не меньше 25% optimization, 25% shrinking и 25% obfuscation. Release-сборка включает R8 (`isMinifyEnabled`, `isShrinkResources`, `proguard-android-optimize.txt`). AGP 8.11 кладёт `r8.json` в AAB. После загрузки цифры видны в Play Console → App bundle explorer. Debug R8 не включает.
 
+R8 видит ссылки embedding Flutter 3.27 на Play Feature Delivery (`SplitCompatApplication`, `splitinstall`). Deferred components в клиенте нет: в `proguard-rules.pro` стоит `-dontwarn com.google.android.play.core.**`. Зависимость `com.google.android.play:core:1.10.3` сюда не добавлять — она дублирует классы `app-update` / `core-common`, которые уже приносит `in_app_update`, и `bundleDevRelease` падает на `checkDevReleaseDuplicateClasses`.
+
 **Память.** Смотреть Android vitals → Memory, перцентиль P90 за 28 дней, только телефон и планшет. Для категории Games на устройстве 4 ГБ: Anonymous RSS + swap не выше 2.25 ГБ на экране и 2.0 ГБ в фоне. Bitmap в фоне — не выше 200 МБ, в cached — 400 МБ. Наш клиент — Flutter-доска, не 3D; эти потолки далеки от обычной сессии. Если vitals подсветят P90, смотреть утечки и несброшенные картинки, а не лимит в коде.
 
 Уточнение политики Deceptive Behavior про государственные печати к приложению не относится: печатей в интерфейсе нет.

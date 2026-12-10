@@ -172,18 +172,15 @@ final chatsListProvider = StreamProvider.autoDispose<List<ChatPreviewItem>>((ref
               .read(chatsRepositoryProvider)
               .listChats(limit: btAvailable ? 200 : 10, offset: 0);
           final localRead = ref.read(locallyReadChatIdsProvider);
-          if (localRead.isNotEmpty) {
-            final next = <String>{...localRead};
-            for (final c in chats) {
-              if (next.contains(c.chatID) && c.unreadCount == 0) {
-                next.remove(c.chatID);
-              }
-            }
-            if (next.length != localRead.length) {
-              ref.read(locallyReadChatIdsProvider.notifier).state = next;
-            }
+          final kept = locallyReadIdsToForget(
+            localRead: localRead,
+            chats: chats,
+            bluetooth: btAvailable,
+          );
+          if (kept.length != localRead.length) {
+            ref.read(locallyReadChatIdsProvider.notifier).state = kept;
           }
-          final visible = applyLocallyReadChats(chats, localRead);
+          final visible = applyLocallyReadChats(chats, kept);
           await _emitAfterFrame(() {
             if (!controller.isClosed) controller.add(visible);
           });
@@ -323,6 +320,24 @@ final blockedUsersProvider = StreamProvider.autoDispose<List<BlockedChatUserItem
 
   return controller.stream;
 });
+
+/// Какие id «прочитано локально» больше не маскируют список.
+/// Онлайн: сервер подтвердил 0. Bluetooth: хаб — источник правды, новый
+/// unread снимает маску сразу, как входящий `chat_message` в онлайне.
+/// Иначе список и бейдж iPhone остаются на нуле после пустого диалога.
+Set<String> locallyReadIdsToForget({
+  required Set<String> localRead,
+  required Iterable<ChatPreviewItem> chats,
+  required bool bluetooth,
+}) {
+  if (localRead.isEmpty) return localRead;
+  final next = <String>{...localRead};
+  for (final chat in chats) {
+    if (!next.contains(chat.chatID)) continue;
+    if (chat.unreadCount == 0 || bluetooth) next.remove(chat.chatID);
+  }
+  return next;
+}
 
 /// Сервер ещё отдаёт unread, а пользователь уже открыл чат — не поднимать бейдж.
 List<ChatPreviewItem> applyLocallyReadChats(

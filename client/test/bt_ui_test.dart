@@ -14,7 +14,11 @@ import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_memory_radio.dart';
 import 'package:multigames_client/bluetooth/bt_nav.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
+import 'package:multigames_client/chats/bt_chat_bridge.dart';
+import 'package:multigames_client/chats/bt_chat_notify.dart';
 import 'package:multigames_client/chats/chat_room_gamepad.dart';
+import 'package:multigames_client/chats/chats_provider.dart';
+import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/bluetooth/bt_radio.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
 import 'package:multigames_client/core/gamepad/gamepad_dispatcher.dart';
@@ -111,6 +115,39 @@ class _Bench {
     return last is ImperativeRouteMatch
         ? last.matches.uri.toString()
         : config.uri.toString();
+  }
+
+  /// Путь без query — как `GoRouterState.uri.path` в AppShell.
+  String get routePath {
+    final config = router!.routerDelegate.currentConfiguration;
+    final last = config.last;
+    final uri =
+        last is ImperativeRouteMatch ? last.matches.uri : config.uri;
+    return uri.path;
+  }
+
+  bool _publishScheduled = false;
+
+  void _publishShellPath() {
+    if (_publishScheduled || router == null) return;
+    _publishScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _publishScheduled = false;
+      final current = router;
+      if (current == null) return;
+      final matches = find.byType(MaterialApp);
+      if (matches.evaluate().isEmpty) return;
+      final container = ProviderScope.containerOf(tester.element(matches));
+      final path = routePath;
+      if (container.read(currentRoutePathProvider) == path) return;
+      container.read(currentRoutePathProvider.notifier).state = path;
+    });
+  }
+
+  /// Роутер теста один. Скрытую вкладку shell имитируем сменой пути,
+  /// не давая слушателю вернуть путь комнаты.
+  void stopPublishingShellPath() {
+    router?.routerDelegate.removeListener(_publishShellPath);
   }
 
   /// Приложение одного телефона: «Сообщения», лобби и заглушки столов.
@@ -214,6 +251,10 @@ class _Bench {
         ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
     container.read(currentRoutePathProvider.notifier).state =
         Uri.parse(start).path;
+    // Как AppShell: видимый маршрут shell — currentRoutePathProvider.
+    // Комната Bluetooth смотрит на него, чтобы не держать тред открытым
+    // на скрытой вкладке IndexedStack.
+    router!.routerDelegate.addListener(_publishShellPath);
     // Кадры: список кладёт действия в toolbar двойным post-frame.
     await tester.pump();
     await tester.pump();
@@ -224,6 +265,7 @@ class _Bench {
   String peerDevice = '';
 
   Future<void> close() async {
+    router?.routerDelegate.removeListener(_publishShellPath);
     // Дерево снимаем первым: провайдер сам освобождает свой хаб.
     await tester.pumpWidget(const SizedBox.shrink());
     for (final item in hubs) {
@@ -420,6 +462,122 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('bt-room-back')));
       await tester.pump();
       expect(bench.location, '/chats');
+      await bench.close();
+    });
+
+    testWidgets('скрытая вкладка не глушит непрочитанное, звук и баннер',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      final aId = a.mesh.identity.deviceId;
+
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await _pumpUntil(
+        tester,
+        () => bench.routePath == btChatPath(bId) && a.chat.totalUnread == 0,
+      );
+      expect(b.chat.send(aId, 'на экране'), isTrue);
+      await _pumpUntil(
+        tester,
+        () =>
+            a.chat.messages(bId).any((m) => m.text == 'на экране') &&
+            a.chat.totalUnread == 0,
+      );
+
+      // IndexedStack оставляет комнату живой. Shell ушёл на другую вкладку.
+      bench.stopPublishingShellPath();
+      final container =
+          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      container.read(currentRoutePathProvider.notifier).state = '/games';
+      await tester.pump();
+      expect(find.byKey(const ValueKey('bt-room-input')), findsOneWidget);
+
+      expect(b.chat.send(aId, 'на другой вкладке'), isTrue);
+      await _pumpUntil(tester, () => a.chat.totalUnread == 1);
+      final entry = a.chat.entries.firstWhere((e) => e.deviceId == bId);
+      expect(entry.unread, 1);
+      expect(
+        AlertSfx.shouldPlayChatUnread(
+          previous: 0,
+          next: a.chat.totalUnread,
+          path: '/games',
+        ),
+        isTrue,
+      );
+      expect(
+        shouldShowBtChatTrayNotification(
+          entry: entry,
+          currentPath: '/games',
+          lastNotifiedMessageId: null,
+        ),
+        isTrue,
+      );
+
+      container.read(currentRoutePathProvider.notifier).state = btChatPath(bId);
+      await tester.pump();
+      await _pumpUntil(tester, () => a.chat.totalUnread == 0);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('пустой диалог не глушит список и баннер после ухода',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      final aId = a.mesh.identity.deviceId;
+      final chatId = '$btChatPathPrefix$bId';
+
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await _pumpUntil(tester, () => bench.routePath == btChatPath(bId));
+      await tester.pump();
+      expect(a.chat.totalUnread, 0);
+
+      bench.stopPublishingShellPath();
+      final container =
+          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      container.read(currentRoutePathProvider.notifier).state = '/games';
+      await tester.pump();
+      expect(
+        container.read(locallyReadChatIdsProvider).contains(chatId),
+        isFalse,
+      );
+
+      expect(b.chat.send(aId, 'после пустого'), isTrue);
+      await _pumpUntil(tester, () => a.chat.totalUnread == 1);
+      final masked = applyLocallyReadChats(
+        btHubChatPreviews(a, 'user-a'),
+        container.read(locallyReadChatIdsProvider),
+      );
+      expect(
+        masked.firstWhere((c) => c.chatID == chatId).unreadCount,
+        1,
+      );
+      final entry = a.chat.entries.firstWhere((e) => e.deviceId == bId);
+      expect(
+        shouldShowBtChatTrayNotification(
+          entry: entry,
+          currentPath: '/games',
+          lastNotifiedMessageId: null,
+        ),
+        isTrue,
+      );
+      expect(tester.takeException(), isNull);
       await bench.close();
     });
 
