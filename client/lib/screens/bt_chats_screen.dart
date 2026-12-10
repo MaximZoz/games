@@ -483,6 +483,44 @@ class _BtChatListState extends ConsumerState<_BtChatList>
     super.dispose();
   }
 
+  Widget _buildToolbarActions({
+    required AppLocalizations l10n,
+    required BtHub hub,
+    required bool blockedVisible,
+  }) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(right: 4),
+          child: FramedIconButton(
+            key: const ValueKey('bt-switch'),
+            icon: hub.wanted
+                ? Icons.bluetooth_connected_rounded
+                : Icons.bluetooth_rounded,
+            tooltip: hub.wanted ? l10n.btDisable : l10n.btEnable,
+            iconColor: hub.wanted
+                ? AppColors.accentStart
+                : AppColors.textSecondary,
+            onPressed: () => unawaited(
+              hub.wanted ? hub.disable() : hub.enable(),
+            ),
+          ),
+        ),
+        if (blockedVisible)
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: FramedIconButton(
+              key: const ValueKey('bt-blocked-open'),
+              icon: Icons.block_rounded,
+              tooltip: l10n.chatsBlockedUsers,
+              onPressed: () => unawaited(_openBlockedPeers()),
+            ),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final hub = widget.hub;
@@ -492,42 +530,50 @@ class _BtChatListState extends ConsumerState<_BtChatList>
     final blocked = hub.chat.blockedPeers;
     final on = phase == BtHubPhase.on;
     final nearby = entries.where((e) => e.nearby).length;
+    final blockedVisible = blocked.isNotEmpty;
+    final toolbar = _buildToolbarActions(
+      l10n: l10n,
+      hub: hub,
+      blockedVisible: blockedVisible,
+    );
 
     final compact = widget.sidebarCompact;
     if (compact) {
       return Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            padding: const EdgeInsets.symmetric(vertical: 8),
             child: Column(
               children: [
-                Icon(
-                  on
-                      ? Icons.bluetooth_searching_rounded
-                      : Icons.bluetooth_disabled_rounded,
-                  color: on ? AppColors.accentStart : AppColors.textSecondary,
-                ),
-                if (blocked.isNotEmpty)
-                  FramedIconButton(
-                    key: const ValueKey('bt-blocked-open'),
-                    icon: Icons.block_rounded,
-                    tooltip: l10n.chatsBlockedUsers,
-                    onPressed: () => unawaited(_openBlockedPeers()),
-                  ),
-                Switch(
+                FramedIconButton(
                   key: const ValueKey('bt-switch'),
-                  value: hub.wanted,
-                  activeTrackColor: AppColors.accentStart,
-                  onChanged: (value) =>
-                      unawaited(value ? hub.enable() : hub.disable()),
+                  icon: hub.wanted
+                      ? Icons.bluetooth_connected_rounded
+                      : Icons.bluetooth_rounded,
+                  tooltip: hub.wanted ? l10n.btDisable : l10n.btEnable,
+                  iconColor: hub.wanted
+                      ? AppColors.accentStart
+                      : AppColors.textSecondary,
+                  onPressed: () => unawaited(
+                    hub.wanted ? hub.disable() : hub.enable(),
+                  ),
                 ),
+                if (blockedVisible)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: FramedIconButton(
+                      key: const ValueKey('bt-blocked-open'),
+                      icon: Icons.block_rounded,
+                      tooltip: l10n.chatsBlockedUsers,
+                      onPressed: () => unawaited(_openBlockedPeers()),
+                    ),
+                  ),
               ],
             ),
           ),
-          const Divider(height: 1, color: AppColors.buttonBorder),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              padding: const EdgeInsets.symmetric(vertical: 8),
               children: [
                 for (final entry in entries)
                   Padding(
@@ -581,77 +627,53 @@ class _BtChatListState extends ConsumerState<_BtChatList>
       );
     }
 
+    // Шапка как онлайн: «Чаты» + действия справа; BT-статус — вторичная строка.
+    // Высоту не фиксируем: при статусе две строки, иначе overflow на 56px.
+    final headerRow = Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.chatsTitle,
+                key: const ValueKey('bt-list-title'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+              if (on)
+                Text(
+                  nearby == 0
+                      ? l10n.btSearching
+                      : '${l10n.btNearby}: $nearby',
+                  key: const ValueKey('bt-list-status'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        toolbar,
+      ],
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.sm,
-            AppSpacing.sm,
-            AppSpacing.sm,
-          ),
-          child: Row(
-            children: [
-              Icon(
-                on
-                    ? Icons.bluetooth_searching_rounded
-                    : Icons.bluetooth_disabled_rounded,
-                color: on ? AppColors.accentStart : AppColors.textSecondary,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      // Как онлайн-список «Чаты»; Bluetooth — только статус.
-                      on ? l10n.chatsTitle : l10n.btEnableTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                    ),
-                    if (on)
-                      Text(
-                        nearby == 0
-                            ? l10n.btSearching
-                            : '${l10n.btNearby}: $nearby',
-                        key: const ValueKey('bt-list-status'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              if (blocked.isNotEmpty)
-                FramedIconButton(
-                  key: const ValueKey('bt-blocked-open'),
-                  icon: Icons.block_rounded,
-                  tooltip: l10n.chatsBlockedUsers,
-                  onPressed: () => unawaited(_openBlockedPeers()),
-                ),
-              Tooltip(
-                message: hub.wanted ? l10n.btDisable : l10n.btEnable,
-                child: Switch(
-                  key: const ValueKey('bt-switch'),
-                  value: hub.wanted,
-                  activeTrackColor: AppColors.accentStart,
-                  onChanged: (value) =>
-                      unawaited(value ? hub.enable() : hub.disable()),
-                ),
-              ),
-            ],
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: headerRow,
         ),
-        const Divider(height: 1, color: AppColors.buttonBorder),
         Expanded(
           child: ListenableBuilder(
             listenable: hub.chat,
@@ -662,7 +684,9 @@ class _BtChatListState extends ConsumerState<_BtChatList>
                   // Как онлайн: запас сверху под тень GradientCard.
                   padding: const EdgeInsets.fromLTRB(0, 20, 0, 12),
                   children: [
-                    if (!on) BtStatusPanel(compact: liveEntries.isNotEmpty),
+                    // Под заголовком «Чаты» без крупного BT-баннера — только
+                    // текст и кнопка включения, как вторичный empty-state.
+                    if (!on) const BtStatusPanel(compact: true),
                     if (on && liveEntries.isEmpty) const _SearchingHint(),
                     for (var i = 0; i < liveEntries.length; i++)
                       _BtChatTile(
@@ -920,48 +944,30 @@ class _SearchingHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // Как онлайн chatsEmpty: простой текст без BT-иконки/радара.
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 84,
-            height: 84,
-            decoration: BoxDecoration(
-              color: AppColors.accentSoft,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: AppColors.accentStart.withValues(alpha: 0.3),
-                width: 2,
-              ),
-            ),
-            child: const Icon(
-              Icons.radar_rounded,
-              size: 40,
-              color: AppColors.accentStart,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
           Text(
             l10n.btSearching,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: AppColors.textSecondary,
+              fontSize: 14,
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: 8),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 360),
             child: Text(
               l10n.btSearchingHint,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
+                color: AppColors.textSecondary.withValues(alpha: 0.9),
                 fontSize: 14,
                 height: 1.35,
-                color: AppColors.textSecondary,
               ),
             ),
           ),

@@ -269,12 +269,24 @@ void main() {
       await bench.pump(a, start: '/chats');
 
       // Пока пользователь не нажал — радио молчит.
+      // Шапка как онлайн: «Чаты», без BT-заголовка «Bluetooth рядом».
+      expect(find.byKey(const ValueKey('bt-list-title')), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const ValueKey('bt-list-title'))).data,
+        'Чаты',
+      );
+      expect(find.text('Bluetooth рядом'), findsNothing);
       expect(find.byKey(const ValueKey('bt-enable')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bt-switch')), findsOneWidget);
       expect(a.phase, BtHubPhase.off);
 
       await tester.tap(find.byKey(const ValueKey('bt-enable')));
       await _pumpUntil(tester, () => a.phase == BtHubPhase.on);
       expect(find.byKey(const ValueKey('bt-enable')), findsNothing);
+      expect(
+        tester.widget<Text>(find.byKey(const ValueKey('bt-list-title'))).data,
+        'Чаты',
+      );
       expect(
         tester.widget<Text>(find.byKey(const ValueKey('bt-list-status'))).data,
         'Ищем людей рядом…',
