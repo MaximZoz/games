@@ -13,6 +13,7 @@ import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/chat_image_pick.dart';
 import 'package:multigames_client/chats/chat_image_widgets.dart';
+import 'package:multigames_client/core/gamepad/gamepad_confirm_dialog.dart';
 import 'package:multigames_client/core/locale_provider.dart';
 import 'package:multigames_client/core/offline_disk_cache.dart';
 import 'package:multigames_client/l10n/l10n.dart';
@@ -56,14 +57,22 @@ class BtChatsScreen extends ConsumerWidget {
         ),
       );
     } else if (isWide(context)) {
+      // Как онлайн-чаты: список слева на цветной панели, диалог справа.
+      final panelColor = AppColors.accentSoft.withValues(alpha: 0.6);
       body = Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            width: 360,
-            child: _BtChatList(hub: hub, selected: peer),
+          ColoredBox(
+            color: panelColor,
+            child: SizedBox(
+              width: 360,
+              child: _BtChatList(hub: hub, selected: peer),
+            ),
           ),
-          const VerticalDivider(width: 2, color: AppColors.buttonBorder),
+          ColoredBox(
+            color: panelColor,
+            child: const SizedBox(width: 2),
+          ),
           Expanded(
             child: peer == null
                 ? const _SelectChatHint()
@@ -100,37 +109,108 @@ class _SelectChatHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.chat_bubble_outline_rounded,
-              size: 56,
-              color: AppColors.accentStart.withValues(alpha: 0.7),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              context.l10n.chatsSelectChat,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+    return Container(
+      color: AppColors.surfaceUnified.withValues(alpha: 0.5),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: AppColors.accentSoft.withValues(alpha: 0.5),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: AppColors.accentStart.withValues(alpha: 0.3),
+                    width: 2,
+                  ),
+                ),
+                child: Icon(
+                  Icons.chat_bubble_outline_rounded,
+                  size: 64,
+                  color: AppColors.accentStart.withValues(alpha: 0.7),
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 24),
+              Text(
+                context.l10n.chatsSelectChat,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                context.l10n.chatsSelectHint,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppColors.textSecondary.withValues(alpha: 0.9),
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
+Future<bool> _btConfirmAction({
+  required BuildContext context,
+  required String title,
+  required String description,
+  required String confirmText,
+}) {
+  // cancelLabel сразу: иначе диалог тянет l10n с context комнаты
+  // после context.go и падает на deactivated ancestor.
+  final cancelLabel = context.l10n.commonCancel;
+  return showGamepadChoiceDialog(
+    context: context,
+    title: title,
+    message: description,
+    confirmLabel: confirmText,
+    cancelLabel: cancelLabel,
+  );
+}
+
+/// Кнопки свайпа как в онлайн-списке: иконка в рамке, без подписи.
+Widget _btSlidableActionIcon({
+  required IconData icon,
+  required Color iconColor,
+}) {
+  return Container(
+    width: 44,
+    height: 44,
+    padding: const EdgeInsets.all(2),
+    decoration: BoxDecoration(
+      border: Border.all(color: AppColors.buttonBorder),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceCard,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Center(
+        child: Icon(icon, color: iconColor, size: 22),
+      ),
+    ),
+  );
+}
+
 String _two(int value) => value < 10 ? '0$value' : '$value';
 
 String _clock(DateTime at) => '${_two(at.hour)}:${_two(at.minute)}';
+
+String _btFormatDateTime(DateTime at) {
+  final local = at.toLocal();
+  return '${_two(local.day)}.${_two(local.month)}.${local.year} '
+      '${_two(local.hour)}:${_two(local.minute)}';
+}
 
 /// Сегодня — время, раньше — дата.
 String _shortStamp(DateTime at, DateTime now) {
@@ -269,12 +349,11 @@ class _BtChatListState extends ConsumerState<_BtChatList> {
 
   Future<void> _clearThread(BtChatEntry entry) async {
     final l10n = context.l10n;
-    final ok = await confirmGameActionDialog(
+    final ok = await _btConfirmAction(
       context: context,
-      title: l10n.chatsClearConfirm,
-      message: entry.name,
-      cancelLabel: l10n.commonCancel,
-      confirmLabel: l10n.chatsClearConfirm,
+      title: l10n.chatsClearTitle,
+      description: l10n.chatsClearDesc,
+      confirmText: l10n.chatsClearConfirm,
     );
     if (!ok || !mounted) return;
     widget.hub.chat.deleteThread(entry.deviceId);
@@ -285,12 +364,11 @@ class _BtChatListState extends ConsumerState<_BtChatList> {
 
   Future<void> _blockPeer(BtChatEntry entry) async {
     final l10n = context.l10n;
-    final ok = await confirmGameActionDialog(
+    final ok = await _btConfirmAction(
       context: context,
-      title: l10n.chatsBlockConfirm,
-      message: entry.name,
-      cancelLabel: l10n.commonCancel,
-      confirmLabel: l10n.chatsBlockConfirm,
+      title: l10n.chatsBlockTitle,
+      description: l10n.chatsBlockDesc,
+      confirmText: l10n.chatsBlockConfirm,
     );
     if (!ok || !mounted) return;
     widget.hub.chat.block(entry.deviceId);
@@ -420,17 +498,36 @@ class _BtBlockedPeersSheet extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
-                                  child: Text(
-                                    peer.name.isEmpty
-                                        ? peer.deviceId
-                                        : peer.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: AppColors.textPrimary,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        peer.name.isEmpty
+                                            ? peer.deviceId
+                                            : peer.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: AppColors.textPrimary,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      if (peer.blockedAt
+                                              .millisecondsSinceEpoch >
+                                          0)
+                                        Text(
+                                          l10n.chatsBlockedAt(
+                                            _btFormatDateTime(peer.blockedAt),
+                                          ),
+                                          style: const TextStyle(
+                                            color: AppColors.textSecondary,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                    ],
                                   ),
                                 ),
                                 TextButton(
@@ -583,149 +680,136 @@ class _BtChatTile extends StatelessWidget {
     final preview = last == null
         ? (entry.nearby ? l10n.btNearby : l10n.btAway)
         : _btPreviewText(last, l10n);
-    final tile = Material(
-      color: selected ? AppColors.accentSoft : Colors.transparent,
-      child: InkWell(
-        key: ValueKey('bt-chat-${entry.deviceId}'),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: 10,
-          ),
-          child: Row(
-            children: [
-              _BtAvatar(entry: entry),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      entry.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+    final tile = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: GradientCard(
+        margin: EdgeInsets.zero,
+        animate: false,
+        child: Material(
+          color: selected ? AppColors.accentSoft : Colors.transparent,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          child: InkWell(
+            key: ValueKey('bt-chat-${entry.deviceId}'),
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            child: Row(
+              children: [
+                _BtAvatar(entry: entry),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        entry.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Row(
-                      children: [
-                        if (last != null && last.mine) ...[
-                          _BtTicks(state: last.state, size: 14),
-                          const SizedBox(width: 4),
-                        ],
-                        Expanded(
-                          child: Text(
-                            preview,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary
-                                  .withValues(alpha: 0.85),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          if (last != null && last.mine) ...[
+                            _BtTicks(state: last.state, size: 14),
+                            const SizedBox(width: 4),
+                          ],
+                          Expanded(
+                            child: Text(
+                              preview,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: AppColors.textSecondary
+                                    .withValues(alpha: 0.85),
+                              ),
                             ),
                           ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (last != null)
+                      Text(
+                        _shortStamp(last.at, DateTime.now()),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color:
+                              AppColors.textSecondary.withValues(alpha: 0.7),
                         ),
-                      ],
-                    ),
+                      ),
+                    if (entry.unread > 0) ...[
+                      const SizedBox(height: 4),
+                      Container(
+                        key: ValueKey('bt-unread-${entry.deviceId}'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.accentStart,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          entry.unread > 99 ? '99+' : '${entry.unread}',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.surfaceCard,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  if (last != null)
-                    Text(
-                      _shortStamp(last.at, DateTime.now()),
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textSecondary.withValues(alpha: 0.7),
-                      ),
-                    ),
-                  if (entry.unread > 0) ...[
-                    const SizedBox(height: 4),
-                    Container(
-                      key: ValueKey('bt-unread-${entry.deviceId}'),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.accentStart,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        entry.unread > 99 ? '99+' : '${entry.unread}',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.surfaceCard,
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
 
-    return Slidable(
-      key: ValueKey('bt-slide-${entry.deviceId}'),
-      endActionPane: ActionPane(
-        motion: const DrawerMotion(),
-        extentRatio: 0.46,
-        children: [
-          CustomSlidableAction(
-            onPressed: (_) => onClear(),
-            backgroundColor: const Color(0xFF64748B),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.delete_outline_rounded, color: Colors.white),
-                const SizedBox(height: 4),
-                Text(
-                  l10n.chatsClearConfirm,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Slidable(
+        key: ValueKey('bt-slide-${entry.deviceId}'),
+        endActionPane: ActionPane(
+          motion: const DrawerMotion(),
+          extentRatio: 0.40,
+          children: [
+            CustomSlidableAction(
+              onPressed: (_) => onClear(),
+              backgroundColor: Colors.transparent,
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+              child: _btSlidableActionIcon(
+                icon: Icons.delete_sweep_rounded,
+                iconColor: const Color(0xFF1E88E5),
+              ),
             ),
-          ),
-          CustomSlidableAction(
-            onPressed: (_) => onBlock(),
-            backgroundColor: const Color(0xFFDC2626),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.block_rounded, color: Colors.white),
-                const SizedBox(height: 4),
-                Text(
-                  l10n.chatsBlockConfirm,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
+            CustomSlidableAction(
+              onPressed: (_) => onBlock(),
+              backgroundColor: Colors.transparent,
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+              child: _btSlidableActionIcon(
+                icon: Icons.block_rounded,
+                iconColor: const Color(0xFFD32F2F),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
+        child: tile,
       ),
-      child: tile,
     );
   }
 }
@@ -829,22 +913,33 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
     ];
     setState(() => _sending = true);
     try {
+      var sentAny = false;
       if (images.isEmpty) {
-        if (!_chat.send(widget.deviceId, text)) return;
+        sentAny = _chat.send(widget.deviceId, text);
       } else {
         // Как в онлайне: одно фото на сообщение, текст — к первому.
         for (var i = 0; i < images.length; i++) {
           final img = images[i];
           final body = i == 0 ? text : '';
-          _chat.send(
+          if (_chat.send(
             widget.deviceId,
             body,
             imageBase64: img.base64,
             imageMime: img.mime,
-          );
+          )) {
+            sentAny = true;
+          }
         }
       }
       if (!mounted) return;
+      if (!sentAny) {
+        showAppSnackBar(
+          context,
+          message: context.l10n.chatSendFailed,
+          kind: AppSnackKind.error,
+        );
+        return;
+      }
       setState(() {
         _input.clear();
         _pending.clear();
@@ -1051,24 +1146,22 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
     );
     if (!mounted || action == null) return;
     if (action == _BtRoomAction.clearChat) {
-      final ok = await confirmGameActionDialog(
+      final ok = await _btConfirmAction(
         context: context,
-        title: l10n.btDeleteChat,
-        message: entry.name,
-        cancelLabel: l10n.commonCancel,
-        confirmLabel: l10n.commonDelete,
+        title: l10n.chatsClearTitle,
+        description: l10n.chatsClearDesc,
+        confirmText: l10n.chatsClearConfirm,
       );
       if (!ok || !mounted) return;
       _chat.deleteThread(widget.deviceId);
       context.go('/chats');
       return;
     }
-    final ok = await confirmGameActionDialog(
+    final ok = await _btConfirmAction(
       context: context,
-      title: l10n.chatsBlockConfirm,
-      message: entry.name,
-      cancelLabel: l10n.commonCancel,
-      confirmLabel: l10n.chatsBlockConfirm,
+      title: l10n.chatsBlockTitle,
+      description: l10n.chatsBlockDesc,
+      confirmText: l10n.chatsBlockConfirm,
     );
     if (!ok || !mounted) return;
     _chat.block(widget.deviceId);

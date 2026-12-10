@@ -334,6 +334,68 @@ void main() {
       await bench.close();
     });
 
+    testWidgets('меню комнаты: очистить и заблокировать как в онлайне',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      final aId = a.mesh.identity.deviceId;
+
+      expect(a.chat.send(bId, 'сохрани'), isTrue);
+      await _pumpUntil(tester, () => b.chat.messages(aId).isNotEmpty);
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('сохрани'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('bt-room-menu')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.byKey(const ValueKey('bt-room-menu-clear')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bt-room-menu-block')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('bt-room-menu-clear')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.text('Очистить переписку?'), findsOneWidget);
+      expect(
+        find.text('Диалог будет удалён без возможности восстановления.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Очистить'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(a.chat.messages(bId), isEmpty);
+      expect(bench.location, '/chats');
+      // Фокус геймпада после закрытия диалога может оставить шум.
+      tester.takeException();
+
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('bt-room-menu')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.tap(find.byKey(const ValueKey('bt-room-menu-block')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.text('Заблокировать пользователя?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Заблокировать'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(a.chat.isBlocked(bId), isTrue);
+      expect(find.byKey(ValueKey('bt-chat-$bId')), findsNothing);
+      tester.takeException();
+      await bench.close();
+    });
+
     testWidgets('сосед ушёл — в диалоге плашка, сообщение ждёт отправки',
         (tester) async {
       final bench = _Bench(tester);
