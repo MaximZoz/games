@@ -18,6 +18,8 @@ import 'package:multigames_client/chats/chat_room_gamepad.dart';
 import 'package:multigames_client/bluetooth/bt_radio.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
 import 'package:multigames_client/core/gamepad/gamepad_dispatcher.dart';
+import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
+import 'package:multigames_client/core/gamepad/gamepad_service.dart';
 import 'package:multigames_client/core/offline_mode_provider.dart';
 import 'package:multigames_client/games/checkers/checkers_offline_session.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
@@ -1139,6 +1141,72 @@ void main() {
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('ответ с геймпада переводит зону в композер', (tester) async {
+      GamepadDispatcher.reset();
+      GamepadService.instance.reset();
+      GamepadService.debugPollNative = false;
+      addTearDown(() {
+        GamepadService.instance.stop();
+        GamepadDispatcher.reset();
+        GamepadService.instance.reset();
+      });
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+      expect(a.chat.send(bId, 'ответь'), isTrue);
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+
+      GamepadService.instance.start();
+      GamepadService.instance.setDevicesForTest(const [
+        GamepadDevice(id: 'pad', name: 'Xbox Wireless Controller', index: 0),
+      ]);
+      await tester.pump();
+
+      expect(GamepadDispatcher.dispatch(GamepadAction.left), isTrue);
+      await tester.pump();
+      final id = a.chat.messages(bId).single.id;
+      expect(find.byKey(ValueKey('bt-reply-banner-$id')), findsOneWidget);
+      final photo = GamepadFocusBlock.maybeOf(
+        tester.element(find.byKey(const ValueKey('bt-room-photo'))),
+      );
+      expect(photo?.focusNode.canRequestFocus, isTrue);
+
+      // Тап мимо поля снимает фокус, но зона остаётся композером:
+      // влево ходит по кнопкам, а не ставит ответ заново с ленты.
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+      expect(photo?.focusNode.canRequestFocus, isTrue);
+      expect(GamepadDispatcher.dispatch(GamepadAction.left), isTrue);
+      await tester.pump();
+      bool composerHasFocus(ValueKey<String> key) {
+        return GamepadFocusBlock.maybeOf(tester.element(find.byKey(key)))
+                ?.focusNode
+                .hasFocus ??
+            false;
+      }
+
+      expect(
+        composerHasFocus(const ValueKey('bt-room-photo')) ||
+            composerHasFocus(const ValueKey('bt-room-input')) ||
+            composerHasFocus(const ValueKey('bt-room-emoji')) ||
+            composerHasFocus(const ValueKey('bt-room-send')),
+        isTrue,
+      );
+      expect(find.byKey(ValueKey('bt-msg-reply-$id')), findsNothing);
+      expect(tester.takeException(), isNull);
+      GamepadService.instance.stop();
       await bench.close();
     });
 

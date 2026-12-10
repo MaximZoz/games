@@ -1686,6 +1686,12 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
       _replyTo = message;
       _editingMessage = null;
       _composerAlert = null;
+      // Как онлайн: с геймпадом ответ сразу отдаёт фокус кнопкам композера.
+      // Иначе зона остаётся «сообщения», пузырь подсвечен, а фото/смайл/отправка
+      // не focusable.
+      if (gamepadConnected()) {
+        _gamepadZone = ChatRoomGamepadZone.composer;
+      }
     });
     _focus.requestFocus();
   }
