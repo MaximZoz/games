@@ -22,4 +22,14 @@ void main() {
     expect(rules.existsSync(), isTrue);
     expect(rules.readAsStringSync(), contains('com.zozugames.app.MainActivity'));
   });
+
+  test('release R8: Play Core для Flutter deferred components', () {
+    final gradle = File('android/app/build.gradle.kts').readAsStringSync();
+    expect(
+      gradle,
+      contains('com.google.android.play:core:1.10.3'),
+      reason:
+          'без Play Core minifyDevRelease падает на классах splitcompat/splitinstall',
+    );
+  });
 }

@@ -82,7 +82,7 @@ class ChatsScreen extends ConsumerStatefulWidget {
 enum _ChatSwipeAction { clear, block }
 
 class _ChatsScreenState extends ConsumerState<ChatsScreen>
-    with SingleTickerProviderStateMixin, RouteAware {
+    with TickerProviderStateMixin, RouteAware {
   static const int _chatsPageSize = 10;
   static const int _modalPageSize = 10;
 
@@ -144,10 +144,31 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
 
   @override
   void didPopNext() {
+    if (!mounted) return;
+    if (ref.read(btAvailableProvider)) {
+      // Кэш при push в комнату — снимок на входе; пока диалог открыт, хаб
+      // обновляется. Берём свежие превью, как после _loadChats в онлайне.
+      final hub = ref.read(btHubProvider);
+      final self = ref.read(authStateProvider).valueOrNull?.id;
+      final chats = _sortChats(btChatsListPreviewsForHub(hub, self));
+      if (chats.isEmpty) return;
+      updateChatsListCacheState(
+        ref.read(chatsListCacheProvider.notifier),
+        chats,
+      );
+      setState(() {
+        _chats = chats;
+        _hasMoreChats = false;
+        _isLoadingChats = false;
+        _error = null;
+        _chatsLoadError = null;
+      });
+      return;
+    }
     // Возврат из комнаты чата: список уже в стеке — только подтянуть кэш
     // (unread уже сброшен в markChatReadInChatsCache), без полного reload.
     final cache = ref.read(chatsListCacheProvider);
-    if (cache == null || cache.chats.isEmpty || !mounted) return;
+    if (cache == null || cache.chats.isEmpty) return;
     setState(() {
       _chats = _sortChats(cache.chats);
       _hasMoreChats = cache.chats.length >= _chatsPageSize;
@@ -168,7 +189,10 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
       duration: const Duration(milliseconds: 2600),
     )..repeat();
     unawaited(_loadChatsOrUseCache());
-    unawaited(_warmUpStartChatData());
+    // «Новый чат» по друзьям — только онлайн; в Bluetooth список соседей.
+    if (!ref.read(btAvailableProvider)) {
+      unawaited(_warmUpStartChatData());
+    }
     unawaited(
       ref.read(blockedUsersProvider.future).then((_) {}, onError: (_, __) {}),
     );
@@ -183,8 +207,13 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
             ? self
             : hubNow.selfSeat.authId;
         if (sid.isNotEmpty) {
+          final chats = _sortChats(btHubChatPreviews(hubNow, sid));
+          updateChatsListCacheState(
+            ref.read(chatsListCacheProvider.notifier),
+            chats,
+          );
           setState(() {
-            _chats = _sortChats(btHubChatPreviews(hubNow, sid));
+            _chats = chats;
             _isLoadingChats = false;
           });
         }
@@ -351,10 +380,10 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
           .listChats(limit: pageSize, offset: 0);
       if (!mounted) return;
       final chats = _sortChats(raw);
-      if (!btList) {
-        ref.read(chatsListCacheProvider.notifier).state =
-            (chats: chats, at: DateTime.now());
-      }
+      updateChatsListCacheState(
+        ref.read(chatsListCacheProvider.notifier),
+        chats,
+      );
       setState(() {
         _chats = chats;
         _hasMoreChats = !btList && raw.length >= _chatsPageSize;
@@ -904,10 +933,10 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
     });
     final name = Uri.encodeQueryComponent(peerName);
     // Сохраняем превью, чтобы при pop не делать полный reload списка.
-    if (_chats.isNotEmpty) {
-      ref.read(chatsListCacheProvider.notifier).state =
-          (chats: _chats, at: DateTime.now());
-    }
+    updateChatsListCacheState(
+      ref.read(chatsListCacheProvider.notifier),
+      _chats,
+    );
     if (widget.inSplitView) {
       context.go('/chats/$chatID?name=$name');
       _navigationLockTimer?.cancel();

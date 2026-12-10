@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
+import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
+import 'package:multigames_client/chats/bt_chat_bridge.dart';
 import 'package:multigames_client/chats/chats_repository.dart';
 import 'package:multigames_client/chats/chats_repository_delegate.dart';
 import 'package:multigames_client/core/push_notification_nav_stub.dart'
@@ -71,6 +73,23 @@ Future<void> _emitAfterFrame(void Function() fn) async {
 /// Кэш списка чатов для переиспользования при переходе список ↔ чат.
 final chatsListCacheProvider =
     StateProvider<({List<ChatPreviewItem> chats, DateTime at})?>((ref) => null);
+
+/// Записать снимок списка (онлайн и Bluetooth) для `didPopNext` и split-view.
+void updateChatsListCacheState(
+  StateController<({List<ChatPreviewItem> chats, DateTime at})?> cache,
+  List<ChatPreviewItem> chats,
+) {
+  if (chats.isEmpty) return;
+  cache.state = (chats: chats, at: DateTime.now());
+}
+
+/// Превью Bluetooth-чатов из хаба (без устаревшего кэша на момент входа в комнату).
+List<ChatPreviewItem> btChatsListPreviewsForHub(BtHub hub, String? selfUserId) {
+  final self = selfUserId?.trim() ?? '';
+  final sid = self.isNotEmpty ? self : hub.selfSeat.authId.trim();
+  if (sid.isEmpty) return const [];
+  return btHubChatPreviews(hub, sid);
+}
 
 /// Чаты, которые пользователь только что прочитал локально
 /// (пока серверный список ещё может отдавать старый unread).
