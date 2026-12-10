@@ -524,6 +524,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(a.chat.messages(bId), isEmpty);
       expect(find.text('сегодняшнее'), findsNothing);
+      await _pumpUntil(tester, () => b.chat.messages(a.mesh.identity.deviceId).isEmpty);
       expect(tester.takeException(), isNull);
       await bench.close();
     });

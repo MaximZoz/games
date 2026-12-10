@@ -921,11 +921,12 @@ class _BtChatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final last = entry.last;
-    final preview = last == null
-        ? (entry.nearby ? l10n.btNearby : l10n.btAway)
-        : _btPreviewText(last, l10n);
+    // Как онлайн: статус присутствия · превью последнего сообщения.
+    final status = entry.nearby ? l10n.btNearby : l10n.btAway;
+    final body = last == null ? null : _btPreviewText(last, l10n);
+    final preview = body == null || body.isEmpty ? status : '$status · $body';
     final tile = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      padding: const EdgeInsets.fromLTRB(16, 0, 20, 0),
       child: GradientCard(
         margin: EdgeInsets.zero,
         animate: false,
