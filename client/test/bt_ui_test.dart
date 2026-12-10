@@ -873,6 +873,97 @@ void main() {
       await bench.close();
     });
 
+    testWidgets('смайл в режиме ответа не становится цитатой', (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(
+        a,
+        start: '/chats',
+        inventory: const [
+          InventoryItem(
+            code: 'emoji_smile',
+            kind: 'emoji',
+            title: 'Улыбка',
+            description: '',
+            quantity: 2,
+            payload: {
+              'emoji': '🙂',
+              'animated_name': 'smile',
+              'group': 'emotions',
+            },
+          ),
+        ],
+      );
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+
+      expect(b.chat.send(a.mesh.identity.deviceId, 'вопрос'), isTrue);
+      await _pumpUntil(tester, () => a.chat.messages(bId).isNotEmpty);
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+
+      final incoming = a.chat.messages(bId).single;
+      await tester.longPress(find.byKey(ValueKey('bt-bubble-${incoming.id}')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.tap(find.byKey(ValueKey('bt-msg-reply-${incoming.id}')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(
+        find.byKey(ValueKey('bt-reply-banner-${incoming.id}')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('bt-room-emoji')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(find.byKey(const ValueKey('bt-emoji-tile-emoji_smile')));
+      await tester.pump();
+      await _pumpUntil(
+        tester,
+        () => a.chat.messages(bId).any((m) => m.text.contains('smile')),
+      );
+
+      final emoji = a.chat.messages(bId).lastWhere((m) => m.text.contains('smile'));
+      expect(
+        emoji.hasReply,
+        isFalse,
+        reason: 'как онлайн: смайл без replyToMessageId',
+      );
+      expect(
+        find.byKey(ValueKey('bt-reply-banner-${incoming.id}')),
+        findsOneWidget,
+        reason: 'баннер ответа остаётся — смайл его не сбрасывает',
+      );
+      expect(find.byKey(ValueKey('bt-reply-quote-${emoji.id}')), findsNothing);
+
+      // Текстовый ответ после смайла всё ещё привязан к исходной цитате.
+      await tester.enterText(
+        find.byKey(const ValueKey('bt-room-input')),
+        'ответ после смайла',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('bt-room-send')));
+      await _pumpUntil(
+        tester,
+        () => a.chat.messages(bId).any(
+              (m) => m.text == 'ответ после смайла' && m.hasReply,
+            ),
+      );
+      expect(
+        find.byKey(ValueKey('bt-reply-banner-${incoming.id}')),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
     testWidgets('смайл во время правки не сбрасывает черновик', (tester) async {
       final bench = _Bench(tester);
       final a = bench.hub('a', name: 'Аня');

@@ -1973,17 +1973,16 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
     final name = item.animatedName;
     if (name == null || name.isEmpty || _sending) return;
     if (item.quantity <= 0) return;
-    final replyId = _replyTo?.id;
     setState(() {
       _sending = true;
       _composerAlert = null;
     });
     try {
-      // Сначала отправка: при false (блок и т.п.) quantity не трогаем.
+      // Как онлайн (`_sendAnimatedEmoji`): без replyTo — смайл не «съедает»
+      // режим ответа и не становится цитатой. Баннер ответа/правки остаётся.
       final sent = _chat.send(
         widget.deviceId,
         encodeAnimatedEmojiMessage(name),
-        replyToMessageId: replyId,
       );
       if (!mounted) return;
       if (!sent) {
@@ -1991,7 +1990,6 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom> {
         setState(() => _composerAlert = context.l10n.chatEmojiSendFailed);
         return;
       }
-      // Как онлайн: смайл — отдельное сообщение, режим правки/ответа не сбрасываем.
       setState(() => _composerAlert = null);
       await _consumeEmojiLocally(item);
       WidgetsBinding.instance.addPostFrameCallback((_) {
