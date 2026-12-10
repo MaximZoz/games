@@ -277,6 +277,11 @@ void main() {
       expect(bench.location, btChatPath(bId));
       expect(find.text('Привет!'), findsOneWidget);
 
+      // Композер как в онлайне: фото, поле, смайлы, отправка.
+      expect(find.byKey(const ValueKey('bt-room-photo')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bt-room-emoji')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bt-room-menu')), findsOneWidget);
+
       await tester.enterText(
         find.byKey(const ValueKey('bt-room-input')),
         'И тебе привет',
@@ -293,6 +298,39 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('bt-room-back')));
       await tester.pump();
       expect(bench.location, '/chats');
+      await bench.close();
+    });
+
+    testWidgets('блок и разблокировка из списка «Заблокированные»',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      await a.init();
+      await b.init();
+      await a.enable();
+      await b.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
+      final bId = b.mesh.identity.deviceId;
+
+      a.chat.block(bId);
+      await tester.pump();
+      expect(find.byKey(ValueKey('bt-chat-$bId')), findsNothing);
+      expect(find.byKey(const ValueKey('bt-blocked-open')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('bt-blocked-open')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.byKey(ValueKey('bt-blocked-$bId')), findsOneWidget);
+      expect(find.text('Борис'), findsWidgets);
+
+      await tester.tap(find.byKey(ValueKey('bt-unblock-$bId')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(a.chat.isBlocked(bId), isFalse);
+      expect(find.byKey(ValueKey('bt-chat-$bId')), findsOneWidget);
+      expect(tester.takeException(), isNull);
       await bench.close();
     });
 

@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_memory_radio.dart';
@@ -209,6 +212,89 @@ void main() {
     a.chat.deleteThread('b');
     expect(a.chat.messages('b'), isEmpty);
     expect(a.chat.entries.single.nearby, isTrue);
+  });
+
+  test('картинка доходит по Bluetooth и переживает перезапуск', () async {
+    final a = phone('a');
+    final b = phone('b');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+
+    const img = 'aGVsbG8='; // "hello"
+    expect(
+      a.chat.send('b', 'смотри', imageBase64: img, imageMime: 'image/jpeg'),
+      isTrue,
+    );
+    await btWaitFor(() => b.chat.messages('a').length == 1);
+    final got = b.chat.messages('a').single;
+    expect(got.text, 'смотри');
+    expect(got.hasImage, isTrue);
+    expect(got.imageBase64, img);
+    expect(got.imageMime, 'image/jpeg');
+
+    final disk = a.disk;
+    await a.dispose();
+    phones.remove(a);
+    final again = phone('a', disk: disk);
+    await again.chat.load();
+    final saved = again.chat.messages('b').single;
+    expect(saved.hasImage, isTrue);
+    expect(saved.imageBase64, img);
+  });
+
+  test('блок скрывает соседа и отбрасывает входящие', () async {
+    final a = phone('a');
+    final b = phone('b', name: 'Боря');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+    a.chat.send('b', 'привет');
+    await btWaitFor(() => b.chat.messages('a').isNotEmpty);
+
+    a.chat.block('b');
+    expect(a.chat.entries, isEmpty);
+    expect(a.chat.isBlocked('b'), isTrue);
+    expect(a.chat.messages('b'), isEmpty);
+    expect(a.chat.blockedPeers.single.name, 'Боря');
+
+    b.chat.send('a', 'ещё раз');
+    await btSettle();
+    expect(a.chat.messages('b'), isEmpty);
+
+    a.chat.unblock('b');
+    expect(a.chat.isBlocked('b'), isFalse);
+    expect(a.chat.blockedPeers, isEmpty);
+    expect(a.chat.entries.single.name, 'Боря');
+  });
+
+  test('слишком большая картинка не уходит и не принимается', () async {
+    final a = phone('a');
+    final b = phone('b');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+
+    final oversized =
+        base64Encode(Uint8List(btChatImageMaxBytes + 8));
+    expect(
+      a.chat.send('b', 'фото', imageBase64: oversized, imageMime: 'image/jpeg'),
+      isFalse,
+    );
+    expect(a.chat.messages('b'), isEmpty);
+
+    // В обход send: сырое сообщение с огромным img — только текст.
+    await a.device.mesh.send('b', btChatTopic, {
+      'id': 'big-1',
+      'text': 'только текст',
+      'img': oversized,
+      'mime': 'image/jpeg',
+      'at': DateTime.now().millisecondsSinceEpoch,
+    });
+    await btWaitFor(() => b.chat.messages('a').isNotEmpty);
+    final got = b.chat.messages('a').single;
+    expect(got.text, 'только текст');
+    expect(got.hasImage, isFalse);
   });
 
   test('битый файл переписки не ломает запуск', () async {

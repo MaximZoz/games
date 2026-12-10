@@ -11,6 +11,9 @@ const String _readTopic = 'chat_read';
 
 /// Длиннее сообщение не шлём: одно сообщение — несколько записей BLE.
 const int btChatMaxTextLength = 1000;
+
+/// Картинка в офлайн-чате компактнее онлайн: BLE медленный.
+const int btChatImageMaxBytes = 48 * 1024;
 const int _maxMessagesPerThread = 300;
 const int _maxThreads = 40;
 
@@ -36,6 +39,8 @@ class BtChatMessage {
     required this.text,
     required this.at,
     this.state = BtChatState.delivered,
+    this.imageBase64,
+    this.imageMime,
   });
 
   final String id;
@@ -44,8 +49,22 @@ class BtChatMessage {
   final DateTime at;
   final BtChatState state;
 
-  BtChatMessage withState(BtChatState next) =>
-      BtChatMessage(id: id, mine: mine, text: text, at: at, state: next);
+  /// JPEG (или иной) в base64 — лежит на телефоне и уходит по BLE целиком.
+  final String? imageBase64;
+  final String? imageMime;
+
+  bool get hasImage =>
+      imageBase64 != null && imageBase64!.isNotEmpty;
+
+  BtChatMessage withState(BtChatState next) => BtChatMessage(
+        id: id,
+        mine: mine,
+        text: text,
+        at: at,
+        state: next,
+        imageBase64: imageBase64,
+        imageMime: imageMime,
+      );
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -53,6 +72,8 @@ class BtChatMessage {
         't': text,
         'at': at.millisecondsSinceEpoch,
         's': state.name,
+        if (imageBase64 != null && imageBase64!.isNotEmpty) 'img': imageBase64,
+        if (imageMime != null && imageMime!.isNotEmpty) 'mime': imageMime,
       };
 
   static BtChatMessage? fromJson(Object? raw) {
@@ -60,6 +81,8 @@ class BtChatMessage {
     final id = (raw['id'] ?? '').toString();
     final at = raw['at'];
     if (id.isEmpty || at is! num) return null;
+    final img = raw['img']?.toString();
+    final mime = raw['mime']?.toString();
     return BtChatMessage(
       id: id,
       mine: raw['m'] == true,
@@ -69,6 +92,8 @@ class BtChatMessage {
         (s) => s.name == raw['s'],
         orElse: () => BtChatState.delivered,
       ),
+      imageBase64: (img != null && img.isNotEmpty) ? img : null,
+      imageMime: (mime != null && mime.isNotEmpty) ? mime : null,
     );
   }
 }
@@ -143,6 +168,59 @@ class BtChatEntry {
   final BtChatMessage? last;
 }
 
+/// Локально заблокированный сосед — имя/аватар для списка «Заблокированные».
+@immutable
+class BtBlockedPeer {
+  const BtBlockedPeer({
+    required this.deviceId,
+    required this.name,
+    this.avatarKind = 'letter',
+    this.avatarValue,
+    required this.blockedAt,
+  });
+
+  final String deviceId;
+  final String name;
+  final String avatarKind;
+  final String? avatarValue;
+  final DateTime blockedAt;
+
+  Map<String, dynamic> toJson() => {
+        'id': deviceId,
+        'n': name,
+        'ak': avatarKind,
+        if (avatarValue != null) 'av': avatarValue,
+        'at': blockedAt.millisecondsSinceEpoch,
+      };
+
+  static BtBlockedPeer? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final id = (raw['id'] ?? '').toString();
+    if (id.isEmpty) return null;
+    final at = raw['at'];
+    return BtBlockedPeer(
+      deviceId: id,
+      name: (raw['n'] ?? '').toString(),
+      avatarKind: (raw['ak'] ?? 'letter').toString(),
+      avatarValue: raw['av']?.toString(),
+      blockedAt: at is num
+          ? DateTime.fromMillisecondsSinceEpoch(at.toInt())
+          : DateTime.fromMillisecondsSinceEpoch(0),
+    );
+  }
+}
+
+/// Размер декодированного JPEG из base64; null — битые данные.
+int? btChatDecodedImageBytes(String base64) {
+  final trimmed = base64.trim();
+  if (trimmed.isEmpty) return 0;
+  try {
+    return base64Decode(trimmed).lengthInBytes;
+  } catch (_) {
+    return null;
+  }
+}
+
 /// Где лежит переписка между запусками.
 abstract class BtChatStorage {
   Future<String?> read();
@@ -185,6 +263,7 @@ class BtChatController extends ChangeNotifier {
   final Random _random;
   final List<StreamSubscription<dynamic>> _subs = [];
   final Map<String, BtChatThread> _threads = {};
+  final Map<String, BtBlockedPeer> _blocked = {};
   final Set<String> _flushing = {};
   String? _openThread;
   bool _loaded = false;
@@ -192,6 +271,18 @@ class BtChatController extends ChangeNotifier {
   bool _disposed = false;
 
   bool get loaded => _loaded;
+
+  /// Локальный чёрный список deviceId (без сервера).
+  Set<String> get blockedIds => Set.unmodifiable(_blocked.keys);
+
+  /// Заблокированные с именем/аватаром — для списка «Заблокированные».
+  List<BtBlockedPeer> get blockedPeers {
+    final list = _blocked.values.toList();
+    list.sort((a, b) => b.blockedAt.compareTo(a.blockedAt));
+    return list;
+  }
+
+  bool isBlocked(String deviceId) => _blocked.containsKey(deviceId);
 
   Future<void> load() async {
     if (_loaded) return;
@@ -209,6 +300,29 @@ class BtChatController extends ChangeNotifier {
             }
           }
         }
+        final blocked = decoded is Map ? decoded['blocked'] : null;
+        if (blocked is List) {
+          for (final item in blocked) {
+            // Старый формат — просто id; новый — объект с именем.
+            if (item is String) {
+              if (item.isNotEmpty) {
+                _blocked.putIfAbsent(
+                  item,
+                  () => BtBlockedPeer(
+                    deviceId: item,
+                    name: '',
+                    blockedAt: DateTime.fromMillisecondsSinceEpoch(0),
+                  ),
+                );
+              }
+              continue;
+            }
+            final peer = BtBlockedPeer.fromJson(item);
+            if (peer != null) {
+              _blocked.putIfAbsent(peer.deviceId, () => peer);
+            }
+          }
+        }
       }
     } catch (error) {
       debugPrint('bt chat: load failed: $error');
@@ -222,6 +336,7 @@ class BtChatController extends ChangeNotifier {
     notifyListeners();
     _queueSave();
     for (final peer in _mesh.peers) {
+      if (_blocked.containsKey(peer.deviceId)) continue;
       unawaited(_flush(peer.deviceId));
     }
   }
@@ -238,11 +353,12 @@ class BtChatController extends ChangeNotifier {
   }
 
   /// Соседи рядом — сверху, дальше переписки по времени последнего сообщения.
+  /// Заблокированные deviceId в список не попадают.
   List<BtChatEntry> get entries {
     final ids = <String>{
       for (final peer in _mesh.peers) peer.deviceId,
       ..._threads.keys,
-    };
+    }..removeAll(_blocked.keys);
     final list = <BtChatEntry>[
       for (final id in ids) _entry(id),
     ];
@@ -295,12 +411,32 @@ class BtChatController extends ChangeNotifier {
     if (_openThread == deviceId) _openThread = null;
   }
 
-  /// Возвращает false, если текст пустой.
-  bool send(String deviceId, String text) {
+  /// Возвращает false, если нечего отправлять, собеседник в блоке
+  /// или картинка слишком большая / битая.
+  bool send(
+    String deviceId,
+    String text, {
+    String? imageBase64,
+    String? imageMime,
+  }) {
+    if (_blocked.containsKey(deviceId)) return false;
     var body = text.trim();
-    if (body.isEmpty) return false;
+    final img = (imageBase64 ?? '').trim();
+    final hasImage = img.isNotEmpty;
+    if (body.isEmpty && !hasImage) return false;
     if (body.length > btChatMaxTextLength) {
       body = body.substring(0, btChatMaxTextLength);
+    }
+    // Старые клиенты видят хотя бы подпись, если картинка им неизвестна.
+    if (hasImage && body.isEmpty) body = '📷';
+    String? mime;
+    if (hasImage) {
+      final bytes = btChatDecodedImageBytes(img);
+      if (bytes == null || bytes <= 0 || bytes > btChatImageMaxBytes) {
+        return false;
+      }
+      mime = (imageMime ?? '').trim();
+      if (mime.isEmpty) mime = 'image/jpeg';
     }
     final thread = _thread(deviceId);
     thread.messages.add(BtChatMessage(
@@ -309,6 +445,8 @@ class BtChatController extends ChangeNotifier {
       text: body,
       at: _now(),
       state: BtChatState.waiting,
+      imageBase64: hasImage ? img : null,
+      imageMime: hasImage ? mime : null,
     ));
     _trim(thread);
     _changed();
@@ -318,6 +456,30 @@ class BtChatController extends ChangeNotifier {
 
   void deleteThread(String deviceId) {
     if (_threads.remove(deviceId) == null) return;
+    _changed();
+  }
+
+  /// Скрыть соседа, стереть локальную переписку и отбрасывать входящие.
+  void block(String deviceId) {
+    final snap = _entry(deviceId);
+    final already = _blocked.containsKey(deviceId);
+    if (!already) {
+      _blocked[deviceId] = BtBlockedPeer(
+        deviceId: deviceId,
+        name: snap.name,
+        avatarKind: snap.avatarKind,
+        avatarValue: snap.avatarValue,
+        blockedAt: _now(),
+      );
+    }
+    final removed = _threads.remove(deviceId) != null;
+    if (_openThread == deviceId) _openThread = null;
+    if (already && !removed) return;
+    _changed();
+  }
+
+  void unblock(String deviceId) {
+    if (_blocked.remove(deviceId) == null) return;
     _changed();
   }
 
@@ -361,9 +523,15 @@ class BtChatController extends ChangeNotifier {
 
   /// Шлёт всё, что ещё не подтверждено, строго по порядку.
   Future<void> _flush(String deviceId) async {
-    if (_disposed || !_flushing.add(deviceId)) return;
+    if (_disposed ||
+        _blocked.containsKey(deviceId) ||
+        !_flushing.add(deviceId)) {
+      return;
+    }
     try {
-      while (!_disposed && _mesh.isConnected(deviceId)) {
+      while (!_disposed &&
+          !_blocked.containsKey(deviceId) &&
+          _mesh.isConnected(deviceId)) {
         final thread = _threads[deviceId];
         if (thread == null) return;
         final index = thread.messages
@@ -371,11 +539,16 @@ class BtChatController extends ChangeNotifier {
         if (index < 0) return;
         final message = thread.messages[index];
         try {
-          await _mesh.send(deviceId, btChatTopic, {
+          final body = <String, dynamic>{
             'id': message.id,
             'text': message.text,
             'at': message.at.millisecondsSinceEpoch,
-          });
+          };
+          if (message.hasImage) {
+            body['img'] = message.imageBase64;
+            body['mime'] = message.imageMime ?? 'image/jpeg';
+          }
+          await _mesh.send(deviceId, btChatTopic, body);
         } on BtPeerUnreachable {
           return;
         }
@@ -398,6 +571,7 @@ class BtChatController extends ChangeNotifier {
   }
 
   void _onPeerFound(BtPeer peer) {
+    if (_blocked.containsKey(peer.deviceId)) return;
     final thread = _threads[peer.deviceId];
     if (thread != null) {
       _requeueUnconfirmed(thread);
@@ -415,23 +589,41 @@ class BtChatController extends ChangeNotifier {
   }
 
   void _onChat(BtMessage message) {
+    if (_blocked.containsKey(message.from)) return;
     final id = (message.body['id'] ?? '').toString();
-    final text = (message.body['text'] ?? '').toString();
-    if (id.isEmpty || text.isEmpty) return;
+    var text = (message.body['text'] ?? '').toString();
+    final imgRaw = message.body['img']?.toString();
+    final img = (imgRaw ?? '').trim();
+    var hasImage = img.isNotEmpty;
+    if (hasImage) {
+      final bytes = btChatDecodedImageBytes(img);
+      if (bytes == null || bytes <= 0 || bytes > btChatImageMaxBytes) {
+        // Слишком большая / битая — принимаем только текст, если он есть.
+        hasImage = false;
+      }
+    }
+    if (id.isEmpty || (text.isEmpty && !hasImage)) return;
+    if (text.length > btChatMaxTextLength) {
+      text = text.substring(0, btChatMaxTextLength);
+    }
+    if (hasImage && text.isEmpty) text = '📷';
     _sendQuietly(message.from, _ackTopic, {'id': id});
     final thread = _thread(message.from);
     if (thread.messages.any((m) => m.id == id && !m.mine)) return;
     final at = message.body['at'];
+    final mime = message.body['mime']?.toString();
     thread.messages.add(BtChatMessage(
       id: id,
       mine: false,
-      text: text.length > btChatMaxTextLength
-          ? text.substring(0, btChatMaxTextLength)
-          : text,
+      text: text,
       // Часы соседа могут врать: в ленте сообщение стоит по времени приёма.
       at: at is num && at.toInt() <= _now().millisecondsSinceEpoch
           ? _later(thread, DateTime.fromMillisecondsSinceEpoch(at.toInt()))
           : _now(),
+      imageBase64: hasImage ? img : null,
+      imageMime: hasImage
+          ? ((mime != null && mime.isNotEmpty) ? mime : 'image/jpeg')
+          : null,
     ));
     _trim(thread);
     if (_openThread == message.from) {
@@ -450,12 +642,14 @@ class BtChatController extends ChangeNotifier {
   }
 
   void _onAck(BtMessage message) {
+    if (_blocked.containsKey(message.from)) return;
     final id = (message.body['id'] ?? '').toString();
     if (id.isEmpty) return;
     _setState(message.from, id, BtChatState.delivered);
   }
 
   void _onRead(BtMessage message) {
+    if (_blocked.containsKey(message.from)) return;
     final thread = _threads[message.from];
     if (thread == null) return;
     var changed = false;
@@ -495,9 +689,11 @@ class BtChatController extends ChangeNotifier {
     scheduleMicrotask(() async {
       _saveQueued = false;
       try {
+        final blocked = blockedPeers;
         await _storage.write(jsonEncode({
           'v': 1,
           'threads': [for (final thread in _threads.values) thread.toJson()],
+          'blocked': [for (final peer in blocked) peer.toJson()],
         }));
       } catch (error) {
         debugPrint('bt chat: save failed: $error');
