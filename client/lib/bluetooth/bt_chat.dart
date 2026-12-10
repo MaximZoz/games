@@ -41,6 +41,10 @@ class BtChatMessage {
     this.state = BtChatState.delivered,
     this.imageBase64,
     this.imageMime,
+    this.replyToId,
+    this.replyToText,
+    this.replyToHasImage = false,
+    this.replyToMine = false,
   });
 
   final String id;
@@ -53,8 +57,19 @@ class BtChatMessage {
   final String? imageBase64;
   final String? imageMime;
 
+  /// Ответ на сообщение: id исходного, превью текста и флаги.
+  final String? replyToId;
+  final String? replyToText;
+  final bool replyToHasImage;
+
+  /// Исходное сообщение написал автор этого ответа (с его точки зрения).
+  final bool replyToMine;
+
   bool get hasImage =>
       imageBase64 != null && imageBase64!.isNotEmpty;
+
+  bool get hasReply =>
+      replyToId != null && replyToId!.isNotEmpty;
 
   BtChatMessage withState(BtChatState next) => BtChatMessage(
         id: id,
@@ -64,6 +79,10 @@ class BtChatMessage {
         state: next,
         imageBase64: imageBase64,
         imageMime: imageMime,
+        replyToId: replyToId,
+        replyToText: replyToText,
+        replyToHasImage: replyToHasImage,
+        replyToMine: replyToMine,
       );
 
   Map<String, dynamic> toJson() => {
@@ -74,6 +93,10 @@ class BtChatMessage {
         's': state.name,
         if (imageBase64 != null && imageBase64!.isNotEmpty) 'img': imageBase64,
         if (imageMime != null && imageMime!.isNotEmpty) 'mime': imageMime,
+        if (replyToId != null && replyToId!.isNotEmpty) 'rid': replyToId,
+        if (replyToText != null && replyToText!.isNotEmpty) 'rt': replyToText,
+        if (replyToHasImage) 'ri': true,
+        if (replyToMine) 'rm': true,
       };
 
   static BtChatMessage? fromJson(Object? raw) {
@@ -83,6 +106,8 @@ class BtChatMessage {
     if (id.isEmpty || at is! num) return null;
     final img = raw['img']?.toString();
     final mime = raw['mime']?.toString();
+    final rid = raw['rid']?.toString();
+    final rt = raw['rt']?.toString();
     return BtChatMessage(
       id: id,
       mine: raw['m'] == true,
@@ -94,6 +119,10 @@ class BtChatMessage {
       ),
       imageBase64: (img != null && img.isNotEmpty) ? img : null,
       imageMime: (mime != null && mime.isNotEmpty) ? mime : null,
+      replyToId: (rid != null && rid.isNotEmpty) ? rid : null,
+      replyToText: (rt != null && rt.isNotEmpty) ? rt : null,
+      replyToHasImage: raw['ri'] == true,
+      replyToMine: raw['rm'] == true,
     );
   }
 }
@@ -418,6 +447,7 @@ class BtChatController extends ChangeNotifier {
     String text, {
     String? imageBase64,
     String? imageMime,
+    String? replyToMessageId,
   }) {
     if (_blocked.containsKey(deviceId)) return false;
     var body = text.trim();
@@ -439,6 +469,26 @@ class BtChatController extends ChangeNotifier {
       if (mime.isEmpty) mime = 'image/jpeg';
     }
     final thread = _thread(deviceId);
+    String? replyId;
+    String? replyText;
+    var replyHasImage = false;
+    var replyMine = false;
+    final wantReply = (replyToMessageId ?? '').trim();
+    if (wantReply.isNotEmpty) {
+      BtChatMessage? source;
+      for (final m in thread.messages) {
+        if (m.id == wantReply) {
+          source = m;
+          break;
+        }
+      }
+      if (source != null) {
+        replyId = source.id;
+        replyText = _replyPreviewText(source);
+        replyHasImage = source.hasImage;
+        replyMine = source.mine;
+      }
+    }
     thread.messages.add(BtChatMessage(
       id: _newId(),
       mine: true,
@@ -447,11 +497,23 @@ class BtChatController extends ChangeNotifier {
       state: BtChatState.waiting,
       imageBase64: hasImage ? img : null,
       imageMime: hasImage ? mime : null,
+      replyToId: replyId,
+      replyToText: replyText,
+      replyToHasImage: replyHasImage,
+      replyToMine: replyMine,
     ));
     _trim(thread);
     _changed();
     unawaited(_flush(deviceId));
     return true;
+  }
+
+  /// Короткое превью исходного сообщения для цитаты в ответе.
+  static String _replyPreviewText(BtChatMessage source) {
+    var text = source.text.trim();
+    if (text == '📷') text = '';
+    if (text.length > 120) text = text.substring(0, 120);
+    return text;
   }
 
   void deleteThread(String deviceId) {
@@ -559,6 +621,15 @@ class BtChatController extends ChangeNotifier {
             body['img'] = message.imageBase64;
             body['mime'] = message.imageMime ?? 'image/jpeg';
           }
+          if (message.hasReply) {
+            body['rid'] = message.replyToId;
+            if (message.replyToText != null &&
+                message.replyToText!.isNotEmpty) {
+              body['rt'] = message.replyToText;
+            }
+            if (message.replyToHasImage) body['ri'] = true;
+            if (message.replyToMine) body['rm'] = true;
+          }
           await _mesh.send(deviceId, btChatTopic, body);
         } on BtPeerUnreachable {
           return;
@@ -623,6 +694,11 @@ class BtChatController extends ChangeNotifier {
     if (thread.messages.any((m) => m.id == id && !m.mine)) return;
     final at = message.body['at'];
     final mime = message.body['mime']?.toString();
+    final rid = message.body['rid']?.toString();
+    final rt = message.body['rt']?.toString();
+    // У отправителя replyToMine — «исходное его»; у нас mine входящего
+    // ложно, поэтому «исходное моё» = !rm (он ответил на наше).
+    final replyFromAuthor = message.body['rm'] == true;
     thread.messages.add(BtChatMessage(
       id: id,
       mine: false,
@@ -635,6 +711,11 @@ class BtChatController extends ChangeNotifier {
       imageMime: hasImage
           ? ((mime != null && mime.isNotEmpty) ? mime : 'image/jpeg')
           : null,
+      replyToId: (rid != null && rid.isNotEmpty) ? rid : null,
+      replyToText: (rt != null && rt.isNotEmpty) ? rt : null,
+      replyToHasImage: message.body['ri'] == true,
+      // Храним с точки зрения локального зрителя: чьё исходное.
+      replyToMine: (rid != null && rid.isNotEmpty) ? !replyFromAuthor : false,
     ));
     _trim(thread);
     if (_openThread == message.from) {
