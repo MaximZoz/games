@@ -536,7 +536,6 @@ class _BtChatListState extends ConsumerState<_BtChatList>
     final entries = hub.chat.entries;
     final blocked = hub.chat.blockedPeers;
     final on = phase == BtHubPhase.on;
-    final nearby = entries.where((e) => e.nearby).length;
     final blockedVisible = blocked.isNotEmpty;
     final toolbar = _buildToolbarActions(
       l10n: l10n,
@@ -650,53 +649,25 @@ class _BtChatListState extends ConsumerState<_BtChatList>
       );
     }
 
-    // Шапка как онлайн: «Чаты» + (на wide) действия справа; BT-статус — вторичная.
-    // Высоту не фиксируем: при статусе две строки, иначе overflow на 56px.
-    final headerRow = Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                l10n.chatsTitle,
-                key: const ValueKey('bt-list-title'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w700,
-                    ),
-              ),
-              if (on)
-                Text(
-                  nearby == 0
-                      ? l10n.btSearching
-                      : '${l10n.btNearby}: $nearby',
-                  key: const ValueKey('bt-list-status'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-            ],
-          ),
+    // Как онлайн: на телефоне шапки в теле нет (действия уже в shell toolbar).
+    // На широком экране — полоса 56px, действия справа, без заголовка «Чаты».
+    final desktopHeader = SizedBox(
+      height: 56,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Row(
+          children: [
+            const Spacer(),
+            toolbar,
+          ],
         ),
-        if (!useShellToolbar) toolbar,
-      ],
+      ),
     );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: headerRow,
-        ),
+        if (!useShellToolbar) desktopHeader,
         Expanded(
           child: ListenableBuilder(
             listenable: hub.chat,
@@ -707,8 +678,8 @@ class _BtChatListState extends ConsumerState<_BtChatList>
                   // Как онлайн: запас сверху под тень GradientCard.
                   padding: const EdgeInsets.fromLTRB(0, 20, 0, 12),
                   children: [
-                    // Под заголовком «Чаты» без крупного BT-баннера — только
-                    // текст и кнопка включения, как вторичный empty-state.
+                    // Без крупного BT-баннера: текст и кнопка включения,
+                    // как вторичный empty-state онлайн-списка.
                     if (!on) const BtStatusPanel(compact: true),
                     if (on && liveEntries.isEmpty) const _SearchingHint(),
                     for (var i = 0; i < liveEntries.length; i++)
@@ -1314,6 +1285,7 @@ class _BtRoomToolbar extends StatelessWidget {
     required this.onBack,
     required this.onAvatarTap,
     required this.onMenu,
+    required this.notifyCount,
   });
 
   final BtChatEntry entry;
@@ -1323,15 +1295,21 @@ class _BtRoomToolbar extends StatelessWidget {
   final VoidCallback onAvatarTap;
   final VoidCallback onMenu;
 
+  /// Сумма непрочитанных в других диалогах — как счётчик у «назад» в онлайне.
+  final int notifyCount;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final backToGame = backPath != null && backPath != '/chats';
+    final notifyLabel = notifyCount > 99 ? '99+' : '$notifyCount';
     return Padding(
       padding: const EdgeInsets.only(left: 4),
       child: Row(
         children: [
-          if (backPath != null) ...[
+          if (backPath == null)
+            const SizedBox(width: 8)
+          else
             Tooltip(
               message:
                   backToGame ? l10n.chatBackToGame : l10n.chatBackToChats,
@@ -1342,22 +1320,42 @@ class _BtRoomToolbar extends StatelessWidget {
                   onTap: leaving ? null : onBack,
                   borderRadius: BorderRadius.circular(20),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 10,
+                    padding: EdgeInsets.fromLTRB(
+                      8,
+                      10,
+                      notifyCount > 0 ? 6 : 8,
+                      10,
                     ),
-                    child: Icon(
-                      Icons.arrow_back_rounded,
-                      color: leaving
-                          ? AppColors.textSecondary.withValues(alpha: 0.4)
-                          : null,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.arrow_back_rounded,
+                          color: leaving
+                              ? AppColors.textSecondary.withValues(alpha: 0.4)
+                              : null,
+                        ),
+                        if (notifyCount > 0) ...[
+                          const SizedBox(width: 2),
+                          Text(
+                            '($notifyLabel)',
+                            key: const ValueKey('bt-room-back-badge'),
+                            style: TextStyle(
+                              color: leaving
+                                  ? AppColors.accentStart.withValues(alpha: 0.4)
+                                  : AppColors.accentStart,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                              height: 1,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 8),
-          ],
           Tooltip(
             message: l10n.userInfoTitle,
             child: MouseRegion(
@@ -1368,7 +1366,7 @@ class _BtRoomToolbar extends StatelessWidget {
                 behavior: HitTestBehavior.opaque,
                 child: _BtAvatar(
                   entry: entry,
-                  radius: 16,
+                  radius: 18,
                   showNearby: entry.nearby,
                 ),
               ),
@@ -1691,6 +1689,16 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
     super.dispose();
   }
 
+  /// Непрочитанные в других диалогах — тот же счётчик, что у «назад» в онлайне.
+  int _otherUnreadCount() {
+    var count = 0;
+    for (final item in _chat.entries) {
+      if (item.deviceId == widget.deviceId) continue;
+      count += item.unread;
+    }
+    return count;
+  }
+
   /// Шапка комнаты: назад / аватар / имя / меню. В landscape уходит в shell.
   Widget _buildRoomToolbar({required BtChatEntry entry}) {
     return _BtRoomToolbar(
@@ -1702,6 +1710,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
         _showBtPeerInfo(context: context, entry: entry),
       ),
       onMenu: () => unawaited(_showRoomMenu(entry)),
+      notifyCount: _otherUnreadCount(),
     );
   }
 
@@ -2666,11 +2675,9 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                   minWidth: 48,
                   minHeight: 48,
                 ),
-                icon: Icon(
+                icon: const Icon(
                   Icons.emoji_emotions_outlined,
-                  color: _sending
-                      ? _btComposerIconPurple.withValues(alpha: 0.35)
-                      : _btComposerIconPurple,
+                  color: _btComposerIconPurple,
                   size: 28,
                 ),
               ),
@@ -2678,7 +2685,11 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                 key: const ValueKey('bt-room-send'),
                 child: IconButton(
                   key: _sendButtonKey,
-                  onPressed: _canSend ? () => unawaited(_send()) : null,
+                  // Как онлайн: кнопка остаётся фиолетовой и нажатой при пустом
+                  // поле. Пустая отправка — no-op внутри `_send`.
+                  onPressed: (_sending || _pending.any((e) => e.isLoading))
+                      ? null
+                      : () => unawaited(_send()),
                   tooltip: _editingMessage != null
                       ? l10n.commonSave
                       : l10n.commonSend,

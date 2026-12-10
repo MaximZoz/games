@@ -325,12 +325,9 @@ void main() {
       await bench.pump(a, start: '/chats');
 
       // Пока пользователь не нажал — радио молчит.
-      // Шапка как онлайн: «Чаты», без BT-заголовка «Bluetooth рядом».
-      expect(find.byKey(const ValueKey('bt-list-title')), findsOneWidget);
-      expect(
-        tester.widget<Text>(find.byKey(const ValueKey('bt-list-title'))).data,
-        'Чаты',
-      );
+      // Как онлайн: в теле списка нет заголовка «Чаты».
+      expect(find.byKey(const ValueKey('bt-list-title')), findsNothing);
+      expect(find.text('Чаты'), findsNothing);
       expect(find.text('Bluetooth рядом'), findsNothing);
       expect(find.byKey(const ValueKey('bt-enable')), findsOneWidget);
       expect(find.byKey(const ValueKey('bt-switch')), findsOneWidget);
@@ -339,14 +336,8 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('bt-enable')));
       await _pumpUntil(tester, () => a.phase == BtHubPhase.on);
       expect(find.byKey(const ValueKey('bt-enable')), findsNothing);
-      expect(
-        tester.widget<Text>(find.byKey(const ValueKey('bt-list-title'))).data,
-        'Чаты',
-      );
-      expect(
-        tester.widget<Text>(find.byKey(const ValueKey('bt-list-status'))).data,
-        'Ищем людей рядом…',
-      );
+      expect(find.text('Чаты'), findsNothing);
+      expect(find.text('Ищем людей рядом…'), findsOneWidget);
 
       await b.enable();
       await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
@@ -371,6 +362,22 @@ void main() {
       expect(find.byKey(const ValueKey('bt-room-photo')), findsOneWidget);
       expect(find.byKey(const ValueKey('bt-room-emoji')), findsOneWidget);
       expect(find.byKey(const ValueKey('bt-room-menu')), findsOneWidget);
+      // Пустое поле не гасит кнопку «Отправить».
+      expect(
+        tester
+            .widget<IconButton>(
+              find.descendant(
+                of: find.byKey(const ValueKey('bt-room-send')),
+                matching: find.byType(IconButton),
+              ),
+            )
+            .onPressed,
+        isNotNull,
+      );
+      final back = tester.getRect(find.byKey(const ValueKey('bt-room-back')));
+      final avatar =
+          tester.getRect(find.byKey(const ValueKey('bt-room-avatar')));
+      expect(avatar.left - back.right, lessThan(2));
 
       await tester.enterText(
         find.byKey(const ValueKey('bt-room-input')),
@@ -388,6 +395,37 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('bt-room-back')));
       await tester.pump();
       expect(bench.location, '/chats');
+      await bench.close();
+    });
+
+    testWidgets('у «назад» счётчик других непрочитанных, как в онлайне',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      final c = bench.hub('c', name: 'Вера');
+      await a.init();
+      await b.init();
+      await c.init();
+      await a.enable();
+      await b.enable();
+      await c.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(
+        tester,
+        () => a.peers.length >= 2 && b.peers.isNotEmpty && c.peers.isNotEmpty,
+      );
+      final bId = b.mesh.identity.deviceId;
+      final aId = a.mesh.identity.deviceId;
+      expect(c.chat.send(aId, 'эй'), isTrue);
+      await _pumpUntil(tester, () => a.chat.totalUnread == 1);
+
+      await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(const ValueKey('bt-room-back-badge')), findsOneWidget);
+      expect(find.text('(1)'), findsOneWidget);
+      expect(tester.takeException(), isNull);
       await bench.close();
     });
 
@@ -527,7 +565,7 @@ void main() {
         isNotNull,
         reason: 'действия списка должны уйти в mobileToolbarLeadingProvider',
       );
-      expect(find.byKey(const ValueKey('bt-list-title')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bt-list-title')), findsNothing);
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('bt-test-shell-toolbar')),
@@ -566,7 +604,7 @@ void main() {
       await tester.pump();
       expect(container.read(mobileToolbarLeadingProvider), isNull);
       expect(find.byKey(const ValueKey('bt-switch')), findsNothing);
-      expect(find.byKey(const ValueKey('bt-list-title')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bt-list-title')), findsNothing);
 
       container.read(currentRoutePathProvider.notifier).state = '/chats';
       await tester.pump();
