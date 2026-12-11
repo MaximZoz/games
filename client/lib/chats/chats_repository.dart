@@ -472,12 +472,14 @@ class ChatsRepository {
     String? imageBase64,
     String? imageMime,
     List<({String base64, String mime})>? images,
+    DateTime? createdAt,
   }) async {
     final payload = <String, dynamic>{
       'chat_id': chatID,
       'body': message,
       if (replyToMessageID != null && replyToMessageID.isNotEmpty)
         'reply_to_message_id': replyToMessageID,
+      if (createdAt != null) 'created_at': createdAt.toUtc().toIso8601String(),
     };
     if (images != null && images.isNotEmpty) {
       payload['images'] = [

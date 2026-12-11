@@ -94,6 +94,8 @@ type SendChatMessageBody struct {
 	ImageBase64 string              `json:"image_base64,omitempty"`
 	ImageMime   string              `json:"image_mime,omitempty"`
 	Images      []SendChatImageBody `json:"images,omitempty"`
+	// CreatedAt — время написания офлайн. Пусто = now() на сервере.
+	CreatedAt string `json:"created_at,omitempty"`
 }
 
 type EditChatMessageBody struct {
@@ -575,6 +577,19 @@ func (h *ChatsHandler) sendMessage(w http.ResponseWriter, r *http.Request) {
 	}
 
 	opts := store.SendChatOptions{Body: body.Body}
+	if raw := strings.TrimSpace(body.CreatedAt); raw != "" {
+		parsed, err := time.Parse(time.RFC3339Nano, raw)
+		if err != nil {
+			parsed, err = time.Parse(time.RFC3339, raw)
+		}
+		if err != nil {
+			WriteErr(w, r, http.StatusBadRequest, "invalid created_at")
+			return
+		}
+		if at, ok := store.OfflineMessageCreatedAt(parsed, time.Now()); ok {
+			opts.CreatedAt = &at
+		}
+	}
 	if raw := strings.TrimSpace(body.ReplyToMessageID); raw != "" {
 		rid, err := uuid.Parse(raw)
 		if err != nil {

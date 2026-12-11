@@ -109,6 +109,7 @@ class ChatsRepositoryDelegate {
     String? imageBase64,
     String? imageMime,
     List<({String base64, String mime})>? images,
+    DateTime? createdAt,
   }) async {
     final device = _btDevice(chatID);
     final self = _selfId();
@@ -150,6 +151,7 @@ class ChatsRepositoryDelegate {
       imageBase64: imageBase64,
       imageMime: imageMime,
       images: images,
+      createdAt: createdAt,
     );
   }
 

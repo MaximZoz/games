@@ -326,7 +326,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
     final toolbarLeading = _toolbarLeading;
     final navCollapse = _navCollapse;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (toolbarLeading.mounted) toolbarLeading.state = null;
+      clearToolbarChrome(toolbarLeading, toolbarRouteFriends);
       if (navCollapse.mounted) navCollapse.state = false;
     });
     _searchDebounce?.cancel();
@@ -2471,17 +2471,19 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
       WidgetsBinding.instance.addPostFrameCallback((_) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted || !context.mounted) return;
-          ref.read(mobileToolbarLeadingProvider.notifier).state =
-              FriendsGamepadLtHint(
-            child: _buildGradientHeaderIconButton(
-              icon: _isSearchExpanded
-                  ? Icons.search_off_rounded
-                  : Icons.search_rounded,
-              tooltip: _isSearchExpanded
-                  ? context.l10n.friendsCollapseSearch
-                  : context.l10n.friendsExpandSearch,
-              onPressed: _toggleSearch,
-              active: _isSearchExpanded,
+          ref.read(mobileToolbarLeadingProvider.notifier).state = ToolbarChrome(
+            routeKey: toolbarRouteFriends,
+            child: FriendsGamepadLtHint(
+              child: _buildGradientHeaderIconButton(
+                icon: _isSearchExpanded
+                    ? Icons.search_off_rounded
+                    : Icons.search_rounded,
+                tooltip: _isSearchExpanded
+                    ? context.l10n.friendsCollapseSearch
+                    : context.l10n.friendsExpandSearch,
+                onPressed: _toggleSearch,
+                active: _isSearchExpanded,
+              ),
             ),
           );
         });

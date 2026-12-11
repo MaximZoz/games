@@ -439,8 +439,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
     final toolbar = _mobileToolbarLeading;
     if (toolbar != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!toolbar.mounted) return;
-        toolbar.state = null;
+        clearToolbarChrome(toolbar, toolbarRouteChatRoom);
       });
     }
     WidgetsBinding.instance.removeObserver(this);
@@ -2558,15 +2557,12 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
     final infoUser = peerUser;
     final isGroup = chat?.isGroup == true;
     final String? statusText;
-    var statusDanger = false;
     if (_isBtRoom && !isGroup) {
       final device = btChatDeviceId(widget.chatID);
       final hub = ref.watch(btHubProvider);
-      // Пока адаптер не включён, «Не рядом» врёт: человек может быть рядом.
-      // Та же фраза, что у красной плашки над полем ввода.
+      // «Bluetooth не включён» уже написано красной плашкой над полем ввода.
       if (hub.phase != BtHubPhase.on) {
-        statusText = context.l10n.btRadioOffRoom;
-        statusDanger = true;
+        statusText = null;
       } else {
         final linked = device != null &&
             hub.ready &&
@@ -2779,10 +2775,8 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                   : null,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: statusDanger
-                                    ? AppColors.danger
-                                    : AppColors.textSecondary,
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
                                 fontSize: 12,
                               ),
                             ),
@@ -3051,12 +3045,14 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
     if (narrowLandscape && widget.onLeave == null) {
       Future.microtask(() {
         if (!mounted) return;
-        ref.read(mobileToolbarLeadingProvider.notifier).state =
-            _buildChatToolbar(
-          peerUser: peerUser,
-          chat: currentChat,
-          title: title,
-          presence: peerPresence,
+        ref.read(mobileToolbarLeadingProvider.notifier).state = ToolbarChrome(
+          routeKey: toolbarRouteChatRoom,
+          child: _buildChatToolbar(
+            peerUser: peerUser,
+            chat: currentChat,
+            title: title,
+            presence: peerPresence,
+          ),
         );
       });
     }

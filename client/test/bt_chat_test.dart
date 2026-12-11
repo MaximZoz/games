@@ -11,10 +11,19 @@ import 'package:multigames_client/chats/bt_chat_bridge.dart';
 import 'support/bt_test_kit.dart';
 
 class _Phone {
-  _Phone(BtMemoryAir air, String id, {String? name, BtMemoryChatStorage? disk})
-      : device = BtTestDevice(air, id, name: name),
+  _Phone(
+    BtMemoryAir air,
+    String id, {
+    String? name,
+    BtMemoryChatStorage? disk,
+    DateTime Function()? now,
+  })  : device = BtTestDevice(air, id, name: name),
         disk = disk ?? BtMemoryChatStorage() {
-    chat = BtChatController(mesh: device.mesh, storage: this.disk);
+    chat = BtChatController(
+      mesh: device.mesh,
+      storage: this.disk,
+      now: now,
+    );
   }
 
   final BtTestDevice device;
@@ -36,8 +45,13 @@ void main() {
   late BtMemoryAir air;
   final phones = <_Phone>[];
 
-  _Phone phone(String id, {String? name, BtMemoryChatStorage? disk}) {
-    final p = _Phone(air, id, name: name, disk: disk);
+  _Phone phone(
+    String id, {
+    String? name,
+    BtMemoryChatStorage? disk,
+    DateTime Function()? now,
+  }) {
+    final p = _Phone(air, id, name: name, disk: disk, now: now);
     phones.add(p);
     return p;
   }
@@ -805,20 +819,78 @@ void main() {
     final friends = <String>[];
     final emojis = <String>[];
     final uploaded = <String>[];
+    final sentAt = a.chat.messages('b').single.at;
     await flushBtOfflineQueue(
       chat: a.chat,
       sendFriend: (id) async => friends.add(id),
       consumeEmoji: (code) async => emojis.add(code),
       startChat: (id) async => 'room-$id',
       sendMessage: (chatId, message) async {
-        uploaded.add('$chatId:${message.text}');
+        uploaded.add('$chatId:${message.text}:${message.at.toIso8601String()}');
       },
     );
     expect(friends, ['user-b']);
     expect(emojis, ['smile']);
-    expect(uploaded, ['room-user-b:привет']);
+    expect(uploaded, ['room-user-b:привет:${sentAt.toIso8601String()}']);
     expect(a.chat.isFriendQueued('user-b'), isFalse);
     expect(a.chat.pendingEmojis, isEmpty);
     expect(a.chat.pendingUploads(), isEmpty);
+  });
+
+  test('мои и его офлайн-сообщения сохраняют время написания', () async {
+    var aClock = DateTime.utc(2026, 12, 10, 8, 1);
+    var bClock = DateTime.utc(2026, 12, 10, 8, 40);
+    final a = phone('a', name: 'Аня', now: () => aClock);
+    final b = phone('b', name: 'Боря', now: () => bClock);
+    a.device.mesh.setIdentity(const BtIdentity(
+      deviceId: 'a',
+      name: 'Аня',
+      accountId: 'user-a',
+    ));
+    b.device.mesh.setIdentity(const BtIdentity(
+      deviceId: 'b',
+      name: 'Боря',
+      accountId: 'user-b',
+    ));
+    await a.start();
+    await b.start();
+    await meet(a, b);
+
+    expect(a.chat.send('b', 'утро'), isTrue);
+    aClock = DateTime.utc(2026, 12, 10, 9, 15);
+    expect(a.chat.send('b', 'позже'), isTrue);
+    expect(b.chat.send('a', 'его'), isTrue);
+    await btWaitFor(
+      () => a.chat.messages('b').length == 3 && b.chat.messages('a').length == 3,
+    );
+
+    final fromA = <String>[];
+    await flushBtOfflineQueue(
+      chat: a.chat,
+      sendFriend: (_) async {},
+      consumeEmoji: (_) async {},
+      startChat: (id) async => 'room-$id',
+      sendMessage: (_, message) async {
+        fromA.add('${message.text}@${message.at.toUtc().toIso8601String()}');
+      },
+    );
+    final fromB = <String>[];
+    await flushBtOfflineQueue(
+      chat: b.chat,
+      sendFriend: (_) async {},
+      consumeEmoji: (_) async {},
+      startChat: (id) async => 'room-$id',
+      sendMessage: (_, message) async {
+        fromB.add('${message.text}@${message.at.toUtc().toIso8601String()}');
+      },
+    );
+
+    expect(fromA, [
+      'утро@${DateTime.utc(2026, 12, 10, 8, 1).toIso8601String()}',
+      'позже@${DateTime.utc(2026, 12, 10, 9, 15).toIso8601String()}',
+    ]);
+    expect(fromB, [
+      'его@${DateTime.utc(2026, 12, 10, 8, 40).toIso8601String()}',
+    ]);
   });
 }

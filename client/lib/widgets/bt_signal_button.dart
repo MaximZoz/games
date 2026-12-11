@@ -12,8 +12,8 @@ import 'package:multigames_client/ui/widgets/framed_icon_button.dart';
 ///
 /// Режим всегда включён. Если адаптер телефона выключен — чёрная иконка
 /// в красной рамке, нажатие только просит включить Bluetooth. Если адаптер
-/// включён — фиолетовая рамка и три синие точки слева и справа, которые
-/// по очереди мигают, как поиск сигнала.
+/// включён — фиолетовая рамка, а три синие точки слева и справа от иконки
+/// мигают внутри кнопки, как поиск сигнала.
 class BtSignalButton extends ConsumerStatefulWidget {
   const BtSignalButton({super.key, this.enabled = true});
 
@@ -59,24 +59,40 @@ class _BtSignalButtonState extends ConsumerState<BtSignalButton>
     final hub = ref.watch(btHubProvider);
     final live = _live(hub);
     final l10n = context.l10n;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (live)
-          _SignalDots(animation: _pulse, leading: true),
-        FramedIconButton(
-          key: const ValueKey('bt-switch'),
-          icon: live
-              ? Icons.bluetooth_connected_rounded
-              : Icons.bluetooth_rounded,
-          tooltip: live ? l10n.btSearching : l10n.btBlockedOff,
-          iconColor: live ? AppColors.accentStart : AppColors.textSecondary,
-          borderColor: live ? null : AppColors.danger,
-          onPressed: widget.enabled ? () => _onPressed(hub) : null,
-        ),
-        if (live)
-          _SignalDots(animation: _pulse, leading: false),
-      ],
+    return SizedBox(
+      width: 40,
+      height: 40,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          FramedIconButton(
+            key: const ValueKey('bt-switch'),
+            icon: live
+                ? Icons.bluetooth_connected_rounded
+                : Icons.bluetooth_rounded,
+            tooltip: live ? l10n.btSearching : l10n.btBlockedOff,
+            iconSize: live ? 16 : 20,
+            iconColor: live ? AppColors.accentStart : AppColors.textSecondary,
+            borderColor: live ? null : AppColors.danger,
+            onPressed: widget.enabled ? () => _onPressed(hub) : null,
+          ),
+          if (live)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  child: Row(
+                    children: [
+                      _SignalDots(animation: _pulse, leading: true),
+                      const Spacer(),
+                      _SignalDots(animation: _pulse, leading: false),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -103,7 +119,7 @@ class _SignalDots extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               for (var i = 0; i < 3; i++)
-                _dot(_lit(step, i)),
+                _dot(_lit(step, i), trailing: !leading && i == 2),
             ],
           ),
         );
@@ -117,11 +133,12 @@ class _SignalDots extends StatelessWidget {
     return step == slot;
   }
 
-  Widget _dot(bool lit) {
+  Widget _dot(bool lit, {required bool trailing}) {
     return Container(
-      width: 3,
-      height: 3,
-      margin: const EdgeInsets.only(right: 1),
+      key: trailing ? const ValueKey('bt-signal-dots-end') : null,
+      width: 2.5,
+      height: 2.5,
+      margin: EdgeInsets.only(right: trailing ? 0 : 1.5),
       decoration: BoxDecoration(
         color: const Color(0xFF1E88E5).withValues(alpha: lit ? 1 : 0.22),
         shape: BoxShape.circle,

@@ -136,6 +136,25 @@ func TestChats_SendMessage_InvalidChatID(t *testing.T) {
 	}
 }
 
+func TestChats_SendMessage_InvalidCreatedAt(t *testing.T) {
+	h := chatsHandlerForValidation()
+	req := httptest.NewRequest(
+		http.MethodPost,
+		"/api/chats/messages",
+		bytes.NewReader([]byte(
+			`{"chat_id":"550e8400-e29b-41d4-a716-446655440000","body":"hi","created_at":"вчера"}`,
+		)),
+	)
+	req = withChatUserID(req)
+	rec := httptest.NewRecorder()
+
+	h.Messages(rec, req)
+
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, want %d", rec.Code, http.StatusBadRequest)
+	}
+}
+
 func TestChats_Read_MethodNotAllowed(t *testing.T) {
 	h := chatsHandlerForValidation()
 	req := httptest.NewRequest(http.MethodGet, "/api/chats/read", nil)
