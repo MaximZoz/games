@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
 import 'package:multigames_client/ui/mobile_toolbar_provider.dart';
 
 /// Левый слот тулбара: иконка маршрута и монеты сменяют друг друга
@@ -96,15 +97,30 @@ class ShellToolbarSlotState extends State<ShellToolbarSlot>
             return current;
           }
           final t = _controller.value;
-          return Stack(
-            alignment: Alignment.centerLeft,
-            clipBehavior: Clip.none,
-            children: [
-              IgnorePointer(
-                child: Opacity(opacity: 1 - t, child: outgoing),
-              ),
-              Opacity(opacity: t, child: current),
-            ],
+          final fadedOut = IgnorePointer(
+            child: Opacity(opacity: 1 - t, child: outgoing),
+          );
+          final fadedIn = Opacity(opacity: t, child: current);
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              // Монеты и шапка комнаты уже в Flexible/Expanded.
+              // Чаты и друзья — прямые дети Row: max width бесконечная,
+              // а предыдущая иконка (скролл баланса или Expanded в шапке)
+              // без предела роняет вёрстку. Слот остаётся ширины новой
+              // кнопки, уходящую иконку мерим конечной шириной экрана.
+              if (constraints.maxWidth.isFinite) {
+                return Stack(
+                  alignment: Alignment.centerLeft,
+                  clipBehavior: Clip.hardEdge,
+                  children: [fadedOut, fadedIn],
+                );
+              }
+              final cap = MediaQuery.maybeOf(context)?.size.width ?? 800;
+              return _OutgoingBoundedFade(
+                outgoingMaxWidth: cap,
+                children: [fadedIn, fadedOut],
+              );
+            },
           );
         },
       ),
@@ -118,5 +134,101 @@ class _ToolbarHold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const SizedBox(width: 40, height: 40);
+  }
+}
+
+/// Кроссфейд, когда родитель (`Row`) не даёт max width.
+/// Ширина слота — у новой иконки. Предыдущая мерится в [outgoingMaxWidth].
+class _OutgoingBoundedFade extends MultiChildRenderObjectWidget {
+  const _OutgoingBoundedFade({
+    required this.outgoingMaxWidth,
+    required super.children,
+  });
+
+  final double outgoingMaxWidth;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) {
+    return _RenderOutgoingBoundedFade(outgoingMaxWidth: outgoingMaxWidth);
+  }
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderOutgoingBoundedFade renderObject,
+  ) {
+    renderObject.outgoingMaxWidth = outgoingMaxWidth;
+  }
+}
+
+class _ToolbarFadeParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderOutgoingBoundedFade extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox,
+            ContainerBoxParentData<RenderBox>>,
+        RenderBoxContainerDefaultsMixin<RenderBox,
+            ContainerBoxParentData<RenderBox>> {
+  _RenderOutgoingBoundedFade({required double outgoingMaxWidth})
+      : _outgoingMaxWidth = outgoingMaxWidth;
+
+  double _outgoingMaxWidth;
+
+  double get outgoingMaxWidth => _outgoingMaxWidth;
+
+  set outgoingMaxWidth(double value) {
+    if (_outgoingMaxWidth == value) return;
+    _outgoingMaxWidth = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _ToolbarFadeParentData) {
+      child.parentData = _ToolbarFadeParentData();
+    }
+  }
+
+  RenderBox get _current => firstChild!;
+
+  RenderBox get _outgoing => childAfter(firstChild!)!;
+
+  static double _atLeast(double a, double b) => a >= b ? a : b;
+
+  @override
+  void performLayout() {
+    final current = _current;
+    current.layout(constraints, parentUsesSize: true);
+    final double cap = _atLeast(
+      constraints.maxWidth.isFinite ? constraints.maxWidth : _outgoingMaxWidth,
+      current.size.width,
+    );
+    final double maxHeight = constraints.maxHeight.isFinite
+        ? constraints.maxHeight
+        : _atLeast(current.size.height, 1);
+    _outgoing.layout(
+      BoxConstraints(
+        minWidth: 0,
+        maxWidth: _atLeast(cap, 1),
+        minHeight: 0,
+        maxHeight: _atLeast(maxHeight, 1),
+      ),
+      parentUsesSize: true,
+    );
+    size = constraints.constrain(current.size);
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    context.pushClipRect(needsCompositing, offset, Offset.zero & size,
+        (canvas, offset) {
+      canvas.paintChild(_outgoing, offset);
+      canvas.paintChild(_current, offset);
+    });
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    return _current.hitTest(result, position: position);
   }
 }

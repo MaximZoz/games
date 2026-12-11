@@ -146,4 +146,140 @@ void main() {
     expect(find.byKey(action), findsOneWidget);
     await tester.pumpAndSettle();
   });
+
+  testWidgets('назад из комнаты на чаты в Row не роняет вёрстку',
+      (tester) async {
+    final slotKey = GlobalKey();
+
+    Widget shell({required bool room}) {
+      final slot = ShellToolbarSlot(
+        key: slotKey,
+        token: room ? toolbarRouteChatRoom : toolbarRouteChats,
+        published: ToolbarChrome(
+          routeKey: room ? toolbarRouteChatRoom : toolbarRouteChats,
+          child: room
+              ? const Row(
+                  children: [
+                    Icon(Icons.arrow_back),
+                    Expanded(
+                      child: Text(
+                        'Собеседник',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                )
+              : const Icon(Icons.add_comment, key: ValueKey('chats-action')),
+        ),
+        fallback: const SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: SizedBox(key: ValueKey('coins-chip'), width: 220, height: 28),
+        ),
+      );
+      return MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 360,
+            height: 48,
+            child: Row(
+              children: [
+                if (room)
+                  Expanded(child: slot)
+                else
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: slot,
+                  ),
+                const SizedBox(width: 6),
+                const Flexible(
+                  flex: 4,
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Text('Имя'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    await tester.pumpWidget(shell(room: true));
+    expect(tester.takeException(), isNull);
+    expect(find.text('Собеседник'), findsOneWidget);
+
+    await tester.pumpWidget(shell(room: false));
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const ValueKey('chats-action')), findsOneWidget);
+    expect(find.text('Имя'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.takeException(), isNull);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('с монет на чаты горизонтальный скролл не получает бесконечную ширину',
+      (tester) async {
+    final slotKey = GlobalKey();
+
+    Widget shell({required bool coins}) {
+      final slot = ShellToolbarSlot(
+        key: slotKey,
+        token: coins ? toolbarTokenCoins : toolbarRouteChats,
+        published: coins
+            ? null
+            : const ToolbarChrome(
+                routeKey: toolbarRouteChats,
+                child: Icon(Icons.add_comment, key: ValueKey('chats-action')),
+              ),
+        fallback: const SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: SizedBox(key: ValueKey('coins-chip'), width: 220, height: 28),
+        ),
+      );
+      return MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 360,
+            height: 48,
+            child: Row(
+              children: [
+                if (coins)
+                  Flexible(
+                    flex: 5,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: slot,
+                    ),
+                  )
+                else
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: slot,
+                  ),
+                const SizedBox(width: 6),
+                const Flexible(
+                  flex: 4,
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Text('Имя'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    await tester.pumpWidget(shell(coins: true));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(shell(coins: false));
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const ValueKey('chats-action')), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -376,6 +376,9 @@ class _AppShellState extends ConsumerState<AppShell> {
         ),
       );
     }
+    // Кнопка чатов и друзей шире не нужна: имя остаётся справа.
+    // У Row нет max width у такого ребёнка — слот сам ограничивает
+    // предыдущую иконку на время кроссфейда.
     return Padding(
       padding: EdgeInsets.only(left: leadingLeft),
       child: slot,
