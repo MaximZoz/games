@@ -14,13 +14,13 @@ import (
 )
 
 var (
-	ErrChatMessageNotFound   = errors.New("chat message not found")
-	ErrChatImageMissing      = errors.New("chat image missing")
-	ErrChatImageTooLarge     = errors.New("chat image is too large")
-	ErrChatImageUnsupported  = errors.New("unsupported chat image type")
-	ErrChatEditForbidden     = errors.New("cannot edit this message")
-	ErrChatDeleteForbidden   = errors.New("cannot delete this message")
-	ErrChatReplyInvalid      = errors.New("invalid reply target")
+	ErrChatMessageNotFound  = errors.New("chat message not found")
+	ErrChatImageMissing     = errors.New("chat image missing")
+	ErrChatImageTooLarge    = errors.New("chat image is too large")
+	ErrChatImageUnsupported = errors.New("unsupported chat image type")
+	ErrChatEditForbidden    = errors.New("cannot edit this message")
+	ErrChatDeleteForbidden  = errors.New("cannot delete this message")
+	ErrChatReplyInvalid     = errors.New("invalid reply target")
 )
 
 // MaxChatImageBytes — жёсткий лимит после клиентского сжатия (~200 КБ цель).
@@ -43,6 +43,29 @@ type SendChatOptions struct {
 	Images    []ChatImageInput
 	ImageMime string
 	ImageData []byte
+	// CreatedAt — когда сообщение написали офлайн. nil оставляет now().
+	CreatedAt *time.Time
+}
+
+// OfflineMessageCreatedAt принимает время, которым телефон пометил
+// сообщение без интернета. Слишком далёкое будущее и прошлое старше года
+// отбрасываем: обычная отправка по-прежнему получает now() на сервере.
+func OfflineMessageCreatedAt(at, now time.Time) (time.Time, bool) {
+	if at.IsZero() || now.IsZero() {
+		return time.Time{}, false
+	}
+	at = at.UTC()
+	now = now.UTC()
+	if at.After(now.Add(2 * time.Minute)) {
+		return time.Time{}, false
+	}
+	if at.Before(now.Add(-366 * 24 * time.Hour)) {
+		return time.Time{}, false
+	}
+	if at.After(now) {
+		return now, true
+	}
+	return at, true
 }
 
 func collectSendImages(opts SendChatOptions) ([]ChatImageInput, error) {
@@ -265,14 +288,24 @@ func SendChatMessageOpts(
 	}
 	defer tx.Rollback(ctx)
 
+	var createdArg any
+	var deliveredArg any
+	if opts.CreatedAt != nil {
+		at := opts.CreatedAt.UTC()
+		createdArg = at
+		// Офлайн-сообщение уже дошло до соседнего телефона.
+		deliveredArg = at
+	}
+
 	var newID uuid.UUID
 	err = tx.QueryRow(ctx, `
 		INSERT INTO chat_messages (
 			chat_id, sender_user_id, body,
-			reply_to_message_id, has_image, image_count, image_mime, image_data
-		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+			reply_to_message_id, has_image, image_count, image_mime, image_data,
+			created_at, delivered_at
+		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, COALESCE($9::timestamptz, now()), $10)
 		RETURNING id
-	`, chatID, senderUserID, text, replyArg, hasImage, imageCount, imageMime, imageData).Scan(&newID)
+	`, chatID, senderUserID, text, replyArg, hasImage, imageCount, imageMime, imageData, createdArg, deliveredArg).Scan(&newID)
 	if err != nil {
 		return ChatMessage{}, err
 	}

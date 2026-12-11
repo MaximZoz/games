@@ -41,6 +41,7 @@ import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/keyboard_inset.dart';
 import 'package:multigames_client/screens/profile_edit_back.dart';
 import 'package:multigames_client/ui/mobile_toolbar_provider.dart';
+import 'package:multigames_client/ui/widgets/shell_toolbar_slot.dart';
 import 'package:multigames_client/ui/responsive.dart';
 import 'package:multigames_client/ui/widgets/app_update_dialog.dart';
 import 'package:multigames_client/ui/widgets/brand_accent_hairline.dart';
@@ -78,6 +79,7 @@ Future<void> _flushBluetoothOnline(WidgetRef ref) async {
       await chats.sendMessage(
         chatId,
         message.text,
+        createdAt: message.at,
         images: message.images.isEmpty
             ? null
             : [
@@ -310,7 +312,7 @@ void _announceLeftBoard(
   );
 }
 
-class AppShell extends ConsumerWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({
     super.key,
     required this.navigationShell,
@@ -319,7 +321,73 @@ class AppShell extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
+  /// Слот левой иконки тулбара переживает смену Flexible/Expanded.
+  final GlobalKey _toolbarSlotKey = GlobalKey();
+
+  Widget _shellToolbarLeading({
+    required bool narrow,
+    required bool narrowLandscape,
+    required bool inChatRoom,
+    required bool onFriends,
+    required bool onChatsList,
+    required bool isAuthorized,
+    required Widget? toolbarLeading,
+    required double leadingLeft,
+    required Widget coins,
+  }) {
+    final wantsRoom = narrowLandscape && inChatRoom;
+    final String token;
+    if (wantsRoom) {
+      token = toolbarRouteChatRoom;
+    } else if (narrow && onFriends) {
+      token = toolbarRouteFriends;
+    } else if (narrow && onChatsList) {
+      token = toolbarRouteChats;
+    } else if (isAuthorized) {
+      token = toolbarTokenCoins;
+    } else {
+      token = toolbarTokenEmpty;
+    }
+    if (token == toolbarTokenEmpty) return const SizedBox.shrink();
+    final slot = ShellToolbarSlot(
+      key: _toolbarSlotKey,
+      token: token,
+      published: toolbarLeading,
+      fallback: token == toolbarTokenCoins ? coins : const SizedBox.shrink(),
+    );
+    if (wantsRoom) {
+      return Expanded(
+        child: Padding(
+          padding: const EdgeInsets.only(left: 8),
+          child: slot,
+        ),
+      );
+    }
+    if (token == toolbarTokenCoins) {
+      return Flexible(
+        flex: 5,
+        child: Padding(
+          padding: const EdgeInsets.only(left: 8),
+          child: slot,
+        ),
+      );
+    }
+    // Кнопка чатов и друзей шире не нужна: имя остаётся справа.
+    // У Row нет max width у такого ребёнка — слот сам ограничивает
+    // предыдущую иконку на время кроссфейда.
+    return Padding(
+      padding: EdgeInsets.only(left: leadingLeft),
+      child: slot,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final navigationShell = widget.navigationShell;
     final path = GoRouterState.of(context).uri.path;
     GameFlyOverlay.syncVisiblePath(path);
     final gameNavigation = ref.read(gameNavigationCoordinatorProvider);
@@ -1064,49 +1132,37 @@ class AppShell extends ConsumerWidget {
                         EdgeInsets.symmetric(horizontal: toolbarEndInset),
                     child: Row(
                     children: [
-                  if ((narrow && (onFriends || onChatsList) ||
-                          (narrowLandscape && inChatRoom)) &&
-                      toolbarLeading != null)
-                    narrowLandscape && inChatRoom
-                        ? Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.only(left: 8),
-                              child: toolbarLeading,
+                  _shellToolbarLeading(
+                    narrow: narrow,
+                    narrowLandscape: narrowLandscape,
+                    inChatRoom: inChatRoom,
+                    onFriends: onFriends,
+                    onChatsList: onChatsList,
+                    isAuthorized: isAuthorized,
+                    toolbarLeading: toolbarLeading,
+                    leadingLeft: toolbarLeadingLeft,
+                    coins: authState.when(
+                      data: (user) {
+                        if (user == null) return const SizedBox.shrink();
+                        final gain = ref.watch(balanceGainProvider);
+                        final bronze = gain.displayBronze ?? user.balanceBronze;
+                        return Align(
+                          alignment: Alignment.centerLeft,
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: ToolbarBalanceChip(
+                              bronze: bronze,
+                              coinSize: 16,
+                              forceShow: gain.forceShow,
+                              coinKeys: ref.watch(toolbarCoinKeysProvider),
                             ),
-                          )
-                        : Padding(
-                            padding: EdgeInsets.only(left: toolbarLeadingLeft),
-                            child: toolbarLeading,
-                          )
-                  else if (isAuthorized)
-                    Flexible(
-                      flex: 5,
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 8),
-                        child: authState.when(
-                          data: (user) {
-                            if (user == null) return const SizedBox.shrink();
-                            final gain = ref.watch(balanceGainProvider);
-                            final bronze =
-                                gain.displayBronze ?? user.balanceBronze;
-                            return Align(
-                              alignment: Alignment.centerLeft,
-                              child: SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: ToolbarBalanceChip(
-                                  bronze: bronze,
-                                  coinSize: 16,
-                                  forceShow: gain.forceShow,
-                                  coinKeys: ref.watch(toolbarCoinKeysProvider),
-                                ),
-                              ),
-                            );
-                          },
-                          loading: () => const SizedBox.shrink(),
-                          error: (_, __) => const SizedBox.shrink(),
-                        ),
-                      ),
+                          ),
+                        );
+                      },
+                      loading: () => const SizedBox.shrink(),
+                      error: (_, __) => const SizedBox.shrink(),
                     ),
+                  ),
                   const SizedBox(width: 6),
                   Flexible(
                     flex: 4,

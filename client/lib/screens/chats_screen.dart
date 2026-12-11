@@ -235,7 +235,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
   void dispose() {
     final toolbarLeading = _toolbarLeading;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (toolbarLeading.mounted) toolbarLeading.state = null;
+      clearToolbarChrome(toolbarLeading, toolbarRouteChats);
     });
     chatsRouteObserver.unsubscribe(this);
     _borderAnimationController.dispose();
@@ -2089,7 +2089,10 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || gen != _toolbarGen) return;
         if (ref.read(currentRoutePathProvider) != '/chats') return;
-        ref.read(mobileToolbarLeadingProvider.notifier).state = actions;
+        ref.read(mobileToolbarLeadingProvider.notifier).state = ToolbarChrome(
+          routeKey: toolbarRouteChats,
+          child: actions,
+        );
       });
     } else if (narrow && path != '/chats') {
       _toolbarGen++;
@@ -2103,7 +2106,10 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
           if (notifier.state == null) return;
         }
         if (pathNow.startsWith('/chats/') && isPhoneLandscape(context)) return;
-        ref.read(mobileToolbarLeadingProvider.notifier).state = null;
+        clearToolbarChrome(
+          ref.read(mobileToolbarLeadingProvider.notifier),
+          toolbarRouteChats,
+        );
       });
     }
 

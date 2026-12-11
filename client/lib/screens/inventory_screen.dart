@@ -107,13 +107,6 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
             .applyBalance(result.balanceBronze);
       }
       if (!mounted) return;
-      showAppSnackBar(
-        context,
-        message: context.l10n.inventoryClaimedAmount(
-          formatRewardBronze(result.quantity),
-        ),
-        kind: AppSnackKind.success,
-      );
       ref.invalidate(collectionIncomeProvider);
     } catch (e) {
       if (!mounted) return;

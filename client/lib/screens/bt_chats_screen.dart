@@ -580,7 +580,7 @@ class _BtChatListState extends ConsumerState<_BtChatList>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Комната могла уже положить свою шапку — не затирать её.
       if (toolbarLeading.mounted && toolbarLeading.state == published) {
-        toolbarLeading.state = null;
+        clearToolbarChrome(toolbarLeading, toolbarRouteChats);
       }
     });
     _borderAnimationController.dispose();
@@ -649,8 +649,12 @@ class _BtChatListState extends ConsumerState<_BtChatList>
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted || !_toolbarLeading.mounted) return;
           if (ref.read(currentRoutePathProvider) != '/chats') return;
-          _publishedToolbar = toolbar;
-          _toolbarLeading.state = toolbar;
+          final chrome = ToolbarChrome(
+            routeKey: toolbarRouteChats,
+            child: toolbar,
+          );
+          _publishedToolbar = chrome;
+          _toolbarLeading.state = chrome;
         });
       });
     }
@@ -1840,7 +1844,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
   void dispose() {
     final toolbarLeading = _toolbarLeading;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (toolbarLeading.mounted) toolbarLeading.state = null;
+      clearToolbarChrome(toolbarLeading, toolbarRouteChatRoom);
     });
     WidgetsBinding.instance.removeObserver(this);
     _chat.close(widget.deviceId);
@@ -2708,7 +2712,10 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
       _focusShellToolbar = false;
       Future.microtask(() {
         if (!mounted || !_toolbarLeading.mounted) return;
-        _toolbarLeading.state = toolbar;
+        _toolbarLeading.state = ToolbarChrome(
+          routeKey: toolbarRouteChatRoom,
+          child: toolbar,
+        );
         if (!focusToolbar) return;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted || _gamepadZone != ChatRoomGamepadZone.toolbar) return;

@@ -403,6 +403,15 @@ void main() {
       expect(find.byKey(const ValueKey('bt-switch')), findsOneWidget);
       await _pumpUntil(tester, () => a.phase == BtHubPhase.on);
       expect(find.byKey(const ValueKey('bt-signal-dots')), findsOneWidget);
+      final buttonRect = tester.getRect(find.byKey(const ValueKey('bt-switch')));
+      final leadingDots =
+          tester.getRect(find.byKey(const ValueKey('bt-signal-dots')));
+      final trailingDots =
+          tester.getRect(find.byKey(const ValueKey('bt-signal-dots-end')));
+      expect(buttonRect.contains(leadingDots.center), isTrue);
+      expect(buttonRect.contains(trailingDots.center), isTrue);
+      expect(leadingDots.right, lessThan(buttonRect.center.dx));
+      expect(trailingDots.left, greaterThan(buttonRect.center.dx));
       expect(find.text('Чаты'), findsNothing);
       expect(find.text('Ищем людей рядом…'), findsOneWidget);
 
@@ -1867,18 +1876,11 @@ void main() {
       await tester.pump();
       expect(find.byKey(const ValueKey('bt-room-radio')), findsOneWidget);
       expect(find.byKey(const ValueKey('bt-room-away')), findsNothing);
+      expect(find.byKey(const ValueKey('bt-room-status')), findsNothing);
       expect(find.text('Не рядом'), findsNothing);
-      final header = tester.widget<Text>(
-        find.byKey(const ValueKey('bt-room-status')),
-      );
-      expect(
-        header.data,
-        'Bluetooth не включён. Включите его на устройстве.',
-      );
-      expect(header.style?.color, AppColors.danger);
       expect(
         find.text('Bluetooth не включён. Включите его на устройстве.'),
-        findsNWidgets(2),
+        findsOneWidget,
       );
       expect(tester.takeException(), isNull);
       await bench.close();
