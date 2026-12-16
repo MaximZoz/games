@@ -39,6 +39,27 @@ class AppLocalizationsFi extends AppLocalizations {
   String get settingsLanguageSystem => 'Järjestelmän oletus';
 
   @override
+  String get settingsThemeTitle => 'Teema';
+
+  @override
+  String get settingsThemeLight => 'Vaalea';
+
+  @override
+  String get settingsThemeDusk => 'Hämärä';
+
+  @override
+  String get settingsThemeNight => 'Yö';
+
+  @override
+  String get settingsThemeLightHint => 'Vaalea tausta, musta teksti';
+
+  @override
+  String get settingsThemeDuskHint => 'Lämmin tumma tausta';
+
+  @override
+  String get settingsThemeNightHint => 'Viileä tumma tausta';
+
+  @override
   String get settingsSoundTitle => 'Ääni';
 
   @override
@@ -3486,7 +3507,6 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get btFriendWhenOnline => 'Pyyntö lähtee, kun olet taas verkossa.';
-
 
   @override
   String get btDeleteChat => 'Poista keskustelu';

@@ -39,6 +39,27 @@ class AppLocalizationsCs extends AppLocalizations {
   String get settingsLanguageSystem => 'Podle systému';
 
   @override
+  String get settingsThemeTitle => 'Motiv';
+
+  @override
+  String get settingsThemeLight => 'Světlý';
+
+  @override
+  String get settingsThemeDusk => 'Soumrak';
+
+  @override
+  String get settingsThemeNight => 'Noc';
+
+  @override
+  String get settingsThemeLightHint => 'Světlé pozadí, černý text';
+
+  @override
+  String get settingsThemeDuskHint => 'Teplé tmavé pozadí';
+
+  @override
+  String get settingsThemeNightHint => 'Chladné tmavé pozadí';
+
+  @override
   String get settingsSoundTitle => 'Zvuk';
 
   @override
@@ -3489,7 +3510,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get btFriendWhenOnline => 'Žádost odejde, až se připojíte k internetu.';
-
 
   @override
   String get btDeleteChat => 'Smazat konverzaci';

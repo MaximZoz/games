@@ -39,6 +39,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsLanguageSystem => '跟随系统';
 
   @override
+  String get settingsThemeTitle => '主题';
+
+  @override
+  String get settingsThemeLight => '浅色';
+
+  @override
+  String get settingsThemeDusk => '暮色';
+
+  @override
+  String get settingsThemeNight => '夜间';
+
+  @override
+  String get settingsThemeLightHint => '浅色背景，黑色文字';
+
+  @override
+  String get settingsThemeDuskHint => '暖色深色背景';
+
+  @override
+  String get settingsThemeNightHint => '冷色深色背景';
+
+  @override
   String get settingsSoundTitle => '声音';
 
   @override
@@ -3486,7 +3507,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get btFriendWhenOnline => '申请会在你重新联网后发送。';
-
 
   @override
   String get btDeleteChat => '删除对话';

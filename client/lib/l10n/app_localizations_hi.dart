@@ -39,6 +39,27 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsLanguageSystem => 'सिस्टम डिफ़ॉल्ट';
 
   @override
+  String get settingsThemeTitle => 'थीम';
+
+  @override
+  String get settingsThemeLight => 'हल्की';
+
+  @override
+  String get settingsThemeDusk => 'गोधूलि';
+
+  @override
+  String get settingsThemeNight => 'रात';
+
+  @override
+  String get settingsThemeLightHint => 'हल्की पृष्ठभूमि, काला पाठ';
+
+  @override
+  String get settingsThemeDuskHint => 'गर्म गहरी पृष्ठभूमि';
+
+  @override
+  String get settingsThemeNightHint => 'ठंडी गहरी पृष्ठभूमि';
+
+  @override
   String get settingsSoundTitle => 'ध्वनि';
 
   @override
@@ -3486,7 +3507,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get btFriendWhenOnline => 'अनुरोध तब जाएगा जब आप इंटरनेट से जुड़ेंगे.';
-
 
   @override
   String get btDeleteChat => 'बातचीत हटाएँ';

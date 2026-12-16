@@ -39,6 +39,27 @@ class AppLocalizationsKk extends AppLocalizations {
   String get settingsLanguageSystem => 'Жүйе бойынша';
 
   @override
+  String get settingsThemeTitle => 'Тақырып';
+
+  @override
+  String get settingsThemeLight => 'Ашық';
+
+  @override
+  String get settingsThemeDusk => 'Іңір';
+
+  @override
+  String get settingsThemeNight => 'Түн';
+
+  @override
+  String get settingsThemeLightHint => 'Ашық фон және қара мәтін';
+
+  @override
+  String get settingsThemeDuskHint => 'Жылы қараңғы фон';
+
+  @override
+  String get settingsThemeNightHint => 'Салқын қараңғы фон';
+
+  @override
   String get settingsSoundTitle => 'Дыбыс';
 
   @override
@@ -3486,7 +3507,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get btFriendWhenOnline => 'Өтінім интернетке қосылғанда жіберіледі.';
-
 
   @override
   String get btDeleteChat => 'Хат алмасуды жою';

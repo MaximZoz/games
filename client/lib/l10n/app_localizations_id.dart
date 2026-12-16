@@ -39,6 +39,27 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsLanguageSystem => 'Default sistem';
 
   @override
+  String get settingsThemeTitle => 'Tema';
+
+  @override
+  String get settingsThemeLight => 'Terang';
+
+  @override
+  String get settingsThemeDusk => 'Senja';
+
+  @override
+  String get settingsThemeNight => 'Malam';
+
+  @override
+  String get settingsThemeLightHint => 'Latar terang, teks hitam';
+
+  @override
+  String get settingsThemeDuskHint => 'Latar gelap hangat';
+
+  @override
+  String get settingsThemeNightHint => 'Latar gelap dingin';
+
+  @override
   String get settingsSoundTitle => 'Suara';
 
   @override
@@ -3486,7 +3507,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get btFriendWhenOnline => 'Permintaan terkirim saat Anda kembali online.';
-
 
   @override
   String get btDeleteChat => 'Hapus percakapan';

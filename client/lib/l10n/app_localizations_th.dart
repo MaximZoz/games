@@ -39,6 +39,27 @@ class AppLocalizationsTh extends AppLocalizations {
   String get settingsLanguageSystem => 'ตามระบบ';
 
   @override
+  String get settingsThemeTitle => 'ธีม';
+
+  @override
+  String get settingsThemeLight => 'สว่าง';
+
+  @override
+  String get settingsThemeDusk => 'สนธยา';
+
+  @override
+  String get settingsThemeNight => 'กลางคืน';
+
+  @override
+  String get settingsThemeLightHint => 'พื้นหลังสว่าง ตัวอักษรสีดำ';
+
+  @override
+  String get settingsThemeDuskHint => 'พื้นหลังมืดโทนอุ่น';
+
+  @override
+  String get settingsThemeNightHint => 'พื้นหลังมืดโทนเย็น';
+
+  @override
   String get settingsSoundTitle => 'เสียง';
 
   @override
@@ -3486,7 +3507,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get btFriendWhenOnline => 'คำขอจะส่งเมื่อคุณกลับมาออนไลน์';
-
 
   @override
   String get btDeleteChat => 'ลบการสนทนา';

@@ -39,6 +39,27 @@ class AppLocalizationsUz extends AppLocalizations {
   String get settingsLanguageSystem => 'Tizim bo‘yicha';
 
   @override
+  String get settingsThemeTitle => 'Mavzu';
+
+  @override
+  String get settingsThemeLight => 'Yorugʻ';
+
+  @override
+  String get settingsThemeDusk => 'Shom';
+
+  @override
+  String get settingsThemeNight => 'Tun';
+
+  @override
+  String get settingsThemeLightHint => 'Yorugʻ fon va qora matn';
+
+  @override
+  String get settingsThemeDuskHint => 'Iliq qorongʻi fon';
+
+  @override
+  String get settingsThemeNightHint => 'Sovuq qorongʻi fon';
+
+  @override
   String get settingsSoundTitle => 'Ovoz';
 
   @override
@@ -3486,7 +3507,6 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get btFriendWhenOnline => 'So‘rov internetga ulanganingizda yuboriladi.';
-
 
   @override
   String get btDeleteChat => 'Yozishmani o‘chirish';
