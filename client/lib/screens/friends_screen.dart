@@ -489,7 +489,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
       backgroundColor: AppColors.accentSoft,
       child: Text(
         letter,
-        style: const TextStyle(
+        style: TextStyle(
           color: AppColors.textPrimary,
           fontWeight: FontWeight.w700,
         ),
@@ -1096,7 +1096,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
                           children: [
                             Text(
                               _displayName(user),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textPrimary,
                               ),
@@ -1108,7 +1108,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
                                 padding: const EdgeInsets.only(top: 2),
                                 child: Text(
                                   statusText,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 12,
                                   ),
@@ -1275,7 +1275,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
         Text(
           emptyText,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textSecondary,
             fontSize: 14,
             height: 1.25,
@@ -2003,14 +2003,14 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
       return _friendsStatusPane(
         Text(
           l10n.friendsSearchPrompt,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+          style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
           textAlign: TextAlign.center,
         ),
       );
     }
     if (_isSearching) {
       return _friendsStatusPane(
-        const SizedBox(
+        SizedBox(
           width: 24,
           height: 24,
           child: CircularProgressIndicator(
@@ -2025,7 +2025,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
         Text(
           l10n.friendsNothingFound,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textSecondary,
             fontSize: 14,
             height: 1.25,
@@ -2109,7 +2109,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
                         Padding(
                           key: _searchLoaderKey,
                           padding: const EdgeInsets.only(top: 16),
-                          child: const Center(
+                          child: Center(
                             child: SizedBox(
                               width: 22,
                               height: 22,
@@ -2148,7 +2148,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
               unawaited(_loadMoreSearchResults());
             });
           }
-          return const Padding(
+          return Padding(
             padding: EdgeInsets.symmetric(vertical: 6),
             child: Center(
               child: SizedBox(
@@ -2556,7 +2556,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
                                 ],
                               );
                             },
-                            loading: () => const Center(
+                            loading: () => Center(
                               child: CircularProgressIndicator(
                                 color: AppColors.accentStart,
                               ),

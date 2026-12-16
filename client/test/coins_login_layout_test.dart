@@ -52,7 +52,7 @@ Future<void> _pumpCoinsLogin(
     routes: [
       GoRoute(
         path: '/coins/login',
-        builder: (_, __) => const RepaintBoundary(
+        builder: (_, __) => RepaintBoundary(
           key: ValueKey('coins-login-shot'),
           child: ColoredBox(
             color: AppColors.surfaceUnified,

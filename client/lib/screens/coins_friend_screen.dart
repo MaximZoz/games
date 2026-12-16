@@ -68,7 +68,7 @@ class _CoinsFriendScreenState extends ConsumerState<CoinsFriendScreen> {
                     child: Text(
                       l10n.commonError,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: AppColors.textSecondary),
+                      style: TextStyle(color: AppColors.textSecondary),
                     ),
                   ),
                 ),
@@ -80,7 +80,7 @@ class _CoinsFriendScreenState extends ConsumerState<CoinsFriendScreen> {
                         child: Text(
                           l10n.loginTitle,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: AppColors.textSecondary),
+                          style: TextStyle(color: AppColors.textSecondary),
                         ),
                       ),
                     );
@@ -135,7 +135,7 @@ class _CoinsFriendScreenState extends ConsumerState<CoinsFriendScreen> {
                                       children: [
                                         Text(
                                           l10n.coinsInviteFriend,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.w700,
                                             color: AppColors.textPrimary,
@@ -148,7 +148,7 @@ class _CoinsFriendScreenState extends ConsumerState<CoinsFriendScreen> {
                                               referralBonusBronze,
                                             ),
                                           ),
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 13,
                                             color: AppColors.textSecondary,
                                             height: 1.35,
@@ -173,7 +173,7 @@ class _CoinsFriendScreenState extends ConsumerState<CoinsFriendScreen> {
                                 ),
                                 child: Text(
                                   referralUrl,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12.5,
                                     color: AppColors.textPrimary,
                                     fontWeight: FontWeight.w500,
@@ -226,7 +226,7 @@ class _CoinsFriendScreenState extends ConsumerState<CoinsFriendScreen> {
                         const SizedBox(height: 14),
                         Text(
                           l10n.coinsHowItWorks,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary,
@@ -283,7 +283,7 @@ class _FriendStep extends StatelessWidget {
             ),
             child: Text(
               number,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: AppColors.accentStart,
@@ -294,7 +294,7 @@ class _FriendStep extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
                 height: 1.35,

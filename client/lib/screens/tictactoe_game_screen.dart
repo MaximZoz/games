@@ -959,13 +959,13 @@ class _TicTacToeGameScreenState extends ConsumerState<TicTacToeGameScreen>
               ],
             );
           },
-          loading: () => const Center(
+          loading: () => Center(
             child: CircularProgressIndicator(
               strokeWidth: 2,
               color: AppColors.accentStart,
             ),
           ),
-          error: (_, __) => const Center(
+          error: (_, __) => Center(
             child: CircularProgressIndicator(
               strokeWidth: 2,
               color: AppColors.accentStart,
@@ -1549,7 +1549,7 @@ class _TicTacToeGameScreenState extends ConsumerState<TicTacToeGameScreen>
                     swapRule: false,
                     firstMoveRestriction: false,
                     stakeBronze: game.stakeBronze,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 13,
                       height: 1.35,
@@ -2313,7 +2313,7 @@ class _UltimateMetaOverlay extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: mark == 'd'
-                      ? const Center(
+                      ? Center(
                           child: Text(
                             '=',
                             style: TextStyle(
@@ -2584,7 +2584,7 @@ class _GameRewardChip extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,

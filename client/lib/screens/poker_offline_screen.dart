@@ -43,7 +43,7 @@ class _PokerOfflineScreenState extends ConsumerState<PokerOfflineScreen> {
   Widget build(BuildContext context) {
     final id = _gameId;
     if (id == null) {
-      return const Scaffold(
+      return Scaffold(
         backgroundColor: Colors.transparent,
         body: Center(
           child: CircularProgressIndicator(color: AppColors.accentStart),

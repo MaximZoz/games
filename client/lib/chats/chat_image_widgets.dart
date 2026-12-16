@@ -115,7 +115,7 @@ class _ChatMessageImageThumbState extends ConsumerState<ChatMessageImageThumb> {
                   ),
                 )
               : _failed || _bytes == null
-                  ? const Center(
+                  ? Center(
                       child: Icon(
                         Icons.broken_image_outlined,
                         color: AppColors.textSecondary,

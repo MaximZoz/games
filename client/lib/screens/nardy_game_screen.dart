@@ -811,7 +811,7 @@ class _NardyGameScreenState extends ConsumerState<NardyGameScreen> {
                 _optimisticGame?.id == game.id ? _optimisticGame! : game,
                 me,
               ),
-              loading: () => const Center(
+              loading: () => Center(
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   color: AppColors.accentStart,
@@ -1227,7 +1227,7 @@ class _NardyGameScreenState extends ConsumerState<NardyGameScreen> {
               ),
               Text(
                 l10n.nardyAutoConfirm,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   color: AppColors.textSecondary,
                 ),

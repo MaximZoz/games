@@ -267,7 +267,7 @@ Future<void> showUserProfileDialog({
                               children: [
                                 Text(
                                   name,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textPrimary,
                                     fontSize: 17,
                                     fontWeight: FontWeight.w700,
@@ -281,7 +281,7 @@ Future<void> showUserProfileDialog({
                                     padding: const EdgeInsets.only(top: 2),
                                     child: Text(
                                       statusText,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: AppColors.textSecondary,
                                         fontSize: 13,
                                       ),
@@ -421,7 +421,7 @@ Future<void> showUserProfileDialog({
                         const SizedBox(height: 10),
                         Text(
                           context.l10n.commonAboutMe,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textPrimary,
                             fontWeight: FontWeight.w600,
                           ),
@@ -439,7 +439,7 @@ Future<void> showUserProfileDialog({
                           ),
                           child: Text(
                             resolvedAbout,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 13,
                               height: 1.35,
@@ -539,7 +539,7 @@ class _ProfileAvatar extends StatelessWidget {
       backgroundColor: AppColors.accentSoft,
       child: Text(
         letter,
-        style: const TextStyle(
+        style: TextStyle(
           color: AppColors.textPrimary,
           fontWeight: FontWeight.w700,
           fontSize: 18,

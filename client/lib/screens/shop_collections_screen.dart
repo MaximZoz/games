@@ -143,7 +143,7 @@ class _ShopCollectionsScreenState extends ConsumerState<ShopCollectionsScreen> {
               ? Center(
                   child: Text(
                     context.l10n.shopEmpty,
-                    style: const TextStyle(color: AppColors.textSecondary),
+                    style: TextStyle(color: AppColors.textSecondary),
                   ),
                 )
               : DesktopTileGrid(
@@ -233,7 +233,7 @@ class _ShopCollectionsScreenState extends ConsumerState<ShopCollectionsScreen> {
                         children: [
                           Text(
                             collectionSetTitle(set),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 16,
                               color: AppColors.textPrimary,
@@ -249,7 +249,7 @@ class _ShopCollectionsScreenState extends ConsumerState<ShopCollectionsScreen> {
                                   ownedCount,
                                   groupItems.length,
                                 ),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   color: AppColors.textSecondary,
                                 ),
@@ -289,7 +289,7 @@ class _ShopCollectionsScreenState extends ConsumerState<ShopCollectionsScreen> {
                       body: context.l10n.shopCollectionsHelp,
                       showConditionScale: true,
                     ),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right_rounded,
                       color: AppColors.textSecondary,
                     ),
@@ -485,7 +485,7 @@ class _ShopCollectionGroupScreenState
               ? Center(
                   child: Text(
                     context.l10n.shopEmpty,
-                    style: const TextStyle(color: AppColors.textSecondary),
+                    style: TextStyle(color: AppColors.textSecondary),
                   ),
                 )
               : _buildCollectionGroupBody(
@@ -513,7 +513,7 @@ class _ShopCollectionGroupScreenState
             complete
                 ? l10n.shopSetComplete
                 : l10n.shopSetProgress(ownedCount, total),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               color: AppColors.textSecondary,
             ),
@@ -673,7 +673,7 @@ class _CollectionShopCard extends StatelessWidget {
                           Text(
                             catalogTitle(item.code,
                                 fallback: item.title, l10n: context.l10n),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
                             ),
@@ -681,7 +681,7 @@ class _CollectionShopCard extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             collectionItemSubtitle(shopCollectionDaily(item)),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary,
                             ),

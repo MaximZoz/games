@@ -177,7 +177,7 @@ class _ShopSectionScreenState extends ConsumerState<ShopSectionScreen> {
               ? Center(
                   child: Text(
                     context.l10n.shopEmpty,
-                    style: const TextStyle(color: AppColors.textSecondary),
+                    style: TextStyle(color: AppColors.textSecondary),
                   ),
                 )
               : DesktopTileGrid(
@@ -263,7 +263,7 @@ class _ShopItemCard extends StatelessWidget {
               children: [
                 Text(
                   catalogTitle(item.code, fallback: item.title, l10n: l10n),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
                   ),

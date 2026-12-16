@@ -59,7 +59,7 @@ class _GameConfettiOverlayState extends State<GameConfettiOverlay>
     Sfx.play(SfxId.win);
 
     final r = math.Random();
-    const colors = [
+    final colors = [
       AppColors.accentStart,
       AppColors.accentEnd,
       Color(0xFFEC4899),
@@ -429,7 +429,7 @@ class GameIconWithBadge extends StatelessWidget {
               ),
               child: Text(
                 badge > 99 ? '99+' : '$badge',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.surfaceCard,
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
@@ -1098,7 +1098,7 @@ class _TurnTimerRingState extends State<_TurnTimerRing> {
     final timed = widget.active && _hasTimer;
     final colors = timed
         ? TurnTimerStyle.colorsFor(hasTimer: true, fraction: _fraction)
-        : const [AppColors.accentStart, AppColors.accentEnd];
+        : [AppColors.accentStart, AppColors.accentEnd];
     return RepaintBoundary(
       child: CustomPaint(
         painter: _ShrinkingBorderPainter(
@@ -1109,7 +1109,7 @@ class _TurnTimerRingState extends State<_TurnTimerRing> {
           paintTimer: timed,
           paintBase: widget.showIdleBorder || widget.active,
           timerStrokeWidth: widget.borderWidth,
-          baseColors: const [
+          baseColors: [
             AppColors.accentStart,
             AppColors.accentEnd,
           ],
@@ -1128,7 +1128,10 @@ class _ShrinkingBorderPainter extends CustomPainter {
     this.paintTimer = true,
     this.paintBase = true,
     this.timerStrokeWidth,
-    this.baseColors = const [AppColors.accentStart, AppColors.accentEnd],
+    this.baseColors = const [
+      AppPalettes.lightAccentStart,
+      AppPalettes.lightAccentEnd,
+    ],
   });
 
   final double fraction;
@@ -1289,7 +1292,7 @@ class _TurnTimerAppFrameState extends State<TurnTimerAppFrame> {
                   colors: colors,
                   strokeWidth: widget.borderWidth,
                   radius: widget.radius,
-                  baseColors: const [
+                  baseColors: [
                     AppColors.accentStart,
                     AppColors.accentEnd,
                   ],
@@ -1308,7 +1311,10 @@ class _TopDownFramePainter extends CustomPainter {
     required this.colors,
     required this.strokeWidth,
     required this.radius,
-    this.baseColors = const [AppColors.accentStart, AppColors.accentEnd],
+    this.baseColors = const [
+      AppPalettes.lightAccentStart,
+      AppPalettes.lightAccentEnd,
+    ],
   });
 
   final double fraction;
@@ -2564,7 +2570,7 @@ class GameRewardChip extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
               color: AppColors.textPrimary,
@@ -2669,12 +2675,12 @@ class GameRematchSection extends StatelessWidget {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.hourglass_empty_rounded,
+          Icon(Icons.hourglass_empty_rounded,
               size: 20, color: AppColors.accentStart),
           const SizedBox(width: 8),
           Text(
             context.l10n.gameConnecting,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 15,
               fontWeight: FontWeight.w500,
@@ -2760,13 +2766,13 @@ class GameRematchSection extends StatelessWidget {
       return Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.hourglass_empty_rounded,
+          Icon(Icons.hourglass_empty_rounded,
               size: 16, color: AppColors.accentStart),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
               context.l10n.gameWaitingOpponent,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 13,
                 fontWeight: FontWeight.w500,

@@ -2114,7 +2114,7 @@ void main() {
         .style;
     expect(
       style?.side?.resolve({}),
-      const BorderSide(color: AppColors.accentStart, width: 2.2),
+      BorderSide(color: AppColors.accentStart, width: 2.2),
     );
   });
 
@@ -2185,7 +2185,7 @@ void main() {
         tester.widget<ButtonStyleButton>(buttonFinder.first).style;
     expect(
       style?.side?.resolve({}),
-      const BorderSide(color: AppColors.accentStart, width: 2.2),
+      BorderSide(color: AppColors.accentStart, width: 2.2),
     );
   });
 

@@ -311,7 +311,7 @@ class _DurakLobbyScreenState extends ConsumerState<DurakLobbyScreen> {
               skipLoadingOnReload: true,
               skipLoadingOnRefresh: true,
               data: (lobby) => _buildBody(lobby, friendsAsync),
-              loading: () => const Center(
+              loading: () => Center(
                 child: CircularProgressIndicator(
                     strokeWidth: 2, color: AppColors.accentStart),
               ),
@@ -553,7 +553,7 @@ class _DurakLobbyScreenState extends ConsumerState<DurakLobbyScreen> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         trailing: _friendRequestInFlight.contains(player.id)
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 20,
                                 height: 20,
                                 child: CircularProgressIndicator(
@@ -561,7 +561,7 @@ class _DurakLobbyScreenState extends ConsumerState<DurakLobbyScreen> {
                                   color: AppColors.accentStart,
                                 ),
                               )
-                            : const Icon(
+                            : Icon(
                                 Icons.person_add_alt_1_rounded,
                                 color: AppColors.accentStart,
                               ),

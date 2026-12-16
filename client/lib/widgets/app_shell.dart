@@ -1190,7 +1190,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                                       padding: const EdgeInsets.only(right: 2),
                                       child: Text(
                                         user.displayName ?? user.email,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 13,
                                           color: AppColors.textPrimary,
                                           decoration: TextDecoration.none,
@@ -1383,11 +1383,11 @@ class _AppShellState extends ConsumerState<AppShell> {
                                               navigateWithPrefetch,
                                           backgroundColor: Colors.transparent,
                                           selectedIconTheme:
-                                              const IconThemeData(
+                                              IconThemeData(
                                             color: AppColors.accentStart,
                                           ),
                                           unselectedIconTheme:
-                                              const IconThemeData(
+                                              IconThemeData(
                                             color: AppColors.textSecondary,
                                           ),
                                           labelType:
@@ -1880,7 +1880,7 @@ class _PhoneLandscapeNavState extends State<_PhoneLandscapeNav>
                       top: top,
                       width: pillWidth,
                       height: _navPillHeight,
-                      child: const DecoratedBox(
+                      child: DecoratedBox(
                         key: ValueKey('phone-landscape-nav-pill'),
                         decoration: BoxDecoration(
                           color: AppColors.navPill,
@@ -2090,7 +2090,7 @@ class _MobileBottomNavState extends State<_MobileBottomNav>
                                 top: (_navIconBandHeight - _navPillHeight) / 2,
                                 width: pillWidth,
                                 height: _navPillHeight,
-                                child: const DecoratedBox(
+                                child: DecoratedBox(
                                   key: ValueKey('mobile-bottom-nav-pill'),
                                   decoration: BoxDecoration(
                                     color: AppColors.navPill,
@@ -2151,7 +2151,7 @@ class _MobileBottomNavState extends State<_MobileBottomNav>
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                           child: Text(
                             label,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               letterSpacing: 0.2,

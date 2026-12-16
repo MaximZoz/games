@@ -246,7 +246,7 @@ Future<void> showBtPeerInfoDialog({
                                 title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.textPrimary,
                                   fontSize: 17,
                                   fontWeight: FontWeight.w700,
@@ -258,7 +258,7 @@ Future<void> showBtPeerInfoDialog({
                                   status,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 13,
                                   ),

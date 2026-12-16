@@ -269,7 +269,7 @@ class _UnoLobbyScreenState extends ConsumerState<UnoLobbyScreen> {
             skipLoadingOnReload: true,
             skipLoadingOnRefresh: true,
             data: (value) => _buildBody(value, friendsAsync),
-            loading: () => const Center(
+            loading: () => Center(
               child: CircularProgressIndicator(color: AppColors.accentStart),
             ),
             error: (error, _) => Center(
@@ -509,7 +509,7 @@ class _UnoLobbyScreenState extends ConsumerState<UnoLobbyScreen> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         trailing: _friendRequestInFlight.contains(player.id)
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 20,
                                 height: 20,
                                 child: CircularProgressIndicator(
@@ -517,7 +517,7 @@ class _UnoLobbyScreenState extends ConsumerState<UnoLobbyScreen> {
                                   color: AppColors.accentStart,
                                 ),
                               )
-                            : const Icon(
+                            : Icon(
                                 Icons.person_add_alt_1_rounded,
                                 color: AppColors.accentStart,
                               ),

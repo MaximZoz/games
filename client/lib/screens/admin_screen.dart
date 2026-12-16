@@ -52,7 +52,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen>
         elevation: 0,
         title: Text(
           context.l10n.adminTitle,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.w700,
           ),
@@ -216,7 +216,7 @@ class _UsersTabState extends ConsumerState<_UsersTab> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.accentStart),
+                    borderSide: BorderSide(color: AppColors.accentStart),
                   ),
                   filled: true,
                   fillColor: AppColors.surfaceCard,
@@ -273,7 +273,7 @@ class _UsersTabState extends ConsumerState<_UsersTab> {
         ),
         Expanded(
           child: async.when(
-            loading: () => const Center(
+            loading: () => Center(
               child: CircularProgressIndicator(
                 strokeWidth: 2,
                 color: AppColors.accentStart,
@@ -287,7 +287,7 @@ class _UsersTabState extends ConsumerState<_UsersTab> {
                     formatUserError(e, fallback: context.l10n.commonTryLater),
                   ),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(color: AppColors.textSecondary),
                 ),
               ),
             ),
@@ -298,7 +298,7 @@ class _UsersTabState extends ConsumerState<_UsersTab> {
                     padding: const EdgeInsets.all(24),
                     child: Text(
                       context.l10n.adminUsersEmpty,
-                      style: const TextStyle(color: AppColors.textSecondary),
+                      style: TextStyle(color: AppColors.textSecondary),
                     ),
                   ),
                 );
@@ -309,7 +309,7 @@ class _UsersTabState extends ConsumerState<_UsersTab> {
                 itemCount: state.users.length + (state.hasMore ? 1 : 0),
                 itemBuilder: (context, i) {
                   if (i >= state.users.length) {
-                    return const Padding(
+                    return Padding(
                       padding: EdgeInsets.symmetric(vertical: 16),
                       child: Center(
                         child: SizedBox(
@@ -393,7 +393,7 @@ class _FilterChipButton extends StatelessWidget {
               ],
               Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: AppColors.accentStart,
@@ -455,7 +455,7 @@ class _UserCard extends ConsumerWidget {
                               name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textPrimary,
@@ -463,7 +463,7 @@ class _UserCard extends ConsumerWidget {
                             ),
                           ),
                           if (user.isAdmin)
-                            const Padding(
+                            Padding(
                               padding: EdgeInsets.only(left: 4),
                               child: Icon(Icons.shield_rounded,
                                   size: 15, color: AppColors.accentStart),
@@ -481,7 +481,7 @@ class _UserCard extends ConsumerWidget {
                         user.email,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 13, color: AppColors.textSecondary),
                       ),
                       const SizedBox(height: 2),
@@ -489,14 +489,14 @@ class _UserCard extends ConsumerWidget {
                         children: [
                           Text(
                             context.l10n.adminBronzeBalance(user.balanceBronze),
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 12, color: AppColors.textSecondary),
                           ),
                           if (user.lastSeenAt != null) ...[
                             const SizedBox(width: 8),
                             Text(
                               _lastSeenShort(context, user.lastSeenAt!),
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 12, color: AppColors.textSecondary),
                             ),
                           ],
@@ -535,7 +535,7 @@ class _UserCard extends ConsumerWidget {
     return CircleAvatar(
       radius: 18,
       backgroundColor: AppColors.accentSoft,
-      child: Text(letter, style: const TextStyle(color: AppColors.accentStart)),
+      child: Text(letter, style: TextStyle(color: AppColors.accentStart)),
     );
   }
 
@@ -572,7 +572,7 @@ class _UserCard extends ConsumerWidget {
                   user.displayName?.isNotEmpty == true
                       ? user.displayName!
                       : user.email,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
@@ -580,7 +580,7 @@ class _UserCard extends ConsumerWidget {
                 ),
               ),
               ListTile(
-                leading: const Icon(Icons.shield_rounded,
+                leading: Icon(Icons.shield_rounded,
                     color: AppColors.accentStart),
                 title: Text(user.isAdmin
                     ? context.l10n.adminRevokeAdmin
@@ -598,7 +598,7 @@ class _UserCard extends ConsumerWidget {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.monetization_on_outlined,
+                leading: Icon(Icons.monetization_on_outlined,
                     color: AppColors.accentStart),
                 title: Text(context.l10n.adminGrantCoins),
                 onTap: () {
@@ -607,7 +607,7 @@ class _UserCard extends ConsumerWidget {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.support_agent_rounded,
+                leading: Icon(Icons.support_agent_rounded,
                     color: AppColors.accentStart),
                 title: Text(context.l10n.adminWriteSupport),
                 onTap: () {
@@ -645,7 +645,7 @@ class _UserCard extends ConsumerWidget {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.lock_reset_rounded,
+                leading: Icon(Icons.lock_reset_rounded,
                     color: AppColors.accentStart),
                 title: Text(context.l10n.adminResetPassword),
                 onTap: () {
@@ -821,7 +821,7 @@ class _SupportTabState extends ConsumerState<_SupportTab> {
     }
     final async = ref.watch(supportChatsProvider);
     return async.when(
-      loading: () => const Center(
+      loading: () => Center(
         child: CircularProgressIndicator(
           strokeWidth: 2,
           color: AppColors.accentStart,
@@ -832,7 +832,7 @@ class _SupportTabState extends ConsumerState<_SupportTab> {
           context.l10n.adminShortError(
             formatUserError(e, fallback: context.l10n.commonTryLater),
           ),
-          style: const TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: AppColors.textSecondary),
         ),
       ),
       data: (chats) {
@@ -842,7 +842,7 @@ class _SupportTabState extends ConsumerState<_SupportTab> {
               padding: const EdgeInsets.all(24),
               child: Text(
                 context.l10n.adminSupportEmpty,
-                style: const TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: AppColors.textSecondary),
               ),
             ),
           );
@@ -884,7 +884,7 @@ class _SupportTabState extends ConsumerState<_SupportTab> {
                       padding: const EdgeInsets.all(12),
                       child: Row(
                         children: [
-                          const CircleAvatar(
+                          CircleAvatar(
                             radius: 18,
                             backgroundColor: AppColors.accentSoft,
                             child: Icon(Icons.person_rounded,
@@ -915,7 +915,7 @@ class _SupportTabState extends ConsumerState<_SupportTab> {
                                   Text(c.lastMessage!,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                           fontSize: 13,
                                           color: AppColors.textSecondary)),
                                 ],
@@ -1023,7 +1023,7 @@ class _SupportConversationState extends ConsumerState<_SupportConversation> {
       return Column(
         children: [
           _SupportChatHeader(title: title, onBack: widget.onBack),
-          const Expanded(
+          Expanded(
             child: Center(
               child: CircularProgressIndicator(
                 strokeWidth: 2,
@@ -1045,7 +1045,7 @@ class _SupportConversationState extends ConsumerState<_SupportConversation> {
                 child: Text(
                   _error ?? l10n.supportOpenFailed,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(color: AppColors.textSecondary),
                 ),
               ),
             ),
@@ -1092,7 +1092,7 @@ class _SupportChatHeader extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: 18,

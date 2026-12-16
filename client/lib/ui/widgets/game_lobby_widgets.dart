@@ -111,7 +111,7 @@ class LobbyStakeChip extends StatelessWidget {
           children: [
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textSecondary,
@@ -120,7 +120,7 @@ class LobbyStakeChip extends StatelessWidget {
             const SizedBox(width: 10),
             Text(
               formatStakeAmount(stakeBronze),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
@@ -176,7 +176,7 @@ class LobbyShareLinkCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   alignment: Alignment.center,
-                  child: const Icon(Icons.link_rounded,
+                  child: Icon(Icons.link_rounded,
                       color: AppColors.accentStart),
                 ),
                 const SizedBox(width: 14),
@@ -187,7 +187,7 @@ class LobbyShareLinkCard extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textPrimary,
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
@@ -196,7 +196,7 @@ class LobbyShareLinkCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         hint,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 13,
                         ),
@@ -252,7 +252,7 @@ class LobbySearchAction extends StatelessWidget {
       builder: (context, showLoading, onTap) {
         final active = onTap != null;
         final Widget leading = showLoading
-            ? const SizedBox(
+            ? SizedBox(
                 width: 14,
                 height: 14,
                 child: CircularProgressIndicator(
@@ -260,7 +260,7 @@ class LobbySearchAction extends StatelessWidget {
                   color: AppColors.accentStart,
                 ),
               )
-            : const Icon(
+            : Icon(
                 Icons.search_rounded,
                 size: 16,
                 color: AppColors.accentStart,
@@ -294,7 +294,7 @@ class LobbySearchAction extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         label,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.accentStart,
                           fontWeight: FontWeight.w600,
                           fontSize: 12,
@@ -324,7 +324,7 @@ class LobbySearchBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Row(
         children: [
-          const SizedBox(
+          SizedBox(
             width: 22,
             height: 22,
             child: CircularProgressIndicator(
@@ -336,7 +336,7 @@ class LobbySearchBanner extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.w600,
                 fontSize: 15,
@@ -397,7 +397,7 @@ class LobbyMultiPlayersCard extends ConsumerWidget {
               children: [
                 Text(
                   context.l10n.lobbyPlayersCount(count, maxPlayers),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w700,
                     fontSize: 15,
@@ -438,7 +438,7 @@ class LobbyMultiPlayersCard extends ConsumerWidget {
                                         : context.l10n.commonUser,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.accentStart,
                                       fontWeight: FontWeight.w600,
                                       fontSize: 13,
@@ -564,7 +564,7 @@ class LobbyPlayerAvatar extends StatelessWidget {
       backgroundColor: AppColors.accentSoft,
       child: Text(
         letter,
-        style: const TextStyle(
+        style: TextStyle(
           color: AppColors.accentStart,
           fontWeight: FontWeight.w700,
         ),
@@ -590,7 +590,7 @@ class LobbyEmptySeatAvatar extends StatelessWidget {
           width: 2,
         ),
       ),
-      child: const Icon(
+      child: Icon(
         Icons.person_outline_rounded,
         color: AppColors.textSecondary,
         size: 20,
@@ -814,7 +814,7 @@ class LobbyInviteAcceptView extends StatelessWidget {
                   Text(
                     subtitle,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 14,
                     ),
@@ -836,7 +836,7 @@ class LobbyInviteAcceptView extends StatelessWidget {
                         minimumSize: const Size.fromHeight(48),
                       ),
                       child: showLoading
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 22,
                               height: 22,
                               child: CircularProgressIndicator(
@@ -924,7 +924,7 @@ class LobbyFriendsInviteCard extends ConsumerWidget {
               padding: const EdgeInsets.all(16),
               child: Text(
                 context.l10n.friendsEmpty,
-                style: const TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: AppColors.textSecondary),
                 textAlign: TextAlign.center,
               ),
             );
@@ -988,7 +988,7 @@ class LobbyFriendsInviteCard extends ConsumerWidget {
                                         name.isEmpty
                                             ? context.l10n.commonPlayer
                                             : name,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: AppColors.textPrimary,
                                           fontWeight: FontWeight.w500,
                                         ),
@@ -1000,7 +1000,7 @@ class LobbyFriendsInviteCard extends ConsumerWidget {
                                               const EdgeInsets.only(top: 2),
                                           child: Text(
                                             statusText,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               color: AppColors.textSecondary,
                                               fontSize: 12,
                                             ),
@@ -1038,7 +1038,7 @@ class LobbyFriendsInviteCard extends ConsumerWidget {
             },
           );
         },
-        loading: () => const Center(
+        loading: () => Center(
           child: CircularProgressIndicator(
             strokeWidth: 2,
             color: AppColors.accentStart,
@@ -1074,7 +1074,7 @@ class LobbyFriendsInviteCard extends ConsumerWidget {
               children: [
                 Text(
                   name.isEmpty ? context.l10n.commonPlayer : name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w500,
                   ),
@@ -1084,7 +1084,7 @@ class LobbyFriendsInviteCard extends ConsumerWidget {
                   padding: const EdgeInsets.only(top: 2),
                   child: Text(
                     context.l10n.lobbyInviteSentShort,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 12,
                     ),
@@ -1207,7 +1207,7 @@ class LobbyFriendPresenceAvatar extends StatelessWidget {
       backgroundColor: AppColors.accentSoft,
       child: Text(
         letter,
-        style: const TextStyle(
+        style: TextStyle(
           color: AppColors.accentStart,
           fontWeight: FontWeight.bold,
         ),
@@ -1255,7 +1255,7 @@ class LobbyInviteActionButton extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
               child: showLoading
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 14,
                       height: 14,
                       child: CircularProgressIndicator(

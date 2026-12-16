@@ -671,11 +671,11 @@ class ToolbarBalanceChip extends StatelessWidget {
                       child: Text(
                         e.value.toString(),
                         textAlign: TextAlign.right,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textPrimary,
-                          fontFeatures: [FontFeature.tabularFigures()],
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
@@ -696,7 +696,7 @@ class ToolbarBalanceChip extends StatelessWidget {
                     Expanded(
                       child: Text(
                         _coinLabel(e.type, dialogL10n),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           color: AppColors.textSecondary,
                         ),
@@ -801,7 +801,7 @@ class BalanceDisplay extends StatelessWidget {
     this.suffix,
     this.perDay = false,
     this.animate = false,
-    this.color = AppColors.textPrimary,
+    this.color,
     this.opacity = 1,
     this.forceShow = const <CoinType>{},
     this.coinKeys,
@@ -817,7 +817,7 @@ class BalanceDisplay extends StatelessWidget {
   /// Дневной доход: суффикс `/день` после иконок монет.
   final bool perDay;
   final bool animate;
-  final Color color;
+  final Color? color;
   /// 0…1 — для приглушённого бонуса незавершённой коллекции.
   final double opacity;
   /// Показать номинал даже при 0 (вставка новой монеты перед анимацией).
@@ -826,6 +826,7 @@ class BalanceDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? AppColors.textPrimary;
     final (diamond, gold, silver, bronzeRest) = parseBalance(bronze);
     final textStyle = TextStyle(
       fontSize: fontSize,

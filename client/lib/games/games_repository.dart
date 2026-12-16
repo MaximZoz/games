@@ -488,7 +488,7 @@ Widget rulesLineWithStakeIcon(
   int? fallbackStakeBronze,
 }) {
   final baseStyle = style ??
-      const TextStyle(
+      TextStyle(
         fontSize: 13,
         height: 1.4,
         color: AppColors.textSecondary,

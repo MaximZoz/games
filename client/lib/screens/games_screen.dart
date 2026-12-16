@@ -2053,7 +2053,7 @@ class _LobbiesPageContent extends ConsumerWidget {
                                     Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Icon(
+                                        Icon(
                                           Icons.timer_outlined,
                                           size: 14,
                                           color: AppColors.textSecondary,
@@ -2098,7 +2098,7 @@ class _LobbiesPageContent extends ConsumerWidget {
                                     Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Icon(
+                                        Icon(
                                           Icons.person_outline_rounded,
                                           size: 14,
                                           color: AppColors.textSecondary,
@@ -2189,7 +2189,7 @@ class _LobbiesPageContent extends ConsumerWidget {
           },
           loading: () => Padding(
             padding: EdgeInsets.all(isDesktop ? 32 : 24),
-            child: const Center(
+            child: Center(
               child: CircularProgressIndicator(
                 strokeWidth: 2,
                 color: AppColors.accentStart,

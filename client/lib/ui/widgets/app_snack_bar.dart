@@ -213,7 +213,7 @@ class _AppSnackCardState extends State<_AppSnackCard>
                         Expanded(
                           child: Text(
                             widget.message,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 14,
                               fontWeight: FontWeight.w600,

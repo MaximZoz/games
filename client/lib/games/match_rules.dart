@@ -108,7 +108,7 @@ Widget buildMatchRulesBody({
     swapRule: swapRule,
     firstMoveRestriction: firstMoveRestriction,
     stakeBronze: stakeBronze,
-    style: const TextStyle(
+    style: TextStyle(
       color: AppColors.textSecondary,
       fontSize: 13,
       height: 1.35,

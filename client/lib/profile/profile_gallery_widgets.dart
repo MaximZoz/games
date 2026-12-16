@@ -190,7 +190,7 @@ class ProfileAvatarHeroImage extends StatelessWidget {
         child: Center(
           child: Text(
             glyph,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 56,
               fontWeight: FontWeight.w800,
               color: AppColors.accentStart,
@@ -420,7 +420,7 @@ class ProfilePhotosGalleryPanel extends ConsumerWidget {
         child: Text(
           context.l10n.profilePhotosEmpty,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: AppColors.textSecondary),
         ),
       ),
       data: (photos) => ProfilePhotosGalleryBody(
@@ -471,7 +471,7 @@ class ProfilePhotosGalleryBody extends StatelessWidget {
         child: Text(
           context.l10n.profilePhotosEmpty,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.textSecondary, height: 1.35),
+          style: TextStyle(color: AppColors.textSecondary, height: 1.35),
         ),
       );
     }
@@ -911,7 +911,7 @@ class _ProfilePhotoImageState extends ConsumerState<ProfilePhotoImage> {
       );
     }
     if (_failed || _bytes == null) {
-      return const Center(
+      return Center(
         child: Icon(Icons.broken_image_outlined, color: AppColors.textSecondary),
       );
     }
@@ -1242,7 +1242,7 @@ class TappableProfileAvatar extends ConsumerWidget {
                       color: AppColors.accentStart.withValues(alpha: 0.45),
                     ),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.photo_library_outlined,
                     size: 13,
                     color: AppColors.accentStart,

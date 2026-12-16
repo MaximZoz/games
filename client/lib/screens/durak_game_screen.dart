@@ -6898,7 +6898,7 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
                   skipLoadingOnReload: true,
                   skipLoadingOnRefresh: true,
                   data: _buildTable,
-                  loading: () => const Center(
+                  loading: () => Center(
                     child: CircularProgressIndicator(
                         strokeWidth: 2, color: AppColors.accentStart),
                   ),
@@ -6908,7 +6908,7 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
                       WidgetsBinding.instance.addPostFrameCallback((_) {
                         if (mounted) _leaveGoneGame();
                       });
-                      return const Center(
+                      return Center(
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           color: AppColors.accentStart,
@@ -6919,7 +6919,7 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
                       if (_isTransientLoadError(e)) {
                         _scheduleTransientRetry();
                       }
-                      return const Center(
+                      return Center(
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           color: AppColors.accentStart,
@@ -7585,7 +7585,7 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
                                       ? context.l10n.durakStatusTaking
                                       : context.l10n.durakActionBito,
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textPrimary,
                                     fontWeight: FontWeight.w600,
                                     fontSize: 16,

@@ -701,7 +701,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
           Center(
             child: Text(
               context.l10n.chatsBlockedEmpty,
-              style: const TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: AppColors.textSecondary),
             ),
           ),
         ],
@@ -765,7 +765,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                           _peerTitle(user),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
@@ -774,7 +774,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                         const SizedBox(height: 2),
                         Text(
                           context.l10n.chatsBlockedAt(_formatDateTime(entry.blockedAt)),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 12,
                           ),
@@ -844,7 +844,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
             children: [
               Text(
                 context.l10n.chatsBlockedUsers,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
@@ -1416,7 +1416,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                         child: Text(
                                           context.l10n.chatsNeedFriendsFirst,
                                           textAlign: TextAlign.center,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: AppColors.textSecondary,
                                           ),
                                         ),
@@ -1441,7 +1441,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                       Center(
                                         child: Text(
                                           context.l10n.chatsFriendsNotFound,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: AppColors.textSecondary,
                                           ),
                                         ),
@@ -1528,7 +1528,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                                       maxLines: 1,
                                                       overflow:
                                                           TextOverflow.ellipsis,
-                                                      style: const TextStyle(
+                                                      style: TextStyle(
                                                         color: AppColors
                                                             .textPrimary,
                                                         fontSize: 16,
@@ -1547,7 +1547,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                                           overflow: TextOverflow
                                                               .ellipsis,
                                                           style:
-                                                              const TextStyle(
+                                                              TextStyle(
                                                             color: AppColors
                                                                 .textSecondary,
                                                             fontSize: 12,
@@ -1616,7 +1616,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
       child: IconButton(
       tooltip: context.l10n.supportTitle,
       onPressed: openSupport,
-      icon: const Icon(
+      icon: Icon(
         Icons.support_agent_rounded,
         color: AppColors.accentStart,
       ),
@@ -1656,7 +1656,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
               Expanded(
                 child: Text(
                   context.l10n.chatsNewChat,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 28,
                     fontWeight: FontWeight.w700,
@@ -1899,7 +1899,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
           Text(
             context.l10n.btSearching,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 14,
             ),
@@ -2157,7 +2157,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                         const AlwaysScrollableScrollPhysics(
                                       parent: ClampingScrollPhysics(),
                                     ),
-                                    children: const [
+                                    children: [
                                       SizedBox(height: 120),
                                       Center(
                                         child: Icon(
@@ -2337,7 +2337,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                 child: Text(
                                   context.l10n.chatsEmpty,
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 14,
                                   ),
@@ -2542,7 +2542,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                                 children: [
                                                   Text.rich(
                                                     TextSpan(
-                                                      style: const TextStyle(
+                                                      style: TextStyle(
                                                         color: AppColors
                                                             .textPrimary,
                                                         fontWeight:
@@ -2599,7 +2599,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                                                         2,
                                                                       ),
                                                                       child: friendBusy
-                                                                          ? const SizedBox(
+                                                                          ? SizedBox(
                                                                               width:
                                                                                   14,
                                                                               height:
@@ -2645,7 +2645,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                                     maxLines: 1,
                                                     overflow:
                                                         TextOverflow.ellipsis,
-                                                    style: const TextStyle(
+                                                    style: TextStyle(
                                                       color: AppColors
                                                           .textSecondary,
                                                       fontSize: 13,
@@ -2683,7 +2683,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                                         formatChatListDateTime(
                                                             lastMessage
                                                                 .createdAt),
-                                                        style: const TextStyle(
+                                                        style: TextStyle(
                                                           color: AppColors
                                                               .textSecondary,
                                                           fontSize: 12,
@@ -2921,7 +2921,7 @@ class _GroupChatLeading extends StatelessWidget {
             width: size,
             height: size,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
+              gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [AppColors.accentStart, AppColors.accentEnd],

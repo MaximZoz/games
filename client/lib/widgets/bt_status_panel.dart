@@ -97,7 +97,7 @@ class BtStatusPanel extends ConsumerWidget {
             Text(
               l10n.btEnableTitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: AppColors.textPrimary,
@@ -120,7 +120,7 @@ class BtStatusPanel extends ConsumerWidget {
           ),
           if (phase == BtHubPhase.starting) ...[
             const SizedBox(height: AppSpacing.md),
-            const SizedBox(
+            SizedBox(
               width: 22,
               height: 22,
               child: CircularProgressIndicator(

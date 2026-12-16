@@ -1626,7 +1626,7 @@ class _InviteCard extends ConsumerWidget {
                             children: [
                               Text(
                                 _inviteGameTitle(context, inv.gameType),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.textPrimary,
                                 ),
@@ -1635,7 +1635,7 @@ class _InviteCard extends ConsumerWidget {
                               ),
                               Text(
                                 inv.creatorName,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.w500,
                                   fontSize: 12,
                                   color: AppColors.textSecondary,
@@ -1671,7 +1671,7 @@ class _InviteCard extends ConsumerWidget {
                             children: [
                               Text(
                                 formatStakeAmount(inv.stakeBronze),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.textPrimary,
@@ -1699,7 +1699,7 @@ class _InviteCard extends ConsumerWidget {
                             ),
                             Text(
                               formatTurnTime(inv.turnTimeSec),
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 12, color: AppColors.textSecondary),
                             ),
                             if (inv.modeLabel.isNotEmpty) ...[
@@ -1720,7 +1720,7 @@ class _InviteCard extends ConsumerWidget {
                               ),
                               Text(
                                 inv.modeLabel,
-                                style: const TextStyle(
+                                style: TextStyle(
                                     fontSize: 12,
                                     color: AppColors.textSecondary),
                               ),
@@ -1732,7 +1732,7 @@ class _InviteCard extends ConsumerWidget {
                               ),
                               Text(
                                 durakDeckLabel(inv.deckSize, context.l10n),
-                                style: const TextStyle(
+                                style: TextStyle(
                                     fontSize: 12,
                                     color: AppColors.textSecondary),
                               ),
@@ -1741,7 +1741,7 @@ class _InviteCard extends ConsumerWidget {
                                 size: iconSz, color: AppColors.textSecondary),
                             Text(
                               '${inv.maxPlayers}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 12, color: AppColors.textSecondary),
                             ),
                           ],
@@ -2875,7 +2875,7 @@ class _InviteGameIcon extends StatelessWidget {
       width: 44,
       height: 44,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [AppColors.accentStart, AppColors.accentEnd],

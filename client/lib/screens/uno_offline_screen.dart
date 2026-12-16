@@ -41,7 +41,7 @@ class _UnoOfflineScreenState extends ConsumerState<UnoOfflineScreen> {
   Widget build(BuildContext context) {
     final gameId = _gameId;
     if (gameId == null) {
-      return const Scaffold(
+      return Scaffold(
         backgroundColor: Colors.transparent,
         body: Center(
           child: CircularProgressIndicator(color: AppColors.accentStart),

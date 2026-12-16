@@ -673,14 +673,14 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
               ? Center(
                   child: Text(
                     context.l10n.inventoryLoadFailed,
-                    style: const TextStyle(color: AppColors.textSecondary),
+                    style: TextStyle(color: AppColors.textSecondary),
                   ),
                 )
               : items.isEmpty
                   ? Center(
                       child: Text(
                         context.l10n.inventoryEmpty,
-                        style: const TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: AppColors.textSecondary),
                       ),
                     )
                   : DesktopContentFrame(
@@ -870,7 +870,7 @@ class _CollectionsBlock extends StatelessWidget {
           children: [
             Text(
               context.l10n.shopCollections,
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 16,
                 color: AppColors.textPrimary,
@@ -901,7 +901,7 @@ class _CollectionsBlock extends StatelessWidget {
                           income!.available
                               ? context.l10n.inventoryIncomeReadyLabel
                               : context.l10n.inventoryIncomeTomorrowLabel,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             color: AppColors.textSecondary,
                           ),
@@ -940,7 +940,7 @@ class _CollectionsBlock extends StatelessWidget {
           Text(
             context.l10n.inventoryNoCollections,
             style:
-                const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                TextStyle(color: AppColors.textSecondary, fontSize: 13),
           )
         else if (tileSets && isTablet(context))
           // Планшет: группы коллекций плиткой (2 в ряд).
@@ -1030,7 +1030,7 @@ class _CollectionSetFrame extends StatelessWidget {
         const SizedBox(width: 10),
         Text(
           countLabel,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w600,
             fontSize: 13,
             color: AppColors.textSecondary,
@@ -1201,7 +1201,7 @@ class _CollectionInvTile extends StatelessWidget {
                                   Expanded(
                                     child: Text(
                                       title,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontWeight: FontWeight.w700,
                                         color: AppColors.textPrimary,
                                       ),
@@ -1221,7 +1221,7 @@ class _CollectionInvTile extends StatelessWidget {
                                       ),
                                       child: Text(
                                         context.l10n.chatGift,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 10,
                                           fontWeight: FontWeight.w700,
                                           color: AppColors.accentStart,
@@ -1315,7 +1315,7 @@ class _ElixirsBlock extends StatelessWidget {
       children: [
         Text(
           context.l10n.shopElixirs,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 16,
             color: AppColors.textPrimary,
@@ -1326,14 +1326,14 @@ class _ElixirsBlock extends StatelessWidget {
           Text(
             context.l10n.inventoryNoElixirs,
             style:
-                const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                TextStyle(color: AppColors.textSecondary, fontSize: 13),
           )
         else
           for (final effect in elixirEffectOrder) ...[
             if ((grouped[effect] ?? const []).isNotEmpty) ...[
               Text(
                 elixirGroupTitle(context.l10n, effect),
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
                   color: AppColors.textSecondary,
@@ -1418,7 +1418,7 @@ class _EmojisBlock extends StatelessWidget {
       children: [
         Text(
           context.l10n.shopEmojis,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 16,
             color: AppColors.textPrimary,
@@ -1429,7 +1429,7 @@ class _EmojisBlock extends StatelessWidget {
           Text(
             context.l10n.inventoryNoEmojis,
             style:
-                const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                TextStyle(color: AppColors.textSecondary, fontSize: 13),
           )
         else
           for (var i = 0; i < sections.length; i++) ...[
@@ -1472,7 +1472,7 @@ class _Section extends StatelessWidget {
           Text(
             empty,
             style:
-                const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                TextStyle(color: AppColors.textSecondary, fontSize: 13),
           )
         else if (useDesktopTiles(context))
           LayoutBuilder(
@@ -1549,7 +1549,7 @@ class _InvTile extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
                         ),
@@ -1557,7 +1557,7 @@ class _InvTile extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         subtitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 12,
                         ),

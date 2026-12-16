@@ -125,7 +125,7 @@ class LobbyOpeningScreen extends StatelessWidget {
               title: lobbyAppBarTitle(initialMode: mode),
             ),
           ),
-          body: const Center(
+          body: Center(
             child: CircularProgressIndicator(
               strokeWidth: 2,
               color: AppColors.accentStart,

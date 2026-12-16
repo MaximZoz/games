@@ -206,7 +206,7 @@ class _AvatarCropDialogState extends State<AvatarCropDialog> {
           children: [
             Text(
               context.l10n.profileCropHint,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 13,
               ),

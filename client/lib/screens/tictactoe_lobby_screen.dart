@@ -323,7 +323,7 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
                   if (!mounted) return;
                   _openInviteList(lobby);
                 });
-                return const Center(
+                return Center(
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     color: AppColors.accentStart,
@@ -342,7 +342,7 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
                   lobby.opponentId!.trim(),
               };
               if (lobby.gameId != null) {
-                return const Center(
+                return Center(
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     color: AppColors.accentStart,
@@ -440,7 +440,7 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
                                             )
                                           : context.l10n.lobbyInvitedToPlay,
                                       textAlign: TextAlign.center,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: AppColors.textSecondary,
                                         fontSize: 14,
                                       ),
@@ -455,7 +455,7 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
                                           lobby.firstMoveRestriction,
                                       stakeBronze: lobby.stakeBronze,
                                       textAlign: TextAlign.center,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: AppColors.textSecondary,
                                         fontSize: 13,
                                         height: 1.35,
@@ -470,7 +470,7 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
                                         minimumSize: const Size.fromHeight(48),
                                       ),
                                       child: _isJoining
-                                          ? const SizedBox(
+                                          ? SizedBox(
                                               width: 22,
                                               height: 22,
                                               child: CircularProgressIndicator(
@@ -492,7 +492,7 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
                 ),
               );
             },
-            loading: () => const Center(
+            loading: () => Center(
               child: CircularProgressIndicator(
                 strokeWidth: 2,
                 color: AppColors.accentStart,
@@ -502,7 +502,7 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 _handleLobbyMissing(error);
               });
-              return const Center(
+              return Center(
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   color: AppColors.accentStart,
@@ -584,7 +584,7 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
         swapRule: lobby.swapRule,
         firstMoveRestriction: lobby.firstMoveRestriction,
         stakeBronze: lobby.stakeBronze,
-        style: const TextStyle(
+        style: TextStyle(
           color: AppColors.textSecondary,
           fontSize: 13,
           height: 1.35,
@@ -764,7 +764,7 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         trailing: _friendRequestInFlight.contains(player.id)
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 20,
                                 height: 20,
                                 child: CircularProgressIndicator(
@@ -772,7 +772,7 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
                                   color: AppColors.accentStart,
                                 ),
                               )
-                            : const Icon(
+                            : Icon(
                                 Icons.person_add_alt_1_rounded,
                                 color: AppColors.accentStart,
                               ),

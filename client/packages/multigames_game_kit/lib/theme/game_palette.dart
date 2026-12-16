@@ -11,7 +11,7 @@ class GamePalette {
   /// Поверхность стола: светлая лаванда поверх фона приложения.
   static const Color tableTop = Color(0xFFF4F2FF);
   static const Color tableBottom = Color(0xFFE4E8FA);
-  static const Color tableBorder = AppColors.buttonBorder;
+  static const Color tableBorder = AppPalettes.lightButtonBorder;
 
   /// Подписи и счётчики на столе.
   static const Color tableInk = Color(0xFF3F3D73);
@@ -24,13 +24,13 @@ class GamePalette {
   static const Color pieceInk = Color(0xFF26244A);
 
   /// Рубашка фишки — акцент приложения.
-  static const Color pieceBackStart = AppColors.accentStart;
-  static const Color pieceBackEnd = AppColors.accentEnd;
+  static const Color pieceBackStart = AppPalettes.lightAccentStart;
+  static const Color pieceBackEnd = AppPalettes.lightAccentEnd;
   static const Color pieceBackInk = Color(0xFFE0E7FF);
 
   /// Выбранная / доступная для хода фишка.
-  static const Color highlight = AppColors.accentStart;
-  static const Color highlightSoft = AppColors.accentSoft;
+  static const Color highlight = AppPalettes.lightAccentStart;
+  static const Color highlightSoft = AppPalettes.lightAccentSoft;
 
   /// Тень под фишкой.
   static const Color shadow = Color(0x2E3F3D73);

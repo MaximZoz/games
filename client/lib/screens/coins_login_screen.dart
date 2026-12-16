@@ -160,7 +160,7 @@ class _CoinsLoginScreenState extends ConsumerState<CoinsLoginScreen> {
                           child: Text(
                             l10n.coinsLoadRewardsFailed,
                             style:
-                                const TextStyle(color: AppColors.textSecondary),
+                                TextStyle(color: AppColors.textSecondary),
                           ),
                         )
                       // Только первая загрузка; после клейма спиннера нет.
