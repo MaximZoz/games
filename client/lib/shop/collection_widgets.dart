@@ -602,7 +602,7 @@ class PeerCollectionsSection extends ConsumerWidget {
             children: [
               Text(
                 l10n.shopCollections,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
@@ -668,7 +668,7 @@ class _CollectionShowcaseGridState extends State<CollectionShowcaseGrid> {
     if (items.isEmpty) {
       return Text(
         widget.emptyText ?? context.l10n.shopEmpty,
-        style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+        style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
       );
     }
     return SizedBox(

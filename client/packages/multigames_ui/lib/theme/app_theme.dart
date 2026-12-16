@@ -1,58 +1,236 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Цвета приложения: один светлый фон, белые карточки, чёрный текст.
-class AppColors {
-  AppColors._();
+/// Оформление приложения. Светлая — текущий вид, две тёмные отличаются фоном.
+enum AppThemeId {
+  light,
+  dusk,
+  night;
 
-  /// Единый светлый цвет для тулбара и фона страницы.
-  static const Color surfaceUnified = Color(0xFFE8ECF4);
-  static const Color surfaceCard = Color(0xFFFFFFFF);
-  /// Текст везде один цвет — чёрный.
-  static const Color textPrimary = Color(0xFF000000);
-  static const Color textSecondary = Color(0xFF333333);
-  static const Color accentStart = Color(0xFF6366F1);
-  static const Color accentEnd = Color(0xFF8B5CF6);
-  static const Color accentSoft = Color(0xFFE0E7FF);
+  String get storageKey => name;
 
-  /// Ошибка и бейдж непрочитанного.
-  static const Color danger = Color(0xFFE53935);
+  static AppThemeId fromStorage(String? raw) {
+    switch (raw?.trim()) {
+      case 'dusk':
+        return AppThemeId.dusk;
+      case 'night':
+        return AppThemeId.night;
+      default:
+        return AppThemeId.light;
+    }
+  }
+}
 
-  /// Плашка нижнего меню: индиго поверх фона, без заливки на всю ячейку.
-  static const Color navPill = Color(0x296366F1);
+/// Набор цветов одного оформления.
+///
+/// Акцент индиго общий: им рисуются крестики, рамки хода и рубашки фишек
+/// поверх светлого стола. Меняются фон, карточки, текст и рамка кнопок.
+class AppPalette {
+  const AppPalette({
+    required this.id,
+    required this.brightness,
+    required this.surfaceUnified,
+    required this.surfaceCard,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.accentStart,
+    required this.accentEnd,
+    required this.accentSoft,
+    required this.danger,
+    required this.navPill,
+    required this.buttonBorder,
+    required this.onAccent,
+    required this.shimmerColors,
+    required this.borderCycle,
+  });
 
-  /// Текстовые кнопки и чипы: заливка цветом фона приложения, лавандовая рамка.
-  static const Color buttonFill = surfaceUnified;
-  static const Color buttonBorder = Color(0xFFB3B3E6);
+  final AppThemeId id;
+  final Brightness brightness;
+  final Color surfaceUnified;
+  final Color surfaceCard;
+  final Color textPrimary;
+  final Color textSecondary;
+  final Color accentStart;
+  final Color accentEnd;
+  final Color accentSoft;
+  final Color danger;
+  final Color navPill;
+  final Color buttonBorder;
+  final Color onAccent;
+  final List<Color> shimmerColors;
+  final List<Color> borderCycle;
 
-  /// Цвета для переливающегося градиента фона/тулбара.
-  static const List<Color> shimmerColors = [
-    Color(0xFFE8ECF4), // голубовато-серый
-    Color(0xFFE0E7FF), // лавандовый
-    Color(0xFFDDE5F4), // светло-синий
-    Color(0xFFEDE9FE), // фиолетовый оттенок
+  /// Кнопки залиты тем же цветом, что фон страницы.
+  Color get buttonFill => surfaceUnified;
+}
+
+/// Три готовые палитры. Светлая повторяет прежние константы один в один.
+class AppPalettes {
+  AppPalettes._();
+
+  /// Константы светлой темы. Их можно брать в `const`: поле палитры — нет.
+  static const Color lightSurfaceUnified = Color(0xFFE8ECF4);
+  static const Color lightSurfaceCard = Color(0xFFFFFFFF);
+  static const Color lightTextPrimary = Color(0xFF000000);
+  static const Color lightTextSecondary = Color(0xFF333333);
+  static const Color lightAccentStart = Color(0xFF6366F1);
+  static const Color lightAccentEnd = Color(0xFF8B5CF6);
+  static const Color lightAccentSoft = Color(0xFFE0E7FF);
+  static const Color lightDanger = Color(0xFFE53935);
+  static const Color lightNavPill = Color(0x296366F1);
+  static const Color lightButtonBorder = Color(0xFFB3B3E6);
+  static const Color lightOnAccent = Color(0xFFFFFFFF);
+  static const List<Color> lightShimmerColors = [
+    Color(0xFFE8ECF4),
+    Color(0xFFE0E7FF),
+    Color(0xFFDDE5F4),
+    Color(0xFFEDE9FE),
     Color(0xFFE8ECF4),
   ];
-
-  /// Цвета для анимированного бордера (цикл).
-  static const List<Color> borderCycle = [
+  static const List<Color> lightBorderCycle = [
     Color(0xFFA5B4FC),
     Color(0xFFC4B5FD),
     Color(0xFF93C5FD),
     Color(0xFFA5B4FC),
   ];
+
+  static const light = AppPalette(
+    id: AppThemeId.light,
+    brightness: Brightness.light,
+    surfaceUnified: lightSurfaceUnified,
+    surfaceCard: lightSurfaceCard,
+    textPrimary: lightTextPrimary,
+    textSecondary: lightTextSecondary,
+    accentStart: lightAccentStart,
+    accentEnd: lightAccentEnd,
+    accentSoft: lightAccentSoft,
+    danger: lightDanger,
+    navPill: lightNavPill,
+    buttonBorder: lightButtonBorder,
+    onAccent: lightOnAccent,
+    shimmerColors: lightShimmerColors,
+    borderCycle: lightBorderCycle,
+  );
+
+  /// Тёплый тёмный фон, кремовые подписи, персиковая рамка кнопок.
+  static const dusk = AppPalette(
+    id: AppThemeId.dusk,
+    brightness: Brightness.dark,
+    surfaceUnified: Color(0xFF241E2A),
+    surfaceCard: Color(0xFF322838),
+    textPrimary: Color(0xFFFFF6EE),
+    textSecondary: Color(0xFFE4D4C6),
+    accentStart: Color(0xFF6366F1),
+    accentEnd: Color(0xFF8B5CF6),
+    accentSoft: Color(0xFF5C4A68),
+    danger: Color(0xFFFFAB91),
+    navPill: Color(0x40E8B48A),
+    buttonBorder: Color(0xFFD7B59A),
+    onAccent: Color(0xFFFFFFFF),
+    shimmerColors: [
+      Color(0xFF241E2A),
+      Color(0xFF322436),
+      Color(0xFF2A2232),
+      Color(0xFF3A2834),
+      Color(0xFF241E2A),
+    ],
+    borderCycle: [
+      Color(0xFFD7B59A),
+      Color(0xFFC4B5FD),
+      Color(0xFFE8C4A8),
+      Color(0xFFD7B59A),
+    ],
+  );
+
+  /// Холодный тёмный фон и светлый текст. Акцент тот же индиго.
+  static const night = AppPalette(
+    id: AppThemeId.night,
+    brightness: Brightness.dark,
+    surfaceUnified: Color(0xFF141722),
+    surfaceCard: Color(0xFF1E2333),
+    textPrimary: Color(0xFFF4F6FB),
+    textSecondary: Color(0xFFC5CBDC),
+    accentStart: Color(0xFF6366F1),
+    accentEnd: Color(0xFF8B5CF6),
+    accentSoft: Color(0xFF3A4266),
+    danger: Color(0xFFFF8A80),
+    navPill: Color(0x406366F1),
+    buttonBorder: Color(0xFF8E96D8),
+    onAccent: Color(0xFFFFFFFF),
+    shimmerColors: [
+      Color(0xFF141722),
+      Color(0xFF1C2438),
+      Color(0xFF181C2E),
+      Color(0xFF241C34),
+      Color(0xFF141722),
+    ],
+    borderCycle: [
+      Color(0xFFA5B4FC),
+      Color(0xFFC4B5FD),
+      Color(0xFF93C5FD),
+      Color(0xFFA5B4FC),
+    ],
+  );
+
+  static const all = <AppPalette>[light, dusk, night];
+
+  static AppPalette byId(AppThemeId id) {
+    switch (id) {
+      case AppThemeId.light:
+        return light;
+      case AppThemeId.dusk:
+        return dusk;
+      case AppThemeId.night:
+        return night;
+    }
+  }
 }
 
-/// Единый вид текстовых кнопок: фон приложения, лавандовая рамка, чёрный текст.
+/// Текущая палитра. Её ставит провайдер настроек до перестроения дерева.
+class AppThemeBinding {
+  AppThemeBinding._();
+
+  static AppPalette current = AppPalettes.light;
+
+  static void apply(AppPalette palette) {
+    current = palette;
+  }
+
+  @visibleForTesting
+  static void debugReset() => apply(AppPalettes.light);
+}
+
+/// Цвета экрана. Читают текущую палитру, поэтому в `const` их брать нельзя.
+class AppColors {
+  AppColors._();
+
+  static AppPalette get _palette => AppThemeBinding.current;
+
+  static Color get surfaceUnified => _palette.surfaceUnified;
+  static Color get surfaceCard => _palette.surfaceCard;
+  static Color get textPrimary => _palette.textPrimary;
+  static Color get textSecondary => _palette.textSecondary;
+  static Color get accentStart => _palette.accentStart;
+  static Color get accentEnd => _palette.accentEnd;
+  static Color get accentSoft => _palette.accentSoft;
+  static Color get danger => _palette.danger;
+  static Color get navPill => _palette.navPill;
+  static Color get buttonFill => _palette.buttonFill;
+  static Color get buttonBorder => _palette.buttonBorder;
+  static List<Color> get shimmerColors => _palette.shimmerColors;
+  static List<Color> get borderCycle => _palette.borderCycle;
+}
+
+/// Единый вид текстовых кнопок: фон приложения, рамка темы, цвет текста темы.
 class AppButtonStyles {
   AppButtonStyles._();
 
-  static const TextStyle label = TextStyle(
-    fontSize: 14,
-    fontWeight: FontWeight.w500,
-    color: AppColors.textPrimary,
-    decoration: TextDecoration.none,
-  );
+  static TextStyle get label => TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+        color: AppColors.textPrimary,
+        decoration: TextDecoration.none,
+      );
 
   static RoundedRectangleBorder shape([double radius = AppRadius.button]) =>
       RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius));
@@ -108,7 +286,7 @@ class AppButtonStyles {
         }
         return fg;
       }),
-      side: const WidgetStatePropertyAll(
+      side: WidgetStatePropertyAll(
         BorderSide(color: AppColors.buttonBorder),
       ),
       shape: WidgetStatePropertyAll(
@@ -123,7 +301,7 @@ class AppGradients {
   AppGradients._();
 
   static LinearGradient borderAt(double t) {
-    const colors = AppColors.borderCycle;
+    final colors = AppColors.borderCycle;
     final i = (t * (colors.length - 1)).floor().clamp(0, colors.length - 2);
     return LinearGradient(
       begin: Alignment.topLeft,
@@ -134,14 +312,17 @@ class AppGradients {
   }
 
   /// Рамка текстовых кнопок: индиго → фиолет → голубой.
+  ///
+  /// Акцент общий у всех тем, поэтому градиент остаётся константой светлой
+  /// палитры и не зависит от фона.
   static const LinearGradient buttonBorder = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      AppColors.accentStart,
-      AppColors.accentEnd,
+      AppPalettes.lightAccentStart,
+      AppPalettes.lightAccentEnd,
       Color(0xFF93C5FD),
-      AppColors.accentStart,
+      AppPalettes.lightAccentStart,
     ],
     stops: [0.0, 0.38, 0.72, 1.0],
   );
@@ -172,16 +353,23 @@ class AppSpacing {
 class AppOverlays {
   AppOverlays._();
 
-  static const SystemUiOverlayStyle systemUi = SystemUiOverlayStyle(
-    statusBarColor: AppColors.surfaceUnified,
-    statusBarIconBrightness: Brightness.dark,
-    statusBarBrightness: Brightness.light,
-    systemStatusBarContrastEnforced: false,
-    systemNavigationBarColor: AppColors.surfaceUnified,
-    systemNavigationBarIconBrightness: Brightness.dark,
-    systemNavigationBarContrastEnforced: false,
-    systemNavigationBarDividerColor: AppColors.surfaceUnified,
-  );
+  static SystemUiOverlayStyle get systemUi =>
+      forPalette(AppThemeBinding.current);
+
+  static SystemUiOverlayStyle forPalette(AppPalette palette) {
+    final darkBg = palette.brightness == Brightness.dark;
+    final icons = darkBg ? Brightness.light : Brightness.dark;
+    return SystemUiOverlayStyle(
+      statusBarColor: palette.surfaceUnified,
+      statusBarIconBrightness: icons,
+      statusBarBrightness: darkBg ? Brightness.dark : Brightness.light,
+      systemStatusBarContrastEnforced: false,
+      systemNavigationBarColor: palette.surfaceUnified,
+      systemNavigationBarIconBrightness: icons,
+      systemNavigationBarContrastEnforced: false,
+      systemNavigationBarDividerColor: palette.surfaceUnified,
+    );
+  }
 }
 
 /// Длительности анимаций.
@@ -197,8 +385,9 @@ class AppDurations {
 ///
 /// На Android Impeller + прозрачный Scaffold / IndexedStack на кадр-два
 /// показывает предыдущий route: Flutter уже снял старый слой, а новый ещё
-/// не закрыл поверхность. Корень каждой страницы должен быть opaque и
-/// совпадать с `android:windowBackground` (`#E8ECF4`).
+/// не закрыл поверхность. Корень каждой страницы должен быть opaque.
+/// Нативный `android:windowBackground` остаётся светлым `#E8ECF4` — это
+/// цвет до первого кадра. Дальше фон берётся из выбранной темы.
 class AppOpaqueSurface extends StatelessWidget {
   const AppOpaqueSurface({super.key, required this.child});
 
@@ -211,4 +400,119 @@ class AppOpaqueSurface extends StatelessWidget {
       child: child,
     );
   }
+}
+
+TextTheme _textThemeNoUnderline(TextTheme base, Color color) {
+  TextStyle noUnderline(TextStyle? style) =>
+      (style ?? const TextStyle()).copyWith(decoration: TextDecoration.none);
+  return TextTheme(
+    displayLarge: noUnderline(base.displayLarge),
+    displayMedium: noUnderline(base.displayMedium),
+    displaySmall: noUnderline(base.displaySmall),
+    headlineLarge: noUnderline(base.headlineLarge),
+    headlineMedium: noUnderline(base.headlineMedium),
+    headlineSmall: noUnderline(base.headlineSmall),
+    titleLarge: noUnderline(base.titleLarge),
+    titleMedium: noUnderline(base.titleMedium),
+    titleSmall: noUnderline(base.titleSmall),
+    bodyLarge: noUnderline(base.bodyLarge),
+    bodyMedium: noUnderline(base.bodyMedium),
+    bodySmall: noUnderline(base.bodySmall),
+    labelLarge: noUnderline(base.labelLarge),
+    labelMedium: noUnderline(base.labelMedium),
+    labelSmall: noUnderline(base.labelSmall),
+  ).apply(bodyColor: color, displayColor: color);
+}
+
+/// Тема Material. Светлая собирается так же, как раньше; тёмные задают
+/// `Brightness.dark`, чтобы системные контролы не остались чёрными.
+ThemeData buildAppTheme(AppPalette palette) {
+  AppThemeBinding.apply(palette);
+  final baseText = palette.brightness == Brightness.dark
+      ? ThemeData.dark().textTheme
+      : ThemeData.light().textTheme;
+  var scheme = ColorScheme.fromSeed(
+    seedColor: palette.accentStart,
+    brightness: palette.brightness,
+    primary: palette.accentStart,
+    surface: palette.surfaceUnified,
+    surfaceTint: Colors.transparent,
+  );
+  if (palette.brightness == Brightness.dark) {
+    scheme = scheme.copyWith(
+      onSurface: palette.textPrimary,
+      onPrimary: palette.onAccent,
+      error: palette.danger,
+    );
+  }
+  return ThemeData(
+    colorScheme: scheme,
+    useMaterial3: true,
+    canvasColor: palette.surfaceUnified,
+    applyElevationOverlayColor: false,
+    scaffoldBackgroundColor: palette.surfaceUnified,
+    // ZoomPageTransitions (дефолт Android) на кадр рисует предыдущий route.
+    // CupertinoPageTransitionsBuilder() не const на Flutter 3.44 / dart2js.
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
+        TargetPlatform.iOS: FadeUpwardsPageTransitionsBuilder(),
+        TargetPlatform.macOS: FadeUpwardsPageTransitionsBuilder(),
+        TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
+        TargetPlatform.windows: FadeUpwardsPageTransitionsBuilder(),
+      },
+    ),
+    // «Предметы», «Монеты за вход» и все AppBar-заголовки — по центру.
+    appBarTheme: AppBarTheme(
+      centerTitle: true,
+      backgroundColor: Colors.transparent,
+      foregroundColor: palette.textPrimary,
+      iconTheme: IconThemeData(color: palette.textPrimary),
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      systemOverlayStyle: AppOverlays.forPalette(palette),
+    ),
+    iconTheme: IconThemeData(color: palette.textPrimary),
+    textSelectionTheme: TextSelectionThemeData(
+      selectionColor: palette.accentSoft.withValues(alpha: 0.5),
+      cursorColor: palette.textPrimary,
+      selectionHandleColor: palette.accentStart,
+    ),
+    textTheme: _textThemeNoUnderline(baseText, palette.textPrimary),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: false,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadius.input),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadius.input),
+        borderSide: BorderSide(color: palette.accentSoft),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadius.input),
+        borderSide: BorderSide(color: palette.accentStart, width: 2),
+      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    ),
+    filledButtonTheme: FilledButtonThemeData(style: AppButtonStyles.of()),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: AppButtonStyles.of()),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: palette.textPrimary),
+    ),
+    // Непрозрачная карточка и текст темы. Прозрачный фон + onInverseSurface
+    // давал белый текст на светлом экране — ошибку входа было не прочитать.
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: palette.surfaceCard,
+      elevation: 6,
+      contentTextStyle: TextStyle(
+        color: palette.textPrimary,
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        decoration: TextDecoration.none,
+      ),
+      actionTextColor: palette.textPrimary,
+      closeIconColor: palette.textPrimary,
+    ),
+  );
 }

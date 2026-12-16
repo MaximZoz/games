@@ -281,7 +281,7 @@ class _GamepadKeyboardPanelState extends State<GamepadKeyboardPanel> {
                     Expanded(
                       child: Text(
                         l10n.gamepadKeyboardTitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
                           color: AppColors.textSecondary,

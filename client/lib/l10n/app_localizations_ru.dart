@@ -39,6 +39,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsLanguageSystem => 'Как в системе';
 
   @override
+  String get settingsThemeTitle => 'Тема';
+
+  @override
+  String get settingsThemeLight => 'Светлая';
+
+  @override
+  String get settingsThemeDusk => 'Сумерки';
+
+  @override
+  String get settingsThemeNight => 'Ночь';
+
+  @override
+  String get settingsThemeLightHint => 'Светлый фон и чёрный текст';
+
+  @override
+  String get settingsThemeDuskHint => 'Тёплый тёмный фон';
+
+  @override
+  String get settingsThemeNightHint => 'Холодный тёмный фон';
+
+  @override
   String get settingsSoundTitle => 'Звук';
 
   @override
@@ -3492,7 +3513,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get btFriendWhenOnline => 'Заявка уйдёт, когда вы подключитесь к интернету.';
-
 
   @override
   String get btDeleteChat => 'Удалить переписку';

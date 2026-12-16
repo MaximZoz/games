@@ -664,7 +664,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
                         Text(
                           ctx.l10n.pokerRaiseTo(value),
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.accentStart,
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
@@ -689,10 +689,10 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text('$minTo',
-                                style: const TextStyle(
+                                style: TextStyle(
                                     color: AppColors.textSecondary)),
                             Text('$maxTo',
-                                style: const TextStyle(
+                                style: TextStyle(
                                     color: AppColors.textSecondary)),
                           ],
                         ),
@@ -1147,7 +1147,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
             skipLoadingOnReload: true,
             skipLoadingOnRefresh: true,
             data: (game) => _buildContent(game, narrow),
-            loading: () => const Center(
+            loading: () => Center(
               child: CircularProgressIndicator(
                   strokeWidth: 2, color: AppColors.accentStart),
             ),
@@ -1407,7 +1407,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
                   Text(
                     _playerName(p),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
@@ -1416,7 +1416,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
                   const SizedBox(height: 6),
                   Text(
                     '${p.chips}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.accentStart,
                       fontSize: 16,
                       fontWeight: FontWeight.w700,

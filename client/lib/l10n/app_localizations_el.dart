@@ -39,6 +39,27 @@ class AppLocalizationsEl extends AppLocalizations {
   String get settingsLanguageSystem => 'Προεπιλογή συστήματος';
 
   @override
+  String get settingsThemeTitle => 'Θέμα';
+
+  @override
+  String get settingsThemeLight => 'Ανοιχτό';
+
+  @override
+  String get settingsThemeDusk => 'Σούρουπο';
+
+  @override
+  String get settingsThemeNight => 'Νύχτα';
+
+  @override
+  String get settingsThemeLightHint => 'Ανοιχτό φόντο, μαύρο κείμενο';
+
+  @override
+  String get settingsThemeDuskHint => 'Ζεστό σκούρο φόντο';
+
+  @override
+  String get settingsThemeNightHint => 'Ψυχρό σκούρο φόντο';
+
+  @override
   String get settingsSoundTitle => 'Ήχος';
 
   @override
@@ -3486,7 +3507,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get btFriendWhenOnline => 'Το αίτημα θα σταλεί όταν συνδεθείτε ξανά στο διαδίκτυο.';
-
 
   @override
   String get btDeleteChat => 'Διαγραφή συνομιλίας';

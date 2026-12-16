@@ -39,6 +39,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsLanguageSystem => 'システム既定';
 
   @override
+  String get settingsThemeTitle => 'テーマ';
+
+  @override
+  String get settingsThemeLight => 'ライト';
+
+  @override
+  String get settingsThemeDusk => '夕暮れ';
+
+  @override
+  String get settingsThemeNight => 'ナイト';
+
+  @override
+  String get settingsThemeLightHint => '明るい背景と黒い文字';
+
+  @override
+  String get settingsThemeDuskHint => '暖かい暗い背景';
+
+  @override
+  String get settingsThemeNightHint => '冷たい暗い背景';
+
+  @override
   String get settingsSoundTitle => 'サウンド';
 
   @override
@@ -3486,7 +3507,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get btFriendWhenOnline => '申請はインターネットに接続すると送信されます。';
-
 
   @override
   String get btDeleteChat => '会話を削除';

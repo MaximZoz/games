@@ -39,6 +39,27 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsLanguageSystem => 'Theo hệ thống';
 
   @override
+  String get settingsThemeTitle => 'Giao diện';
+
+  @override
+  String get settingsThemeLight => 'Sáng';
+
+  @override
+  String get settingsThemeDusk => 'Hoàng hôn';
+
+  @override
+  String get settingsThemeNight => 'Đêm';
+
+  @override
+  String get settingsThemeLightHint => 'Nền sáng, chữ đen';
+
+  @override
+  String get settingsThemeDuskHint => 'Nền tối ấm';
+
+  @override
+  String get settingsThemeNightHint => 'Nền tối lạnh';
+
+  @override
   String get settingsSoundTitle => 'Âm thanh';
 
   @override
@@ -3486,7 +3507,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get btFriendWhenOnline => 'Lời mời sẽ gửi khi bạn có internet trở lại.';
-
 
   @override
   String get btDeleteChat => 'Xóa cuộc trò chuyện';

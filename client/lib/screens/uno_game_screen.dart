@@ -1634,7 +1634,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
               _observeView(value);
               return _buildGame(value);
             },
-            loading: () => const Center(
+            loading: () => Center(
               child: CircularProgressIndicator(
                 color: AppColors.accentStart,
               ),
@@ -1848,7 +1848,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
                 game.roundNumber,
                 game.targetScore,
               ),
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 12,
               ),
@@ -1868,7 +1868,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
                     ? context.l10n.unoDirectionClockwise
                     : context.l10n.unoDirectionCounterclockwise,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 12,
                 ),
@@ -2384,7 +2384,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
           children: [
             Text(
               context.l10n.unoCardsCount(shownCount),
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 12,
               ),
@@ -2392,7 +2392,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
             const SizedBox(width: 12),
             Text(
               context.l10n.unoScore(game.me?.score ?? 0),
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.accentStart,
                 fontWeight: FontWeight.w700,
                 fontSize: 12,
@@ -2537,7 +2537,7 @@ class UnoOpponentHand extends StatelessWidget {
         ),
         Text(
           context.l10n.unoCardsCount(displayCount),
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textSecondary,
             fontSize: 10,
           ),
@@ -2654,7 +2654,7 @@ class UnoOpponentTally extends StatelessWidget {
               context.l10n.unoCardsCount(displayCount),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 12,
               ),
@@ -2750,7 +2750,7 @@ class _UnoRoundScoreOverlay extends StatelessWidget {
                   Text(
                     l10n.unoRoundWonBy(winnerName),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.accentStart,
                       fontWeight: FontWeight.w700,
                       fontSize: 14,

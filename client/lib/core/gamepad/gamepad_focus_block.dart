@@ -105,7 +105,7 @@ class GamepadFocusBlock extends StatefulWidget {
     final on = watchOf(context)?.highlighted ?? false;
     return on
         ? BorderSide(color: AppColors.accentStart, width: width)
-        : const BorderSide(color: AppColors.buttonBorder);
+        : BorderSide(color: AppColors.buttonBorder);
   }
 
   @override

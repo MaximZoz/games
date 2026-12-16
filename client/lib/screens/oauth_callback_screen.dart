@@ -69,7 +69,7 @@ class _OAuthCallbackScreenState extends ConsumerState<OAuthCallbackScreen> {
                     const SizedBox(height: 16),
                     Text(
                       l10n.oauthCallbackTitle,
-                      style: const TextStyle(color: AppColors.textPrimary),
+                      style: TextStyle(color: AppColors.textPrimary),
                     ),
                   ] else ...[
                     MessageBanner(message: _error!, type: BannerType.error),

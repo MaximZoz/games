@@ -209,6 +209,48 @@ abstract class AppLocalizations {
   /// **'Как в системе'**
   String get settingsLanguageSystem;
 
+  /// No description provided for @settingsThemeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема'**
+  String get settingsThemeTitle;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Светлая'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDusk.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумерки'**
+  String get settingsThemeDusk;
+
+  /// No description provided for @settingsThemeNight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ночь'**
+  String get settingsThemeNight;
+
+  /// No description provided for @settingsThemeLightHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Светлый фон и чёрный текст'**
+  String get settingsThemeLightHint;
+
+  /// No description provided for @settingsThemeDuskHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тёплый тёмный фон'**
+  String get settingsThemeDuskHint;
+
+  /// No description provided for @settingsThemeNightHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Холодный тёмный фон'**
+  String get settingsThemeNightHint;
+
   /// No description provided for @settingsSoundTitle.
   ///
   /// In ru, this message translates to:
@@ -6530,25 +6572,25 @@ abstract class AppLocalizations {
   /// No description provided for @btOnLink.
   ///
   /// In ru, this message translates to:
-  /// **"На связи"**
+  /// **'На связи'**
   String get btOnLink;
 
   /// No description provided for @btRadioOffRoom.
   ///
   /// In ru, this message translates to:
-  /// **"Bluetooth не включён. Включите его на устройстве."**
+  /// **'Bluetooth не включён. Включите его на устройстве.'**
   String get btRadioOffRoom;
 
   /// No description provided for @btRoomQueued.
   ///
   /// In ru, this message translates to:
-  /// **"Собеседник рядом. Сообщение уйдёт, когда откроется канал."**
+  /// **'Собеседник рядом. Сообщение уйдёт, когда откроется канал.'**
   String get btRoomQueued;
 
   /// No description provided for @btFriendWhenOnline.
   ///
   /// In ru, this message translates to:
-  /// **"Заявка уйдёт, когда вы подключитесь к интернету."**
+  /// **'Заявка уйдёт, когда вы подключитесь к интернету.'**
   String get btFriendWhenOnline;
 
   /// No description provided for @btDeleteChat.

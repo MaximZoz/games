@@ -228,7 +228,7 @@ class _GiftFriendPickerDialogState
       backgroundColor: AppColors.accentSoft,
       child: Text(
         letter,
-        style: const TextStyle(
+        style: TextStyle(
           color: AppColors.textPrimary,
           fontWeight: FontWeight.w700,
         ),
@@ -267,7 +267,7 @@ class _GiftFriendPickerDialogState
                     children: [
                       Text(
                         _displayName(item.user),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
                         ),
@@ -279,7 +279,7 @@ class _GiftFriendPickerDialogState
                           padding: const EdgeInsets.only(top: 2),
                           child: Text(
                             statusText,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 12,
                             ),
@@ -297,7 +297,7 @@ class _GiftFriendPickerDialogState
                   child: IconButton(
                     tooltip: LocaleService.l10n.inventoryGift,
                     onPressed: () => _pick(item.user.id),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.card_giftcard_rounded,
                       color: AppColors.accentStart,
                     ),
@@ -308,7 +308,7 @@ class _GiftFriendPickerDialogState
             const SizedBox(height: 10),
             Text(
               LocaleService.l10n.friendsSince(_formatDateTime(item.createdAt)),
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 12,
               ),
@@ -373,7 +373,7 @@ class _GiftFriendPickerDialogState
                     Expanded(
                       child: Text(
                         context.l10n.giftFriendTitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
@@ -428,7 +428,7 @@ class _GiftFriendPickerDialogState
                           child: Text(
                             context.l10n.chatsFriendsNotFound,
                             style:
-                                const TextStyle(color: AppColors.textSecondary),
+                                TextStyle(color: AppColors.textSecondary),
                           ),
                         )
                       : GamepadScrollPager(

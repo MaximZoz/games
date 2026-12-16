@@ -39,6 +39,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsLanguageSystem => 'Padrão do sistema';
 
   @override
+  String get settingsThemeTitle => 'Tema';
+
+  @override
+  String get settingsThemeLight => 'Clara';
+
+  @override
+  String get settingsThemeDusk => 'Crepúsculo';
+
+  @override
+  String get settingsThemeNight => 'Noite';
+
+  @override
+  String get settingsThemeLightHint => 'Fundo claro e texto preto';
+
+  @override
+  String get settingsThemeDuskHint => 'Fundo escuro quente';
+
+  @override
+  String get settingsThemeNightHint => 'Fundo escuro frio';
+
+  @override
   String get settingsSoundTitle => 'Som';
 
   @override
@@ -3486,7 +3507,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get btFriendWhenOnline => 'O pedido será enviado quando você voltar a ter internet.';
-
 
   @override
   String get btDeleteChat => 'Excluir conversa';

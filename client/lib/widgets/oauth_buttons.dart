@@ -219,7 +219,7 @@ class _OAuthButtonsState extends ConsumerState<OAuthButtons>
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Text(
                   l10n.oauthOrContinue,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 13,
                   ),
@@ -259,7 +259,7 @@ class _OAuthButtonsState extends ConsumerState<OAuthButtons>
                         )
                       : Text(
                           _label(l10n, shown[i]),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textPrimary,
                             fontWeight: FontWeight.w600,
                             fontSize: 14,

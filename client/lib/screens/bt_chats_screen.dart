@@ -90,7 +90,7 @@ class BtChatsScreen extends ConsumerWidget {
     final peer = deviceId;
     final Widget body;
     if (!hub.ready) {
-      body = const Center(
+      body = Center(
         child: CircularProgressIndicator(
           strokeWidth: 2,
           color: AppColors.accentStart,
@@ -294,7 +294,7 @@ Future<void> _showBtPeerInfo({
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 17,
                               fontWeight: FontWeight.w700,
@@ -306,7 +306,7 @@ Future<void> _showBtPeerInfo({
                               entry.nearby ? l10n.btNearby : l10n.btAway,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textSecondary,
                                 fontSize: 13,
                               ),
@@ -908,7 +908,7 @@ class _BtBlockedPeersSheet extends StatelessWidget {
             children: [
               Text(
                 l10n.chatsBlockedUsers,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
@@ -925,7 +925,7 @@ class _BtBlockedPeersSheet extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(vertical: 48),
                           child: Text(
                             l10n.chatsBlockedEmpty,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textSecondary,
                             ),
                           ),
@@ -973,7 +973,7 @@ class _BtBlockedPeersSheet extends StatelessWidget {
                                         _btPeerTitle(peer.name, l10n),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: AppColors.textPrimary,
                                           fontSize: 15,
                                           fontWeight: FontWeight.w600,
@@ -986,7 +986,7 @@ class _BtBlockedPeersSheet extends StatelessWidget {
                                           l10n.chatsBlockedAt(
                                             _btFormatDateTime(peer.blockedAt),
                                           ),
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: AppColors.textSecondary,
                                             fontSize: 12,
                                           ),
@@ -1036,7 +1036,7 @@ class _SearchingHint extends StatelessWidget {
           Text(
             l10n.btSearching,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 14,
             ),
@@ -1228,7 +1228,7 @@ class _BtChatTile extends StatelessWidget {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textPrimary,
@@ -1239,7 +1239,7 @@ class _BtChatTile extends StatelessWidget {
                         preview,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           color: AppColors.textSecondary,
                         ),
@@ -1262,7 +1262,7 @@ class _BtChatTile extends StatelessWidget {
                           ],
                           Text(
                             formatChatListDateTimeFromDateTime(last.at),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary,
                             ),
@@ -1505,7 +1505,7 @@ class _BtRoomToolbar extends StatelessWidget {
                       key: const ValueKey('bt-room-status'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,
                       ),
@@ -2310,7 +2310,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
         background: Container(
           alignment: Alignment.centerRight,
           padding: const EdgeInsets.only(right: 18),
-          child: const Icon(
+          child: Icon(
             Icons.reply_rounded,
             color: AppColors.accentStart,
             size: 26,
@@ -2749,7 +2749,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                           child: Text(
                             l10n.chatEmpty,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textSecondary,
                             ),
                           ),
@@ -2820,7 +2820,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                                 color: Colors.transparent,
                                 borderRadius: BorderRadius.circular(26),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.keyboard_double_arrow_down_rounded,
                                 color: AppColors.accentStart,
                                 size: 28,
@@ -2847,7 +2847,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
             child: Text(
               l10n.btRoomAway,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 color: AppColors.textSecondary,
               ),
@@ -3043,7 +3043,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                                             ),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               color: AppColors.textSecondary,
                                               fontSize: 12,
                                             ),
@@ -3084,7 +3084,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                               maxLines: narrowLandscape ? 1 : 4,
                               maxLength: btChatMaxTextLength,
                               textCapitalization: TextCapitalization.sentences,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 height: 1.3,
                                 color: AppColors.textPrimary,
@@ -3273,7 +3273,7 @@ class _BtDateChip extends StatelessWidget {
           ),
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: AppColors.textSecondary,
@@ -3319,7 +3319,7 @@ class _BtReplyQuote extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.black.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(8),
-            border: const Border(
+            border: Border(
               left: BorderSide(
                 color: AppColors.accentStart,
                 width: 3,
@@ -3330,7 +3330,7 @@ class _BtReplyQuote extends StatelessWidget {
             label,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 12,
             ),
@@ -3432,7 +3432,7 @@ class _BtAlbumThumbState extends State<_BtAlbumThumb> {
           height: side,
           color: AppColors.accentSoft,
           child: _failed || _bytes == null
-              ? const Center(
+              ? Center(
                   child: Icon(
                     Icons.broken_image_outlined,
                     color: AppColors.textSecondary,
@@ -3443,7 +3443,7 @@ class _BtAlbumThumbState extends State<_BtAlbumThumb> {
                   fit: BoxFit.cover,
                   width: side,
                   height: side,
-                  errorBuilder: (_, __, ___) => const Center(
+                  errorBuilder: (_, __, ___) => Center(
                     child: Icon(
                       Icons.broken_image_outlined,
                       color: AppColors.textSecondary,
@@ -3482,7 +3482,7 @@ class _BtBubble extends StatelessWidget {
           if (showEdited) ...[
             Text(
               context.l10n.messageEdited,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 10,
                 fontStyle: FontStyle.italic,
@@ -3492,7 +3492,7 @@ class _BtBubble extends StatelessWidget {
           ],
           Text(
             stamp,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               color: AppColors.textSecondary,
             ),
@@ -3564,7 +3564,7 @@ class _BtBubble extends StatelessWidget {
                   ? _BtRichText(body: message.text)
                   : Text(
                       message.text,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         color: AppColors.textPrimary,
                       ),
@@ -3600,7 +3600,7 @@ class _BtRichText extends StatelessWidget {
     if (!animatedEmojiTokenAnywhereRe.hasMatch(body)) {
       return Text(
         body,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
           color: AppColors.textPrimary,
         ),
@@ -3634,7 +3634,7 @@ class _BtRichText extends StatelessWidget {
     }
     return Text.rich(
       TextSpan(
-        style: const TextStyle(
+        style: TextStyle(
           color: AppColors.textPrimary,
           fontSize: 14,
         ),
@@ -3829,7 +3829,7 @@ class _BtEmojiPickerSheetState extends State<_BtEmojiPickerSheet> {
             maxChildSize: kChatRoomEmojiSheetMax,
             builder: (context, scrollController) {
               return Container(
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.surfaceCard,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
                 ),
@@ -3864,7 +3864,7 @@ class _BtEmojiPickerSheetState extends State<_BtEmojiPickerSheet> {
                               key: const ValueKey('bt-emoji-empty'),
                               context.l10n.chatBuyEmojiHint,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textSecondary,
                                 fontSize: 13,
                               ),
@@ -3925,7 +3925,7 @@ class _BtEmojiPickerSheetState extends State<_BtEmojiPickerSheet> {
                                       child: Text(
                                         _groupTitles[key] ??
                                             context.l10n.chatEmoji,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontWeight: FontWeight.w600,
                                           fontSize: 13,
                                           color: AppColors.textSecondary,

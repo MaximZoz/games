@@ -287,7 +287,7 @@ class _AchievementCard extends StatelessWidget {
                   children: [
                     Text(
                       achievementTitle(item.code, fallback: item.title, l10n: l10n),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textPrimary,
                         fontWeight: FontWeight.w700,
                         fontSize: 16,
@@ -300,7 +300,7 @@ class _AchievementCard extends StatelessWidget {
                         fallback: item.description,
                         l10n: l10n,
                       ),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 13,
                         height: 1.25,
@@ -316,7 +316,7 @@ class _AchievementCard extends StatelessWidget {
                   children: [
                     Text(
                       '${rewardCoinAmount(item.rewardBronze)}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
                       ),
@@ -350,7 +350,7 @@ class _AchievementCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               l10n.achievementsProgress(progressText),
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 12,
               ),

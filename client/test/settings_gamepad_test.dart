@@ -11,6 +11,7 @@ import 'package:multigames_client/core/gamepad/gamepad_ui.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/screens/settings_screen.dart';
 import 'package:multigames_client/ui/app_theme.dart';
+import 'package:multigames_client/ui/widgets/content_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -27,6 +28,7 @@ void main() {
     GamepadFocusRegistry.reset();
     GamepadPagerRegistry.reset();
     GamepadDispatcher.reset();
+    AppThemeBinding.debugReset();
   });
 
   testWidgets('карточка настроек: рамка со свечением, вниз не на тумблер',
@@ -479,6 +481,97 @@ void main() {
     GamepadService.instance.emit(GamepadAction.confirm);
     await tester.pump();
     expect(next, 1);
+  });
+
+  testWidgets('A на теме открывает карточки, B закрывает, A выбирает сумерки',
+      (tester) async {
+    tester.view.physicalSize = const Size(600, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await _pumpSettings(tester);
+    expect(focusFirstVisibleGamepadTarget(), isTrue);
+    await tester.pump();
+    _pad(tester, GamepadAction.down);
+    await tester.pump();
+    _pad(tester, GamepadAction.down);
+    await tester.pump();
+    expect(_blockFocused(tester, find.text('Тема')), isTrue);
+
+    _pad(tester, GamepadAction.confirm);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const ValueKey('theme-light')), findsOneWidget);
+    expect(focusFirstVisibleGamepadTarget(), isTrue);
+    await tester.pump();
+    expect(
+      _blockFocused(
+        tester,
+        find.descendant(
+          of: find.byKey(const ValueKey('theme-light')),
+          matching: find.byType(ContentCard),
+        ),
+      ),
+      isTrue,
+    );
+
+    _pad(tester, GamepadAction.down);
+    await tester.pump();
+    expect(
+      _blockFocused(
+        tester,
+        find.descendant(
+          of: find.byKey(const ValueKey('theme-dusk')),
+          matching: find.byType(ContentCard),
+        ),
+      ),
+      isTrue,
+    );
+
+    _pad(tester, GamepadAction.cancel);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const ValueKey('theme-light')), findsNothing);
+    expect(find.text('Светлая'), findsOneWidget);
+
+    GamepadFocusBlock.maybeOf(tester.element(find.text('Тема')))!
+        .focusNode
+        .requestFocus();
+    await tester.pump();
+    _pad(tester, GamepadAction.confirm);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(focusFirstVisibleGamepadTarget(), isTrue);
+    await tester.pump();
+    _pad(tester, GamepadAction.down);
+    await tester.pump();
+    expect(
+      _blockFocused(
+        tester,
+        find.descendant(
+          of: find.byKey(const ValueKey('theme-dusk')),
+          matching: find.byType(ContentCard),
+        ),
+      ),
+      isTrue,
+    );
+    _pad(tester, GamepadAction.confirm);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const ValueKey('theme-dusk')), findsNothing);
+    expect(find.text('Сумерки'), findsOneWidget);
+    expect(
+      tester
+          .widget<Scaffold>(
+            find.descendant(
+              of: find.byType(SettingsScreen),
+              matching: find.byType(Scaffold),
+            ),
+          )
+          .backgroundColor,
+      AppPalettes.dusk.surfaceUnified,
+    );
   });
 }
 

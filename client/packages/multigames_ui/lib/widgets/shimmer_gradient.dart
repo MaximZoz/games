@@ -62,7 +62,7 @@ class _ShimmeringGradientState extends State<ShimmeringGradient>
 
   @override
   Widget build(BuildContext context) {
-    const colors = AppColors.shimmerColors;
+    final colors = AppColors.shimmerColors;
     return AnimatedBuilder(
       animation: _animation,
       builder: (context, _) {

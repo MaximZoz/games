@@ -304,7 +304,7 @@ class _BattleshipLobbyScreenState extends ConsumerState<BattleshipLobbyScreen> {
               skipLoadingOnRefresh: true,
               data: (lobby) {
                 if (lobby.gameId != null && lobby.gameId!.isNotEmpty) {
-                  return const Center(
+                  return Center(
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
                       color: AppColors.accentStart,
@@ -313,7 +313,7 @@ class _BattleshipLobbyScreenState extends ConsumerState<BattleshipLobbyScreen> {
                 }
                 return _buildBody(lobby, friendsAsync, isMatchmake);
               },
-              loading: () => const Center(
+              loading: () => Center(
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   color: AppColors.accentStart,

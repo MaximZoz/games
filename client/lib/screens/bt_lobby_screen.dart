@@ -146,7 +146,7 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
                             gameName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
                               color: AppColors.textPrimary,
@@ -156,7 +156,7 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
                             l10n.btLobbyTitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               color: AppColors.textSecondary,
                             ),
@@ -221,7 +221,7 @@ class _LobbyBody extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const SizedBox(
+                  SizedBox(
                     width: 20,
                     height: 20,
                     child: CircularProgressIndicator(
@@ -234,7 +234,7 @@ class _LobbyBody extends StatelessWidget {
                     child: Text(
                       l10n.btLobbySearching,
                       key: const ValueKey('bt-lobby-status'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
@@ -246,7 +246,7 @@ class _LobbyBody extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               Text(
                 l10n.btLobbyHint,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   height: 1.35,
                   color: AppColors.textSecondary,
@@ -256,7 +256,7 @@ class _LobbyBody extends StatelessWidget {
               Text(
                 l10n.btLobbyPlayers(members.length, lobby.maxPlayers),
                 key: const ValueKey('bt-lobby-count'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
@@ -284,7 +284,7 @@ class _LobbyBody extends StatelessWidget {
                   l10n.btLobbyWaitHost(members.first.name),
                   key: const ValueKey('bt-lobby-wait-host'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,
                   ),
@@ -308,7 +308,7 @@ class _LobbyBody extends StatelessWidget {
                   child: Text(
                     '${l10n.btLobbyOtherGame(hub.mesh.peer(entry.key)?.name ?? '')}'
                     ' · ${gameNameOf(entry.value)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
                     ),
@@ -347,7 +347,7 @@ class _MemberRow extends StatelessWidget {
               isMe ? '${seat.name} · ${context.l10n.btYou}' : seat.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,

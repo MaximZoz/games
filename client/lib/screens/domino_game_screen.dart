@@ -524,7 +524,7 @@ class _DominoGameScreenState extends ConsumerState<DominoGameScreen> {
         body: asyncGame.when(
           skipLoadingOnReload: true,
           data: (value) => _body(value),
-          loading: () => const Center(
+          loading: () => Center(
             child: CircularProgressIndicator(color: AppColors.accentStart),
           ),
           error: (error, _) => Center(

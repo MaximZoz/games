@@ -116,7 +116,7 @@ class _ShopSectionHelpDialogState extends State<_ShopSectionHelpDialog> {
           ],
           Text(
             widget.body,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               height: 1.4,
             ),

@@ -1511,7 +1511,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
         background: Container(
           alignment: Alignment.centerRight,
           padding: const EdgeInsets.only(right: 18),
-          child: const Icon(
+          child: Icon(
             Icons.reply_rounded,
             color: AppColors.accentStart,
             size: 26,
@@ -2516,7 +2516,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
         child: Text(
           l10n.btRadioOffRoom,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
             color: AppColors.danger,
@@ -2540,7 +2540,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
       child: Text(
         inRange ? l10n.btRoomQueued : l10n.btRoomAway,
         textAlign: TextAlign.center,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           color: AppColors.textSecondary,
         ),
@@ -2742,7 +2742,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.textSecondary,
                                   fontSize: 12,
                                 ),
@@ -2775,7 +2775,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                   : null,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textSecondary,
                                 fontSize: 12,
                               ),
@@ -2899,7 +2899,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                   const SizedBox(height: 4),
                   Text(
                     context.l10n.chatsMembersCount(members.length),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 13,
                     ),
@@ -2934,7 +2934,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                             ),
                             trailing: isMe
                                 ? null
-                                : const Icon(
+                                : Icon(
                                     Icons.chevron_right_rounded,
                                     color: AppColors.textSecondary,
                                   ),
@@ -3085,7 +3085,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                   child: Text(
                     context.l10n.chatEmpty,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.textSecondary),
+                    style: TextStyle(color: AppColors.textSecondary),
                   ),
                 ),
               ],
@@ -3141,7 +3141,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                         ),
                         child: Text(
                           entry.headerLabel!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -3224,7 +3224,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                               children: [
                                 Text(
                                   _formatBubbleDateTime(message.createdAt),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 11,
                                   ),
@@ -3261,7 +3261,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                           const SizedBox(height: 6),
                           Text(
                             _formatBubbleDateTime(message.createdAt),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 11,
                             ),
@@ -3321,7 +3321,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                               children: [
                                 Text(
                                   _formatBubbleDateTime(message.createdAt),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 11,
                                   ),
@@ -3409,7 +3409,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                       color:
                                           Colors.black.withValues(alpha: 0.05),
                                       borderRadius: BorderRadius.circular(8),
-                                      border: const Border(
+                                      border: Border(
                                         left: BorderSide(
                                           color: AppColors.accentStart,
                                           width: 3,
@@ -3437,7 +3437,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                               : context.l10n.chatMessageHint),
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: AppColors.textSecondary,
                                         fontSize: 12,
                                       ),
@@ -3489,7 +3489,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                       message.editedAt!.isNotEmpty) ...[
                                     Text(
                                       context.l10n.messageEdited,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: AppColors.textSecondary,
                                         fontSize: 10,
                                         fontStyle: FontStyle.italic,
@@ -3499,7 +3499,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                   ],
                                   Text(
                                     _formatBubbleDateTime(message.createdAt),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.textSecondary,
                                       fontSize: 11,
                                     ),
@@ -3660,7 +3660,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                 const SizedBox(width: 8),
                                 Text(
                                   context.l10n.chatPaste,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textPrimary,
                                     fontWeight: FontWeight.w600,
                                     fontSize: 14,
@@ -3872,7 +3872,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                                     maxLines: 1,
                                                     overflow:
                                                         TextOverflow.ellipsis,
-                                                    style: const TextStyle(
+                                                    style: TextStyle(
                                                       color: AppColors
                                                           .textSecondary,
                                                       fontSize: 12,
@@ -3913,7 +3913,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                       // В альбоме над клавиатурой остаётся полоска —
                                       // 4 строки съели бы её целиком.
                                       maxLines: narrowLandscape ? 1 : 4,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 16,
                                         height: 1.3,
                                         color: AppColors.textPrimary,
@@ -4512,7 +4512,7 @@ class _ChatEmojiPickerSheetState extends State<_ChatEmojiPickerSheet> {
         maxChildSize: kChatRoomEmojiSheetMax,
         builder: (context, scrollController) {
           return Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.surfaceCard,
               borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
             ),
@@ -4546,7 +4546,7 @@ class _ChatEmojiPickerSheetState extends State<_ChatEmojiPickerSheet> {
                         child: Text(
                           context.l10n.chatBuyEmojiHint,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 13,
                           ),
@@ -4599,7 +4599,7 @@ class _ChatEmojiPickerSheetState extends State<_ChatEmojiPickerSheet> {
                                       const EdgeInsets.fromLTRB(4, 0, 4, 6),
                                   child: Text(
                                     _groupTitles[key] ?? context.l10n.chatEmoji,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontWeight: FontWeight.w600,
                                       fontSize: 13,
                                       color: AppColors.textSecondary,
@@ -4712,7 +4712,7 @@ class _ChatInviteCardGateState extends ConsumerState<_ChatInviteCardGate> {
           children: [
             Text(
               widget.createdAtLabel,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 11,
               ),
@@ -4813,7 +4813,7 @@ class _ChatInviteCard extends StatelessWidget {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [AppColors.accentStart, AppColors.accentEnd],
@@ -4834,7 +4834,7 @@ class _ChatInviteCard extends StatelessWidget {
                         children: [
                           Text(
                             l10n.lobbyInviteTitle,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -4844,7 +4844,7 @@ class _ChatInviteCard extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             localizedGameTypeName(link.gameType, l10n),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
@@ -4866,7 +4866,7 @@ class _ChatInviteCard extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.play_arrow_rounded,
                         size: 20,
                         color: AppColors.accentStart,
@@ -4874,7 +4874,7 @@ class _ChatInviteCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         l10n.lobbyEnterGame,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.accentStart,
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
@@ -4997,7 +4997,7 @@ class _ChatCoinsCreditCardState extends ConsumerState<_ChatCoinsCreditCard> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: [AppColors.accentStart, AppColors.accentEnd],
@@ -5015,7 +5015,7 @@ class _ChatCoinsCreditCardState extends ConsumerState<_ChatCoinsCreditCard> {
                   Expanded(
                     child: Text(
                       l10n.coinsCreditCardTitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -5029,7 +5029,7 @@ class _ChatCoinsCreditCardState extends ConsumerState<_ChatCoinsCreditCard> {
                 const SizedBox(height: 10),
                 Text(
                   reason,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 13,
                     height: 1.35,
@@ -5178,7 +5178,7 @@ class _ChatGiftCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.card_giftcard_rounded,
                         size: 15,
                         color: AppColors.accentStart,
@@ -5186,7 +5186,7 @@ class _ChatGiftCard extends StatelessWidget {
                       const SizedBox(width: 6),
                       Text(
                         LocaleService.l10n.chatGift,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.accentStart,
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -5221,7 +5221,7 @@ class _ChatGiftCard extends StatelessWidget {
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -5232,7 +5232,7 @@ class _ChatGiftCard extends StatelessWidget {
                 Text(
                   LocaleService.l10n.inventoryTitle,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
@@ -5278,7 +5278,7 @@ class _ChatMessageBody extends StatelessWidget {
     if (!animatedEmojiTokenAnywhereRe.hasMatch(body)) {
       return Text(
         body,
-        style: const TextStyle(
+        style: TextStyle(
           color: AppColors.textPrimary,
           fontSize: 14,
         ),
@@ -5313,7 +5313,7 @@ class _ChatMessageBody extends StatelessWidget {
     }
     return Text.rich(
       TextSpan(
-        style: const TextStyle(
+        style: TextStyle(
           color: AppColors.textPrimary,
           fontSize: 14,
         ),

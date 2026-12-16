@@ -65,7 +65,7 @@ class GameStatsScreen extends ConsumerWidget {
             _isOwn ? l10n.statsTitle : title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w700,
             ),
@@ -110,7 +110,7 @@ class GameStatsBody extends ConsumerWidget {
           padding: const EdgeInsets.all(24),
           child: Text(
             l10n.statsLoadFailed,
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: AppColors.textSecondary),
             textAlign: TextAlign.center,
           ),
         ),
@@ -277,7 +277,7 @@ class _StatsDeckState extends State<_StatsDeck> {
           caption: l10n.statsSelectGame,
           value: gameValue,
           icon: _game.isEmpty
-              ? const Icon(
+              ? Icon(
                   Icons.sports_esports_rounded,
                   size: 20,
                   color: AppColors.accentStart,
@@ -291,7 +291,7 @@ class _StatsDeckState extends State<_StatsDeck> {
             _StatsOption(
               id: '',
               label: l10n.statsAllGames,
-              icon: const Icon(
+              icon: Icon(
                 Icons.sports_esports_rounded,
                 size: 18,
                 color: AppColors.textSecondary,
@@ -320,7 +320,7 @@ class _StatsDeckState extends State<_StatsDeck> {
           caption: l10n.statsSelectMode,
           value: modeValue,
           enabled: modes.isNotEmpty,
-          icon: const Icon(
+          icon: Icon(
             Icons.tune_rounded,
             size: 20,
             color: AppColors.accentStart,
@@ -498,7 +498,7 @@ class _StatsSelectBar extends StatelessWidget {
                     children: [
                       Text(
                         caption,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textSecondary,
@@ -520,7 +520,7 @@ class _StatsSelectBar extends StatelessWidget {
                   ),
                 ),
                 if (enabled)
-                  const Icon(
+                  Icon(
                     Icons.expand_more_rounded,
                     color: AppColors.textSecondary,
                   ),
@@ -626,7 +626,7 @@ class _RecentPlayerChip extends ConsumerWidget {
             name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
@@ -692,7 +692,7 @@ class _EmptyStats extends StatelessWidget {
                 color: AppColors.accentSoft,
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.grid_3x3_rounded,
                 size: 34,
                 color: AppColors.accentStart,
@@ -701,7 +701,7 @@ class _EmptyStats extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               context.l10n.statsEmptyTitle,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
@@ -712,7 +712,7 @@ class _EmptyStats extends StatelessWidget {
             Text(
               context.l10n.statsEmptyHint,
               style:
-                  const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+                  TextStyle(color: AppColors.textSecondary, fontSize: 14),
               textAlign: TextAlign.center,
             ),
           ],
@@ -767,7 +767,7 @@ class _GameStatsBlock extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     colors: [AppColors.accentStart, AppColors.accentEnd],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -787,7 +787,7 @@ class _GameStatsBlock extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
@@ -830,14 +830,14 @@ class _GameStatsBlock extends StatelessWidget {
             children: [
               Text(
                 l10n.statsWinRate,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   color: AppColors.textSecondary,
                 ),
               ),
               Text(
                 '${(winRate * 100).round()}%',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: AppColors.accentStart,
@@ -853,7 +853,7 @@ class _GameStatsBlock extends StatelessWidget {
               minHeight: 6,
               backgroundColor: AppColors.accentSoft,
               valueColor:
-                  const AlwaysStoppedAnimation<Color>(AppColors.accentStart),
+                  AlwaysStoppedAnimation<Color>(AppColors.accentStart),
             ),
           ),
           const SizedBox(height: 14),
@@ -891,7 +891,7 @@ class _GameStatsBlock extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             l10n.statsRecentTitle,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
@@ -901,7 +901,7 @@ class _GameStatsBlock extends StatelessWidget {
           if (recent.isEmpty)
             Text(
               l10n.statsRecentEmpty,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
               ),
@@ -933,7 +933,7 @@ class _InlineTimeRow extends StatelessWidget {
             color: AppColors.accentSoft,
             borderRadius: BorderRadius.circular(10),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.timer_outlined,
             color: AppColors.accentStart,
             size: 20,
@@ -946,14 +946,14 @@ class _InlineTimeRow extends StatelessWidget {
             children: [
               Text(
                 context.l10n.statsTimePlayed,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   color: AppColors.textSecondary,
                 ),
               ),
               Text(
                 _formatDuration(context.l10n, totalDurationSec),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
@@ -1092,7 +1092,7 @@ class _OpponentTile extends StatelessWidget {
               backgroundColor: AppColors.accentSoft,
               child: Text(
                 name.substring(0, 1).toUpperCase(),
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.accentStart,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1105,7 +1105,7 @@ class _OpponentTile extends StatelessWidget {
               name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
@@ -1170,8 +1170,10 @@ class _StatColor {
   const _StatColor._(this.foreground, this.background);
 
   static const win = _StatColor._(Color(0xFF2E7D32), Color(0xFFE8F5E9));
+  // Плашка ничьей остаётся светло-серой, поэтому подпись берётся из светлой
+  // палитры: цвет текущей темы на этом фоне пропадает.
   static const draw = _StatColor._(
-    AppColors.textSecondary,
+    AppPalettes.lightTextSecondary,
     Color(0xFFECEFF1),
   );
   static const loss = _StatColor._(Color(0xFFC62828), Color(0xFFFFEBEE));

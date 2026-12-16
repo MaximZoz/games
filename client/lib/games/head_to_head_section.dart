@@ -79,7 +79,7 @@ class _HeadToHeadBody extends StatelessWidget {
         if (hasScore) ...[
           Text(
             context.l10n.statsYourScore,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w600,
             ),
@@ -218,7 +218,7 @@ class GameTypeScoreChip extends StatelessWidget {
           width: iconSize,
           height: iconSize,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               colors: [AppColors.accentStart, AppColors.accentEnd],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -441,7 +441,7 @@ void showHeadToHeadStatsDialog({
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textPrimary,
                               fontWeight: FontWeight.w700,
                               fontSize: 18,
@@ -505,7 +505,7 @@ class StatsIconButton extends StatelessWidget {
                   color: AppColors.accentStart.withValues(alpha: 0.35),
                 ),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.bar_chart_rounded,
                 size: 22,
                 color: AppColors.accentStart,

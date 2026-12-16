@@ -68,7 +68,7 @@ class _OfflineTicTacToeScreenState
   @override
   Widget build(BuildContext context) {
     if (_starting || _gameId == null) {
-      return const Scaffold(
+      return Scaffold(
         backgroundColor: Colors.transparent,
         body: Center(
           child: CircularProgressIndicator(color: AppColors.accentStart),

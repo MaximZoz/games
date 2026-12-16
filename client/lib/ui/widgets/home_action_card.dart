@@ -124,7 +124,7 @@ class HomeActionCard extends StatelessWidget {
                       child: IconButton(
                         onPressed: onInfoTap,
                         tooltip: title,
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.info_outline_rounded,
                           size: 22,
                           color: AppColors.textSecondary,

@@ -39,6 +39,27 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settingsLanguageSystem => 'ברירת מחדל של המערכת';
 
   @override
+  String get settingsThemeTitle => 'ערכת נושא';
+
+  @override
+  String get settingsThemeLight => 'בהירה';
+
+  @override
+  String get settingsThemeDusk => 'בין ערביים';
+
+  @override
+  String get settingsThemeNight => 'לילה';
+
+  @override
+  String get settingsThemeLightHint => 'רקע בהיר וטקסט שחור';
+
+  @override
+  String get settingsThemeDuskHint => 'רקע כהה וחם';
+
+  @override
+  String get settingsThemeNightHint => 'רקע כהה וקר';
+
+  @override
   String get settingsSoundTitle => 'צליל';
 
   @override
@@ -3486,7 +3507,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get btFriendWhenOnline => 'הבקשה תישלח כשתחזרו לאינטרנט.';
-
 
   @override
   String get btDeleteChat => 'מחיקת השיחה';

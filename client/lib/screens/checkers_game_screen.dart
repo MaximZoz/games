@@ -694,7 +694,7 @@ class _CheckersGameScreenState extends ConsumerState<CheckersGameScreen> {
         _syncSelection(game);
         return _buildGame(game, me);
       },
-      loading: () => const Center(
+      loading: () => Center(
         child: CircularProgressIndicator(
           strokeWidth: 2,
           color: AppColors.accentStart,

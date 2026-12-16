@@ -308,7 +308,7 @@ class _ChessLobbyScreenState extends ConsumerState<ChessLobbyScreen> {
               skipLoadingOnRefresh: true,
               data: (lobby) {
                 if ((lobby.gameId ?? '').isNotEmpty) {
-                  return const Center(
+                  return Center(
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
                       color: AppColors.accentStart,
@@ -317,7 +317,7 @@ class _ChessLobbyScreenState extends ConsumerState<ChessLobbyScreen> {
                 }
                 return _buildBody(lobby, friendsAsync, isMatchmake);
               },
-              loading: () => const Center(
+              loading: () => Center(
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   color: AppColors.accentStart,

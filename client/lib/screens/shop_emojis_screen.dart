@@ -170,7 +170,7 @@ class _ShopEmojisScreenState extends ConsumerState<ShopEmojisScreen> {
                   ? Center(
                       child: Text(
                         context.l10n.shopEmpty,
-                        style: const TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: AppColors.textSecondary),
                       ),
                     )
                   : DesktopTileGrid(
@@ -252,7 +252,7 @@ class _ShopEmojisScreenState extends ConsumerState<ShopEmojisScreen> {
                   children: [
                     Text(
                       shopEmojiGroupTitle(group),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 16,
                         color: AppColors.textPrimary,
@@ -264,7 +264,7 @@ class _ShopEmojisScreenState extends ConsumerState<ShopEmojisScreen> {
                         groupItems.length,
                         formatRewardBronze(price),
                       ),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,
                       ),
@@ -272,7 +272,7 @@ class _ShopEmojisScreenState extends ConsumerState<ShopEmojisScreen> {
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
                 color: AppColors.textSecondary,
               ),
@@ -485,7 +485,7 @@ class _ShopEmojiGroupScreenState extends ConsumerState<ShopEmojiGroupScreen> {
                   ? Center(
                       child: Text(
                         context.l10n.shopEmpty,
-                        style: const TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: AppColors.textSecondary),
                       ),
                     )
                   : LayoutBuilder(
@@ -685,7 +685,7 @@ class _EmojiBuyTile extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 height: 1.1,

@@ -190,7 +190,7 @@ class _AsyncAvatarImageState extends State<_AsyncAvatarImage> {
       backgroundColor: AppColors.accentSoft,
       child: Text(
         letter,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 28,
           fontWeight: FontWeight.bold,
           color: AppColors.accentStart,
@@ -510,7 +510,7 @@ class _ProfileLoadingState extends StatelessWidget {
         opacity: value,
         child: child,
       ),
-      child: const Center(
+      child: Center(
         child: Padding(
           padding: EdgeInsets.all(48),
           child: SizedBox(
@@ -607,7 +607,7 @@ class _ProfileEmptyState extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               context.l10n.profileSignInHint,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 14,
               ),
@@ -794,7 +794,7 @@ class _ProfileView extends ConsumerWidget {
           )
         : Container(
             padding: const EdgeInsets.all(3),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(
                 colors: [AppColors.accentStart, AppColors.accentEnd],
@@ -804,7 +804,7 @@ class _ProfileView extends ConsumerWidget {
             ),
             child: Container(
               padding: const EdgeInsets.all(3),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.surfaceCard,
                 shape: BoxShape.circle,
               ),
@@ -839,7 +839,7 @@ class _ProfileView extends ConsumerWidget {
           user.email,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textSecondary,
             fontSize: 14,
           ),
@@ -886,7 +886,7 @@ class _ProfileView extends ConsumerWidget {
               child: AboutOneLineText(
                 text: profileExtra.about!.trim(),
                 maxLines: 8,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 14,
                   height: 1.25,
@@ -913,7 +913,7 @@ class _ProfileView extends ConsumerWidget {
               alignment: Alignment.centerLeft,
               child: Text(
                 context.l10n.profileCollections,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 16,
                   color: AppColors.textPrimary,
@@ -1027,7 +1027,7 @@ class _ProfileInfoChip extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -1512,7 +1512,7 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
       backgroundColor: AppColors.accentSoft,
       child: Text(
         letter,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 28,
           fontWeight: FontWeight.bold,
           color: AppColors.accentStart,
@@ -1791,7 +1791,7 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
           ),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.info_outline_rounded,
                 color: AppColors.textSecondary,
               ),
@@ -1804,7 +1804,7 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
                   children: [
                     Text(
                       context.l10n.commonAboutMe,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         height: 1.2,
                         color: AppColors.textSecondary,
@@ -2064,7 +2064,7 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               height: 1.25,
               color: AppColors.textPrimary,
@@ -2102,7 +2102,7 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
                     localizeGender(_gender, context.l10n),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       height: 1.25,
                       color: AppColors.textPrimary,
@@ -2565,7 +2565,7 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
                 Expanded(
                   child: Text(
                     context.l10n.profileShowStats,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                       color: AppColors.textPrimary,
@@ -2647,7 +2647,7 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
                 const SizedBox(height: 8),
                 Text(
                   widget.user.email,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 13,
                   ),

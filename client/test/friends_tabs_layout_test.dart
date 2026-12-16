@@ -90,7 +90,7 @@ Future<void> _pump(
     routes: [
       GoRoute(
         path: '/friends',
-        builder: (_, __) => const RepaintBoundary(
+        builder: (_, __) => RepaintBoundary(
           key: ValueKey('friends-shot'),
           child: ColoredBox(
             color: AppColors.surfaceUnified,

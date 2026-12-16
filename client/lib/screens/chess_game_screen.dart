@@ -741,7 +741,7 @@ class _ChessGameScreenState extends ConsumerState<ChessGameScreen> {
         _syncSelection(game);
         return _buildGame(game, me, drawInRail: showDraw);
       },
-      loading: () => const Center(
+      loading: () => Center(
         child: CircularProgressIndicator(
           strokeWidth: 2,
           color: AppColors.accentStart,

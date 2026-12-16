@@ -89,7 +89,7 @@ class PokerCombinationsSheet extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 l10n.pokerCombinationsTitle,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w800,
                   fontSize: 16,
@@ -156,7 +156,7 @@ class _ComboRow extends StatelessWidget {
             ),
           ),
           if (selected)
-            const Icon(
+            Icon(
               Icons.check_rounded,
               color: AppColors.accentStart,
               size: 20,

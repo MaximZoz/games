@@ -1359,7 +1359,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
                                       ? context.l10n.gamesBattleshipSetupPhase
                                       : context.l10n.gamesBattleshipBattlePhase,
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
@@ -1493,7 +1493,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
                       },
                     );
                   },
-                  loading: () => const Center(
+                  loading: () => Center(
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
                       color: AppColors.accentStart,
@@ -1651,7 +1651,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
             onPressed: _busy ? null : () => unawaited(_confirmPlace()),
             style: AppButtonStyles.of(),
             child: _busy
-                ? const SizedBox(
+                ? SizedBox(
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(
@@ -1845,7 +1845,7 @@ class _CellPaint extends StatelessWidget {
             child: Container(
               width: 6,
               height: 6,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.textSecondary,
                 shape: BoxShape.circle,
               ),

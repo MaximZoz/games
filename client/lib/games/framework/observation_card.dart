@@ -52,7 +52,7 @@ class GameObservationCard extends ConsumerWidget {
         borderRadius: BorderRadius.circular(16),
         child: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.visibility_rounded,
               size: 40,
               color: AppColors.accentStart,
@@ -64,7 +64,7 @@ class GameObservationCard extends ConsumerWidget {
                 children: [
                   Text(
                     context.l10n.gamesObservation,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
                       fontSize: 16,
@@ -72,7 +72,7 @@ class GameObservationCard extends ConsumerWidget {
                   ),
                   Text(
                     context.l10n.gamesObservationHint,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
                     ),

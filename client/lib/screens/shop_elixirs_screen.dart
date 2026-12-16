@@ -105,7 +105,7 @@ class _ShopElixirsScreenState extends ConsumerState<ShopElixirsScreen> {
               ? Center(
                   child: Text(
                     l10n.shopEmpty,
-                    style: const TextStyle(color: AppColors.textSecondary),
+                    style: TextStyle(color: AppColors.textSecondary),
                   ),
                 )
               : useDesktopTiles(context)
@@ -156,7 +156,7 @@ class _ShopElixirsScreenState extends ConsumerState<ShopElixirsScreen> {
                 Expanded(
                   child: Text(
                     elixirGroupTitle(context.l10n, effect),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 16,
                       color: AppColors.textPrimary,
@@ -316,7 +316,7 @@ class _ShopElixirGroupScreenState extends ConsumerState<ShopElixirGroupScreen> {
               ? Center(
                   child: Text(
                     l10n.shopEmpty,
-                    style: const TextStyle(color: AppColors.textSecondary),
+                    style: TextStyle(color: AppColors.textSecondary),
                   ),
                 )
               : useDesktopTiles(context)
@@ -373,7 +373,7 @@ class _ShopElixirGroupScreenState extends ConsumerState<ShopElixirGroupScreen> {
                       Text(
                         elixirTitle(
                             l10n, item.collectionSet, item.elixirEffect),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
                         ),

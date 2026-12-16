@@ -15,6 +15,7 @@ import 'package:multigames_client/core/gamepad/gamepad_ui.dart';
 import 'package:multigames_client/core/locale_provider.dart';
 import 'package:multigames_client/core/offline_mode_provider.dart';
 import 'package:multigames_client/core/haptics.dart';
+import 'package:multigames_client/core/app_theme_provider.dart';
 import 'package:multigames_client/core/settings_provider.dart';
 import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/core/web_push_provider.dart';
@@ -25,6 +26,7 @@ import 'package:multigames_client/shop/flag_emojis.dart';
 import 'package:multigames_client/shop/pending_purchases.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/responsive.dart';
+import 'package:multigames_client/screens/theme_picker_sheet.dart';
 import 'package:multigames_client/ui/widgets/app_snack_bar.dart';
 import 'package:multigames_client/ui/widgets/app_update_dialog.dart';
 
@@ -47,6 +49,7 @@ class SettingsScreen extends ConsumerWidget {
     final webPushEnabled = ref.watch(webPushEnabledProvider);
     final pushCategories = ref.watch(webPushCategoriesProvider);
     final localeChoice = ref.watch(appLocaleProvider);
+    final themeId = ref.watch(appThemeIdProvider);
     final appUpdate = ref.watch(appUpdateProvider);
     final narrow = isNarrow(context);
     final padding = isPhoneLandscape(context) ? 12.0 : (narrow ? 16.0 : 24.0);
@@ -127,6 +130,12 @@ class SettingsScreen extends ConsumerWidget {
           selected: localeChoice,
         );
 
+    void openTheme() => _openThemePicker(
+          context,
+          ref,
+          selected: themeId,
+        );
+
     Future<void> openUpdate() async {
       final notes = ref.read(appUpdateProvider).whatsNew;
       final go = await showAppUpdatePromptDialog(
@@ -199,7 +208,7 @@ class SettingsScreen extends ConsumerWidget {
                                     ],
                                   ),
                                 ),
-                                const Icon(
+                                Icon(
                                   Icons.chevron_right_rounded,
                                   color: AppColors.textSecondary,
                                 ),
@@ -227,7 +236,7 @@ class SettingsScreen extends ConsumerWidget {
                             ),
                             if (ref.watch(soundEnabledProvider)) ...[
                               const SizedBox(height: 8),
-                              const Divider(
+                              Divider(
                                 height: 1,
                                 color: AppColors.accentSoft,
                               ),
@@ -283,6 +292,57 @@ class SettingsScreen extends ConsumerWidget {
                               ),
                             ],
                           ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _PadSettingsCard(
+                        group: 'settings-theme',
+                        debugKey: const ValueKey('settings-theme-card'),
+                        onActivate: openTheme,
+                        child: InkWell(
+                          key: const ValueKey('settings-theme'),
+                          canRequestFocus: false,
+                          onTap: openTheme,
+                          borderRadius: BorderRadius.circular(AppRadius.card),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        l10n.settingsThemeTitle,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleMedium
+                                            ?.copyWith(
+                                              color: AppColors.textPrimary,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        appThemeTitle(l10n, themeId),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                              color: AppColors.textSecondary,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.chevron_right_rounded,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -345,7 +405,7 @@ class SettingsScreen extends ConsumerWidget {
                                 ),
                                 if (enabled) ...[
                                   const SizedBox(height: 8),
-                                  const Divider(
+                                  Divider(
                                     height: 1,
                                     color: AppColors.accentSoft,
                                   ),
@@ -534,7 +594,7 @@ class SettingsScreen extends ConsumerWidget {
                               ),
                               if (webPushEnabled) ...[
                                 const SizedBox(height: 8),
-                                const Divider(
+                                Divider(
                                     height: 1, color: AppColors.accentSoft),
                                 const SizedBox(height: 8),
                                 Wrap(
@@ -662,6 +722,28 @@ class SettingsScreen extends ConsumerWidget {
       await syncPreferredLanguageToServer(ref);
     }
   }
+
+  Future<void> _openThemePicker(
+    BuildContext context,
+    WidgetRef ref, {
+    required AppThemeId selected,
+  }) async {
+    final future = showModalBottomSheet<AppThemeId>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surfaceCard,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => ThemePickerSheet(selected: selected),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      focusFirstVisibleGamepadTarget();
+    });
+    final chosen = await future;
+    if (chosen == null) return;
+    await ref.read(appThemeIdProvider.notifier).set(chosen);
+  }
 }
 
 class _PadSettingsCard extends StatelessWidget {
@@ -719,7 +801,7 @@ class _LanguagePickerSheet extends StatelessWidget {
         title: title,
         subtitle: subtitle,
         trailing: checked
-            ? const Icon(Icons.check_rounded, color: AppColors.accentStart)
+            ? Icon(Icons.check_rounded, color: AppColors.accentStart)
             : null,
         onTap: onSelect,
       ),
@@ -796,7 +878,7 @@ class _LanguagePickerSheet extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const Divider(height: 1, color: AppColors.accentSoft),
+                      Divider(height: 1, color: AppColors.accentSoft),
                     ],
                   ),
                 ),
@@ -816,7 +898,7 @@ class _LanguagePickerSheet extends StatelessWidget {
                             checked: selected == null,
                             onSelect: () => _close(context, 'system'),
                           ),
-                          const Divider(height: 1, color: AppColors.accentSoft),
+                          Divider(height: 1, color: AppColors.accentSoft),
                           for (final lang in appLanguages)
                             _langTile(
                               key: ValueKey('lang-${lang.code}'),
@@ -824,7 +906,7 @@ class _LanguagePickerSheet extends StatelessWidget {
                               title: Text(lang.nativeName),
                               subtitle: Text(
                                 lang.englishName,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.textSecondary,
                                   fontSize: 12,
                                 ),

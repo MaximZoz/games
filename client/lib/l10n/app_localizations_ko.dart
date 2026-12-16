@@ -39,6 +39,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsLanguageSystem => '시스템 기본값';
 
   @override
+  String get settingsThemeTitle => '테마';
+
+  @override
+  String get settingsThemeLight => '라이트';
+
+  @override
+  String get settingsThemeDusk => '황혼';
+
+  @override
+  String get settingsThemeNight => '나이트';
+
+  @override
+  String get settingsThemeLightHint => '밝은 배경, 검은 글자';
+
+  @override
+  String get settingsThemeDuskHint => '따뜻한 어두운 배경';
+
+  @override
+  String get settingsThemeNightHint => '차가운 어두운 배경';
+
+  @override
   String get settingsSoundTitle => '소리';
 
   @override
@@ -3486,7 +3507,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get btFriendWhenOnline => '요청은 인터넷에 연결되면 전송됩니다.';
-
 
   @override
   String get btDeleteChat => '대화 삭제';

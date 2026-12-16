@@ -81,7 +81,7 @@ class ContentCard extends StatelessWidget {
                       if (title != null) const SizedBox(height: 2),
                       Text(
                         subtitle!,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           color: AppColors.textSecondary,
                         ),

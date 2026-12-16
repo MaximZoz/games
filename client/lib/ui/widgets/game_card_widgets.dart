@@ -95,7 +95,7 @@ class GameCardHeader extends StatelessWidget {
           width: isDesktop ? 52 : 44,
           height: isDesktop ? 52 : 44,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [AppColors.accentStart, AppColors.accentEnd],
@@ -131,7 +131,7 @@ class GameCardHeader extends StatelessWidget {
             onActivate: onInfoTap,
             child: IconButton(
               onPressed: onInfoTap,
-              icon: const Icon(
+              icon: Icon(
                 Icons.info_outline_rounded,
                 size: 22,
                 color: AppColors.textSecondary,
@@ -487,7 +487,7 @@ Future<void> showGameRulesDialog({
 
 /// Список строк правил. Ставка из [rulesStakeLine] рисует иконку монеты.
 Widget rulesTextLines(List<String> lines) {
-  const style = TextStyle(
+  final style = TextStyle(
     fontSize: 13,
     height: 1.4,
     color: AppColors.textSecondary,

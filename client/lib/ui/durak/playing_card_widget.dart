@@ -341,7 +341,7 @@ class CardBackWidget extends StatelessWidget {
       height: size.height,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
@@ -441,7 +441,7 @@ class _DurakDropSlotState extends State<DurakDropSlot>
 
   @override
   Widget build(BuildContext context) {
-    const color = AppColors.accentStart;
+    final color = AppColors.accentStart;
     final radius = widget.size.width * 0.15;
     return RepaintBoundary(
       child: AnimatedBuilder(

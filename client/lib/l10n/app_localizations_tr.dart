@@ -39,6 +39,27 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsLanguageSystem => 'Sistem varsayılanı';
 
   @override
+  String get settingsThemeTitle => 'Tema';
+
+  @override
+  String get settingsThemeLight => 'Açık';
+
+  @override
+  String get settingsThemeDusk => 'Alacakaranlık';
+
+  @override
+  String get settingsThemeNight => 'Gece';
+
+  @override
+  String get settingsThemeLightHint => 'Açık arka plan, siyah yazı';
+
+  @override
+  String get settingsThemeDuskHint => 'Sıcak koyu arka plan';
+
+  @override
+  String get settingsThemeNightHint => 'Soğuk koyu arka plan';
+
+  @override
   String get settingsSoundTitle => 'Ses';
 
   @override
@@ -3486,7 +3507,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get btFriendWhenOnline => 'İstek, internete bağlandığınızda gönderilecek.';
-
 
   @override
   String get btDeleteChat => 'Sohbeti sil';

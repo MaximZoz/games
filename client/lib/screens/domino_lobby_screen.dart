@@ -258,7 +258,7 @@ class _DominoLobbyScreenState extends ConsumerState<DominoLobbyScreen> {
             skipLoadingOnReload: true,
             skipLoadingOnRefresh: true,
             data: (value) => _buildBody(value, friendsAsync),
-            loading: () => const Center(
+            loading: () => Center(
               child: CircularProgressIndicator(color: AppColors.accentStart),
             ),
             error: (error, _) => Center(

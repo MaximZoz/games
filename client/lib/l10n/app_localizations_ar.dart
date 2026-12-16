@@ -39,6 +39,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsLanguageSystem => 'افتراضي النظام';
 
   @override
+  String get settingsThemeTitle => 'المظهر';
+
+  @override
+  String get settingsThemeLight => 'فاتح';
+
+  @override
+  String get settingsThemeDusk => 'غسق';
+
+  @override
+  String get settingsThemeNight => 'ليل';
+
+  @override
+  String get settingsThemeLightHint => 'خلفية فاتحة ونص أسود';
+
+  @override
+  String get settingsThemeDuskHint => 'خلفية داكنة دافئة';
+
+  @override
+  String get settingsThemeNightHint => 'خلفية داكنة باردة';
+
+  @override
   String get settingsSoundTitle => 'الصوت';
 
   @override
@@ -3486,7 +3507,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get btFriendWhenOnline => 'سيُرسل الطلب عندما تعود إلى الإنترنت.';
-
 
   @override
   String get btDeleteChat => 'حذف المحادثة';
