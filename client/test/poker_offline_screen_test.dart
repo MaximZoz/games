@@ -10,6 +10,8 @@ import 'package:multigames_client/l10n/app_localizations.dart';
 import 'package:multigames_client/screens/poker_game_screen.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
 import 'package:multigames_client/ui/widgets/game_screen_widgets.dart';
+import 'package:multigames_game_kit/theme/game_palette.dart';
+import 'package:multigames_ui/theme/app_theme.dart';
 
 import 'test_locale.dart';
 
@@ -308,5 +310,79 @@ void main() {
         await _unmount(tester);
       }
     }
+  });
+
+  testWidgets('на тёмной теме плашка статуса покера тёмная, текст виден',
+      (tester) async {
+    addTearDown(AppThemeBinding.debugReset);
+    final view = PokerGameView.fromJson({
+      'id': _timedGameId,
+      'status': 'active',
+      'street': 'river',
+      'player_ids': ['user-1', 'user-2'],
+      'players': [
+        {
+          'id': 'user-1',
+          'display_name': 'player1',
+          'seat': 0,
+          'chips': 980,
+          'hole_cards': [
+            {'rank': 14, 'suit': 'S'},
+            {'rank': 13, 'suit': 'S'},
+          ],
+        },
+        {
+          'id': 'user-2',
+          'display_name': 'player2',
+          'seat': 1,
+          'chips': 1020,
+        },
+      ],
+      'small_blind': 10,
+      'big_blind': 20,
+      'dealer_index': 0,
+      'acting_index': 0,
+      'my_index': 0,
+      'legal_actions': <String>[],
+      'call_amount': 0,
+      'turn_time_sec': 60,
+      'stake_bronze': 0,
+      'hand_number': 1,
+      'is_hand_over': true,
+      'winners': [1],
+    });
+    tester.view.physicalSize = const Size(390, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          pokerGameProvider.overrideWith(() => _FixedPokerGame(view)),
+        ],
+        child: MaterialApp(
+          locale: const Locale('ru'),
+          theme: buildAppTheme(AppPalettes.night),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const PokerGameScreen(gameId: _timedGameId),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('Выиграл player2'), findsOneWidget);
+    expect(find.text('Следующая раздача…'), findsOneWidget);
+    final plates = tester.widgetList<DecoratedBox>(find.byType(DecoratedBox));
+    final statusPlate = plates.where((box) {
+      final decoration = box.decoration;
+      return decoration is BoxDecoration &&
+          decoration.borderRadius == BorderRadius.circular(14);
+    });
+    expect(statusPlate, isNotEmpty);
+    final color = (statusPlate.first.decoration as BoxDecoration).color;
+    expect(color, GamePalette.feltPlate.withValues(alpha: 0.94));
+    expect(color, isNot(Colors.white.withValues(alpha: 0.94)));
+    await _unmount(tester);
   });
 }
