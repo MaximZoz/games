@@ -372,7 +372,7 @@ class _ChessGameScreenState extends ConsumerState<ChessGameScreen> {
     );
   }
 
-  static const Color _kPromoBg = GamePalette.boardDark;
+  static Color get _kPromoBg => GamePalette.boardDark;
 
   String _statusText(ChessGameView game) {
     final l10n = context.l10n;
@@ -1174,7 +1174,7 @@ class _ChessGameScreenState extends ConsumerState<ChessGameScreen> {
             const SizedBox(width: 4),
             Text(
               '+${material.advantage}',
-              style: const TextStyle(
+              style: TextStyle(
                 color: GamePalette.tableInkSoft,
                 fontSize: 13,
                 fontWeight: FontWeight.w700,

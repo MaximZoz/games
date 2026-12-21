@@ -5,17 +5,29 @@ import 'package:multigames_ui/theme/app_theme.dart';
 ///
 /// Стол, фишки и подсветка во всех играх берутся отсюда, а не из литералов
 /// в экране: новая игра выглядит как остальные, не выбирая свои цвета.
+/// Светлая тема повторяет прежние константы. В сумерках и ночи стол, доска
+/// и подписи следуют выбранной палитре, а карты и кости остаются светлыми.
 class GamePalette {
   GamePalette._();
 
+  static AppPalette get _theme => AppThemeBinding.current;
+
+  static bool get _dark => _theme.brightness == Brightness.dark;
+
   /// Поверхность стола: светлая лаванда поверх фона приложения.
-  static const Color tableTop = Color(0xFFF4F2FF);
-  static const Color tableBottom = Color(0xFFE4E8FA);
-  static const Color tableBorder = AppPalettes.lightButtonBorder;
+  static Color get tableTop =>
+      _dark ? _theme.surfaceCard : const Color(0xFFF4F2FF);
+  static Color get tableBottom => _dark
+      ? Color.lerp(_theme.surfaceCard, _theme.surfaceUnified, 0.42)!
+      : const Color(0xFFE4E8FA);
+  static Color get tableBorder =>
+      _dark ? _theme.buttonBorder : AppPalettes.lightButtonBorder;
 
   /// Подписи и счётчики на столе.
-  static const Color tableInk = Color(0xFF3F3D73);
-  static const Color tableInkSoft = Color(0xFF7C7AA8);
+  static Color get tableInk =>
+      _dark ? _theme.textPrimary : const Color(0xFF3F3D73);
+  static Color get tableInkSoft =>
+      _dark ? _theme.textSecondary : const Color(0xFF7C7AA8);
 
   /// Лицо фишки (кость, карта, шашка).
   static const Color pieceFace = Color(0xFFFFFFFF);
@@ -30,22 +42,46 @@ class GamePalette {
 
   /// Выбранная / доступная для хода фишка.
   static const Color highlight = AppPalettes.lightAccentStart;
-  static const Color highlightSoft = AppPalettes.lightAccentSoft;
+  static Color get highlightSoft =>
+      _dark ? _theme.accentSoft : AppPalettes.lightAccentSoft;
 
   /// Тень под фишкой.
-  static const Color shadow = Color(0x2E3F3D73);
+  static Color get shadow =>
+      _dark ? const Color(0x66000000) : const Color(0x2E3F3D73);
 
   /// Клетчатая доска (шахматы, шашки): светлая и тёмная клетка.
-  static const Color boardLight = Color(0xFFEEF0FF);
-  static const Color boardDark = Color(0xFF9396E6);
+  static Color get boardLight {
+    switch (_theme.id) {
+      case AppThemeId.dusk:
+        return const Color(0xFF6A5478);
+      case AppThemeId.night:
+        return const Color(0xFF4A5288);
+      case AppThemeId.light:
+        return const Color(0xFFEEF0FF);
+    }
+  }
+
+  static Color get boardDark {
+    switch (_theme.id) {
+      case AppThemeId.dusk:
+        return const Color(0xFF2E2436);
+      case AppThemeId.night:
+        return const Color(0xFF1E2438);
+      case AppThemeId.light:
+        return const Color(0xFF9396E6);
+    }
+  }
 
   /// Клетки последнего хода — янтарь, чуть разный на светлой и тёмной.
   static const Color boardMarkLight = Color(0xFFFCE588);
   static const Color boardMarkDark = Color(0xFFF2BE45);
 
-  /// Точка «сюда можно пойти» и рамка курсора геймпада на светлой доске.
-  static const Color boardDot = Color(0x7326244A);
-  static const Color boardCursor = Color(0xFF312E81);
+  /// Точка «сюда можно пойти» и рамка курсора геймпада на доске.
+  static Color get boardDot => _dark
+      ? _theme.textPrimary.withValues(alpha: 0.62)
+      : const Color(0x7326244A);
+  static Color get boardCursor =>
+      _dark ? _theme.buttonBorder : const Color(0xFF312E81);
 
   /// Тёмное сукно: стол покера, доска нард, овал колоды Уно.
   static const Color feltTop = Color(0xFF5850BE);
@@ -70,12 +106,18 @@ class GamePalette {
   /// Две стороны партии: светлые и тёмные фишки.
   static const Color sideLight = Color(0xFFF6F1FF);
   static const Color sideLightEdge = Color(0xFF9C8FD6);
-  static const Color sideDark = Color(0xFF3730A3);
-  static const Color sideDarkEdge = Color(0xFF1E1B4B);
+  static Color get sideDark =>
+      _dark ? const Color(0xFF6D66D8) : const Color(0xFF3730A3);
+  static Color get sideDarkEdge =>
+      _dark ? const Color(0xFFC4B5FD) : const Color(0xFF1E1B4B);
 
   /// Объём круглой фишки: тень светлой стороны и блик тёмной.
   static const Color sideLightShade = Color(0xFFCFC8F2);
-  static const Color sideDarkShine = Color(0xFF6D66D8);
+  static Color get sideDarkShine =>
+      _dark ? const Color(0xFF9B94F0) : const Color(0xFF6D66D8);
+
+  /// Светлая канавка на тёмной шашке.
+  static const Color darkPieceGroove = Color(0xFFC7D2FE);
 
   /// Янтарь — второй акцент: фишки банка, корона дамки, тёплая сторона
   /// на тёмной доске, «последний ход».
@@ -93,21 +135,23 @@ class GamePalette {
   static const Color go = Color(0xFF56E39F);
   static const Color goDeep = Color(0xFF12996A);
 
-  /// Мягкое свечение в центре светлого стола (карточные игры).
-  static const Color tableGlow = Color(0xFFC7D2FE);
+  /// Мягкое свечение в центре стола (карточные игры).
+  static Color get tableGlow => _dark
+      ? Color.lerp(_theme.accentSoft, _theme.surfaceUnified, 0.28)!
+      : const Color(0xFFC7D2FE);
 
   /// Вода Морского боя: обычная клетка и клетка, по которой идёт выстрел.
-  static const Color water = tableGlow;
-  static const Color waterSoft = highlightSoft;
+  static Color get water => tableGlow;
+  static Color get waterSoft => highlightSoft;
 
   /// Курсор геймпада на тёмном сукне.
   static const Color focus = Color(0xFF7EE0FF);
 
-  static const LinearGradient tableGradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [tableTop, tableBottom],
-  );
+  static LinearGradient get tableGradient => LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [tableTop, tableBottom],
+      );
 
   static const LinearGradient feltGradient = LinearGradient(
     begin: Alignment.topCenter,

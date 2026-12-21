@@ -38,16 +38,16 @@ import 'package:multigames_client/utils/user_error.dart';
 import 'package:multigames_game_kit/multigames_game_kit.dart';
 
 /// Цвета клеток Морского боя.
-const Color _kWater = GamePalette.water;
-const Color _kPendingWater = GamePalette.waterSoft;
+Color get _kWater => GamePalette.water;
+Color get _kPendingWater => GamePalette.waterSoft;
 const Color _kShip = GamePalette.highlight;
 const Color _kConflictShip = GamePalette.dangerSoft;
 const Color _kPreviewOk = GamePalette.go;
 const Color _kHit = GamePalette.danger;
 const Color _kMiss = GamePalette.pieceFace;
-const Color _kSelectedShip = GamePalette.sideDark;
+Color get _kSelectedShip => GamePalette.sideDark;
 const Color _kSunkShip = GamePalette.pieceInk;
-const Color _kSunkFrame = GamePalette.sideDarkEdge;
+Color get _kSunkFrame => GamePalette.sideDarkEdge;
 
 /// Мои потопленные — красным (в отличие от тёмных кораблей соперника).
 const Color _kSunkShipMine = GamePalette.danger;
@@ -291,10 +291,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
       }
       final myTurn = game.isTurnOf(me);
       final showMyBoard = _fxShowMineBoard ?? (!game.isOver && !myTurn);
-      if (!showMyBoard &&
-          myTurn &&
-          !_busy &&
-          _pendingShotCell == null) {
+      if (!showMyBoard && myTurn && !_busy && _pendingShotCell == null) {
         unawaited(_shoot(_cursorCell));
       }
       return true;
@@ -770,8 +767,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
               ?.humanUserId;
         }
         final latest =
-            ref.read(battleshipGameProvider(widget.gameId)).valueOrNull ??
-                view;
+            ref.read(battleshipGameProvider(widget.gameId)).valueOrNull ?? view;
         _maybeRevealRemoteShot(_displayGame(latest), me);
       }
     } on GamesException catch (e) {
@@ -912,8 +908,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
       onLeaveFinished: () async {
         if (!mounted) return;
         final settled =
-            ref.read(battleshipGameProvider(widget.gameId)).valueOrNull ??
-                game;
+            ref.read(battleshipGameProvider(widget.gameId)).valueOrNull ?? game;
         if (settled != null && settled.isOver) {
           final me = ref.read(authStateProvider).valueOrNull?.id;
           await playHeadToHeadFinish(
@@ -1312,8 +1307,8 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
       child: GamepadScope(
         onAction: _onGamepad,
         child: GameScreenScaffold(
-        chrome: chrome,
-        body: SafeArea(
+          chrome: chrome,
+          body: SafeArea(
             child: Stack(
               children: [
                 gameAsync.when(
@@ -1391,9 +1386,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
                         if (_isOffline)
                           Center(
                             child: FilledButton.icon(
-                              onPressed: _isRematching
-                                  ? null
-                                  : _rematch,
+                              onPressed: _isRematching ? null : _rematch,
                               icon: const Icon(Icons.replay_rounded, size: 18),
                               label: Text(context.l10n.offlinePlayAgain),
                               style: AppButtonStyles.of(),
@@ -1453,8 +1446,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   ...infoBlocks,
-                                  if (game.isSetup &&
-                                      !_iAmReady(game, me)) ...[
+                                  if (game.isSetup && !_iAmReady(game, me)) ...[
                                     const SizedBox(height: 10),
                                     _buildSetupControls(_selectedShipIndex),
                                   ],
@@ -1534,8 +1526,8 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
                     ),
               ],
             ),
+          ),
         ),
-      ),
       ),
     );
   }
@@ -1622,23 +1614,24 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
               child: GamepadHinted(
                 action: GamepadAction.actionY,
                 child: OutlinedButton.icon(
-                onPressed: _busy ? null : () => unawaited(_randomPlace()),
-                icon: const Icon(Icons.casino_rounded, size: 18),
-                label: Text(
-                  context.l10n.gamesBattleshipRandomPlace,
-                  overflow: TextOverflow.ellipsis,
+                  onPressed: _busy ? null : () => unawaited(_randomPlace()),
+                  icon: const Icon(Icons.casino_rounded, size: 18),
+                  label: Text(
+                    context.l10n.gamesBattleshipRandomPlace,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
               ),
             ),
             const SizedBox(width: 8),
             GamepadHinted(
               action: GamepadAction.actionX,
               child: IconButton.outlined(
-              onPressed: _busy || selectedIdx == null ? null : _rotateSelected,
-              tooltip: context.l10n.gamesBattleshipRotate,
-              icon: const Icon(Icons.rotate_right_rounded),
-            ),
+                onPressed:
+                    _busy || selectedIdx == null ? null : _rotateSelected,
+                tooltip: context.l10n.gamesBattleshipRotate,
+                icon: const Icon(Icons.rotate_right_rounded),
+              ),
             ),
           ],
         ),
@@ -1648,19 +1641,19 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
           child: GamepadHinted(
             action: GamepadAction.menu,
             child: FilledButton(
-            onPressed: _busy ? null : () => unawaited(_confirmPlace()),
-            style: AppButtonStyles.of(),
-            child: _busy
-                ? SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.textPrimary,
-                    ),
-                  )
-                : Text(context.l10n.gamesBattleshipConfirmPlace),
-          ),
+              onPressed: _busy ? null : () => unawaited(_confirmPlace()),
+              style: AppButtonStyles.of(),
+              child: _busy
+                  ? SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.textPrimary,
+                      ),
+                    )
+                  : Text(context.l10n.gamesBattleshipConfirmPlace),
+            ),
           ),
         ),
       ],
@@ -1744,7 +1737,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
           return const _CellPaint(color: _kMiss, mark: _CellMark.miss);
         }
         if (ship) return const _CellPaint(color: _kShip);
-        return const _CellPaint(color: _kWater);
+        return _CellPaint(color: _kWater);
       },
     );
   }
@@ -1789,7 +1782,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
           case BattleshipAttackMark.miss:
             return const _CellPaint(color: _kMiss, mark: _CellMark.miss);
           case BattleshipAttackMark.pending:
-            return const _CellPaint(
+            return _CellPaint(
               color: _kPendingWater,
               mark: _CellMark.pending,
             );
@@ -1797,7 +1790,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
             if (revealed.contains(cell)) {
               return const _CellPaint(color: _kShip);
             }
-            return const _CellPaint(color: _kWater);
+            return _CellPaint(color: _kWater);
         }
       },
       onTap: canShoot
@@ -1868,12 +1861,12 @@ class _CellPaint extends StatelessWidget {
 
 /// Потопленный корабль: без крестиков, заливка и рамка по контуру.
 class _SunkShipCell extends StatelessWidget {
-  const _SunkShipCell({
+  _SunkShipCell({
     required this.cell,
     required this.shipCells,
     this.fill = _kSunkShip,
-    this.frame = _kSunkFrame,
-  });
+    Color? frame,
+  }) : frame = frame ?? _kSunkFrame;
   final int cell;
   final Set<int> shipCells;
   final Color fill;
@@ -2242,8 +2235,7 @@ class _BattleshipSetupBoardState extends State<_BattleshipSetupBoard> {
                               occupied: occupied,
                             ),
                           ),
-                          widget.cursorCell ==
-                              row * kBattleshipBoardSize + col,
+                          widget.cursorCell == row * kBattleshipBoardSize + col,
                         ),
                       ),
                     ],

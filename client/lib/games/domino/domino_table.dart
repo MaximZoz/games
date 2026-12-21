@@ -363,7 +363,8 @@ class _DominoTableState extends State<DominoTable>
   }) {
     final origin = _flights.rectOf(_chainKey)?.topLeft;
     if (origin == null || _chainArea.isEmpty) return;
-    final fit = fitDominoChain(view.chain, _chainArea, maxScale: _chainMaxScale);
+    final fit =
+        fitDominoChain(view.chain, _chainArea, maxScale: _chainMaxScale);
     DominoLayoutSlot? slot;
     for (final candidate in fit.slots) {
       if (candidate.id == placed.id) slot = candidate;
@@ -513,8 +514,8 @@ class _DominoTableState extends State<DominoTable>
         if (player.seat != me) player,
     ];
     if (n > 0 && me >= 0) {
-      others.sort((a, b) =>
-          ((a.seat - me + n) % n).compareTo((b.seat - me + n) % n));
+      others.sort(
+          (a, b) => ((a.seat - me + n) % n).compareTo((b.seat - me + n) % n));
     }
     return others;
   }
@@ -532,8 +533,7 @@ class _DominoTableState extends State<DominoTable>
           // Альбом телефона: по высоте стол не помещается под карточкой.
           final short = box.maxHeight < 430;
           final duel = others.length == 1;
-          _seatTile =
-              duel && !short ? const Size(17, 32) : const Size(13, 25);
+          _seatTile = duel && !short ? const Size(17, 32) : const Size(13, 25);
           final hand = _hand(view, box.maxWidth, short);
           final table = _table(view);
           if (duel && short && box.maxWidth > box.maxHeight * 1.3) {
@@ -767,7 +767,7 @@ class _DominoTableState extends State<DominoTable>
                 '${context.l10n.dominoBoneyard} ${view.boneyardCount}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   color: GamePalette.tableInkSoft,
                   fontWeight: FontWeight.w700,
                   fontSize: 12,
@@ -850,8 +850,7 @@ class _DominoTableState extends State<DominoTable>
                 child: AnimatedBuilder(
                   animation: _relayout,
                   builder: (context, _) {
-                    final t =
-                        GameMotion.settleCurve.transform(_relayout.value);
+                    final t = GameMotion.settleCurve.transform(_relayout.value);
                     final now = <int, Rect>{
                       for (final entry in placed.entries)
                         entry.key: Rect.lerp(
@@ -1003,38 +1002,39 @@ class _DominoTableState extends State<DominoTable>
         duration: GameMotion.settle,
         curve: GameMotion.settleCurve,
         offset: Offset(0, selected ? -0.16 : (playable ? -0.05 : 0)),
-        child: AnimatedOpacity(
-          duration: GameMotion.fade,
-          opacity: view.isMyTurn && !legal ? 0.42 : 1,
-          child: Opacity(
-            // Пока кость летит из базара, её место в руке пустует.
-            opacity: _arriving.contains(id) ? 0 : 1,
-            child: AnimatedContainer(
-              key: _handKey(id),
-              duration: GameMotion.fade,
-              decoration: BoxDecoration(
-                borderRadius: radius,
-                boxShadow: [
-                  if (selected)
-                    BoxShadow(
-                      color: GamePalette.highlight.withValues(alpha: 0.45),
-                      blurRadius: 14,
-                    ),
-                ],
-              ),
-              foregroundDecoration: BoxDecoration(
-                borderRadius: radius,
-                border: Border.all(
-                  color: selected
-                      ? GamePalette.highlight
-                      : (playable
-                          ? GamePalette.highlight.withValues(alpha: 0.55)
-                          : Colors.transparent),
-                  width: selected ? 2.4 : 1.6,
-                ),
-              ),
-              child: DominoTileFace(tile: id),
+        child: Opacity(
+          // Пока кость летит из базара, её место в руке пустует.
+          opacity: _arriving.contains(id) ? 0 : 1,
+          child: AnimatedContainer(
+            key: _handKey(id),
+            duration: GameMotion.fade,
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              boxShadow: [
+                if (selected)
+                  BoxShadow(
+                    color: GamePalette.highlight.withValues(alpha: 0.45),
+                    blurRadius: 14,
+                  ),
+              ],
             ),
+            foregroundDecoration: BoxDecoration(
+              borderRadius: radius,
+              // Непрозрачная кость: полупрозрачность на тёмном столе
+              // смешивала лицо с фоном и делала руку серой.
+              color: view.isMyTurn && !legal
+                  ? GamePalette.tableTop.withValues(alpha: 0.38)
+                  : null,
+              border: Border.all(
+                color: selected
+                    ? GamePalette.highlight
+                    : (playable
+                        ? GamePalette.highlight.withValues(alpha: 0.55)
+                        : Colors.transparent),
+                width: selected ? 2.4 : 1.6,
+              ),
+            ),
+            child: DominoTileFace(tile: id),
           ),
         ),
       ),

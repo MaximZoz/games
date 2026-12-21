@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:multigames_client/games/chess/chess_engine.dart';
 import 'package:multigames_client/games/chess/chess_repository.dart';
+import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_game_kit/multigames_game_kit.dart';
 
-const Color _kLightSquare = GamePalette.boardLight;
-const Color _kDarkSquare = GamePalette.boardDark;
+Color get _kLightSquare => GamePalette.boardLight;
+Color get _kDarkSquare => GamePalette.boardDark;
 
 /// Клетки последнего хода: сама клетка становится янтарной, светлая и
 /// тёмная чуть разными.
@@ -37,7 +38,8 @@ List<ChessMoveSlide>? chessMoveSlides(ChessGameView prev, ChessGameView next) {
       piece: piece,
     ),
   ];
-  if (ChessEngine.kind(piece) == 6 && (next.lastToC - next.lastFromC).abs() == 2) {
+  if (ChessEngine.kind(piece) == 6 &&
+      (next.lastToC - next.lastFromC).abs() == 2) {
     final home = next.lastToR;
     final kingSide = next.lastToC == 6;
     final rookToC = kingSide ? 5 : 3;
@@ -178,7 +180,8 @@ class _ChessBoardState extends State<ChessBoard>
       if (selected != null)
         for (final m in game.legalMoves)
           if (m.from == selected &&
-              game.board[m.to.r * ChessEngine.size + m.to.c] != ChessEngine.empty)
+              game.board[m.to.r * ChessEngine.size + m.to.c] !=
+                  ChessEngine.empty)
             m.to,
     };
     // Клетка короля под шахом — для подсветки.
@@ -188,7 +191,8 @@ class _ChessBoardState extends State<ChessBoard>
           game.turn == 1 ? ChessEngine.blackKing : ChessEngine.whiteKing;
       for (var i = 0; i < game.board.length; i++) {
         if (game.board[i] == king) {
-          checkSquare = ChessSquare(i ~/ ChessEngine.size, i % ChessEngine.size);
+          checkSquare =
+              ChessSquare(i ~/ ChessEngine.size, i % ChessEngine.size);
           break;
         }
       }
@@ -305,7 +309,7 @@ class _ChessBoardPainter extends CustomPainter {
     required this.lastFrom,
     required this.lastTo,
     required this.checkSquare,
-  });
+  }) : themeId = AppThemeBinding.current.id;
 
   final ChessBoardGeometry geo;
   final ChessSquare? selected;
@@ -315,6 +319,7 @@ class _ChessBoardPainter extends CustomPainter {
   final ChessSquare? lastFrom;
   final ChessSquare? lastTo;
   final ChessSquare? checkSquare;
+  final AppThemeId themeId;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -391,8 +396,12 @@ class _ChessBoardPainter extends CustomPainter {
     final visC = geo.flip ? ChessEngine.size - 1 - c : c;
     if (visR == ChessEngine.size - 1) {
       final file = String.fromCharCode('a'.codeUnitAt(0) + c);
-      _text(canvas, file, style.copyWith(color: labelColor),
-          Offset(rect.right - rect.width * 0.26, rect.bottom - rect.height * 0.26));
+      _text(
+          canvas,
+          file,
+          style.copyWith(color: labelColor),
+          Offset(rect.right - rect.width * 0.26,
+              rect.bottom - rect.height * 0.26));
     }
     if (visC == 0) {
       final rank = (r + 1).toString();
@@ -420,7 +429,8 @@ class _ChessBoardPainter extends CustomPainter {
       old.checkSquare != checkSquare ||
       old.targets.length != targets.length ||
       old.captureTargets.length != captureTargets.length ||
-      !old.targets.containsAll(targets);
+      !old.targets.containsAll(targets) ||
+      old.themeId != themeId;
 }
 
 /// Фигура — векторный SVG-ассет набора Cburnett (как на lichess/Wikipedia).
@@ -450,6 +460,7 @@ class ChessPieceGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    dependOnAppTheme(context);
     final asset = _asset[piece];
     if (asset == null) return const SizedBox.shrink();
     return LayoutBuilder(
@@ -458,16 +469,43 @@ class ChessPieceGlyph extends StatelessWidget {
         // Небольшие поля: фигура заполняет клетку почти целиком, оставаясь
         // по центру.
         final size = s * 0.9;
+        final glyph = SvgPicture.asset(
+          asset,
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
+        );
+        // Чёрные фигуры Cburnett залиты чёрным: на тёмной клетке им нужна
+        // светлая обводка, иначе фигура пропадает.
+        final outlineBlack = piece >= ChessEngine.blackPawn &&
+            AppThemeBinding.current.brightness == Brightness.dark;
         return Center(
           child: SizedBox(
             width: size,
             height: size,
-            child: SvgPicture.asset(
-              asset,
-              width: size,
-              height: size,
-              fit: BoxFit.contain,
-            ),
+            child: outlineBlack
+                ? Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      SvgPicture.asset(
+                        asset,
+                        width: size,
+                        height: size,
+                        fit: BoxFit.contain,
+                        colorFilter: const ColorFilter.mode(
+                          GamePalette.pieceFace,
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                      SvgPicture.asset(
+                        asset,
+                        width: size * 0.86,
+                        height: size * 0.86,
+                        fit: BoxFit.contain,
+                      ),
+                    ],
+                  )
+                : glyph,
           ),
         );
       },

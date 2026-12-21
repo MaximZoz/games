@@ -2156,7 +2156,7 @@ class _GameBoardState extends State<_GameBoard>
             borderRadius: BorderRadius.circular(20),
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: GamePalette.tableTop,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Padding(
@@ -2573,7 +2573,7 @@ class _GameRewardChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surfaceCard,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
           color: AppColors.accentSoft.withValues(alpha: 0.9),
@@ -2603,14 +2603,18 @@ class _GameRewardChip extends StatelessWidget {
 }
 
 class _GridPainter extends CustomPainter {
-  _GridPainter({required this.gridSize, this.ultimate = false});
+  _GridPainter({required this.gridSize, this.ultimate = false})
+      : themeId = AppThemeBinding.current.id;
   final int gridSize;
   final bool ultimate;
+  final AppThemeId themeId;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final dark = AppThemeBinding.current.brightness == Brightness.dark;
     final paint = Paint()
-      ..color = AppColors.accentSoft.withValues(alpha: 0.8)
+      ..color = (dark ? GamePalette.tableBorder : AppColors.accentSoft)
+          .withValues(alpha: 0.8)
       ..strokeWidth = gridSize <= 3 ? 3 : (gridSize == 4 ? 2.5 : 2)
       ..style = PaintingStyle.stroke;
     final thickPaint = Paint()
@@ -2639,7 +2643,9 @@ class _GridPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _GridPainter old) =>
-      old.gridSize != gridSize || old.ultimate != ultimate;
+      old.gridSize != gridSize ||
+      old.ultimate != ultimate ||
+      old.themeId != themeId;
 }
 
 class _AnimatedGameCell extends StatelessWidget {
