@@ -110,13 +110,15 @@ lib/screens/friends_screen.dart	Colors.red	5
 lib/screens/game_hub_cards.dart	Colors.red	2
 lib/screens/game_hub_cards.dart	Colors.white	9
 lib/screens/game_stats_screen.dart	Color(0xFF2E7D32)	2
+lib/screens/game_stats_screen.dart	Color(0xFF81C784)	1
 lib/screens/game_stats_screen.dart	Color(0xFFC62828)	2
-lib/screens/game_stats_screen.dart	Color(0xFFE8F5E9)	2
+lib/screens/game_stats_screen.dart	Color(0xFFE8F5E9)	1
 lib/screens/game_stats_screen.dart	Color(0xFFECEFF1)	1
+lib/screens/game_stats_screen.dart	Color(0xFFEF9A9A)	1
 lib/screens/game_stats_screen.dart	Color(0xFFF9A825)	1
-lib/screens/game_stats_screen.dart	Color(0xFFFFEBEE)	2
+lib/screens/game_stats_screen.dart	Color(0xFFFFEBEE)	1
 lib/screens/game_stats_screen.dart	Color(0xFFFFF8E1)	1
-lib/screens/game_stats_screen.dart	Colors.white	7
+lib/screens/game_stats_screen.dart	Colors.white	3
 lib/screens/games_screen.dart	Colors.red	1
 lib/screens/games_screen.dart	Colors.white	1
 lib/screens/inventory_screen.dart	Colors.black	2
@@ -147,7 +149,7 @@ lib/screens/shop_elixirs_screen.dart	Color(0xFF2E7D32)	1
 lib/screens/shop_emojis_screen.dart	Colors.black	2
 lib/screens/shop_section_screen.dart	Colors.black	1
 lib/screens/tictactoe_game_screen.dart	Colors.black	1
-lib/screens/tictactoe_game_screen.dart	Colors.white	3
+lib/screens/tictactoe_game_screen.dart	Colors.white	1
 lib/screens/tictactoe_game_screen.dart	FilledButton.icon	1
 lib/screens/tictactoe_lobby_screen.dart	FilledButton	1
 lib/screens/uno_game_screen.dart	Colors.black	2

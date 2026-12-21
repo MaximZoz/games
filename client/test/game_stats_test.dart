@@ -6,6 +6,7 @@ import 'package:multigames_client/games/games_repository.dart';
 import 'package:multigames_client/games/stats_modes.dart';
 import 'package:multigames_client/l10n/app_localizations.dart';
 import 'package:multigames_client/screens/game_stats_screen.dart';
+import 'package:multigames_client/ui/app_theme.dart';
 
 import 'test_locale.dart';
 
@@ -434,5 +435,70 @@ void main() {
     await tester.tap(find.text('Бот'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Добавить в друзья'), findsNothing);
+  });
+
+  testWidgets('в тёмной теме списки игры и режима не белые', (tester) async {
+    addTearDown(AppThemeBinding.debugReset);
+    AppThemeBinding.apply(AppPalettes.night);
+    const stats = GameStats(
+      wins: 1,
+      draws: 0,
+      losses: 0,
+      totalPlayed: 1,
+      winRate: 1,
+      totalDurationSec: 10,
+      topWon: [],
+      topDrawn: [],
+      topLost: [],
+      games: [
+        GameTypeScore(
+          gameType: 'chess',
+          won: 1,
+          drawn: 0,
+          lost: 0,
+          totalDurationSec: 10,
+        ),
+      ],
+      recent: [
+        RecentGame(
+          gameType: 'chess',
+          outcome: 'win',
+          opponents: [RecentOpponent(displayName: 'Анна')],
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          gameStatsProvider(null).overrideWith((ref) async => stats),
+        ],
+        child: MaterialApp(
+          theme: buildAppTheme(AppPalettes.night),
+          locale: const Locale('ru'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(body: GameStatsBody()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final bar = tester.widget<Material>(
+      find.byKey(const Key('stats-game-select')),
+    );
+    expect(bar.color, AppPalettes.night.surfaceCard);
+    expect(bar.color, isNot(const Color(0xFFFFFFFF)));
+
+    await tester.tap(find.byKey(const Key('stats-game-select')));
+    await tester.pumpAndSettle();
+    final menu = tester.widget<Material>(
+      find
+          .descendant(
+            of: find.byType(MenuAnchor),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(menu.color, isNot(const Color(0xFFFFFFFF)));
   });
 }

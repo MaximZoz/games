@@ -80,13 +80,17 @@ void main() {
     expect(AppPalettes.night.brightness, Brightness.dark);
   });
 
-  test('стол остаётся светлым, оболочка следует теме', () {
+  test('стол и оболочка следуют теме', () {
     AppThemeBinding.apply(AppPalettes.night);
     expect(GamePalette.pieceBackStart, AppPalettes.light.accentStart);
     expect(GamePalette.pieceBackEnd, AppPalettes.light.accentEnd);
     expect(GamePalette.highlight, AppPalettes.light.accentStart);
-    expect(GamePalette.highlightSoft, AppPalettes.light.accentSoft);
-    expect(GamePalette.tableBorder, AppPalettes.light.buttonBorder);
+    expect(GamePalette.highlightSoft, AppPalettes.night.accentSoft);
+    expect(GamePalette.tableBorder, AppPalettes.night.buttonBorder);
+    expect(GamePalette.tableTop, AppPalettes.night.surfaceCard);
+    expect(GamePalette.tableInk, AppPalettes.night.textPrimary);
+    expect(GamePalette.boardLight, isNot(const Color(0xFFEEF0FF)));
+    expect(GamePalette.boardDark, isNot(const Color(0xFF9396E6)));
     expect(AppColors.textPrimary, AppPalettes.night.textPrimary);
     expect(AppColors.surfaceUnified, AppPalettes.night.surfaceUnified);
     expect(AppColors.buttonFill, AppColors.surfaceUnified);
@@ -129,14 +133,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('theme-dusk')), findsNothing);
     expect(find.text('Сумерки'), findsOneWidget);
-    expect(_settingsScaffold(tester).backgroundColor, AppPalettes.dusk.surfaceUnified);
+    expect(_settingsScaffold(tester).backgroundColor,
+        AppPalettes.dusk.surfaceUnified);
     expect(AppColors.textPrimary, AppPalettes.dusk.textPrimary);
 
     await tester.pumpWidget(const SizedBox.shrink());
     AppThemeBinding.debugReset();
     await _pumpSettings(tester);
     expect(find.text('Сумерки'), findsOneWidget);
-    expect(_settingsScaffold(tester).backgroundColor, AppPalettes.dusk.surfaceUnified);
+    expect(_settingsScaffold(tester).backgroundColor,
+        AppPalettes.dusk.surfaceUnified);
   });
 
   testWidgets('на широком экране темы стоят в ряд', (tester) async {
@@ -150,8 +156,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    final lightTop = tester.getTopLeft(find.byKey(const ValueKey('theme-light'))).dy;
-    final nightTop = tester.getTopLeft(find.byKey(const ValueKey('theme-night'))).dy;
+    final lightTop =
+        tester.getTopLeft(find.byKey(const ValueKey('theme-light'))).dy;
+    final nightTop =
+        tester.getTopLeft(find.byKey(const ValueKey('theme-night'))).dy;
     expect((lightTop - nightTop).abs(), lessThan(8));
     expect(find.byKey(const ValueKey('settings-theme-close')), findsOneWidget);
 
@@ -166,7 +174,8 @@ void main() {
     SharedPreferences.setMockInitialValues({appThemePrefsKey: 'paper'});
     await _pumpSettings(tester);
     expect(find.text('Светлая'), findsOneWidget);
-    expect(_settingsScaffold(tester).backgroundColor, AppPalettes.light.surfaceUnified);
+    expect(_settingsScaffold(tester).backgroundColor,
+        AppPalettes.light.surfaceUnified);
   });
 
   testWidgets('фон страницы перекрашивается вместе с темой', (tester) async {

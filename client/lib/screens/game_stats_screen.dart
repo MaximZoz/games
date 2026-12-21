@@ -20,6 +20,7 @@ import 'package:multigames_client/core/gamepad/gamepad_back_button.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
 import 'package:multigames_client/core/gamepad/gamepad_ui.dart';
 import 'package:multigames_client/ui/widgets/swipe_back.dart';
+import 'package:multigames_game_kit/theme/game_palette.dart';
 
 /// Полный экран статистики игрока: победы/ничьи/поражения, win-rate,
 /// время в игре, топ соперников (больше всего выиграл / проиграл).
@@ -91,6 +92,7 @@ class GameStatsBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    dependOnAppTheme(context);
     final statsAsync = ref.watch(gameStatsProvider(userId));
     final narrow = MediaQuery.sizeOf(context).shortestSide < 700;
     final contentPadding = padding ??
@@ -399,12 +401,12 @@ class _StatsSelect extends StatelessWidget {
       );
     }
     return MenuAnchor(
-      style: const MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(Colors.white),
-        surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
-        elevation: WidgetStatePropertyAll(8),
-        maximumSize: WidgetStatePropertyAll(Size(360, 320)),
-        shape: WidgetStatePropertyAll(
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(AppColors.surfaceCard),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        elevation: const WidgetStatePropertyAll(8),
+        maximumSize: const WidgetStatePropertyAll(Size(360, 320)),
+        shape: const WidgetStatePropertyAll(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.all(Radius.circular(16)),
           ),
@@ -476,7 +478,7 @@ class _StatsSelectBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       key: barKey,
-      color: Colors.white,
+      color: AppColors.surfaceCard,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
@@ -666,11 +668,11 @@ class _RecentPlayerChip extends ConsumerWidget {
 _StatColor _outcomeTone(String outcome) {
   switch (outcome) {
     case 'win':
-      return const _StatColor._(Color(0xFF2E7D32), Color(0xFFE8F5E9));
+      return _StatColor.win;
     case 'loss':
-      return const _StatColor._(Color(0xFFC62828), Color(0xFFFFEBEE));
+      return _StatColor.loss;
     default:
-      return const _StatColor._(Color(0xFFF9A825), Color(0xFFFFF8E1));
+      return _StatColor.recentDraw;
   }
 }
 
@@ -711,8 +713,7 @@ class _EmptyStats extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               context.l10n.statsEmptyHint,
-              style:
-                  TextStyle(color: AppColors.textSecondary, fontSize: 14),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
               textAlign: TextAlign.center,
             ),
           ],
@@ -852,8 +853,7 @@ class _GameStatsBlock extends StatelessWidget {
               value: winRate.clamp(0.0, 1.0),
               minHeight: 6,
               backgroundColor: AppColors.accentSoft,
-              valueColor:
-                  AlwaysStoppedAnimation<Color>(AppColors.accentStart),
+              valueColor: AlwaysStoppedAnimation<Color>(AppColors.accentStart),
             ),
           ),
           const SizedBox(height: 14),
@@ -1169,14 +1169,46 @@ class _StatColor {
   final Color background;
   const _StatColor._(this.foreground, this.background);
 
-  static const win = _StatColor._(Color(0xFF2E7D32), Color(0xFFE8F5E9));
-  // Плашка ничьей остаётся светло-серой, поэтому подпись берётся из светлой
-  // палитры: цвет текущей темы на этом фоне пропадает.
-  static const draw = _StatColor._(
-    AppPalettes.lightTextSecondary,
-    Color(0xFFECEFF1),
-  );
-  static const loss = _StatColor._(Color(0xFFC62828), Color(0xFFFFEBEE));
+  static bool get _dark =>
+      AppThemeBinding.current.brightness == Brightness.dark;
+
+  static _StatColor get win => _dark
+      ? _StatColor._(
+          const Color(0xFF81C784),
+          Color.alphaBlend(
+            const Color(0xFF2E7D32).withValues(alpha: 0.38),
+            AppColors.surfaceCard,
+          ),
+        )
+      : const _StatColor._(Color(0xFF2E7D32), Color(0xFFE8F5E9));
+
+  static _StatColor get draw => _dark
+      ? _StatColor._(AppColors.textSecondary, AppColors.accentSoft)
+      : const _StatColor._(
+          AppPalettes.lightTextSecondary,
+          Color(0xFFECEFF1),
+        );
+
+  /// Лента последних партий: ничья жёлтая, не серая плашка счёта.
+  static _StatColor get recentDraw => _dark
+      ? _StatColor._(
+          GamePalette.amber,
+          Color.alphaBlend(
+            GamePalette.amber.withValues(alpha: 0.28),
+            AppColors.surfaceCard,
+          ),
+        )
+      : const _StatColor._(Color(0xFFF9A825), Color(0xFFFFF8E1));
+
+  static _StatColor get loss => _dark
+      ? _StatColor._(
+          const Color(0xFFEF9A9A),
+          Color.alphaBlend(
+            const Color(0xFFC62828).withValues(alpha: 0.38),
+            AppColors.surfaceCard,
+          ),
+        )
+      : const _StatColor._(Color(0xFFC62828), Color(0xFFFFEBEE));
 }
 
 String _formatDuration(AppLocalizations l10n, int totalSec) {
@@ -1208,7 +1240,7 @@ class _StatsSkeleton extends StatelessWidget {
             Container(
               height: 56,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.surfaceCard,
                 borderRadius: BorderRadius.circular(16),
               ),
             ),
@@ -1217,7 +1249,7 @@ class _StatsSkeleton extends StatelessWidget {
           Container(
             height: 180,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surfaceCard,
               borderRadius: BorderRadius.circular(AppRadius.card),
             ),
           ),
