@@ -1838,7 +1838,10 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
             ),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.94),
+                // На тёмной теме textPrimary светлый: белая плашка прячет статус.
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? GamePalette.feltPlate.withValues(alpha: 0.94)
+                    : Colors.white.withValues(alpha: 0.94),
                 borderRadius: BorderRadius.circular(14),
                 boxShadow: [
                   BoxShadow(
