@@ -23,6 +23,7 @@ class MessageStatusTicks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    dependOnAppTheme(context);
     final icon = (_isDelivered || _isRead) ? Icons.done_all : Icons.done;
     final color = _isRead
         ? readColor

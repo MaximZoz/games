@@ -32,6 +32,7 @@ class HomeActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    dependOnAppTheme(context);
     final iconSize = dense ? 40.0 : 48.0;
     final padH = dense ? 12.0 : 18.0;
     final padV = dense ? 10.0 : 16.0;

@@ -47,6 +47,7 @@ class ContentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    dependOnAppTheme(context);
     final effectivePadding = padding ?? paddingFor(context);
     Widget content = child;
 

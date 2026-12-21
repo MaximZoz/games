@@ -740,7 +740,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                       curve: Curves.easeOut,
                     ),
                     child: Material(
-                      color: Colors.white,
+                      color: AppColors.surfaceCard,
                       borderRadius: BorderRadius.circular(AppRadius.input),
                       elevation: 8,
                       clipBehavior: Clip.antiAlias,
@@ -1359,7 +1359,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                       curve: Curves.easeOut,
                     ),
                     child: Material(
-                      color: Colors.white,
+                      color: AppColors.surfaceCard,
                       borderRadius: BorderRadius.circular(AppRadius.input),
                       elevation: 8,
                       clipBehavior: Clip.antiAlias,
@@ -3136,8 +3136,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                         decoration: BoxDecoration(
                           color: AppColors.surfaceCard.withValues(alpha: 0.7),
                           borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                              color: Colors.black.withValues(alpha: 0.08)),
+                          border: Border.all(color: AppColors.hairline),
                         ),
                         child: Text(
                           entry.headerLabel!,
@@ -3364,7 +3363,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                           border: Border.all(
                             color: mine
                                 ? AppColors.accentStart.withValues(alpha: 0.35)
-                                : Colors.black.withValues(alpha: 0.08),
+                                : AppColors.hairline,
                           ),
                         ),
                         child: Column(
@@ -3406,8 +3405,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                     padding:
                                         const EdgeInsets.fromLTRB(8, 6, 8, 6),
                                     decoration: BoxDecoration(
-                                      color:
-                                          Colors.black.withValues(alpha: 0.05),
+                                      color: AppColors.hairline,
                                       borderRadius: BorderRadius.circular(8),
                                       border: Border(
                                         left: BorderSide(
@@ -3643,7 +3641,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.08),
+                                  color: AppColors.hairline,
                                   blurRadius: 10,
                                   offset: const Offset(0, 3),
                                 ),
@@ -3738,7 +3736,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                     top: -4,
                                     right: -4,
                                     child: Material(
-                                      color: Colors.white,
+                                      color: AppColors.surfaceCard,
                                       shape: const CircleBorder(),
                                       child: InkWell(
                                         customBorder: const CircleBorder(),
@@ -3798,6 +3796,10 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                 minWidth: 48,
                                 minHeight: 48,
                               ),
+                              style: IconButton.styleFrom(
+                                backgroundColor: AppColors.surfaceCard,
+                                foregroundColor: _composerIconPurple,
+                              ),
                               icon: Icon(
                                 Icons.image_outlined,
                                 color: (_sending ||
@@ -3818,7 +3820,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                               openOnFocus: false,
                               child: Container(
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: AppColors.surfaceCard,
                                   borderRadius: BorderRadius.circular(26),
                                 ),
                                 clipBehavior: Clip.antiAlias,
@@ -4528,7 +4530,7 @@ class _ChatEmojiPickerSheetState extends State<_ChatEmojiPickerSheet> {
                           width: 40,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.18),
+                            color: AppColors.hairline,
                             borderRadius: BorderRadius.circular(999),
                           ),
                         ),

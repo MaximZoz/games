@@ -68,6 +68,7 @@ class _AppButtonBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    dependOnAppTheme(context);
     final isDanger = style == AppButtonStyle.danger;
     final enabled = onTap != null;
     final fg = isDanger ? Colors.red.shade800 : AppColors.textPrimary;

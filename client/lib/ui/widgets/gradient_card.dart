@@ -131,6 +131,7 @@ class _GradientCardState extends State<GradientCard>
 
   @override
   Widget build(BuildContext context) {
+    dependOnAppTheme(context);
     final card = _buildCard();
     if (!widget.animate) {
       return widget.margin != null

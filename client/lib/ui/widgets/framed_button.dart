@@ -35,6 +35,7 @@ class FramedButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    dependOnAppTheme(context);
     final button = ApiActionSurface(
       onPressed: onPressed,
       loading: loading,
