@@ -4,15 +4,16 @@ import 'package:multigames_client/games/checkers/checkers_board_layout.dart';
 import 'package:multigames_client/games/checkers/checkers_engine.dart';
 import 'package:multigames_client/games/checkers/checkers_piece_tracker.dart';
 import 'package:multigames_client/games/checkers/checkers_repository.dart';
+import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_game_kit/multigames_game_kit.dart';
 
-const Color _kLightSquare = GamePalette.boardLight;
-const Color _kDarkSquare = GamePalette.boardDark;
+Color get _kLightSquare => GamePalette.boardLight;
+Color get _kDarkSquare => GamePalette.boardDark;
 const Color _kSelectTint = GamePalette.amber;
 
 /// Шашки, которыми можно пойти: клетка чуть светлее соседних.
-const Color _kOriginTint = GamePalette.highlightSoft;
-const Color _kTargetDot = GamePalette.boardCursor;
+Color get _kOriginTint => GamePalette.highlightSoft;
+Color get _kTargetDot => GamePalette.boardCursor;
 const Color _kCaptureDot = GamePalette.danger;
 
 /// Доска 8×8: клетки одной сеткой, шашки едут плавно.
@@ -167,7 +168,7 @@ class _CheckersBoardPainter extends CustomPainter {
     required this.lastFromC,
     required this.lastToR,
     required this.lastToC,
-  });
+  }) : themeId = AppThemeBinding.current.id;
 
   final bool flip;
   final CheckersSquare? selected;
@@ -179,6 +180,7 @@ class _CheckersBoardPainter extends CustomPainter {
   final int lastFromC;
   final int lastToR;
   final int lastToC;
+  final AppThemeId themeId;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -238,7 +240,8 @@ class _CheckersBoardPainter extends CustomPainter {
       oldDelegate.lastToC != lastToC ||
       !setEquals(oldDelegate.targets, targets) ||
       !setEquals(oldDelegate.captureTargets, captureTargets) ||
-      !setEquals(oldDelegate.origins, origins);
+      !setEquals(oldDelegate.origins, origins) ||
+      oldDelegate.themeId != themeId;
 }
 
 /// Точёная шашка: обод, канавка, блик; у дамки — корона.
@@ -257,9 +260,11 @@ class CheckersPieceView extends StatelessWidget {
 }
 
 class CheckersPiecePainter extends CustomPainter {
-  CheckersPiecePainter({required this.piece});
+  CheckersPiecePainter({required this.piece})
+      : themeId = AppThemeBinding.current.id;
 
   final int piece;
+  final AppThemeId themeId;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -287,7 +292,7 @@ class CheckersPiecePainter extends CustomPainter {
             GamePalette.sideLight,
             GamePalette.sideLightShade,
           ]
-        : const [
+        : [
             GamePalette.sideDarkShine,
             GamePalette.sideDark,
             GamePalette.sideDarkEdge,
@@ -295,7 +300,7 @@ class CheckersPiecePainter extends CustomPainter {
     final rim = white ? GamePalette.sideLightEdge : GamePalette.sideDarkEdge;
     final groove = white
         ? GamePalette.sideLightEdge.withValues(alpha: 0.4)
-        : GamePalette.tableGlow.withValues(alpha: 0.53);
+        : GamePalette.darkPieceGroove.withValues(alpha: 0.53);
     final shine = white
         ? GamePalette.pieceFace.withValues(alpha: 0.8)
         : GamePalette.pieceBackInk.withValues(alpha: 0.4);
@@ -374,5 +379,5 @@ class CheckersPiecePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CheckersPiecePainter oldDelegate) =>
-      oldDelegate.piece != piece;
+      oldDelegate.piece != piece || oldDelegate.themeId != themeId;
 }

@@ -23,8 +23,8 @@ enum AppThemeId {
 
 /// Набор цветов одного оформления.
 ///
-/// Акцент индиго общий: им рисуются крестики, рамки хода и рубашки фишек
-/// поверх светлого стола. Меняются фон, карточки, текст и рамка кнопок.
+/// Акцент индиго общий: им рисуются крестики, рамки хода и рубашки фишек.
+/// Меняются фон, карточки, текст, рамка кнопок, стол и доска.
 class AppPalette {
   const AppPalette({
     required this.id,
@@ -322,12 +322,10 @@ class AppButtonStyles {
       padding: WidgetStatePropertyAll(
         padding ?? const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       ),
-      minimumSize: minimumSize == null
-          ? null
-          : WidgetStatePropertyAll(minimumSize),
-      maximumSize: maximumSize == null
-          ? null
-          : WidgetStatePropertyAll(maximumSize),
+      minimumSize:
+          minimumSize == null ? null : WidgetStatePropertyAll(minimumSize),
+      maximumSize:
+          maximumSize == null ? null : WidgetStatePropertyAll(maximumSize),
       visualDensity: visualDensity,
       tapTargetSize: tapTargetSize,
       alignment: alignment,
@@ -559,6 +557,19 @@ ThemeData buildAppTheme(AppPalette palette) {
     ),
     popupMenuTheme: PopupMenuThemeData(
       color: palette.surfaceCard,
+      textStyle: TextStyle(color: palette.textPrimary),
+    ),
+    menuTheme: MenuThemeData(
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(palette.surfaceCard),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+      ),
+    ),
+    dropdownMenuTheme: DropdownMenuThemeData(
+      menuStyle: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(palette.surfaceCard),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+      ),
       textStyle: TextStyle(color: palette.textPrimary),
     ),
     filledButtonTheme: FilledButtonThemeData(style: AppButtonStyles.of()),

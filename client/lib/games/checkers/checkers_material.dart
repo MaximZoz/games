@@ -99,7 +99,7 @@ class CheckersMaterialLine extends StatelessWidget {
       padding: const EdgeInsets.only(left: 2),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           color: GamePalette.tableInkSoft,
           fontSize: 14,
           fontWeight: FontWeight.w700,

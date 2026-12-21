@@ -34,7 +34,7 @@ class UnoDrawDiscardField extends StatelessWidget {
           color: GamePalette.feltEdge,
           width: 2,
         ),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: GamePalette.shadow,
             blurRadius: 18,

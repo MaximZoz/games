@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:multigames_ui/theme/app_theme.dart';
 
 import '../theme/game_palette.dart';
 
@@ -20,12 +21,13 @@ class GameTableSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    dependOnAppTheme(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: GamePalette.tableGradient,
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: GamePalette.tableBorder, width: 1.2),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: GamePalette.shadow,
             blurRadius: 18,
