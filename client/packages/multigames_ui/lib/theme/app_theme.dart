@@ -551,7 +551,7 @@ ThemeData buildAppTheme(AppPalette palette) {
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     ),
-    dialogTheme: DialogTheme(
+    dialogTheme: DialogThemeData(
       backgroundColor: palette.surfaceCard,
     ),
     bottomSheetTheme: BottomSheetThemeData(
