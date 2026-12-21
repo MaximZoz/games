@@ -154,26 +154,29 @@ class MultiGamesApp extends ConsumerWidget {
       theme: buildAppTheme(palette),
       routerConfig: router,
       builder: (context, child) {
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: AppOverlays.forPalette(palette),
-          child: SelectionContainer.disabled(
-            child: Listener(
-              onPointerDown: (_) => Sfx.instance.warmup(),
-              child: BootSplashHost(
-                // Непрозрачный фон под прозрачными Scaffold: иначе на Android
-                // при смене вкладки/экрана мигает предыдущий кадр.
-                child: ColoredBox(
-                  color: palette.surfaceUnified,
-                  child: CssSafeArea(
-                    child: FakeKeyboardInset(
-                      child: GamepadHost(
-                        child: Stack(
-                          children: [
-                            Positioned.fill(
-                              child: child ?? const SizedBox.shrink(),
-                            ),
-                            const OpenInAppBanner(),
-                          ],
+        return AppThemeRebuildScope(
+          themeId: themeId,
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: AppOverlays.forPalette(palette),
+            child: SelectionContainer.disabled(
+              child: Listener(
+                onPointerDown: (_) => Sfx.instance.warmup(),
+                child: BootSplashHost(
+                  // Непрозрачный фон под прозрачными Scaffold: иначе на Android
+                  // при смене вкладки/экрана мигает предыдущий кадр.
+                  child: ColoredBox(
+                    color: palette.surfaceUnified,
+                    child: CssSafeArea(
+                      child: FakeKeyboardInset(
+                        child: GamepadHost(
+                          child: Stack(
+                            children: [
+                              Positioned.fill(
+                                child: child ?? const SizedBox.shrink(),
+                              ),
+                              const OpenInAppBanner(),
+                            ],
+                          ),
                         ),
                       ),
                     ),

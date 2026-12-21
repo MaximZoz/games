@@ -254,6 +254,7 @@ class _SlidingPillBarState extends State<SlidingPillBar>
 
   @override
   Widget build(BuildContext context) {
+    dependOnAppTheme(context);
     final count = widget.itemCount;
     final listen = widget.progress == null
         ? _move

@@ -9,6 +9,7 @@ import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/bluetooth/bt_sync.dart';
 import 'package:multigames_client/bluetooth/bt_table.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
+import 'package:multigames_client/core/app_theme_provider.dart';
 import 'package:multigames_client/core/app_update_provider.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
 import 'package:multigames_client/core/gamepad/gamepad_chrome.dart';
@@ -388,6 +389,8 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   Widget build(BuildContext context) {
     final navigationShell = widget.navigationShell;
+    ref.watch(appThemeIdProvider);
+    dependOnAppTheme(context);
     final path = GoRouterState.of(context).uri.path;
     GameFlyOverlay.syncVisiblePath(path);
     final gameNavigation = ref.read(gameNavigationCoordinatorProvider);

@@ -16,6 +16,7 @@ class GradientBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    dependOnAppTheme(context);
     return ColoredBox(
       color: AppColors.surfaceUnified,
       child: child,

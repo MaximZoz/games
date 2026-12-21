@@ -715,6 +715,7 @@ class ToolbarBalanceChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    dependOnAppTheme(context);
     final chip = GamepadFocusBlock(
       chrome: GamepadChromeSlot.balance,
       radius: 999,
@@ -732,7 +733,7 @@ class ToolbarBalanceChip extends StatelessWidget {
               return Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surfaceCard,
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
                     color: GamepadFocusBlock.frameColor(

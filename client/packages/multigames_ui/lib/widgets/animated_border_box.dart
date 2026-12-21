@@ -87,6 +87,7 @@ class _AnimatedBorderBoxState extends State<AnimatedBorderBox>
 
   @override
   Widget build(BuildContext context) {
+    dependOnAppTheme(context);
     final r = widget.borderRadius ?? AppRadius.card;
     final staticGradient = AppGradients.borderAt(_staticGradientStop);
     final animated = widget.animateBorder && _animation != null;

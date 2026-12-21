@@ -7,6 +7,7 @@ import 'package:multigames_client/core/app_theme_provider.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/screens/settings_screen.dart';
 import 'package:multigames_client/ui/app_theme.dart';
+import 'package:multigames_client/ui/widgets/gradient_background.dart';
 import 'package:multigames_game_kit/theme/game_palette.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -64,6 +65,14 @@ void main() {
       expect(
         _contrast(palette.textSecondary, palette.surfaceCard),
         greaterThan(4.5),
+      );
+      expect(
+        _contrast(palette.textSecondary, palette.surfaceUnified),
+        greaterThan(4.5),
+      );
+      expect(
+        _contrast(palette.surfaceCard, palette.surfaceUnified),
+        greaterThan(1.15),
       );
       expect(palette.accentStart, AppPalettes.light.accentStart);
     }
@@ -159,6 +168,129 @@ void main() {
     expect(find.text('Светлая'), findsOneWidget);
     expect(_settingsScaffold(tester).backgroundColor, AppPalettes.light.surfaceUnified);
   });
+
+  testWidgets('фон страницы перекрашивается вместе с темой', (tester) async {
+    final host = GlobalKey<_ThemeHostState>();
+    await tester.pumpWidget(_ThemeHost(key: host));
+    expect(_opaqueColor(tester), AppPalettes.light.surfaceUnified);
+
+    host.currentState!.setPalette(AppPalettes.dusk);
+    await tester.pump();
+    expect(_opaqueColor(tester), AppPalettes.dusk.surfaceUnified);
+
+    host.currentState!.setPalette(AppPalettes.light);
+    await tester.pump();
+    expect(_opaqueColor(tester), AppPalettes.light.surfaceUnified);
+  });
+
+  testWidgets('const фон оболочки тоже следует теме', (tester) async {
+    final host = GlobalKey<_ThemeHostState>();
+    await tester.pumpWidget(_ThemeHost(key: host, background: true));
+    expect(
+      tester
+          .widget<ColoredBox>(
+            find.descendant(
+              of: find.byType(GradientBackground),
+              matching: find.byType(ColoredBox),
+            ),
+          )
+          .color,
+      AppPalettes.light.surfaceUnified,
+    );
+
+    host.currentState!.setPalette(AppPalettes.night);
+    await tester.pump();
+    expect(
+      tester
+          .widget<ColoredBox>(
+            find.descendant(
+              of: find.byType(GradientBackground),
+              matching: find.byType(ColoredBox),
+            ),
+          )
+          .color,
+      AppPalettes.night.surfaceUnified,
+    );
+  });
+
+  testWidgets('экран без Theme.of перекрашивает карточку после смены темы',
+      (tester) async {
+    final host = GlobalKey<_ThemeHostState>();
+    await tester.pumpWidget(_ThemeHost(key: host, card: true));
+    expect(_cardColor(tester), AppPalettes.light.surfaceCard);
+
+    host.currentState!.setPalette(AppPalettes.dusk);
+    await tester.pump();
+    expect(_cardColor(tester), AppPalettes.dusk.surfaceCard);
+    expect(_cardColor(tester), isNot(AppPalettes.light.surfaceCard));
+  });
+}
+
+class _ThemeHost extends StatefulWidget {
+  const _ThemeHost({
+    super.key,
+    this.background = false,
+    this.card = false,
+  });
+
+  final bool background;
+  final bool card;
+
+  @override
+  State<_ThemeHost> createState() => _ThemeHostState();
+}
+
+class _ThemeHostState extends State<_ThemeHost> {
+  AppPalette palette = AppPalettes.light;
+
+  void setPalette(AppPalette next) => setState(() => palette = next);
+
+  @override
+  Widget build(BuildContext context) {
+    final home = widget.background
+        ? const GradientBackground(child: SizedBox.expand())
+        : widget.card
+            ? const _PaletteCard()
+            : const AppOpaqueSurface(child: SizedBox.expand());
+    return MaterialApp(
+      theme: buildAppTheme(palette),
+      builder: (context, child) => AppThemeRebuildScope(
+        themeId: palette.id,
+        child: child ?? const SizedBox.shrink(),
+      ),
+      home: home,
+    );
+  }
+}
+
+class _PaletteCard extends StatelessWidget {
+  const _PaletteCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      key: const ValueKey('palette-card'),
+      color: AppColors.surfaceCard,
+      child: const SizedBox.expand(),
+    );
+  }
+}
+
+Color? _opaqueColor(WidgetTester tester) {
+  return tester
+      .widget<ColoredBox>(
+        find.descendant(
+          of: find.byType(AppOpaqueSurface),
+          matching: find.byType(ColoredBox),
+        ),
+      )
+      .color;
+}
+
+Color? _cardColor(WidgetTester tester) {
+  return tester
+      .widget<ColoredBox>(find.byKey(const ValueKey('palette-card')))
+      .color;
 }
 
 Future<void> _pumpSettings(WidgetTester tester) async {

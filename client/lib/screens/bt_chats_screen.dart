@@ -956,7 +956,7 @@ class _BtBlockedPeersSheet extends StatelessWidget {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: Colors.black.withValues(alpha: 0.08),
+                                color: AppColors.hairline,
                               ),
                             ),
                             child: Row(
@@ -2216,7 +2216,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                       curve: Curves.easeOut,
                     ),
                     child: Material(
-                      color: Colors.white,
+                      color: AppColors.surfaceCard,
                       borderRadius: BorderRadius.circular(AppRadius.input),
                       elevation: 8,
                       clipBehavior: Clip.antiAlias,
@@ -2618,7 +2618,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                       curve: Curves.easeOut,
                     ),
                     child: Material(
-                      color: Colors.white,
+                      color: AppColors.surfaceCard,
                       borderRadius: BorderRadius.circular(AppRadius.input),
                       elevation: 8,
                       clipBehavior: Clip.antiAlias,
@@ -2919,7 +2919,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                             top: -4,
                             right: -4,
                             child: Material(
-                              color: Colors.white,
+                              color: AppColors.surfaceCard,
                               shape: const CircleBorder(),
                               child: InkWell(
                                 customBorder: const CircleBorder(),
@@ -2975,6 +2975,10 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                         minWidth: 48,
                         minHeight: 48,
                       ),
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.surfaceCard,
+                        foregroundColor: _btComposerIconPurple,
+                      ),
                       icon: Icon(
                         Icons.image_outlined,
                         color: (_sending ||
@@ -2992,7 +2996,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                       openOnFocus: false,
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppColors.surfaceCard,
                           borderRadius: BorderRadius.circular(26),
                         ),
                         clipBehavior: Clip.antiAlias,
@@ -3269,7 +3273,7 @@ class _BtDateChip extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.surfaceCard.withValues(alpha: 0.7),
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+            border: Border.all(color: AppColors.hairline),
           ),
           child: Text(
             label,
@@ -3317,7 +3321,7 @@ class _BtReplyQuote extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 6),
           padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: AppColors.hairline,
             borderRadius: BorderRadius.circular(8),
             border: Border(
               left: BorderSide(
@@ -3546,7 +3550,7 @@ class _BtBubble extends StatelessWidget {
           border: Border.all(
             color: mine
                 ? AppColors.accentStart.withValues(alpha: 0.35)
-                : Colors.black.withValues(alpha: 0.08),
+                : AppColors.hairline,
           ),
         ),
         child: Column(
@@ -3845,7 +3849,7 @@ class _BtEmojiPickerSheetState extends State<_BtEmojiPickerSheet> {
                               width: 40,
                               height: 4,
                               decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.18),
+                                color: AppColors.hairline,
                                 borderRadius: BorderRadius.circular(999),
                               ),
                             ),

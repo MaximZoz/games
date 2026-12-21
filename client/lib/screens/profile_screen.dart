@@ -1662,7 +1662,7 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
           exclusive: true,
           child: Center(
             child: Material(
-              color: Colors.white,
+              color: AppColors.surfaceCard,
               borderRadius: BorderRadius.circular(AppRadius.input),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 200),

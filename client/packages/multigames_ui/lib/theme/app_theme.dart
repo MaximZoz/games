@@ -62,6 +62,57 @@ class AppPalette {
 
   /// Кнопки залиты тем же цветом, что фон страницы.
   Color get buttonFill => surfaceUnified;
+
+  /// Тонкая обводка пузырей и чипов: на тёмном фоне чёрная линия не видна.
+  Color get hairline => brightness == Brightness.dark
+      ? textSecondary.withValues(alpha: 0.28)
+      : const Color(0x14000000);
+}
+
+/// Подписка на [Theme]: статические [AppColors] сами кадр не перестраивают.
+void dependOnAppTheme(BuildContext context) {
+  Theme.of(context);
+}
+
+/// Перестраивает всё поддерево при смене темы.
+///
+/// Экраны читают [AppColors] без [Theme.of], а фон страницы часто висит
+/// в уже открытом route. Без полного прохода карточки успевают стать
+/// тёмными, а фон остаётся от прошлого оформления.
+class AppThemeRebuildScope extends StatefulWidget {
+  const AppThemeRebuildScope({
+    super.key,
+    required this.themeId,
+    required this.child,
+  });
+
+  final Object themeId;
+  final Widget child;
+
+  @override
+  State<AppThemeRebuildScope> createState() => _AppThemeRebuildScopeState();
+}
+
+class _AppThemeRebuildScopeState extends State<AppThemeRebuildScope> {
+  @override
+  void didUpdateWidget(covariant AppThemeRebuildScope oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.themeId != widget.themeId) {
+      _rebuildSubtree();
+    }
+  }
+
+  void _rebuildSubtree() {
+    void rebuild(Element element) {
+      element.markNeedsBuild();
+      element.visitChildren(rebuild);
+    }
+
+    (context as Element).visitChildren(rebuild);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Три готовые палитры. Светлая повторяет прежние константы один в один.
@@ -117,7 +168,7 @@ class AppPalettes {
     id: AppThemeId.dusk,
     brightness: Brightness.dark,
     surfaceUnified: Color(0xFF241E2A),
-    surfaceCard: Color(0xFF322838),
+    surfaceCard: Color(0xFF3C3144),
     textPrimary: Color(0xFFFFF6EE),
     textSecondary: Color(0xFFE4D4C6),
     accentStart: Color(0xFF6366F1),
@@ -147,7 +198,7 @@ class AppPalettes {
     id: AppThemeId.night,
     brightness: Brightness.dark,
     surfaceUnified: Color(0xFF141722),
-    surfaceCard: Color(0xFF1E2333),
+    surfaceCard: Color(0xFF272D40),
     textPrimary: Color(0xFFF4F6FB),
     textSecondary: Color(0xFFC5CBDC),
     accentStart: Color(0xFF6366F1),
@@ -217,6 +268,7 @@ class AppColors {
   static Color get navPill => _palette.navPill;
   static Color get buttonFill => _palette.buttonFill;
   static Color get buttonBorder => _palette.buttonBorder;
+  static Color get hairline => _palette.hairline;
   static List<Color> get shimmerColors => _palette.shimmerColors;
   static List<Color> get borderCycle => _palette.borderCycle;
 }
@@ -395,6 +447,7 @@ class AppOpaqueSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    dependOnAppTheme(context);
     return ColoredBox(
       color: AppColors.surfaceUnified,
       child: child,
@@ -481,6 +534,10 @@ ThemeData buildAppTheme(AppPalette palette) {
     textTheme: _textThemeNoUnderline(baseText, palette.textPrimary),
     inputDecorationTheme: InputDecorationTheme(
       filled: false,
+      hintStyle: TextStyle(
+        color: palette.textSecondary.withValues(alpha: 0.85),
+      ),
+      labelStyle: TextStyle(color: palette.textSecondary),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadius.input),
       ),
@@ -493,6 +550,16 @@ ThemeData buildAppTheme(AppPalette palette) {
         borderSide: BorderSide(color: palette.accentStart, width: 2),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    ),
+    dialogTheme: DialogTheme(
+      backgroundColor: palette.surfaceCard,
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: palette.surfaceCard,
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: palette.surfaceCard,
+      textStyle: TextStyle(color: palette.textPrimary),
     ),
     filledButtonTheme: FilledButtonThemeData(style: AppButtonStyles.of()),
     outlinedButtonTheme: OutlinedButtonThemeData(style: AppButtonStyles.of()),
