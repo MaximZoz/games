@@ -11,6 +11,7 @@ import 'package:multigames_client/ui/widgets/coin_icon.dart';
 import 'package:multigames_client/ui/widgets/durak_game_icon.dart';
 import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scroll_dismiss.dart';
+import 'package:multigames_client/core/ui_feedback.dart';
 import 'package:multigames_client/ui/widgets/framed_button.dart';
 import 'package:multigames_client/ui/widgets/gradient_card.dart';
 import 'package:multigames_ui/widgets/app_appear.dart';
@@ -201,14 +202,20 @@ class GameCardChip extends StatelessWidget {
       isDesktop: isDesktop,
       isMedium: isMedium,
     );
+    final tap = onTap;
+    void handleTap() {
+      UiFeedback.tap();
+      tap?.call();
+    }
+
     return GamepadFocusBlock(
       radius: 10,
-      onActivate: onTap,
+      onActivate: tap == null ? null : handleTap,
       child: Material(
       color: Colors.transparent,
       child: InkWell(
         canRequestFocus: false,
-        onTap: onTap,
+        onTap: tap == null ? null : handleTap,
         borderRadius: BorderRadius.circular(10),
         splashColor: AppColors.accentStart.withValues(alpha: 0.2),
         highlightColor: AppColors.accentStart.withValues(alpha: 0.1),
