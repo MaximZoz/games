@@ -2558,7 +2558,7 @@ class GameRewardChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surfaceCard,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
           color: AppColors.accentSoft.withValues(alpha: 0.9),
