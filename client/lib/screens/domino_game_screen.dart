@@ -494,13 +494,16 @@ class _DominoGameScreenState extends ConsumerState<DominoGameScreen> {
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    GameStatusWithReward(
-                      statusText: _status(game),
-                      showReward: showReward,
-                      rewardBronze: chip,
-                      rewardKey: _rewardKey,
-                      fontSize: narrow ? 15 : 17,
-                    ),
+                    if (game.isOver)
+                      Text(context.l10n.gamesDomino)
+                    else
+                      GameStatusWithReward(
+                        statusText: _status(game),
+                        showReward: showReward,
+                        rewardBronze: chip,
+                        rewardKey: _rewardKey,
+                        fontSize: narrow ? 15 : 17,
+                      ),
                     Text(
                       '${dominoModeLabel(game.mode, context.l10n)} · ${context.l10n.unoRoundProgress(game.round, game.targetScore)}',
                       maxLines: 1,
@@ -523,7 +526,12 @@ class _DominoGameScreenState extends ConsumerState<DominoGameScreen> {
         ),
         body: asyncGame.when(
           skipLoadingOnReload: true,
-          data: (value) => _body(value),
+          data: (value) => _body(
+            value,
+            showReward: showReward,
+            rewardBronze: chip,
+            narrow: narrow,
+          ),
           loading: () => Center(
             child: CircularProgressIndicator(color: AppColors.accentStart),
           ),
@@ -538,7 +546,12 @@ class _DominoGameScreenState extends ConsumerState<DominoGameScreen> {
     );
   }
 
-  Widget _body(DominoGameView game) {
+  Widget _body(
+    DominoGameView game, {
+    required bool showReward,
+    required int rewardBronze,
+    required bool narrow,
+  }) {
     return Stack(
       children: [
         Padding(
@@ -546,7 +559,25 @@ class _DominoGameScreenState extends ConsumerState<DominoGameScreen> {
               isNarrow(context) ? 8 : 16, 0, isNarrow(context) ? 8 : 16, 8),
           child: Column(
             children: [
+              if (game.isOver)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+                  child: GameStatusWithReward(
+                    statusText: _status(game),
+                    showReward: showReward,
+                    rewardBronze: rewardBronze,
+                    rewardKey: _rewardKey,
+                    fontSize: narrow ? 15 : 17,
+                    maxLines: 2,
+                    outcome: true,
+                    outcomeKind: gameOutcomeKind(
+                      isDraw: game.isDraw,
+                      iWon: game.iWon,
+                    ),
+                  ),
+                ),
               Expanded(
+                key: const ValueKey('domino-table'),
                 child: DominoTable(
                   view: game,
                   busy: _busy,

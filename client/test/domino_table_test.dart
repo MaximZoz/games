@@ -825,6 +825,7 @@ void main() {
 
     expect(session.view.isOver, isTrue);
     expect(session.view.iWon, isFalse);
+    expect(find.byType(GameOutcomePanel), findsOneWidget);
     expect(find.byKey(const ValueKey('game-chrome-rail')), findsNothing);
     expect(tester.takeException(), isNull);
     OfflineDominoRegistry.instance.disposeAll();
