@@ -3,6 +3,7 @@ import 'package:multigames_client/core/gamepad/gamepad_action.dart';
 import 'package:multigames_client/core/gamepad/gamepad_glyph.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_ui/widgets/api_action_surface.dart';
+import 'package:multigames_ui/widgets/ui_shaders.dart';
 
 /// Текстовая кнопка: заливка цветом фона приложения, лавандовая рамка, чёрный текст.
 class FramedButton extends StatelessWidget {
@@ -107,12 +108,16 @@ class FramedButton extends StatelessWidget {
           borderRadius: radius,
           side: BorderSide(color: border),
         ),
-        child: InkWell(
-          onTap: onTap,
-          splashColor: apiActionSplash,
-          highlightColor: apiActionSplash,
+        child: ButtonSheen(
+          enabled: enabled && !danger,
           borderRadius: radius,
-          child: child,
+          child: InkWell(
+            onTap: onTap,
+            splashColor: apiActionSplash,
+            highlightColor: apiActionSplash,
+            borderRadius: radius,
+            child: child,
+          ),
         ),
       ),
     );

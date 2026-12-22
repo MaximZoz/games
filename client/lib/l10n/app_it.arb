@@ -23,7 +23,7 @@
   "settingsSoundNotifications": "Notifiche",
   "settingsSoundTurn": "Turno",
   "settingsHapticsTitle": "Vibrazione",
-  "settingsHapticsSubtitle": "Solo avvisi: messaggi, richieste, il tuo turno e il timer",
+  "settingsHapticsSubtitle": "Tocchi, vittoria, distribuzione e avvisi",
   "settingsGamepadTitle": "Controller",
   "settingsGamepadSubtitle": "Gamepad per menu e partite",
   "settingsGamepadConnected": "Collegato: {name}",

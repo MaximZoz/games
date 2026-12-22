@@ -78,7 +78,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsHapticsTitle => 'Getar';
 
   @override
-  String get settingsHapticsSubtitle => 'Hanya notifikasi: pesan, permintaan, giliran Anda, dan timer';
+  String get settingsHapticsSubtitle => 'Ketukan, kemenangan, pembagian, dan notifikasi';
 
   @override
   String get settingsGamepadTitle => 'Kontroler';

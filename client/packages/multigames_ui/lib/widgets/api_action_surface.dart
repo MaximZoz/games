@@ -4,6 +4,14 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
+/// Короткий отклик нажатия: звук и вибрация подключает приложение.
+typedef UiPressFeedback = void Function();
+
+/// Приложение ставит сюда общий отклик. В тестах колбэк пустой.
+abstract final class UiPressFeedbackBinding {
+  static UiPressFeedback? onPress;
+}
+
 /// Касание чуть уменьшает кнопку, а запрос сразу заменяет её на лоадер.
 ///
 /// [onPressed] часто объявлен как `void`, но на деле возвращает [Future]
@@ -44,6 +52,7 @@ class _ApiActionSurfaceState extends State<ApiActionSurface> {
   Future<void> _tap() async {
     final action = widget.onPressed;
     if (action == null || _showLoading) return;
+    UiPressFeedbackBinding.onPress?.call();
     setState(() {
       _localLoading = true;
       _pressed = false;

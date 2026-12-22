@@ -23,7 +23,7 @@
   "settingsSoundNotifications": "Апавяшчэнні",
   "settingsSoundTurn": "Ход",
   "settingsHapticsTitle": "Вібрацыя",
-  "settingsHapticsSubtitle": "Толькі апавяшчэнні: паведамленні, заяўкі, ваш ход і таймер",
+  "settingsHapticsSubtitle": "Націсканне, перамога, раздача і апавяшчэнні",
   "settingsGamepadTitle": "Кантролер",
   "settingsGamepadSubtitle": "Геймпад для меню і партый",
   "settingsGamepadConnected": "Падключаны: {name}",

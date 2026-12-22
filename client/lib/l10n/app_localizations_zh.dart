@@ -78,7 +78,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsHapticsTitle => '振动';
 
   @override
-  String get settingsHapticsSubtitle => '仅提醒：消息、请求、你的回合和计时器';
+  String get settingsHapticsSubtitle => '点按、胜利、发牌和提醒';
 
   @override
   String get settingsGamepadTitle => '手柄';

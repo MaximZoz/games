@@ -23,7 +23,7 @@
   "settingsSoundNotifications": "Bildirimler",
   "settingsSoundTurn": "Sıra",
   "settingsHapticsTitle": "Titreşim",
-  "settingsHapticsSubtitle": "Yalnızca uyarılar: mesajlar, istekler, sıra ve süre",
+  "settingsHapticsSubtitle": "Dokunma, galibiyet, dağıtım ve uyarılar",
   "settingsGamepadTitle": "Kol",
   "settingsGamepadSubtitle": "Menüler ve maçlar için gamepad",
   "settingsGamepadConnected": "Bağlı: {name}",

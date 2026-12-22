@@ -78,7 +78,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsHapticsTitle => '진동';
 
   @override
-  String get settingsHapticsSubtitle => '알림만: 메시지, 요청, 내 차례, 타이머';
+  String get settingsHapticsSubtitle => '탭, 승리, 카드 배분, 알림';
 
   @override
   String get settingsGamepadTitle => '컨트롤러';

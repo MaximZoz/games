@@ -78,7 +78,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsHapticsTitle => 'Rung';
 
   @override
-  String get settingsHapticsSubtitle => 'Chỉ thông báo: tin nhắn, lời mời, lượt của bạn và đồng hồ';
+  String get settingsHapticsSubtitle => 'Chạm, thắng, chia bài và thông báo';
 
   @override
   String get settingsGamepadTitle => 'Tay cầm';

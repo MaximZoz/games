@@ -2,7 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart'
-    show Curves, CurvedAnimation, FadeTransition, ModalRoute, RouteObserver;
+    show
+        Curves,
+        CurvedAnimation,
+        FadeTransition,
+        ModalRoute,
+        Offset,
+        RouteObserver,
+        SlideTransition,
+        Tween;
 import 'package:flutter/widgets.dart' show Widget;
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -96,16 +104,23 @@ CustomTransitionPage<void> _noTransitionPage(
     child: AppOpaqueSurface(child: child),
     opaque: true,
     barrierColor: AppColors.surfaceUnified,
-    transitionDuration: const Duration(milliseconds: 180),
-    reverseTransitionDuration: const Duration(milliseconds: 140),
+    transitionDuration: const Duration(milliseconds: 200),
+    reverseTransitionDuration: const Duration(milliseconds: 150),
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
       return FadeTransition(
-        opacity: CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOut,
-          reverseCurve: Curves.easeIn,
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.018),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
         ),
-        child: child,
       );
     },
   );

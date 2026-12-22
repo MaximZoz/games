@@ -23,7 +23,7 @@
   "settingsSoundNotifications": "Aviseringar",
   "settingsSoundTurn": "Tur",
   "settingsHapticsTitle": "Vibration",
-  "settingsHapticsSubtitle": "Endast aviseringar: meddelanden, förfrågningar, din tur och timern",
+  "settingsHapticsSubtitle": "Tryck, vinst, giv och aviseringar",
   "settingsGamepadTitle": "Handkontroll",
   "settingsGamepadSubtitle": "Gamepad för menyer och partier",
   "settingsGamepadConnected": "Ansluten: {name}",

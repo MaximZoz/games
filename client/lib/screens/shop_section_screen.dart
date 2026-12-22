@@ -13,6 +13,7 @@ import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/responsive.dart';
+import 'package:multigames_client/ui/widgets/app_empty_state.dart';
 import 'package:multigames_client/ui/widgets/app_snack_bar.dart';
 import 'package:multigames_client/ui/widgets/desktop_tile_grid.dart';
 import 'package:multigames_client/ui/widgets/snug_bottom_list.dart';
@@ -175,10 +176,7 @@ class _ShopSectionScreenState extends ConsumerState<ShopSectionScreen> {
           bottom: false,
           child: section.isEmpty
               ? Center(
-                  child: Text(
-                    context.l10n.shopEmpty,
-                    style: TextStyle(color: AppColors.textSecondary),
-                  ),
+                  child: AppEmptyState(message: context.l10n.shopEmpty),
                 )
               : DesktopTileGrid(
                   itemCount: section.length,

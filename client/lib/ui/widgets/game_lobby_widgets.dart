@@ -16,6 +16,7 @@ import 'package:multigames_client/ui/avatar_memory_cache.dart';
 import 'package:multigames_client/ui/widgets/coin_icon.dart';
 import 'package:multigames_client/ui/widgets/framed_avatar.dart';
 import 'package:multigames_client/ui/widgets/game_type_icon.dart';
+import 'package:multigames_client/ui/widgets/app_empty_state.dart';
 import 'package:multigames_client/ui/widgets/gradient_card.dart';
 import 'package:multigames_client/ui/widgets/user_profile_dialog.dart';
 import 'package:multigames_client/utils/user_error.dart';
@@ -922,11 +923,7 @@ class LobbyFriendsInviteCard extends ConsumerWidget {
           if (list.isEmpty && guests.isEmpty) {
             final empty = Padding(
               padding: const EdgeInsets.all(16),
-              child: Text(
-                context.l10n.friendsEmpty,
-                style: TextStyle(color: AppColors.textSecondary),
-                textAlign: TextAlign.center,
-              ),
+              child: AppEmptyState(message: context.l10n.friendsEmpty),
             );
             return expand ? Center(child: empty) : empty;
           }

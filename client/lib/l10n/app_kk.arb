@@ -23,7 +23,7 @@
   "settingsSoundNotifications": "Хабарландырулар",
   "settingsSoundTurn": "Жүріс",
   "settingsHapticsTitle": "Діріл",
-  "settingsHapticsSubtitle": "Тек хабарландырулар: хабарлар, өтінімдер, сіздің жүрісіңіз және таймер",
+  "settingsHapticsSubtitle": "Басу, жеңіс, тарату және хабарландырулар",
   "settingsGamepadTitle": "Контроллер",
   "settingsGamepadSubtitle": "Мәзір мен партияларға арналған геймпад",
   "settingsGamepadConnected": "Қосылған: {name}",

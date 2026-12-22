@@ -23,7 +23,7 @@
   "settingsSoundNotifications": "Meldingen",
   "settingsSoundTurn": "Beurt",
   "settingsHapticsTitle": "Trillen",
-  "settingsHapticsSubtitle": "Alleen meldingen: berichten, verzoeken, jouw beurt en de timer",
+  "settingsHapticsSubtitle": "Tikken, winst, delen en meldingen",
   "settingsGamepadTitle": "Controller",
   "settingsGamepadSubtitle": "Gamepad voor menu's en partijen",
   "settingsGamepadConnected": "Verbonden: {name}",

@@ -23,7 +23,7 @@
   "settingsSoundNotifications": "Ειδοποιήσεις",
   "settingsSoundTurn": "Σειρά",
   "settingsHapticsTitle": "Δόνηση",
-  "settingsHapticsSubtitle": "Μόνο ειδοποιήσεις: μηνύματα, αιτήματα, η σειρά σας και ο χρονομέτρης",
+  "settingsHapticsSubtitle": "Πατήματα, νίκη, μοίρασμα και ειδοποιήσεις",
   "settingsGamepadTitle": "Χειριστήριο",
   "settingsGamepadSubtitle": "Gamepad για μενού και παρτίδες",
   "settingsGamepadConnected": "Συνδεδεμένο: {name}",

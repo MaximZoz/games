@@ -23,7 +23,7 @@
   "settingsSoundNotifications": "Notifications",
   "settingsSoundTurn": "Turn",
   "settingsHapticsTitle": "Vibration",
-  "settingsHapticsSubtitle": "Alerts only: messages, requests, your turn, and the timer",
+  "settingsHapticsSubtitle": "Taps, wins, dealing, and alerts",
   "settingsGamepadTitle": "Controller",
   "settingsGamepadSubtitle": "Gamepad for menus and matches",
   "settingsGamepadConnected": "Connected: {name}",

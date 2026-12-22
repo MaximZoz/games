@@ -591,11 +591,7 @@ class _ProfileEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.person_outline_rounded,
-              size: 56,
-              color: AppColors.textSecondary.withValues(alpha: 0.6),
-            ),
+            const RiveScene(kind: RiveSceneKind.empty, size: 72),
             const SizedBox(height: 16),
             Text(
               context.l10n.profileSignInPrompt,

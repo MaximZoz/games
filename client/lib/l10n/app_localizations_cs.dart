@@ -78,7 +78,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get settingsHapticsTitle => 'Vibrace';
 
   @override
-  String get settingsHapticsSubtitle => 'Pouze upozornění: zprávy, žádosti, váš tah a časovač';
+  String get settingsHapticsSubtitle => 'Klepnutí, výhra, rozdání a upozornění';
 
   @override
   String get settingsGamepadTitle => 'Ovladač';

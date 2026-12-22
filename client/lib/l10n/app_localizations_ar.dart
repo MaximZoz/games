@@ -78,7 +78,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsHapticsTitle => 'الاهتزاز';
 
   @override
-  String get settingsHapticsSubtitle => 'التنبيهات فقط: الرسائل والطلبات ودورَك والمؤقت';
+  String get settingsHapticsSubtitle => 'اللمس والفوز والتوزيع والتنبيهات';
 
   @override
   String get settingsGamepadTitle => 'وحدة التحكم';

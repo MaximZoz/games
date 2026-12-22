@@ -78,7 +78,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsHapticsTitle => 'Titreşim';
 
   @override
-  String get settingsHapticsSubtitle => 'Yalnızca uyarılar: mesajlar, istekler, sıra ve süre';
+  String get settingsHapticsSubtitle => 'Dokunma, galibiyet, dağıtım ve uyarılar';
 
   @override
   String get settingsGamepadTitle => 'Kol';

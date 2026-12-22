@@ -13,6 +13,7 @@ import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scroll_dismiss.dart';
 import 'package:multigames_client/ui/widgets/framed_button.dart';
 import 'package:multigames_client/ui/widgets/gradient_card.dart';
+import 'package:multigames_ui/widgets/app_appear.dart';
 
 /// Flutter считает «Крестики-нолики» одним словом и ставит «...» вместо
 /// переноса. Нулевой пробел после дефиса даёт точку разрыва.
@@ -602,7 +603,8 @@ class GameCardShell extends StatelessWidget {
       if (stakeChip != null) stakeChip!,
       ...chips,
     ];
-    return GradientCard(
+    return AppAppear(
+      child: GradientCard(
       animate: false,
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 14 : (isMedium ? 18 : (isDesktop ? 24 : 20)),
@@ -624,6 +626,7 @@ class GameCardShell extends StatelessWidget {
           actions,
         ],
       ),
+    ),
     );
   }
 }

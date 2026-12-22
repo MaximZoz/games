@@ -78,7 +78,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get settingsHapticsTitle => 'Tärinä';
 
   @override
-  String get settingsHapticsSubtitle => 'Vain ilmoitukset: viestit, pyynnöt, vuorosi ja ajastin';
+  String get settingsHapticsSubtitle => 'Napautukset, voitto, jako ja ilmoitukset';
 
   @override
   String get settingsGamepadTitle => 'Ohjain';

@@ -78,7 +78,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get settingsHapticsTitle => 'การสั่น';
 
   @override
-  String get settingsHapticsSubtitle => 'เฉพาะการแจ้งเตือน: ข้อความ คำขอ ตาของคุณ และตัวจับเวลา';
+  String get settingsHapticsSubtitle => 'การแตะ ชัยชนะ การแจกไพ่ และการแจ้งเตือน';
 
   @override
   String get settingsGamepadTitle => 'คอนโทรลเลอร์';

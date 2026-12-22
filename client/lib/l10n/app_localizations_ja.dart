@@ -78,7 +78,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsHapticsTitle => '振動';
 
   @override
-  String get settingsHapticsSubtitle => '通知のみ：メッセージ、リクエスト、手番、タイマー';
+  String get settingsHapticsSubtitle => 'タップ、勝利、配布、通知';
 
   @override
   String get settingsGamepadTitle => 'コントローラー';

@@ -6,7 +6,9 @@
 library;
 
 export 'layout/responsive.dart';
+export 'motion/app_motion.dart';
 export 'theme/app_theme.dart';
+export 'widgets/app_appear.dart';
 export 'widgets/animated_border_box.dart';
 export 'widgets/api_action_surface.dart';
 export 'widgets/app_button.dart';
@@ -17,3 +19,4 @@ export 'widgets/message_status_ticks.dart';
 export 'widgets/shimmer_animation_scope.dart';
 export 'widgets/shimmer_gradient.dart';
 export 'widgets/sliding_pill_bar.dart';
+export 'widgets/ui_shaders.dart';

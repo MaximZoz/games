@@ -78,7 +78,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsHapticsTitle => 'Trillen';
 
   @override
-  String get settingsHapticsSubtitle => 'Alleen meldingen: berichten, verzoeken, jouw beurt en de timer';
+  String get settingsHapticsSubtitle => 'Tikken, winst, delen en meldingen';
 
   @override
   String get settingsGamepadTitle => 'Controller';

@@ -23,7 +23,7 @@
   "settingsSoundNotifications": "Oznámení",
   "settingsSoundTurn": "Tah",
   "settingsHapticsTitle": "Vibrace",
-  "settingsHapticsSubtitle": "Pouze upozornění: zprávy, žádosti, váš tah a časovač",
+  "settingsHapticsSubtitle": "Klepnutí, výhra, rozdání a upozornění",
   "settingsGamepadTitle": "Ovladač",
   "settingsGamepadSubtitle": "Gamepad pro menu a partie",
   "settingsGamepadConnected": "Připojeno: {name}",

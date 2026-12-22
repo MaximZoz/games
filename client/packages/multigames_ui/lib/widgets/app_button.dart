@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import 'api_action_surface.dart';
+import 'ui_shaders.dart';
 
 /// Текстовая кнопка: заливка цветом фона приложения, лавандовая рамка, чёрный текст.
 class AppButton extends StatelessWidget {
@@ -100,14 +101,18 @@ class _AppButtonBody extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.button),
           side: BorderSide(color: border),
         ),
-        child: InkWell(
-          onTap: onTap,
-          splashColor: apiActionSplash,
-          highlightColor: apiActionSplash,
+        child: ButtonSheen(
+          enabled: enabled && !isDanger,
           borderRadius: BorderRadius.circular(AppRadius.button),
-          child: Padding(
-            padding: padding,
-            child: expanded ? Center(child: child) : child,
+          child: InkWell(
+            onTap: onTap,
+            splashColor: apiActionSplash,
+            highlightColor: apiActionSplash,
+            borderRadius: BorderRadius.circular(AppRadius.button),
+            child: Padding(
+              padding: padding,
+              child: expanded ? Center(child: child) : child,
+            ),
           ),
         ),
       ),

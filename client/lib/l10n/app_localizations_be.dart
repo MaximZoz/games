@@ -78,7 +78,7 @@ class AppLocalizationsBe extends AppLocalizations {
   String get settingsHapticsTitle => 'Вібрацыя';
 
   @override
-  String get settingsHapticsSubtitle => 'Толькі апавяшчэнні: паведамленні, заяўкі, ваш ход і таймер';
+  String get settingsHapticsSubtitle => 'Націсканне, перамога, раздача і апавяшчэнні';
 
   @override
   String get settingsGamepadTitle => 'Кантролер';

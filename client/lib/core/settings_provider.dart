@@ -139,7 +139,7 @@ final soundTurnEnabledProvider =
   return PrefBoolNotifier(_keySoundTurnEnabled);
 });
 
-/// Вибрация только для алертов: уведомления, ход, таймер.
+/// Вибрация: нажатие, победа, раздача и алерты.
 final hapticsEnabledProvider =
     StateNotifierProvider<PrefBoolNotifier, bool>((ref) {
   return PrefBoolNotifier(_keyHapticsEnabled);
