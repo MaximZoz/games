@@ -100,7 +100,7 @@ class LobbyStakeChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surfaceCard,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
             color: AppColors.accentSoft.withValues(alpha: 0.9),
@@ -270,7 +270,7 @@ class LobbySearchAction extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Material(
-              color: Colors.white,
+              color: AppColors.surfaceCard,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
                 side: BorderSide(
@@ -1239,7 +1239,7 @@ class LobbyInviteActionButton extends StatelessWidget {
       builder: (context, showLoading, onTap) {
         final active = onTap != null;
         return Material(
-          color: Colors.white,
+          color: AppColors.surfaceCard,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
             side: BorderSide(
