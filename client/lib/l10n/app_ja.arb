@@ -23,7 +23,7 @@
   "settingsSoundNotifications": "通知",
   "settingsSoundTurn": "手番",
   "settingsHapticsTitle": "振動",
-  "settingsHapticsSubtitle": "通知のみ：メッセージ、リクエスト、手番、タイマー",
+  "settingsHapticsSubtitle": "タップ、勝利、配布、通知",
   "settingsGamepadTitle": "コントローラー",
   "settingsGamepadSubtitle": "メニューと対局用のゲームパッド",
   "settingsGamepadConnected": "接続中: {name}",

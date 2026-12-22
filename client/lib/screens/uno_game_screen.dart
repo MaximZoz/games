@@ -12,6 +12,7 @@ import 'package:multigames_client/core/gamepad/gamepad_service.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/core/realtime_events_provider.dart';
 import 'package:multigames_client/core/sfx.dart';
+import 'package:multigames_client/core/ui_feedback.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
@@ -295,6 +296,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
       _heardUnoCallSeq = game.eventSeq;
       _dealAnimated = true;
       _dealing = true;
+      UiFeedback.deal();
       _dealHeroShown = 0;
       _dealOppShown.clear();
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1824,8 +1826,10 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-          height: _fit.compact ? 32 : 40,
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: _fit.compact ? 32 : 40,
+          ),
           child: GameStatusWithReward(
             statusText: status,
             showReward: stakeShowFinishReward(
@@ -1837,6 +1841,8 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
             rewardBronze: rewardChip,
             rewardKey: _rewardKey,
             maxLines: 2,
+            outcome: game.isOver,
+            outcomeKind: gameOutcomeKind(isDraw: game.isDraw, iWon: game.iWon),
           ),
         ),
         const SizedBox(height: 4),

@@ -23,7 +23,7 @@
   "settingsSoundNotifications": "सूचनाएँ",
   "settingsSoundTurn": "चाल",
   "settingsHapticsTitle": "कंपन",
-  "settingsHapticsSubtitle": "केवल सूचनाएँ: संदेश, अनुरोध, आपकी बारी और टाइमर",
+  "settingsHapticsSubtitle": "टैप, जीत, बाँटना और सूचनाएँ",
   "settingsGamepadTitle": "कंट्रोलर",
   "settingsGamepadSubtitle": "मेनू और मैच के लिए गेमपैड",
   "settingsGamepadConnected": "जुड़ा: {name}",

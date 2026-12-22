@@ -23,7 +23,7 @@
   "settingsSoundNotifications": "การแจ้งเตือน",
   "settingsSoundTurn": "ตา",
   "settingsHapticsTitle": "การสั่น",
-  "settingsHapticsSubtitle": "เฉพาะการแจ้งเตือน: ข้อความ คำขอ ตาของคุณ และตัวจับเวลา",
+  "settingsHapticsSubtitle": "การแตะ ชัยชนะ การแจกไพ่ และการแจ้งเตือน",
   "settingsGamepadTitle": "คอนโทรลเลอร์",
   "settingsGamepadSubtitle": "เกมแพดสำหรับเมนูและเกม",
   "settingsGamepadConnected": "เชื่อมต่อแล้ว: {name}",

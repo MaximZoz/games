@@ -20,6 +20,7 @@ import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/shop/shop_section_help.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/responsive.dart';
+import 'package:multigames_client/ui/widgets/app_empty_state.dart';
 import 'package:multigames_client/ui/widgets/app_snack_bar.dart';
 import 'package:multigames_client/ui/widgets/coin_icon.dart';
 import 'package:multigames_client/ui/widgets/desktop_tile_grid.dart';
@@ -103,10 +104,7 @@ class _ShopElixirsScreenState extends ConsumerState<ShopElixirsScreen> {
           bottom: false,
           child: elixirs.isEmpty
               ? Center(
-                  child: Text(
-                    l10n.shopEmpty,
-                    style: TextStyle(color: AppColors.textSecondary),
-                  ),
+                  child: AppEmptyState(message: l10n.shopEmpty),
                 )
               : useDesktopTiles(context)
                   ? DesktopTileGrid(
@@ -314,10 +312,7 @@ class _ShopElixirGroupScreenState extends ConsumerState<ShopElixirGroupScreen> {
           bottom: false,
           child: group.isEmpty
               ? Center(
-                  child: Text(
-                    l10n.shopEmpty,
-                    style: TextStyle(color: AppColors.textSecondary),
-                  ),
+                  child: AppEmptyState(message: l10n.shopEmpty),
                 )
               : useDesktopTiles(context)
                   ? DesktopTileGrid(

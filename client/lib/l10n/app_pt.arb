@@ -23,7 +23,7 @@
   "settingsSoundNotifications": "Notificações",
   "settingsSoundTurn": "Vez",
   "settingsHapticsTitle": "Vibração",
-  "settingsHapticsSubtitle": "Apenas alertas: mensagens, pedidos, a sua vez e o temporizador",
+  "settingsHapticsSubtitle": "Toques, vitória, distribuição e alertas",
   "settingsGamepadTitle": "Controle",
   "settingsGamepadSubtitle": "Gamepad para menus e partidas",
   "settingsGamepadConnected": "Ligado: {name}",

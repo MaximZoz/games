@@ -80,8 +80,10 @@ class _CheckersBoardState extends State<CheckersBoard> {
           child: SizedBox(
             width: side,
             height: side,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(side * 0.03),
+            child: GameTableSurface(
+              radius: AppRadius.card,
+              child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.card),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -124,6 +126,7 @@ class _CheckersBoardState extends State<CheckersBoard> {
                   ),
                 ],
               ),
+            ),
             ),
           ),
         );
@@ -201,7 +204,7 @@ class _CheckersBoardPainter extends CustomPainter {
           fill.color = isSelected ? _kSelectTint : GamePalette.boardMarkDark;
           canvas.drawRect(paintRect, fill);
         } else if (origins.contains(sq)) {
-          fill.color = _kOriginTint.withValues(alpha: 0.5);
+          fill.color = _kOriginTint.withValues(alpha: 0.78);
           canvas.drawRect(paintRect, fill);
         }
         if (cursor == sq) {

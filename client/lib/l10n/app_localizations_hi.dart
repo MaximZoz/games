@@ -78,7 +78,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsHapticsTitle => 'कंपन';
 
   @override
-  String get settingsHapticsSubtitle => 'केवल सूचनाएँ: संदेश, अनुरोध, आपकी बारी और टाइमर';
+  String get settingsHapticsSubtitle => 'टैप, जीत, बाँटना और सूचनाएँ';
 
   @override
   String get settingsGamepadTitle => 'कंट्रोलर';

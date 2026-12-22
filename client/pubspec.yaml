@@ -28,6 +28,7 @@ dependencies:
   flutter_slidable: ^4.0.3
   lottie: ^3.3.1
   flutter_animate: ^4.5.2
+  rive: ^0.13.20
   web: ^1.1.1
   image: ^4.3.0
   flutter_svg: ^2.0.10
@@ -73,3 +74,4 @@ flutter:
     - assets/emojis/unicode.json
     - assets/sfx/
     - assets/chess/pieces/
+    - assets/rive/

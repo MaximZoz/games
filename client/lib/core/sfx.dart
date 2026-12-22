@@ -95,6 +95,9 @@ abstract final class Sfx {
   static void setEnabled(bool enabled) => instance.setEnabled(enabled);
 }
 
+/// Короткий звук эффекта. Выключатель звука по-прежнему глушит вызов.
+void playSfx(SfxId id) => Sfx.play(id);
+
 class SfxController {
   SfxController({
     this.debounce = const Duration(milliseconds: 80),

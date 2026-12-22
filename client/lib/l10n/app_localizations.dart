@@ -290,7 +290,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsHapticsSubtitle.
   ///
   /// In ru, this message translates to:
-  /// **'Только уведомления: сообщения, заявки, ваш ход и таймер'**
+  /// **'Нажатие, победа, раздача и уведомления'**
   String get settingsHapticsSubtitle;
 
   /// No description provided for @settingsGamepadTitle.

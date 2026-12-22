@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
 import 'package:multigames_client/ui/app_theme.dart';
+import 'package:multigames_client/core/ui_feedback.dart';
 import 'package:multigames_client/ui/widgets/animated_border_box.dart';
+import 'package:multigames_ui/widgets/app_appear.dart';
 
 /// Карточка-действие в стиле главной (Достижения / Монеты).
 class HomeActionCard extends StatelessWidget {
@@ -36,9 +38,13 @@ class HomeActionCard extends StatelessWidget {
     final iconSize = dense ? 40.0 : 48.0;
     final padH = dense ? 12.0 : 18.0;
     final padV = dense ? 10.0 : 16.0;
-    return GamepadFocusBlock(
+    return AppAppear(
+      child: GamepadFocusBlock(
       radius: dense ? 18 : 22,
-      onActivate: onTap,
+      onActivate: () {
+        UiFeedback.tap();
+        onTap();
+      },
       child: AnimatedBorderBox(
         padding: EdgeInsets.zero,
         borderRadius: dense ? 18 : 22,
@@ -46,7 +52,10 @@ class HomeActionCard extends StatelessWidget {
           color: Colors.transparent,
           child: InkWell(
             canRequestFocus: false,
-            onTap: onTap,
+            onTap: () {
+              UiFeedback.tap();
+              onTap();
+            },
             borderRadius: BorderRadius.circular(dense ? 16 : 20),
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: padH, vertical: padV),
@@ -150,6 +159,7 @@ class HomeActionCard extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

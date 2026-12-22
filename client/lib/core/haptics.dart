@@ -4,8 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Короткие хаптики только для алертов: уведомления, ваш ход, таймер.
+/// Короткие хаптики: нажатие, победа, раздача и алерты.
 enum HapticKind {
+  tap,
+  win,
+  deal,
   notify,
   yourTurn,
   timerMark,
@@ -18,6 +21,12 @@ enum HapticKind {
 @visibleForTesting
 List<int> hapticPatternMs(HapticKind kind) {
   switch (kind) {
+    case HapticKind.tap:
+      return const [0, 18];
+    case HapticKind.deal:
+      return const [0, 24];
+    case HapticKind.win:
+      return const [0, 40, 50, 70];
     case HapticKind.notify:
       return const [0, 50, 40, 50];
     case HapticKind.yourTurn:
@@ -131,13 +140,16 @@ class HapticsController {
       return;
     }
     switch (kind) {
+      case HapticKind.tap:
+      case HapticKind.deal:
+      case HapticKind.timerSecond:
+        await HapticFeedback.lightImpact();
       case HapticKind.notify:
       case HapticKind.yourTurn:
         await HapticFeedback.mediumImpact();
+      case HapticKind.win:
       case HapticKind.timerMark:
         await HapticFeedback.heavyImpact();
-      case HapticKind.timerSecond:
-        await HapticFeedback.lightImpact();
     }
   }
 

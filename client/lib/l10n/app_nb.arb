@@ -23,7 +23,7 @@
   "settingsSoundNotifications": "Varsler",
   "settingsSoundTurn": "Tur",
   "settingsHapticsTitle": "Vibrasjon",
-  "settingsHapticsSubtitle": "Kun varsler: meldinger, forespørsler, din tur og timeren",
+  "settingsHapticsSubtitle": "Trykk, seier, giv og varsler",
   "settingsGamepadTitle": "Kontroller",
   "settingsGamepadSubtitle": "Gamepad for menyer og partier",
   "settingsGamepadConnected": "Tilkoblet: {name}",

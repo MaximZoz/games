@@ -2334,13 +2334,8 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                             ? _btChatsEmptyHints(btOn: btOn, listEmpty: true)
                             : Padding(
                                 padding: const EdgeInsets.only(top: 24),
-                                child: Text(
-                                  context.l10n.chatsEmpty,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 14,
-                                  ),
+                                child: AppEmptyState(
+                                  message: context.l10n.chatsEmpty,
                                 ),
                               ),
                       )

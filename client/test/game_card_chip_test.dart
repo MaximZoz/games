@@ -127,6 +127,24 @@ void main() {
     expect(find.text('2'), findsNWidgets(2));
   });
 
+  testWidgets('нажатие чипа карточки вызывает обработчик', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: GameCardChip(
+            label: '3',
+            icon: Icons.groups_rounded,
+            onTap: () => taps++,
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(GameCardChip));
+    await tester.pump();
+    expect(taps, 1);
+  });
+
   testWidgets('кнопки карточки заливаются цветом фона приложения',
       (tester) async {
     await tester.pumpWidget(

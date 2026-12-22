@@ -78,7 +78,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsHapticsTitle => 'Vibração';
 
   @override
-  String get settingsHapticsSubtitle => 'Apenas alertas: mensagens, pedidos, a sua vez e o temporizador';
+  String get settingsHapticsSubtitle => 'Toques, vitória, distribuição e alertas';
 
   @override
   String get settingsGamepadTitle => 'Controle';

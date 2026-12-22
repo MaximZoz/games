@@ -78,7 +78,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settingsHapticsTitle => 'רטט';
 
   @override
-  String get settingsHapticsSubtitle => 'התראות בלבד: הודעות, בקשות, התור שלך והטיימר';
+  String get settingsHapticsSubtitle => 'הקשות, ניצחון, חלוקה והתראות';
 
   @override
   String get settingsGamepadTitle => 'בקר';

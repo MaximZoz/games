@@ -78,7 +78,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get settingsHapticsTitle => 'Tebranish';
 
   @override
-  String get settingsHapticsSubtitle => 'Faqat bildirishnomalar: xabarlar, so‘rovlar, yurishingiz va taymer';
+  String get settingsHapticsSubtitle => 'Bosish, g‘alaba, tarqatish va bildirishnomalar';
 
   @override
   String get settingsGamepadTitle => 'Kontroller';

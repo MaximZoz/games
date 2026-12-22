@@ -78,7 +78,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get settingsHapticsTitle => 'Δόνηση';
 
   @override
-  String get settingsHapticsSubtitle => 'Μόνο ειδοποιήσεις: μηνύματα, αιτήματα, η σειρά σας και ο χρονομέτρης';
+  String get settingsHapticsSubtitle => 'Πατήματα, νίκη, μοίρασμα και ειδοποιήσεις';
 
   @override
   String get settingsGamepadTitle => 'Χειριστήριο';

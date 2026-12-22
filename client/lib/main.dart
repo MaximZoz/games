@@ -20,6 +20,9 @@ import 'core/haptics.dart';
 import 'core/app_theme_provider.dart';
 import 'core/settings_provider.dart';
 import 'core/sfx.dart';
+import 'core/ui_feedback.dart';
+import 'package:multigames_ui/widgets/api_action_surface.dart';
+import 'package:multigames_ui/widgets/ui_shaders.dart';
 import 'core/push_lobby_join.dart';
 import 'core/push_notification_nav_stub.dart'
     if (dart.library.html) 'core/push_notification_nav_web.dart'
@@ -36,6 +39,8 @@ import 'src/console_log_stub.dart'
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(AppOverlays.systemUi);
+  UiPressFeedbackBinding.onPress = UiFeedback.tap;
+  unawaited(UiShaders.load());
   // Иначе deep-link вида /games/tictactoe/lobby/:id открывает «Главную»,
   // а в адресной строке остаётся старый path (дефолт — HashUrlStrategy).
   if (kIsWeb) {

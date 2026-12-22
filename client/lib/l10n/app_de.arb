@@ -23,7 +23,7 @@
   "settingsSoundNotifications": "Benachrichtigungen",
   "settingsSoundTurn": "Zug",
   "settingsHapticsTitle": "Vibration",
-  "settingsHapticsSubtitle": "Nur Hinweise: Nachrichten, Anfragen, Ihr Zug und der Timer",
+  "settingsHapticsSubtitle": "Tippen, Sieg, Geben und Hinweise",
   "settingsGamepadTitle": "Controller",
   "settingsGamepadSubtitle": "Gamepad für Menüs und Partien",
   "settingsGamepadConnected": "Verbunden: {name}",

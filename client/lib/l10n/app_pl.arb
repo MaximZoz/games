@@ -23,7 +23,7 @@
   "settingsSoundNotifications": "Powiadomienia",
   "settingsSoundTurn": "Tura",
   "settingsHapticsTitle": "Wibracje",
-  "settingsHapticsSubtitle": "Tylko powiadomienia: wiadomości, zaproszenia, twoja tura i timer",
+  "settingsHapticsSubtitle": "Dotknięcia, wygrana, rozdanie i powiadomienia",
   "settingsGamepadTitle": "Kontroler",
   "settingsGamepadSubtitle": "Gamepad do menu i partii",
   "settingsGamepadConnected": "Połączono: {name}",

@@ -1272,15 +1272,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
   }) {
     if (items.isEmpty) {
       return _friendsStatusPane(
-        Text(
-          emptyText,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 14,
-            height: 1.25,
-          ),
-        ),
+        AppEmptyState(message: emptyText),
       );
     }
 

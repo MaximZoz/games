@@ -15,6 +15,7 @@ import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/responsive.dart';
+import 'package:multigames_client/ui/widgets/app_empty_state.dart';
 import 'package:multigames_client/ui/widgets/app_snack_bar.dart';
 import 'package:multigames_client/ui/widgets/coin_icon.dart';
 import 'package:multigames_client/ui/widgets/desktop_tile_grid.dart';
@@ -168,10 +169,7 @@ class _ShopEmojisScreenState extends ConsumerState<ShopEmojisScreen> {
                 )
               : groupKeys.isEmpty
                   ? Center(
-                      child: Text(
-                        context.l10n.shopEmpty,
-                        style: TextStyle(color: AppColors.textSecondary),
-                      ),
+                      child: AppEmptyState(message: context.l10n.shopEmpty),
                     )
                   : DesktopTileGrid(
                       itemCount: groupKeys.length,
@@ -483,10 +481,7 @@ class _ShopEmojiGroupScreenState extends ConsumerState<ShopEmojiGroupScreen> {
                 )
               : emojis.isEmpty
                   ? Center(
-                      child: Text(
-                        context.l10n.shopEmpty,
-                        style: TextStyle(color: AppColors.textSecondary),
-                      ),
+                      child: AppEmptyState(message: context.l10n.shopEmpty),
                     )
                   : LayoutBuilder(
                       builder: (context, outer) {

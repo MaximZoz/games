@@ -23,7 +23,7 @@
   "settingsSoundNotifications": "Notifications",
   "settingsSoundTurn": "Tour",
   "settingsHapticsTitle": "Vibration",
-  "settingsHapticsSubtitle": "Alertes uniquement : messages, demandes, votre tour et le minuteur",
+  "settingsHapticsSubtitle": "Appuis, victoire, donne et alertes",
   "settingsGamepadTitle": "Manette",
   "settingsGamepadSubtitle": "Manette pour les menus et les parties",
   "settingsGamepadConnected": "Connectée : {name}",

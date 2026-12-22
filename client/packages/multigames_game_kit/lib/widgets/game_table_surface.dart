@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:multigames_ui/theme/app_theme.dart';
+import 'package:multigames_ui/widgets/ui_shaders.dart';
 
 import '../theme/game_palette.dart';
 
 /// Поверхность игрового стола — одна на все игры.
 ///
 /// Скруглённая панель в палитре приложения: игра кладёт на неё фишки и не
-/// выбирает свой цвет «сукна».
+/// выбирает свой цвет «сукна». Радиус совпадает с карточкой игры в списке.
 class GameTableSurface extends StatelessWidget {
   const GameTableSurface({
     super.key,
     required this.child,
-    this.radius = 22,
+    this.radius = AppRadius.card,
     this.padding = EdgeInsets.zero,
   });
 
@@ -37,7 +38,10 @@ class GameTableSurface extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
-        child: Padding(padding: padding, child: child),
+        child: TableGrain(
+          borderRadius: BorderRadius.circular(radius),
+          child: Padding(padding: padding, child: child),
+        ),
       ),
     );
   }

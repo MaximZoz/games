@@ -23,7 +23,7 @@
   "settingsSoundNotifications": "Bildirishnomalar",
   "settingsSoundTurn": "Yurish",
   "settingsHapticsTitle": "Tebranish",
-  "settingsHapticsSubtitle": "Faqat bildirishnomalar: xabarlar, so‘rovlar, yurishingiz va taymer",
+  "settingsHapticsSubtitle": "Bosish, g‘alaba, tarqatish va bildirishnomalar",
   "settingsGamepadTitle": "Kontroller",
   "settingsGamepadSubtitle": "Menyu va o‘yinlar uchun geympad",
   "settingsGamepadConnected": "Ulangan: {name}",

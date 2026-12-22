@@ -23,7 +23,7 @@
   "settingsSoundNotifications": "Ilmoitukset",
   "settingsSoundTurn": "Vuoro",
   "settingsHapticsTitle": "Tärinä",
-  "settingsHapticsSubtitle": "Vain ilmoitukset: viestit, pyynnöt, vuorosi ja ajastin",
+  "settingsHapticsSubtitle": "Napautukset, voitto, jako ja ilmoitukset",
   "settingsGamepadTitle": "Ohjain",
   "settingsGamepadSubtitle": "Gamepad valikoille ja peleille",
   "settingsGamepadConnected": "Yhdistetty: {name}",

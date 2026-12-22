@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
+import 'package:multigames_client/core/haptics.dart';
 import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/games/game_balance_settle.dart';
 import 'package:multigames_client/games/game_stake.dart';
@@ -11,6 +12,7 @@ import 'package:multigames_client/games/games_provider.dart' show GameInvite;
 import 'package:multigames_client/games/rematch_match.dart';
 
 export 'package:multigames_client/games/rematch_match.dart' show RematchTable;
+export 'package:multigames_client/ui/widgets/game_outcome_panel.dart';
 export 'package:multigames_game_kit/theme/turn_timer_style.dart';
 import 'package:multigames_client/games/games_repository.dart'
     show formatStakeAmount, stakeCoinType;
@@ -24,6 +26,7 @@ import 'package:multigames_client/ui/widgets/framed_avatar.dart';
 import 'package:multigames_client/ui/widgets/framed_button.dart';
 import 'package:multigames_client/ui/widgets/framed_icon_button.dart';
 import 'package:multigames_client/ui/widgets/game_fly_overlay.dart';
+import 'package:multigames_client/ui/widgets/game_outcome_panel.dart';
 import 'package:multigames_client/ui/widgets/gradient_card.dart';
 import 'package:multigames_game_kit/theme/turn_timer_style.dart';
 
@@ -57,8 +60,10 @@ class _GameConfettiOverlayState extends State<GameConfettiOverlay>
     });
     _controller.forward();
     Sfx.play(SfxId.win);
+    Haptics.play(HapticKind.win);
 
     final r = math.Random();
+    final dark = AppThemeBinding.current.brightness == Brightness.dark;
     final colors = [
       AppColors.accentStart,
       AppColors.accentEnd,
@@ -66,6 +71,9 @@ class _GameConfettiOverlayState extends State<GameConfettiOverlay>
       Color(0xFFF59E0B),
       Color(0xFF10B981),
     ];
+    if (dark) {
+      colors[2] = AppColors.accentSoft;
+    }
     for (var i = 0; i < widget.particleCount; i++) {
       _particles.add(_ConfettiParticle(
         angle: r.nextDouble() * 2 * math.pi,
@@ -2471,6 +2479,8 @@ class GameStatusWithReward extends StatelessWidget {
     this.fontSize,
     this.maxLines = 1,
     this.wrap = false,
+    this.outcome = false,
+    this.outcomeKind = GameOutcomeKind.neutral,
   });
 
   final String statusText;
@@ -2487,6 +2497,12 @@ class GameStatusWithReward extends StatelessWidget {
   /// Если true — статус и награда могут переноситься столбцом на узкой ширине.
   final bool wrap;
 
+  /// Итог партии: плашка на столе, не обычная строка статуса.
+  final bool outcome;
+
+  /// Победа, поражение или ничья. Берётся из флагов партии, не из текста.
+  final GameOutcomeKind outcomeKind;
+
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -2495,47 +2511,52 @@ class GameStatusWithReward extends StatelessWidget {
           fontSize: fontSize ?? 16,
           height: 1.15,
         );
+    final Widget body;
     if (!showReward) {
-      return Text(
+      body = Text(
         statusText,
         textAlign: TextAlign.center,
         maxLines: maxLines,
         overflow: TextOverflow.ellipsis,
         style: style,
       );
-    }
-    final text = Text(
-      statusText,
-      textAlign: TextAlign.center,
-      maxLines: maxLines,
-      overflow: TextOverflow.ellipsis,
-      style: style,
-    );
-    final chip = GameRewardChip(
-      key: rewardKey,
-      rewardBronze: rewardBronze,
-    );
-    if (wrap) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          text,
-          const SizedBox(height: 8),
-          chip,
-        ],
+    } else {
+      final text = Text(
+        statusText,
+        textAlign: TextAlign.center,
+        maxLines: maxLines,
+        overflow: TextOverflow.ellipsis,
+        style: style,
       );
+      final chip = GameRewardChip(
+        key: rewardKey,
+        rewardBronze: rewardBronze,
+      );
+      if (wrap) {
+        body = Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            text,
+            const SizedBox(height: 8),
+            chip,
+          ],
+        );
+      } else {
+        // Без жёсткой высоты снаружи: иначе «−2» и монета обрезаются.
+        body = Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Flexible(child: text),
+            const SizedBox(width: 6),
+            chip,
+          ],
+        );
+      }
     }
-    // Без жёсткой высоты снаружи: иначе «−2» и монета обрезаются.
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Flexible(child: text),
-        const SizedBox(width: 6),
-        chip,
-      ],
-    );
+    if (!outcome) return body;
+    return GameOutcomePanel(kind: outcomeKind, child: body);
   }
 }
 

@@ -23,7 +23,7 @@
   "settingsSoundNotifications": "通知",
   "settingsSoundTurn": "回合",
   "settingsHapticsTitle": "振动",
-  "settingsHapticsSubtitle": "仅提醒：消息、请求、你的回合和计时器",
+  "settingsHapticsSubtitle": "点按、胜利、发牌和提醒",
   "settingsGamepadTitle": "手柄",
   "settingsGamepadSubtitle": "用手柄操作菜单和对局",
   "settingsGamepadConnected": "已连接：{name}",

@@ -78,7 +78,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get settingsHapticsTitle => 'Vibrasjon';
 
   @override
-  String get settingsHapticsSubtitle => 'Kun varsler: meldinger, forespørsler, din tur og timeren';
+  String get settingsHapticsSubtitle => 'Trykk, seier, giv og varsler';
 
   @override
   String get settingsGamepadTitle => 'Kontroller';

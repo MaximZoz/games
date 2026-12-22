@@ -1372,6 +1372,11 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
                                   rewardBronze: chip,
                                   rewardKey: _winRewardKey,
                                   fontSize: narrow ? 15 : null,
+                                  outcome: isOver,
+                                  outcomeKind: gameOutcomeKind(
+                                    isDraw: game.isDraw,
+                                    iWon: _isWinner(game, me),
+                                  ),
                                 ),
                               ),
                             if (!game.isSetup) ...[
@@ -1825,8 +1830,8 @@ class _CellPaint extends StatelessWidget {
         color: color,
         borderRadius: BorderRadius.circular(3),
         border: Border.all(
-          color: AppColors.accentStart.withValues(alpha: 0.25),
-          width: 0.5,
+          color: AppColors.accentStart.withValues(alpha: 0.55),
+          width: 1,
         ),
       ),
       child: switch (mark) {

@@ -78,7 +78,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get settingsHapticsTitle => 'Діріл';
 
   @override
-  String get settingsHapticsSubtitle => 'Тек хабарландырулар: хабарлар, өтінімдер, сіздің жүрісіңіз және таймер';
+  String get settingsHapticsSubtitle => 'Басу, жеңіс, тарату және хабарландырулар';
 
   @override
   String get settingsGamepadTitle => 'Контроллер';

@@ -26,7 +26,9 @@ class UnoDrawDiscardField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pending = pendingDrawLabel?.trim() ?? '';
-    return Container(
+    return TableGrain(
+      borderRadius: BorderRadius.circular(style.borderRadius),
+      child: Container(
       decoration: BoxDecoration(
         gradient: GamePalette.feltGradient,
         borderRadius: BorderRadius.circular(style.borderRadius),
@@ -110,6 +112,7 @@ class UnoDrawDiscardField extends StatelessWidget {
           ],
         ],
       ),
+    ),
     );
   }
 }

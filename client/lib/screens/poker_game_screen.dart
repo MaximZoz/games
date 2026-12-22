@@ -13,6 +13,7 @@ import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
 import 'package:multigames_client/core/gamepad/gamepad_service.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/core/realtime_events_provider.dart';
+import 'package:multigames_client/core/haptics.dart';
 import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
@@ -49,6 +50,23 @@ import 'package:multigames_client/ui/widgets/ui_kit.dart';
 import 'package:multigames_client/ui/widgets/user_profile_dialog.dart';
 import 'package:multigames_client/utils/user_error.dart';
 import 'package:multigames_game_kit/multigames_game_kit.dart';
+
+/// Итог стола покера совпадает с выплатой [pokerPlaceCredit]:
+/// 1-е место — победа, возврат ставки 2-му и 3-му на 5–6 игроков —
+/// нейтральная плашка, место без доли банка — поражение.
+GameOutcomeKind pokerOutcomeKind({
+  required bool iWon,
+  required int myPlace,
+  required int playerCount,
+}) {
+  if (iWon || myPlace == 1) return GameOutcomeKind.win;
+  final n = playerCount < 2 ? 2 : (playerCount > 6 ? 6 : playerCount);
+  if (myPlace > 1 &&
+      pokerPlaceCredit(stake: 1, playerCount: n, place: myPlace) > 0) {
+    return GameOutcomeKind.neutral;
+  }
+  return GameOutcomeKind.lose;
+}
 
 /// Экран партии Texas Hold'em — общий для онлайна и офлайна.
 ///
@@ -1344,6 +1362,10 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
     }
     if (len <= _shownCommunity || _dealing) return;
     _dealing = true;
+    // Звук каждой общей карты остаётся в _revealCommunity: cardPlay.
+    // UiFeedback.deal() здесь давал бы тот же cardPlay на 30 мс раньше,
+    // и debounce Sfx глушил бы звук первой карты борда.
+    Haptics.play(HapticKind.deal);
     unawaited(_revealCommunity(len));
   }
 
@@ -1476,6 +1498,12 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
             fontSize: narrow ? 15 : 16,
             maxLines: 3,
             wrap: true,
+            outcome: true,
+            outcomeKind: pokerOutcomeKind(
+              iWon: game.iWon,
+              myPlace: game.myPlace,
+              playerCount: game.players.length,
+            ),
           ),
           const SizedBox(height: 16),
         ],
@@ -1559,16 +1587,19 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
                   horizontal: feltPadH,
                   vertical: feltPadV,
                 ),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(radius),
-                    gradient: const RadialGradient(
-                      colors: [GamePalette.feltTop, GamePalette.feltBottom],
-                      radius: 0.95,
-                    ),
-                    border: Border.all(
-                      color: GamePalette.feltEdge,
-                      width: narrow ? 4 : 6,
+                child: TableGrain(
+                  borderRadius: BorderRadius.circular(radius),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(radius),
+                      gradient: const RadialGradient(
+                        colors: [GamePalette.feltTop, GamePalette.feltBottom],
+                        radius: 0.95,
+                      ),
+                      border: Border.all(
+                        color: GamePalette.feltEdge,
+                        width: narrow ? 4 : 6,
+                      ),
                     ),
                   ),
                 ),
@@ -1863,6 +1894,12 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
                         rewardBronze: rewardBronze,
                         rewardKey: _winRewardKey,
                         fontSize: compact ? 14 : 16,
+                        outcome: true,
+                        outcomeKind: pokerOutcomeKind(
+                          iWon: game.iWon,
+                          myPlace: game.myPlace,
+                          playerCount: game.players.length,
+                        ),
                       )
                     : GameStatusLine(
                         text: status,

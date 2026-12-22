@@ -12,3 +12,9 @@ dependencies:
 
 dev_dependencies:
   flutter_lints: ^4.0.0
+
+flutter:
+  shaders:
+    - shaders/button_sheen.frag
+    - shaders/accent_glow.frag
+    - shaders/table_grain.frag

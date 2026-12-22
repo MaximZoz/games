@@ -15,6 +15,7 @@ import 'package:multigames_client/ui/responsive.dart';
 import 'package:multigames_client/ui/widgets/balance_gain_animation.dart';
 import 'package:multigames_client/ui/widgets/coin_icon.dart';
 import 'package:multigames_client/ui/widgets/online_only_hint.dart';
+import 'package:multigames_client/ui/widgets/rive_scene.dart';
 import 'package:multigames_client/ui/widgets/swipe_back.dart';
 
 class CoinsLoginScreen extends ConsumerStatefulWidget {
@@ -369,14 +370,9 @@ class _StreakHeroCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(dense ? 12 : 15),
                 ),
                 alignment: Alignment.center,
-                child: Icon(
-                  available
-                      ? Icons.local_fire_department_rounded
-                      : Icons.verified_rounded,
-                  color: available
-                      ? AppColors.accentStart
-                      : const Color(0xFF0EA5E9),
-                  size: dense ? 22 : 26,
+                child: RiveScene(
+                  kind: RiveSceneKind.reward,
+                  size: dense ? 36 : 44,
                 ),
               ),
               SizedBox(width: dense ? 10 : 14),

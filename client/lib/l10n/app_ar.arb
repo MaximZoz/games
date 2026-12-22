@@ -23,7 +23,7 @@
   "settingsSoundNotifications": "الإشعارات",
   "settingsSoundTurn": "الدور",
   "settingsHapticsTitle": "الاهتزاز",
-  "settingsHapticsSubtitle": "التنبيهات فقط: الرسائل والطلبات ودورَك والمؤقت",
+  "settingsHapticsSubtitle": "اللمس والفوز والتوزيع والتنبيهات",
   "settingsGamepadTitle": "وحدة التحكم",
   "settingsGamepadSubtitle": "لوحة ألعاب للقوائم والمباريات",
   "settingsGamepadConnected": "متصل: {name}",
