@@ -3,6 +3,7 @@ import 'package:multigames_client/games/nardy/nardy_board_layout.dart';
 import 'package:multigames_client/games/nardy/nardy_checker_tracker.dart';
 import 'package:multigames_client/games/nardy/nardy_engine.dart';
 import 'package:multigames_client/games/nardy/nardy_repository.dart';
+import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_game_kit/multigames_game_kit.dart';
 
 const Color _kBoardBg = GamePalette.feltDeep;
@@ -162,10 +163,12 @@ class _NardyBoardState extends State<NardyBoard>
           onPointerMove: (event) => _onPointerMove(geometry, event),
           onPointerUp: (event) => _onPointerUp(geometry, event),
           onPointerCancel: (_) => _cancelDrag(),
-          child: DecoratedBox(
+          child: TableGrain(
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            child: DecoratedBox(
             decoration: BoxDecoration(
               color: _kBoardBg,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppRadius.card),
               border: Border.all(color: _kBoardFrame, width: 2),
               boxShadow: [
                 BoxShadow(
@@ -214,6 +217,7 @@ class _NardyBoardState extends State<NardyBoard>
                   ),
               ],
             ),
+          ),
           ),
         );
       },

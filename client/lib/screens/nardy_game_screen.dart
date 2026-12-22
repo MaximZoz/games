@@ -1142,6 +1142,7 @@ class _NardyGameScreenState extends ConsumerState<NardyGameScreen> {
       rewardKey: _rewardKey,
       fontSize: 14,
       wrap: true,
+      outcome: game.isOver,
     );
   }
 

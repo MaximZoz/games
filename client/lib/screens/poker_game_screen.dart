@@ -14,6 +14,7 @@ import 'package:multigames_client/core/gamepad/gamepad_service.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/core/realtime_events_provider.dart';
 import 'package:multigames_client/core/sfx.dart';
+import 'package:multigames_client/core/ui_feedback.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
@@ -1344,6 +1345,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
     }
     if (len <= _shownCommunity || _dealing) return;
     _dealing = true;
+    UiFeedback.deal();
     unawaited(_revealCommunity(len));
   }
 
@@ -1476,6 +1478,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
             fontSize: narrow ? 15 : 16,
             maxLines: 3,
             wrap: true,
+            outcome: true,
           ),
           const SizedBox(height: 16),
         ],
@@ -1559,16 +1562,19 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
                   horizontal: feltPadH,
                   vertical: feltPadV,
                 ),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(radius),
-                    gradient: const RadialGradient(
-                      colors: [GamePalette.feltTop, GamePalette.feltBottom],
-                      radius: 0.95,
-                    ),
-                    border: Border.all(
-                      color: GamePalette.feltEdge,
-                      width: narrow ? 4 : 6,
+                child: TableGrain(
+                  borderRadius: BorderRadius.circular(radius),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(radius),
+                      gradient: const RadialGradient(
+                        colors: [GamePalette.feltTop, GamePalette.feltBottom],
+                        radius: 0.95,
+                      ),
+                      border: Border.all(
+                        color: GamePalette.feltEdge,
+                        width: narrow ? 4 : 6,
+                      ),
                     ),
                   ),
                 ),
@@ -1863,6 +1869,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
                         rewardBronze: rewardBronze,
                         rewardKey: _winRewardKey,
                         fontSize: compact ? 14 : 16,
+                        outcome: true,
                       )
                     : GameStatusLine(
                         text: status,

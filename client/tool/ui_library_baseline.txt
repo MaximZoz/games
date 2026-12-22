@@ -92,7 +92,6 @@ lib/screens/chess_lobby_screen.dart	Colors.red	1
 lib/screens/coins_friend_screen.dart	Colors.black	1
 lib/screens/coins_friend_screen.dart	FilledButton.icon	1
 lib/screens/coins_login_screen.dart	Color(0xFF0284C7)	2
-lib/screens/coins_login_screen.dart	Color(0xFF0EA5E9)	1
 lib/screens/coins_login_screen.dart	Color(0xFF34B7F1)	2
 lib/screens/coins_login_screen.dart	Color(0xFFE0F2FE)	1
 lib/screens/coins_login_screen.dart	Colors.black	2
@@ -334,7 +333,7 @@ lib/ui/widgets/game_screen_widgets.dart	Color(0xFFEC4899)	1
 lib/ui/widgets/game_screen_widgets.dart	Color(0xFFF59E0B)	1
 lib/ui/widgets/game_screen_widgets.dart	Color(0xFFFF8A80)	1
 lib/ui/widgets/game_screen_widgets.dart	Colors.black38	2
-lib/ui/widgets/game_screen_widgets.dart	Colors.white	3
+lib/ui/widgets/game_screen_widgets.dart	Colors.white	2
 lib/ui/widgets/game_screen_widgets.dart	Colors.white24	1
 lib/ui/widgets/game_screen_widgets.dart	Colors.white70	1
 lib/ui/widgets/game_screen_widgets.dart	TextButton	1

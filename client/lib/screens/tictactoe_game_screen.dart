@@ -830,14 +830,26 @@ class _TicTacToeGameScreenState extends ConsumerState<TicTacToeGameScreen>
                       padding: EdgeInsets.symmetric(
                         horizontal: landscapeSideBySide ? 0 : railInset,
                       ),
-                      child: _StatusWithReward(
-                        statusText: statusText,
-                        statusMark: isOver ? null : statusMark,
-                        showReward: showRewardChip,
-                        rewardBronze: rewardBronze,
-                        rewardKey: _winRewardKey,
-                        fontSize: narrow ? 15 : null,
-                      ),
+                      child: isOver
+                          ? GameOutcomePanel.fromStatus(
+                              statusText: statusText,
+                              child: _StatusWithReward(
+                                statusText: statusText,
+                                statusMark: null,
+                                showReward: showRewardChip,
+                                rewardBronze: rewardBronze,
+                                rewardKey: _winRewardKey,
+                                fontSize: narrow ? 15 : null,
+                              ),
+                            )
+                          : _StatusWithReward(
+                              statusText: statusText,
+                              statusMark: statusMark,
+                              showReward: showRewardChip,
+                              rewardBronze: rewardBronze,
+                              rewardKey: _winRewardKey,
+                              fontSize: narrow ? 15 : null,
+                            ),
                     ),
                     if (isOver) ...[
                       SizedBox(height: verticalSpacing * 0.8),
@@ -2146,20 +2158,12 @@ class _GameBoardState extends State<_GameBoard>
         final viewportSize =
             (maxW < maxH ? maxW : maxH).clamp(minBoard, 2000.0).toDouble();
         final boardSize = viewportSize;
-        final board = Container(
+        final board = SizedBox(
           width: boardSize,
           height: boardSize,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: Container(
-              decoration: BoxDecoration(
-                color: GamePalette.tableTop,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Padding(
+          child: GameTableSurface(
+            padding: EdgeInsets.zero,
+            child: Padding(
                 padding: EdgeInsets.all(
                   compact
                       ? (gridSize >= 10 ? 4.0 : 6.0)
@@ -2239,8 +2243,7 @@ class _GameBoardState extends State<_GameBoard>
                 ),
               ),
             ),
-          ),
-        );
+          );
 
         return GamepadScope(
           onAction: _onGamepad,
@@ -2613,8 +2616,8 @@ class _GridPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final dark = AppThemeBinding.current.brightness == Brightness.dark;
     final paint = Paint()
-      ..color = (dark ? GamePalette.tableBorder : AppColors.accentSoft)
-          .withValues(alpha: 0.8)
+      ..color = (dark ? GamePalette.tableInk : GamePalette.tableInk)
+          .withValues(alpha: dark ? 0.72 : 0.55)
       ..strokeWidth = gridSize <= 3 ? 3 : (gridSize == 4 ? 2.5 : 2)
       ..style = PaintingStyle.stroke;
     final thickPaint = Paint()
@@ -2683,16 +2686,19 @@ class _AnimatedGameCell extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             border: highlighted
                 ? Border.all(color: AppColors.accentStart, width: 2.4)
-                : null,
+                : Border.all(
+                    color: GamePalette.tableBorder.withValues(alpha: 0.7),
+                    width: 1,
+                  ),
             color: isForbidden
-                ? GamePalette.tableInkSoft.withValues(alpha: 0.15)
+                ? GamePalette.tableInkSoft.withValues(alpha: 0.22)
                 : isClosedBoard
-                    ? AppColors.textSecondary.withValues(alpha: 0.06)
+                    ? AppColors.textSecondary.withValues(alpha: 0.12)
                     : isActiveBoard
-                        ? AppColors.accentStart.withValues(alpha: 0.14)
+                        ? AppColors.accentStart.withValues(alpha: 0.22)
                         : canTap && isMyTurn
-                            ? AppColors.accentSoft.withValues(alpha: 0.25)
-                            : Colors.transparent,
+                            ? AppColors.accentSoft.withValues(alpha: 0.55)
+                            : GamePalette.tableBottom.withValues(alpha: 0.55),
           ),
           child: pulse != null && canTap && isMyTurn
               ? AnimatedBuilder(
@@ -2759,7 +2765,7 @@ Color _symbolColor(String symbol) {
     case 'x':
       return AppColors.accentStart;
     case 'o':
-      return AppColors.accentEnd;
+      return GamePalette.tableInk;
     case 't':
       return GamePalette.amberDeep;
     case 's':

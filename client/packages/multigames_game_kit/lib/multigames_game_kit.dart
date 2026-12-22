@@ -14,3 +14,4 @@ export 'theme/game_palette.dart';
 export 'theme/turn_timer_style.dart';
 export 'widgets/game_hand_strip.dart';
 export 'widgets/game_table_surface.dart';
+export 'package:multigames_ui/widgets/ui_shaders.dart';

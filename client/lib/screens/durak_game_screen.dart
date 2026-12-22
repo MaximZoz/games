@@ -11,6 +11,7 @@ import 'package:multigames_client/core/gamepad/gamepad_service.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/core/realtime_events_provider.dart';
+import 'package:multigames_client/core/ui_feedback.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
 import 'package:multigames_client/games/durak/card.dart';
 import 'package:multigames_client/games/durak/durak_hand_sort.dart';
@@ -5087,6 +5088,7 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
   /// Спрятать стартовую руку до посадки с колоды (и до готовности overlay).
   void _armOpeningDealConceal(DurakGameView view, List<PlayingCard> myHand) {
     _concealOpeningHand = true;
+    UiFeedback.deal();
     _handOrder = <PlayingCard>[];
     _pendingDealCards
       ..clear()
@@ -7224,6 +7226,7 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
         rewardBronze: _rewardChipBronze(view),
         rewardKey: _winRewardKey,
         fontSize: fontSize,
+        outcome: view.isOver,
       );
     }
 
@@ -8251,17 +8254,19 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
           children: [
             Positioned.fill(
               child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: const Alignment(0, -0.08),
-                      radius: 1.2,
-                      colors: [
-                        GamePalette.tableGlow.withValues(alpha: 0.42),
-                        AppColors.accentSoft.withValues(alpha: 0.22),
-                        AppColors.surfaceUnified.withValues(alpha: 0.0),
-                      ],
-                      stops: const [0.0, 0.45, 1.0],
+                child: TableGrain(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        center: const Alignment(0, -0.08),
+                        radius: 1.2,
+                        colors: [
+                          GamePalette.tableGlow.withValues(alpha: 0.42),
+                          AppColors.accentSoft.withValues(alpha: 0.22),
+                          AppColors.surfaceUnified.withValues(alpha: 0.0),
+                        ],
+                        stops: const [0.0, 0.45, 1.0],
+                      ),
                     ),
                   ),
                 ),

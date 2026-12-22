@@ -223,8 +223,10 @@ class _ChessBoardState extends State<ChessBoard>
           child: SizedBox(
             width: side,
             height: side,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(side * 0.02),
+            child: GameTableSurface(
+              radius: AppRadius.card,
+              child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.card),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -279,6 +281,7 @@ class _ChessBoardState extends State<ChessBoard>
                     ),
                 ],
               ),
+            ),
             ),
           ),
         );
