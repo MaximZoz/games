@@ -34,10 +34,23 @@ void main() {
     UiFeedback.win();
   });
 
-  test('итог партии читается по тексту статуса', () {
-    expect(gameOutcomeKindOf('Вы победили!'), GameOutcomeKind.win);
-    expect(gameOutcomeKindOf('Вы проиграли'), GameOutcomeKind.lose);
-    expect(gameOutcomeKindOf('Ничья'), GameOutcomeKind.draw);
+  test('итог партии берётся из флагов, не из текста статуса', () {
+    expect(
+      gameOutcomeKind(isDraw: false, iWon: true),
+      GameOutcomeKind.win,
+    );
+    expect(
+      gameOutcomeKind(isDraw: false, iWon: false),
+      GameOutcomeKind.lose,
+    );
+    expect(
+      gameOutcomeKind(isDraw: true, iWon: false),
+      GameOutcomeKind.draw,
+    );
+    expect(
+      gameOutcomeKind(isDraw: true, iWon: false, neutral: true),
+      GameOutcomeKind.neutral,
+    );
   });
 
   testWidgets('появление карточки и пустое состояние строятся', (tester) async {

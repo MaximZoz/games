@@ -1479,6 +1479,10 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
             maxLines: 3,
             wrap: true,
             outcome: true,
+            outcomeKind: gameOutcomeKind(
+              isDraw: false,
+              iWon: game.iWon || game.myPlace == 1,
+            ),
           ),
           const SizedBox(height: 16),
         ],
@@ -1870,6 +1874,10 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
                         rewardKey: _winRewardKey,
                         fontSize: compact ? 14 : 16,
                         outcome: true,
+                        outcomeKind: gameOutcomeKind(
+                          isDraw: false,
+                          iWon: game.iWon || game.myPlace == 1,
+                        ),
                       )
                     : GameStatusLine(
                         text: status,

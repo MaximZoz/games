@@ -1373,6 +1373,10 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
                                   rewardKey: _winRewardKey,
                                   fontSize: narrow ? 15 : null,
                                   outcome: isOver,
+                                  outcomeKind: gameOutcomeKind(
+                                    isDraw: game.isDraw,
+                                    iWon: _isWinner(game, me),
+                                  ),
                                 ),
                               ),
                             if (!game.isSetup) ...[

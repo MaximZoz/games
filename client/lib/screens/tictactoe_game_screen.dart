@@ -831,8 +831,12 @@ class _TicTacToeGameScreenState extends ConsumerState<TicTacToeGameScreen>
                         horizontal: landscapeSideBySide ? 0 : railInset,
                       ),
                       child: isOver
-                          ? GameOutcomePanel.fromStatus(
-                              statusText: statusText,
+                          ? GameOutcomePanel(
+                              kind: gameOutcomeKind(
+                                isDraw: isDraw,
+                                iWon: iWon,
+                                neutral: isMultiGame && isDraw,
+                              ),
                               child: _StatusWithReward(
                                 statusText: statusText,
                                 statusMark: null,

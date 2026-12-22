@@ -1227,6 +1227,7 @@ class _ChessGameScreenState extends ConsumerState<ChessGameScreen> {
       maxLines: maxLines,
       wrap: false,
       outcome: game.isOver,
+      outcomeKind: gameOutcomeKind(isDraw: game.isDraw, iWon: game.iWon),
     );
   }
 

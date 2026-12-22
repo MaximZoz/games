@@ -1842,6 +1842,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
             rewardKey: _rewardKey,
             maxLines: 2,
             outcome: game.isOver,
+            outcomeKind: gameOutcomeKind(isDraw: game.isDraw, iWon: game.iWon),
           ),
         ),
         const SizedBox(height: 4),

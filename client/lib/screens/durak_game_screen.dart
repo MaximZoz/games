@@ -7227,6 +7227,10 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
         rewardKey: _winRewardKey,
         fontSize: fontSize,
         outcome: view.isOver,
+        outcomeKind: gameOutcomeKind(
+          isDraw: view.isDraw,
+          iWon: view.myPlace == 1,
+        ),
       );
     }
 

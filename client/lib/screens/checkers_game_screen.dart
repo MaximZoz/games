@@ -1022,6 +1022,7 @@ class _CheckersGameScreenState extends ConsumerState<CheckersGameScreen> {
       fontSize: 14,
       wrap: true,
       outcome: game.isOver,
+      outcomeKind: gameOutcomeKind(isDraw: game.isDraw, iWon: game.iWon),
     );
   }
 

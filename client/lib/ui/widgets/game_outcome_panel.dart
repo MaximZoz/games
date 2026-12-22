@@ -8,6 +8,18 @@ import 'package:multigames_ui/widgets/ui_shaders.dart';
 /// Итог партии на столе: победа, поражение или ничья.
 enum GameOutcomeKind { win, lose, draw, neutral }
 
+/// Итог по флагам партии, без разбора текста статуса.
+GameOutcomeKind gameOutcomeKind({
+  required bool isDraw,
+  required bool iWon,
+  bool neutral = false,
+}) {
+  if (neutral) return GameOutcomeKind.neutral;
+  if (isDraw) return GameOutcomeKind.draw;
+  if (iWon) return GameOutcomeKind.win;
+  return GameOutcomeKind.lose;
+}
+
 /// Победа, поражение и ничья как часть стола, не случайный диалог.
 class GameOutcomePanel extends StatelessWidget {
   const GameOutcomePanel({
@@ -18,18 +30,6 @@ class GameOutcomePanel extends StatelessWidget {
 
   final GameOutcomeKind kind;
   final Widget child;
-
-  factory GameOutcomePanel.fromStatus({
-    Key? key,
-    required String statusText,
-    required Widget child,
-  }) {
-    return GameOutcomePanel(
-      key: key,
-      kind: gameOutcomeKindOf(statusText),
-      child: child,
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,26 +64,4 @@ class GameOutcomePanel extends StatelessWidget {
       child: kind == GameOutcomeKind.win ? AccentGlow(child: body) : body,
     );
   }
-}
-
-/// По тексту статуса понимаем, какой итог показать.
-GameOutcomeKind gameOutcomeKindOf(String statusText) {
-  final text = statusText.toLowerCase();
-  if (text.contains('ничь') ||
-      text.contains('draw') ||
-      text.contains('ничия')) {
-    return GameOutcomeKind.draw;
-  }
-  if (text.contains('побед') ||
-      text.contains('выиграл') ||
-      text.contains('won') ||
-      text.contains('victory')) {
-    return GameOutcomeKind.win;
-  }
-  if (text.contains('проигр') ||
-      text.contains('lost') ||
-      text.contains('пораж')) {
-    return GameOutcomeKind.lose;
-  }
-  return GameOutcomeKind.neutral;
 }

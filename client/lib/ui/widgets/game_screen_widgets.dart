@@ -12,6 +12,7 @@ import 'package:multigames_client/games/games_provider.dart' show GameInvite;
 import 'package:multigames_client/games/rematch_match.dart';
 
 export 'package:multigames_client/games/rematch_match.dart' show RematchTable;
+export 'package:multigames_client/ui/widgets/game_outcome_panel.dart';
 export 'package:multigames_game_kit/theme/turn_timer_style.dart';
 import 'package:multigames_client/games/games_repository.dart'
     show formatStakeAmount, stakeCoinType;
@@ -2479,6 +2480,7 @@ class GameStatusWithReward extends StatelessWidget {
     this.maxLines = 1,
     this.wrap = false,
     this.outcome = false,
+    this.outcomeKind = GameOutcomeKind.neutral,
   });
 
   final String statusText;
@@ -2497,6 +2499,9 @@ class GameStatusWithReward extends StatelessWidget {
 
   /// Итог партии: плашка на столе, не обычная строка статуса.
   final bool outcome;
+
+  /// Победа, поражение или ничья. Берётся из флагов партии, не из текста.
+  final GameOutcomeKind outcomeKind;
 
   @override
   Widget build(BuildContext context) {
@@ -2551,7 +2556,7 @@ class GameStatusWithReward extends StatelessWidget {
       }
     }
     if (!outcome) return body;
-    return GameOutcomePanel.fromStatus(statusText: statusText, child: body);
+    return GameOutcomePanel(kind: outcomeKind, child: body);
   }
 }
 
