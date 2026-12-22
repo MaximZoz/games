@@ -53,6 +53,29 @@ import 'package:multigames_game_kit/multigames_game_kit.dart';
 /// Отбой: лёгкий поворот вправо (~13°), чтобы был виден угол атаки.
 const double _kDefendLandAngle = 0.22;
 
+/// Плашка итога дурака по тем же флагам, что и `_liveTurnHint`.
+///
+/// Ничья лидеров — ничья, не победа первому и поражение второму.
+/// В 3–4 игроках оплачиваемое место ниже первого — нейтральная плашка:
+/// текст пишет место, доля банка не равна полному проигрышу.
+@visibleForTesting
+GameOutcomeKind durakOutcomeKind({
+  required bool isDraw,
+  required int myPlace,
+  required int tiedLeaders,
+  required int playerCount,
+}) {
+  final tied = tiedLeaders >= 2 && myPlace > 0 && myPlace <= tiedLeaders;
+  if (isDraw || tied) return GameOutcomeKind.draw;
+  if (myPlace == 1) return GameOutcomeKind.win;
+  final n = playerCount >= 2 ? playerCount : 2;
+  final paidPlaces = durakPlaceShareNumerators(n).length;
+  if (myPlace > 1 && myPlace <= paidPlaces) {
+    return GameOutcomeKind.neutral;
+  }
+  return GameOutcomeKind.lose;
+}
+
 class DurakGameScreen extends ConsumerStatefulWidget {
   const DurakGameScreen({super.key, required this.gameId});
   final String gameId;
@@ -7227,9 +7250,11 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
         rewardKey: _winRewardKey,
         fontSize: fontSize,
         outcome: view.isOver,
-        outcomeKind: gameOutcomeKind(
+        outcomeKind: durakOutcomeKind(
           isDraw: view.isDraw,
-          iWon: view.myPlace == 1,
+          myPlace: view.myPlace,
+          tiedLeaders: view.tiedLeaders,
+          playerCount: view.playerIds.length,
         ),
       );
     }
