@@ -13,8 +13,8 @@ import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
 import 'package:multigames_client/core/gamepad/gamepad_service.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/core/realtime_events_provider.dart';
+import 'package:multigames_client/core/haptics.dart';
 import 'package:multigames_client/core/sfx.dart';
-import 'package:multigames_client/core/ui_feedback.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
@@ -1345,7 +1345,10 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
     }
     if (len <= _shownCommunity || _dealing) return;
     _dealing = true;
-    UiFeedback.deal();
+    // Звук каждой общей карты остаётся в _revealCommunity: cardPlay.
+    // UiFeedback.deal() здесь давал бы тот же cardPlay на 30 мс раньше,
+    // и debounce Sfx глушил бы звук первой карты борда.
+    Haptics.play(HapticKind.deal);
     unawaited(_revealCommunity(len));
   }
 

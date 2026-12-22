@@ -38,6 +38,22 @@ void main() {
     expect(SfxController.resolveId(SfxId.uiTap), SfxId.uiTap);
   });
 
+  test('cardDraw и cardPlay делят debounce: второй звук через 30 мс молчит', () {
+    final c = SfxController();
+    final t0 = DateTime.utc(2026, 1, 1);
+    expect(
+      c.shouldPlay(SfxController.resolveId(SfxId.cardDraw), t0),
+      isTrue,
+    );
+    expect(
+      c.shouldPlay(
+        SfxController.resolveId(SfxId.cardPlay),
+        t0.add(const Duration(milliseconds: 30)),
+      ),
+      isFalse,
+    );
+  });
+
   test('Android AssetSource без префикса assets/', () {
     expect(
       SfxController.assetSourcePath('assets/sfx/hit.wav'),
