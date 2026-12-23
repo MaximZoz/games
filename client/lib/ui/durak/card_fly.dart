@@ -28,6 +28,9 @@ Future<void> awaitDurakFrame({
 /// Общая кривая полёта: мягкий разгон и длинное торможение без «щелчка» в конце.
 const Curve kDurakFlyCurve = Curves.easeOutQuint;
 
+/// Свой ход на стол: разгон и посадка с обеих сторон, чтобы дуга читалась.
+const Curve kDurakTossCurve = Curves.easeInOutCubic;
+
 /// Кривая перестановок UI (веер, зона руки) — без резкого старта.
 const Curve kDurakLayoutCurve = Curves.easeInOutCubic;
 

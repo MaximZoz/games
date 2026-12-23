@@ -204,6 +204,38 @@ void main() {
       );
     });
 
+    test('стартовая раздача держит слоты, пока карты ещё летят', () {
+      const six = PlayingCard(Rank.six, Suit.clubs);
+      const ace = PlayingCard(Rank.ace, Suit.spades);
+      expect(
+        durakOpeningDealLayoutPending(
+          concealOpeningHand: true,
+          pendingDeal: {six, ace},
+        ),
+        isEmpty,
+      );
+      expect(
+        durakOpeningDealLayoutPending(
+          concealOpeningHand: false,
+          pendingDeal: {six},
+        ),
+        {six},
+      );
+      expect(
+        durakOrderedHandSlots(
+          prevOrder: const [six, ace],
+          serverHand: const [six, ace],
+          pendingDeal: durakOpeningDealLayoutPending(
+            concealOpeningHand: true,
+            pendingDeal: {six, ace},
+          ),
+          leavingHand: const {},
+          holeCards: {six},
+        ),
+        const [six, ace],
+      );
+    });
+
     test('pending раздачи не даёт дописать руку в пустой order', () {
       const six = PlayingCard(Rank.six, Suit.clubs);
       const ace = PlayingCard(Rank.ace, Suit.spades);

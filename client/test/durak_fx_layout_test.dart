@@ -137,12 +137,13 @@ void main() {
       );
       final portrait = durakActionButtonBottom(
         compact: false,
-        seatLift: -20,
+        seatLift: 18,
         fanCardH: 90,
       );
       expect(compact, 16 + 70 + 36);
-      expect(portrait, 20 + 90 + 10);
+      expect(portrait, 18 + 90 + 10);
       expect(compact, greaterThan(70 + 16));
+      expect(portrait, greaterThan(18 + 90));
     });
 
     test('в альбоме кнопка правее центра, не на картах стола', () {
@@ -240,6 +241,24 @@ void main() {
       expect(fly.height, greaterThanOrEqualTo(50));
       expect(durakDealFlyDuration(compact: true).inMilliseconds, 260);
       expect(durakDealFlyDuration(compact: false).inMilliseconds, 240);
+      expect(durakDealStagger.inMilliseconds, greaterThanOrEqualTo(80));
+      expect(
+        durakDealStagger.inMilliseconds,
+        lessThan(durakDealFlyDuration(compact: false).inMilliseconds),
+      );
+    });
+
+    test('веер на высокой раскладке целиком над нижним краем', () {
+      final lift = durakHandSeatLift(
+        compact: false,
+        fanCardH: 132,
+        cardCount: 6,
+      );
+      expect(lift, greaterThan(12));
+      expect(
+        durakHandSeatLift(compact: true, fanCardH: 70, cardCount: 6),
+        greaterThanOrEqualTo(10),
+      );
     });
 
     test('запас стола под кнопку в альбоме', () {
