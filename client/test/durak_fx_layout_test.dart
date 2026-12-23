@@ -254,10 +254,35 @@ void main() {
         fanCardH: 132,
         cardCount: 6,
       );
-      expect(lift, greaterThan(12));
+      // Дуга края ~10% высоты плюс наклон: подъём должен перекрыть оба.
+      expect(lift, greaterThan(132 * 0.10 + 12));
       expect(
         durakHandSeatLift(compact: true, fanCardH: 70, cardCount: 6),
         greaterThanOrEqualTo(10),
+      );
+    });
+
+    test('стартовая раздача не срывается случайным snap', () {
+      expect(
+        durakOpeningDealBlocksSnap(
+          concealOpeningHand: true,
+          fxBaselineReady: true,
+        ),
+        isTrue,
+      );
+      expect(
+        durakOpeningDealBlocksSnap(
+          concealOpeningHand: false,
+          fxBaselineReady: false,
+        ),
+        isTrue,
+      );
+      expect(
+        durakOpeningDealBlocksSnap(
+          concealOpeningHand: false,
+          fxBaselineReady: true,
+        ),
+        isFalse,
       );
     });
 

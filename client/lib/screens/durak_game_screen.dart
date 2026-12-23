@@ -421,7 +421,16 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
   ///
   /// В альбоме global-rect из прошлого кадра (или из размера вкладки)
   /// оставляет карты и кнопки поверх нового стола.
-  void _snapVisualToServer() {
+  /// [force] — сторож зависшей раздачи: обычный resume/возврат на стол
+  /// стартовую раздачу не срывает.
+  void _snapVisualToServer({bool force = false}) {
+    if (!force &&
+        durakOpeningDealBlocksSnap(
+          concealOpeningHand: _concealOpeningHand,
+          fxBaselineReady: _prevDeckCount >= 0,
+        )) {
+      return;
+    }
     CardFlyTicket.dismissAll();
     GameFlyOverlay.dismissAll();
     _fanKey.currentState?.cancelActiveGesture();
@@ -592,7 +601,7 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
                       _takeTableHold != null),
             )) {
           _busyStuckTicks = 0;
-          _snapVisualToServer();
+          _snapVisualToServer(force: true);
           if (!_isOffline) {
             ref.invalidate(durakGameProvider(widget.gameId));
           }

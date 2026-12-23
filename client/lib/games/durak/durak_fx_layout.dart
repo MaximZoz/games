@@ -102,8 +102,17 @@ double durakHandSeatLift({
 }) {
   if (compact) return math.max(10.0, fanCardH * 0.24);
   final edgeDrop = cardCount <= 1 ? 0.0 : fanCardH * 0.10;
-  return math.max(12.0, edgeDrop + 10);
+  // Запас больше дуги и наклона: иначе низ веера садится на самый край окна.
+  return math.max(18.0, edgeDrop + 18);
 }
+
+/// Стартовая раздача ещё не закончена — случайный snap сорвёт полёты
+/// и покажет баннер первого хода поверх пустого веера.
+bool durakOpeningDealBlocksSnap({
+  required bool concealOpeningHand,
+  required bool fxBaselineReady,
+}) =>
+    concealOpeningHand || !fxBaselineReady;
 
 /// Пауза между картами раздачи: следующая стартует, пока предыдущая ещё летит.
 /// Не короче 80 мс — иначе повтор `cardPlay` глотает общий debounce звука.
