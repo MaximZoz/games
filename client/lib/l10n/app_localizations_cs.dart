@@ -244,7 +244,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get offlineBotThinking => 'Bot přemýšlí…';
 
   @override
-  String get offlinePlayAgain => 'Znovu';
+  String get offlinePlayAgain => 'Nová hra';
 
   @override
   String offlineBotName(int n) {
@@ -1260,7 +1260,13 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String unoPendingDraw(int count) {
-    return '+$count karet';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count cards',
+      one: '+$count card',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1708,7 +1714,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get gameRematchDeclined => 'Soupeř odvetu odmítl';
 
   @override
-  String get gameRematch => 'Odveta';
+  String get gameRematch => 'Nová hra';
 
   @override
   String get gameOtherOpponent => 'Jiný soupeř';
@@ -2050,22 +2056,54 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String balanceBronzes(int count) {
-    return '$count bronzových';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bronzových',
+      many: '$count bronzové',
+      few: '$count bronzové',
+      one: '$count bronzová',
+    );
+    return '$_temp0';
   }
 
   @override
   String balanceSilvers(int count) {
-    return '$count stříbrných';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stříbrných',
+      many: '$count stříbrné',
+      few: '$count stříbrné',
+      one: '$count stříbrná',
+    );
+    return '$_temp0';
   }
 
   @override
   String balanceGolds(int count) {
-    return '$count zlatých';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zlatých',
+      many: '$count zlaté',
+      few: '$count zlaté',
+      one: '$count zlatá',
+    );
+    return '$_temp0';
   }
 
   @override
   String balanceDiamonds(int count) {
-    return '$count diamantů';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count diamantů',
+      many: '$count diamantu',
+      few: '$count diamanty',
+      one: '$count diamant',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2256,7 +2294,15 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String profileAgeYears(int age) {
-    return '$age let';
+    String _temp0 = intl.Intl.pluralLogic(
+      age,
+      locale: localeName,
+      other: '$age let',
+      many: '$age roku',
+      few: '$age roky',
+      one: '$age rok',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2789,7 +2835,13 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String shopEmojiGroupMeta(int count, String price) {
-    return '$count emoji · po $price';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count emojis · $price each',
+      one: '$count emoji · $price each',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2803,22 +2855,46 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String shopStakeTitleSilver(int n) {
-    return 'Sázka $n stříbra';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Stake $n silver',
+      one: 'Stake $n silver',
+    );
+    return '$_temp0';
   }
 
   @override
   String shopStakeTitleGold(int n) {
-    return 'Sázka $n zlata';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Stake $n gold',
+      one: 'Stake $n gold',
+    );
+    return '$_temp0';
   }
 
   @override
   String shopStakeDescSilver(int n) {
-    return 'Odemkne sázku $n stříbra';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Right to stake $n silver in games',
+      one: 'Right to stake $n silver in games',
+    );
+    return '$_temp0';
   }
 
   @override
   String shopStakeDescGold(int n) {
-    return 'Odemkne sázku $n zlata';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Right to stake $n gold in games',
+      one: 'Right to stake $n gold in games',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3033,12 +3109,24 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String coinsGrantedTitle(int amount) {
-    return 'Bylo vám připsáno $amount mincí';
+    String _temp0 = intl.Intl.pluralLogic(
+      amount,
+      locale: localeName,
+      other: 'You\'ve been credited $amount coins',
+      one: 'You\'ve been credited $amount coin',
+    );
+    return '$_temp0';
   }
 
   @override
   String coinsDeductedTitle(int amount) {
-    return 'Bylo odečteno $amount mincí';
+    String _temp0 = intl.Intl.pluralLogic(
+      amount,
+      locale: localeName,
+      other: 'Deducted $amount coins',
+      one: 'Deducted $amount coin',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3223,7 +3311,13 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String adminCoinsDebited(int amount) {
-    return 'Odečteno $amount bronzu';
+    String _temp0 = intl.Intl.pluralLogic(
+      amount,
+      locale: localeName,
+      other: 'Debited $amount bronze',
+      one: 'Debited $amount bronze',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3605,4 +3699,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get btOfflineHint => 'S kamarády poblíž můžete hrát a psát si přes Bluetooth.';
+
+  @override
+  String get gameNewGame => 'Nová hra';
 }

@@ -459,7 +459,7 @@
   "unoDrawnHint": "Алынған картаны ойнаңыз немесе қалдырыңыз",
   "unoPlayHint": "Карта ойнаңыз немесе колодадан алыңыз",
   "unoDrawHint": "Колодадан карта алуға болады",
-  "unoPendingDraw": "+{count} карта",
+  "unoPendingDraw": "{count, plural, one{+{count} карта} other{+{count} карта}}",
   "unoYouWon": "Сіз матчты жеңдіңіз!",
   "unoYouLost": "Матч аяқталды",
   "unoYouLostTimeout": "Уақыт біткендіктен ұтылдыңыз",
@@ -618,7 +618,7 @@
   "gameWaitingOpponent": "Қарсылас күтілуде",
   "gameRematchOffer": "Қарсылас қайта ойнауды ұсынады",
   "gameRematchDeclined": "Қарсылас қайта ойнаудан бас тартты",
-  "gameRematch": "Қайта ойнау",
+  "gameRematch": "Жаңа ойын",
   "gameOtherOpponent": "Басқа қарсылас",
   "gameSwapSidesAction": "Жақтарды ауыстыру",
   "gameWriteMessage": "Хабарлама жазу",
@@ -730,7 +730,7 @@
   "coinGold": "Алтын",
   "coinDiamond": "Гауһар",
   "balanceZeroBronze": "0 қола",
-  "balanceBronzes": "{count} қола",
+  "balanceBronzes": "{count, plural, one{{count} қола} other{{count} қола}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -738,7 +738,7 @@
       }
     }
   },
-  "balanceSilvers": "{count} күміс",
+  "balanceSilvers": "{count, plural, one{{count} күміс} other{{count} күміс}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -746,7 +746,7 @@
       }
     }
   },
-  "balanceGolds": "{count} алтын",
+  "balanceGolds": "{count, plural, one{{count} алтын} other{{count} алтын}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -754,7 +754,7 @@
       }
     }
   },
-  "balanceDiamonds": "{count} гауһар",
+  "balanceDiamonds": "{count, plural, one{{count} гауһар} other{{count} гауһар}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -912,7 +912,7 @@
     }
   },
   "userInfoTitle": "Пайдаланушы туралы",
-  "profileAgeYears": "{age} жас",
+  "profileAgeYears": "{age, plural, other{{age} жас}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1312,7 +1312,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "{count} эмодзи · {price}",
+  "shopEmojiGroupMeta": "{count, plural, one{{count} эмодзи · {price}} other{{count} эмодзи · {price}}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1326,7 +1326,7 @@
   "chatsExpandPanel": "Панельді жазу",
   "chatsCollapsePanel": "Панельді жию",
   "chatReplySourceMissing": "Бастапқы хабар табылмады",
-  "shopStakeTitleSilver": "{n} күміс ставкасы",
+  "shopStakeTitleSilver": "{n, plural, one{{n} күміс ставкасы} other{{n} күміс ставкасы}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1334,7 +1334,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "{n} алтын ставкасы",
+  "shopStakeTitleGold": "{n, plural, one{{n} алтын ставкасы} other{{n} алтын ставкасы}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "Ойындарда {n} күміс қою құқығы",
+  "shopStakeDescSilver": "{n, plural, one{Ойындарда {n} күміс қою құқығы} other{Ойындарда {n} күміс қою құқығы}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1350,7 +1350,7 @@
       }
     }
   },
-  "shopStakeDescGold": "Ойындарда {n} алтын қою құқығы",
+  "shopStakeDescGold": "{n, plural, one{Ойындарда {n} алтын қою құқығы} other{Ойындарда {n} алтын қою құқығы}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1493,7 +1493,7 @@
   "serverReachableAgain": "Сервермен байланыс қалпына келді.",
   "offlineOnlineOnlyHint": "Онлайн режимде қолжетімді",
   "offlineModePopupTitle": "Офлайн режим",
-  "offlinePlayAgain": "Тағы",
+  "offlinePlayAgain": "Жаңа ойын",
   "rulesAlternateStarts": "Кім бірінші жүретіні партиядан партияға ауысады.",
   "settingsModeOffline": "Офлайн",
   "settingsModeOnline": "Онлайн",
@@ -1505,8 +1505,8 @@
   "supportTitle": "Қолдау",
   "supportUnavailable": "Қолдау қолжетімсіз",
   "supportOpenFailed": "Қолдау чатын ашу мүмкін болмады",
-  "coinsGrantedTitle": "Сізге {amount} тиын есептелді",
-  "coinsDeductedTitle": "{amount} тиын шегерілді",
+  "coinsGrantedTitle": "{amount, plural, one{Сізге {amount} тиын есептелді} other{Сізге {amount} тиын есептелді}}",
+  "coinsDeductedTitle": "{amount, plural, one{{amount} тиын шегерілді} other{{amount} тиын шегерілді}}",
   "coinsCreditCardTitle": "Сізге тиындар есептелді",
   "coinsClaim": "Алу",
   "durakActionPass": "Пас",
@@ -1591,7 +1591,7 @@
   "adminCoinsAmountHint": "Саны (теріс = шегеру)",
   "adminReasonOptional": "Себебі (міндетті емес)",
   "adminGrantSent": "Карточка қолдау чатына жіберілді",
-  "adminCoinsDebited": "{amount} қола шегерілді",
+  "adminCoinsDebited": "{amount, plural, one{{amount} қола шегерілді} other{{amount} қола шегерілді}}",
   "adminGrantVerb": "Есептеу",
   "adminNewPasswordHint": "Жаңа құпиясөз (кемі 6)",
   "adminPasswordReset": "Құпиясөз қалпына келтірілді",
@@ -1698,5 +1698,6 @@
   "btPlayerWaiting": "{name} байланысы үзілді. Күтеміз…",
   "btPlayerBack": "{name} қайта байланыста",
   "btHostLeft": "Ойын жабылды: {name} шықты",
-  "btOfflineHint": "Жаныңыздағы достармен Bluetooth арқылы ойнап, хат алмасуға болады."
+  "btOfflineHint": "Жаныңыздағы достармен Bluetooth арқылы ойнап, хат алмасуға болады.",
+  "gameNewGame": "Жаңа ойын"
 }

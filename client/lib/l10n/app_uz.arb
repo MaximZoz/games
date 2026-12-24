@@ -459,7 +459,7 @@
   "unoDrawnHint": "Olingan kartani o‘ynang yoki qoldiring",
   "unoPlayHint": "Karta o‘ynang yoki kolodadan oling",
   "unoDrawHint": "Kolodadan karta olishingiz mumkin",
-  "unoPendingDraw": "+{count} karta",
+  "unoPendingDraw": "{count, plural, one{+{count} karta} other{+{count} karta}}",
   "unoYouWon": "Siz o‘yinni yutdingiz!",
   "unoYouLost": "O‘yin tugadi",
   "unoYouLostTimeout": "Vaqt tugagani uchun yutqazdingiz",
@@ -618,7 +618,7 @@
   "gameWaitingOpponent": "Raqib kutilmoqda",
   "gameRematchOffer": "Raqib qayta o‘ynashni taklif qilmoqda",
   "gameRematchDeclined": "Raqib qayta o‘ynashni rad etdi",
-  "gameRematch": "Qayta o‘ynash",
+  "gameRematch": "Yangi o‘yin",
   "gameOtherOpponent": "Boshqa raqib",
   "gameSwapSidesAction": "Tomonlarni almashtirish",
   "gameWriteMessage": "Xabar yozish",
@@ -730,7 +730,7 @@
   "coinGold": "Oltin",
   "coinDiamond": "Olmos",
   "balanceZeroBronze": "0 bronza",
-  "balanceBronzes": "{count} bronza",
+  "balanceBronzes": "{count, plural, one{{count} bronza} other{{count} bronza}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -738,7 +738,7 @@
       }
     }
   },
-  "balanceSilvers": "{count} kumush",
+  "balanceSilvers": "{count, plural, one{{count} kumush} other{{count} kumush}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -746,7 +746,7 @@
       }
     }
   },
-  "balanceGolds": "{count} oltin",
+  "balanceGolds": "{count, plural, one{{count} oltin} other{{count} oltin}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -754,7 +754,7 @@
       }
     }
   },
-  "balanceDiamonds": "{count} olmos",
+  "balanceDiamonds": "{count, plural, one{{count} olmos} other{{count} olmos}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -912,7 +912,7 @@
     }
   },
   "userInfoTitle": "Foydalanuvchi ma’lumoti",
-  "profileAgeYears": "{age} yosh",
+  "profileAgeYears": "{age, plural, other{{age} yosh}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1312,7 +1312,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "{count} emoji · {price}",
+  "shopEmojiGroupMeta": "{count, plural, one{{count} emoji · {price}} other{{count} emoji · {price}}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1326,7 +1326,7 @@
   "chatsExpandPanel": "Panelni yoyish",
   "chatsCollapsePanel": "Panelni yig‘ish",
   "chatReplySourceMissing": "Asl xabar topilmadi",
-  "shopStakeTitleSilver": "{n} kumush stavka",
+  "shopStakeTitleSilver": "{n, plural, one{{n} kumush stavka} other{{n} kumush stavka}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1334,7 +1334,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "{n} oltin stavka",
+  "shopStakeTitleGold": "{n, plural, one{{n} oltin stavka} other{{n} oltin stavka}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "Oʻyinlarda {n} kumush tikish huquqi",
+  "shopStakeDescSilver": "{n, plural, one{Oʻyinlarda {n} kumush tikish huquqi} other{Oʻyinlarda {n} kumush tikish huquqi}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1350,7 +1350,7 @@
       }
     }
   },
-  "shopStakeDescGold": "Oʻyinlarda {n} oltin tikish huquqi",
+  "shopStakeDescGold": "{n, plural, one{Oʻyinlarda {n} oltin tikish huquqi} other{Oʻyinlarda {n} oltin tikish huquqi}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1493,7 +1493,7 @@
   "serverReachableAgain": "Server bilan aloqa tiklandi.",
   "offlineOnlineOnlyHint": "Onlayn rejimda mavjud",
   "offlineModePopupTitle": "Oflayn rejim",
-  "offlinePlayAgain": "Yana",
+  "offlinePlayAgain": "Yangi o‘yin",
   "rulesAlternateStarts": "Kim birinchi yurishi partiyadan partiyaga almashadi.",
   "settingsModeOffline": "Oflayn",
   "settingsModeOnline": "Onlayn",
@@ -1505,8 +1505,8 @@
   "supportTitle": "Yordam",
   "supportUnavailable": "Yordam mavjud emas",
   "supportOpenFailed": "Yordam chatini ochib bo‘lmadi",
-  "coinsGrantedTitle": "Sizga {amount} tanga hisoblandi",
-  "coinsDeductedTitle": "{amount} tanga yechildi",
+  "coinsGrantedTitle": "{amount, plural, one{Sizga {amount} tanga hisoblandi} other{Sizga {amount} tanga hisoblandi}}",
+  "coinsDeductedTitle": "{amount, plural, one{{amount} tanga yechildi} other{{amount} tanga yechildi}}",
   "coinsCreditCardTitle": "Sizga tangalar hisoblandi",
   "coinsClaim": "Olish",
   "durakActionPass": "Pas",
@@ -1591,7 +1591,7 @@
   "adminCoinsAmountHint": "Miqdor (manfiy = yechish)",
   "adminReasonOptional": "Sabab (ixtiyoriy)",
   "adminGrantSent": "Kartochka yordam chatiga yuborildi",
-  "adminCoinsDebited": "{amount} bronza yechildi",
+  "adminCoinsDebited": "{amount, plural, one{{amount} bronza yechildi} other{{amount} bronza yechildi}}",
   "adminGrantVerb": "Qo‘shish",
   "adminNewPasswordHint": "Yangi parol (kamida 6)",
   "adminPasswordReset": "Parol tiklandi",
@@ -1698,5 +1698,6 @@
   "btPlayerWaiting": "{name} bilan aloqa uzildi. Kutyapmiz…",
   "btPlayerBack": "{name} yana aloqada",
   "btHostLeft": "O‘yin yopildi: {name} chiqdi",
-  "btOfflineHint": "Yoningizdagi do‘stlar bilan Bluetooth orqali o‘ynash va yozishish mumkin."
+  "btOfflineHint": "Yoningizdagi do‘stlar bilan Bluetooth orqali o‘ynash va yozishish mumkin.",
+  "gameNewGame": "Yangi o‘yin"
 }

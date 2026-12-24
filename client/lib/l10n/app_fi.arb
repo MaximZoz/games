@@ -459,7 +459,7 @@
   "unoDrawnHint": "Pelaa nostettu kortti tai pidä se",
   "unoPlayHint": "Pelaa kortti tai nosta pakasta",
   "unoDrawHint": "Voit nostaa kortin pakasta",
-  "unoPendingDraw": "+{count} korttia",
+  "unoPendingDraw": "{count, plural, one{+{count} korttia} other{+{count} korttia}}",
   "unoYouWon": "Voitit ottelun!",
   "unoYouLost": "Ottelu päättyi",
   "unoYouLostTimeout": "Hävisit ajan loppumiseen",
@@ -618,7 +618,7 @@
   "gameWaitingOpponent": "Odotetaan vastustajaa",
   "gameRematchOffer": "Vastustaja tarjoaa uusintaottelua",
   "gameRematchDeclined": "Vastustaja hylkäsi uusintaottelun",
-  "gameRematch": "Uusinta",
+  "gameRematch": "Uusi peli",
   "gameOtherOpponent": "Toinen vastustaja",
   "gameSwapSidesAction": "Vaihda puolta",
   "gameWriteMessage": "Kirjoita viesti",
@@ -730,7 +730,7 @@
   "coinGold": "Kulta",
   "coinDiamond": "Timantti",
   "balanceZeroBronze": "0 pronssia",
-  "balanceBronzes": "{count} pronssia",
+  "balanceBronzes": "{count, plural, one{{count} pronssia} other{{count} pronssia}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -738,7 +738,7 @@
       }
     }
   },
-  "balanceSilvers": "{count} hopeaa",
+  "balanceSilvers": "{count, plural, one{{count} hopeaa} other{{count} hopeaa}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -746,7 +746,7 @@
       }
     }
   },
-  "balanceGolds": "{count} kultaa",
+  "balanceGolds": "{count, plural, one{{count} kultaa} other{{count} kultaa}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -754,7 +754,7 @@
       }
     }
   },
-  "balanceDiamonds": "{count} timanttia",
+  "balanceDiamonds": "{count, plural, one{{count} timanttia} other{{count} timanttia}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -912,7 +912,7 @@
     }
   },
   "userInfoTitle": "Käyttäjätiedot",
-  "profileAgeYears": "{age} vuotta",
+  "profileAgeYears": "{age, plural, one{{age} vuosi} other{{age} vuotta}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1312,7 +1312,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "{count} emojia · {price}",
+  "shopEmojiGroupMeta": "{count, plural, one{{count} emojia · {price}} other{{count} emojia · {price}}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1326,7 +1326,7 @@
   "chatsExpandPanel": "Laajenna paneeli",
   "chatsCollapsePanel": "Pienennä paneeli",
   "chatReplySourceMissing": "Alkuperäistä viestiä ei löydy",
-  "shopStakeTitleSilver": "Panos {n} hopeaa",
+  "shopStakeTitleSilver": "{n, plural, one{Panos {n} hopeaa} other{Panos {n} hopeaa}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1334,7 +1334,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "Panos {n} kultaa",
+  "shopStakeTitleGold": "{n, plural, one{Panos {n} kultaa} other{Panos {n} kultaa}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "Avaa panoksen {n} hopeaa",
+  "shopStakeDescSilver": "{n, plural, one{Avaa panoksen {n} hopeaa} other{Avaa panoksen {n} hopeaa}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1350,7 +1350,7 @@
       }
     }
   },
-  "shopStakeDescGold": "Avaa panoksen {n} kultaa",
+  "shopStakeDescGold": "{n, plural, one{Avaa panoksen {n} kultaa} other{Avaa panoksen {n} kultaa}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1493,7 +1493,7 @@
   "serverReachableAgain": "Yhteys palvelimeen on palautettu.",
   "offlineOnlineOnlyHint": "Käytettävissä online-tilassa",
   "offlineModePopupTitle": "Offline-tila",
-  "offlinePlayAgain": "Uudelleen",
+  "offlinePlayAgain": "Uusi peli",
   "rulesAlternateStarts": "Kuka aloittaa vuorottelee peleistä toiseen.",
   "settingsModeOffline": "Offline",
   "settingsModeOnline": "Online",
@@ -1505,8 +1505,8 @@
   "supportTitle": "Tuki",
   "supportUnavailable": "Tuki ei ole käytettävissä",
   "supportOpenFailed": "Tukichatin avaaminen epäonnistui",
-  "coinsGrantedTitle": "Sinulle on hyvitetty {amount} kolikkoa",
-  "coinsDeductedTitle": "{amount} kolikkoa vähennetty",
+  "coinsGrantedTitle": "{amount, plural, one{Sinulle on hyvitetty {amount} kolikkoa} other{Sinulle on hyvitetty {amount} kolikkoa}}",
+  "coinsDeductedTitle": "{amount, plural, one{{amount} kolikkoa vähennetty} other{{amount} kolikkoa vähennetty}}",
   "coinsCreditCardTitle": "Sinulle on hyvitetty kolikoita",
   "coinsClaim": "Nouda",
   "durakActionPass": "Passaa",
@@ -1591,7 +1591,7 @@
   "adminCoinsAmountHint": "Määrä (negatiivinen = vähennys)",
   "adminReasonOptional": "Syy (valinnainen)",
   "adminGrantSent": "Kortti lähetettiin tukichattiin",
-  "adminCoinsDebited": "Vähennettiin {amount} pronssia",
+  "adminCoinsDebited": "{amount, plural, one{Vähennettiin {amount} pronssia} other{Vähennettiin {amount} pronssia}}",
   "adminGrantVerb": "Anna",
   "adminNewPasswordHint": "Uusi salasana (väh. 6)",
   "adminPasswordReset": "Salasana nollattu",
@@ -1698,5 +1698,6 @@
   "btPlayerWaiting": "Yhteys käyttäjään {name} katkesi. Odotetaan…",
   "btPlayerBack": "{name} on taas linjoilla",
   "btHostLeft": "Peli suljettu: {name} poistui",
-  "btOfflineHint": "Lähellä olevien ystävien kanssa voit pelata ja keskustella Bluetoothilla."
+  "btOfflineHint": "Lähellä olevien ystävien kanssa voit pelata ja keskustella Bluetoothilla.",
+  "gameNewGame": "Uusi peli"
 }

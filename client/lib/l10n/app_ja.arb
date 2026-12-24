@@ -459,7 +459,7 @@
   "unoDrawnHint": "引いたカードを出すか保持します",
   "unoPlayHint": "カードを出すか、山札から引いてください",
   "unoDrawHint": "山札からカードを引けます",
-  "unoPendingDraw": "+{count}枚",
+  "unoPendingDraw": "{count, plural, one{+{count}枚} other{+{count}枚}}",
   "unoYouWon": "勝利しました！",
   "unoYouLost": "試合終了",
   "unoYouLostTimeout": "時間切れで負けました",
@@ -618,7 +618,7 @@
   "gameWaitingOpponent": "相手を待っています",
   "gameRematchOffer": "相手が再戦を提案しています",
   "gameRematchDeclined": "相手が再戦を拒否しました",
-  "gameRematch": "再戦",
+  "gameRematch": "新しいゲーム",
   "gameOtherOpponent": "別の相手",
   "gameSwapSidesAction": "サイドを交代",
   "gameWriteMessage": "メッセージを書く",
@@ -730,7 +730,7 @@
   "coinGold": "ゴールド",
   "coinDiamond": "ダイヤモンド",
   "balanceZeroBronze": "ブロンズ 0",
-  "balanceBronzes": "ブロンズ {count}",
+  "balanceBronzes": "{count, plural, one{ブロンズ {count}} other{ブロンズ {count}}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -738,7 +738,7 @@
       }
     }
   },
-  "balanceSilvers": "シルバー {count}",
+  "balanceSilvers": "{count, plural, one{シルバー {count}} other{シルバー {count}}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -746,7 +746,7 @@
       }
     }
   },
-  "balanceGolds": "ゴールド {count}",
+  "balanceGolds": "{count, plural, one{ゴールド {count}} other{ゴールド {count}}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -754,7 +754,7 @@
       }
     }
   },
-  "balanceDiamonds": "ダイヤモンド {count}",
+  "balanceDiamonds": "{count, plural, one{ダイヤモンド {count}} other{ダイヤモンド {count}}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -912,7 +912,7 @@
     }
   },
   "userInfoTitle": "ユーザー情報",
-  "profileAgeYears": "{age} 歳",
+  "profileAgeYears": "{age, plural, other{{age}歳}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1312,7 +1312,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "{count} 個の絵文字 · {price}",
+  "shopEmojiGroupMeta": "{count, plural, one{{count} 個の絵文字 · {price}} other{{count} 個の絵文字 · {price}}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1326,7 +1326,7 @@
   "chatsExpandPanel": "パネルを展開",
   "chatsCollapsePanel": "パネルを折りたたむ",
   "chatReplySourceMissing": "元のメッセージが見つかりません",
-  "shopStakeTitleSilver": "ベット {n} シルバー",
+  "shopStakeTitleSilver": "{n, plural, one{ベット {n} シルバー} other{ベット {n} シルバー}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1334,7 +1334,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "ベット {n} ゴールド",
+  "shopStakeTitleGold": "{n, plural, one{ベット {n} ゴールド} other{ベット {n} ゴールド}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "{n} シルバーのベットを解除",
+  "shopStakeDescSilver": "{n, plural, one{{n} シルバーのベットを解除} other{{n} シルバーのベットを解除}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1350,7 +1350,7 @@
       }
     }
   },
-  "shopStakeDescGold": "{n} ゴールドのベットを解除",
+  "shopStakeDescGold": "{n, plural, one{{n} ゴールドのベットを解除} other{{n} ゴールドのベットを解除}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1493,7 +1493,7 @@
   "serverReachableAgain": "サーバーとの接続が回復しました。",
   "offlineOnlineOnlyHint": "オンラインモードで利用できます",
   "offlineModePopupTitle": "オフラインモード",
-  "offlinePlayAgain": "もう一度",
+  "offlinePlayAgain": "新しいゲーム",
   "rulesAlternateStarts": "先手は対局ごとに交代します。",
   "settingsModeOffline": "オフライン",
   "settingsModeOnline": "オンライン",
@@ -1505,8 +1505,8 @@
   "supportTitle": "サポート",
   "supportUnavailable": "サポートは利用できません",
   "supportOpenFailed": "サポートチャットを開けませんでした",
-  "coinsGrantedTitle": "{amount} コインが付与されました",
-  "coinsDeductedTitle": "{amount} コインが差し引かれました",
+  "coinsGrantedTitle": "{amount, plural, one{{amount} コインが付与されました} other{{amount} コインが付与されました}}",
+  "coinsDeductedTitle": "{amount, plural, one{{amount} コインが差し引かれました} other{{amount} コインが差し引かれました}}",
   "coinsCreditCardTitle": "コインが付与されました",
   "coinsClaim": "受け取る",
   "durakActionPass": "パス",
@@ -1591,7 +1591,7 @@
   "adminCoinsAmountHint": "数量（負の値は減算）",
   "adminReasonOptional": "理由（任意）",
   "adminGrantSent": "カードをサポートチャットに送りました",
-  "adminCoinsDebited": "銅 {amount} を減算しました",
+  "adminCoinsDebited": "{amount, plural, one{銅 {amount} を減算しました} other{銅 {amount} を減算しました}}",
   "adminGrantVerb": "付与",
   "adminNewPasswordHint": "新しいパスワード（6文字以上）",
   "adminPasswordReset": "パスワードをリセットしました",
@@ -1698,5 +1698,6 @@
   "btPlayerWaiting": "{name} との接続が切れました。待機中…",
   "btPlayerBack": "{name} が戻りました",
   "btHostLeft": "ゲーム終了: {name} が退出しました",
-  "btOfflineHint": "近くの友だちと Bluetooth で遊んだりチャットしたりできます。"
+  "btOfflineHint": "近くの友だちと Bluetooth で遊んだりチャットしたりできます。",
+  "gameNewGame": "新しいゲーム"
 }

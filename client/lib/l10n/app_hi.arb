@@ -459,7 +459,7 @@
   "unoDrawnHint": "उठाया पत्ता खेलें या रखें",
   "unoPlayHint": "पत्ता खेलें या डेक से उठाएँ",
   "unoDrawHint": "डेक से पत्ता उठा सकते हैं",
-  "unoPendingDraw": "+{count} पत्ते",
+  "unoPendingDraw": "{count, plural, one{+{count} पत्ते} other{+{count} पत्ते}}",
   "unoYouWon": "आप मैच जीत गए!",
   "unoYouLost": "मैच समाप्त",
   "unoYouLostTimeout": "आप समय खत्म होने पर हारे",
@@ -618,7 +618,7 @@
   "gameWaitingOpponent": "प्रतिद्वंद्वी की प्रतीक्षा",
   "gameRematchOffer": "प्रतिद्वंद्वी रीमैच का प्रस्ताव देता है",
   "gameRematchDeclined": "प्रतिद्वंद्वी ने रीमैच अस्वीकार कर दिया",
-  "gameRematch": "रीमैच",
+  "gameRematch": "नया खेल",
   "gameOtherOpponent": "अन्य प्रतिद्वंद्वी",
   "gameSwapSidesAction": "पक्ष बदलें",
   "gameWriteMessage": "संदेश लिखें",
@@ -730,7 +730,7 @@
   "coinGold": "गोल्ड",
   "coinDiamond": "डायमंड",
   "balanceZeroBronze": "0 ब्रॉन्ज़",
-  "balanceBronzes": "{count} ब्रॉन्ज़",
+  "balanceBronzes": "{count, plural, one{{count} ब्रॉन्ज़} other{{count} ब्रॉन्ज़}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -738,7 +738,7 @@
       }
     }
   },
-  "balanceSilvers": "{count} सिल्वर",
+  "balanceSilvers": "{count, plural, one{{count} सिल्वर} other{{count} सिल्वर}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -746,7 +746,7 @@
       }
     }
   },
-  "balanceGolds": "{count} गोल्ड",
+  "balanceGolds": "{count, plural, one{{count} गोल्ड} other{{count} गोल्ड}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -754,7 +754,7 @@
       }
     }
   },
-  "balanceDiamonds": "{count} डायमंड",
+  "balanceDiamonds": "{count, plural, one{{count} डायमंड} other{{count} डायमंड}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -912,7 +912,7 @@
     }
   },
   "userInfoTitle": "उपयोगकर्ता जानकारी",
-  "profileAgeYears": "{age} वर्ष",
+  "profileAgeYears": "{age, plural, one{{age} वर्ष} other{{age} वर्ष}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1312,7 +1312,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "{count} इमोजी · {price}",
+  "shopEmojiGroupMeta": "{count, plural, one{{count} इमोजी · {price}} other{{count} इमोजी · {price}}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1326,7 +1326,7 @@
   "chatsExpandPanel": "पैनल फैलाएँ",
   "chatsCollapsePanel": "पैनल समेटें",
   "chatReplySourceMissing": "मूल संदेश नहीं मिला",
-  "shopStakeTitleSilver": "दांव {n} सिल्वर",
+  "shopStakeTitleSilver": "{n, plural, one{दांव {n} सिल्वर} other{दांव {n} सिल्वर}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1334,7 +1334,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "दांव {n} गोल्ड",
+  "shopStakeTitleGold": "{n, plural, one{दांव {n} गोल्ड} other{दांव {n} गोल्ड}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "{n} सिल्वर दांव अनलॉक करें",
+  "shopStakeDescSilver": "{n, plural, one{{n} सिल्वर दांव अनलॉक करें} other{{n} सिल्वर दांव अनलॉक करें}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1350,7 +1350,7 @@
       }
     }
   },
-  "shopStakeDescGold": "{n} गोल्ड दांव अनलॉक करें",
+  "shopStakeDescGold": "{n, plural, one{{n} गोल्ड दांव अनलॉक करें} other{{n} गोल्ड दांव अनलॉक करें}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1493,7 +1493,7 @@
   "serverReachableAgain": "सर्वर से कनेक्शन बहाल हो गया।",
   "offlineOnlineOnlyHint": "ऑनलाइन मोड में उपलब्ध",
   "offlineModePopupTitle": "ऑफ़लाइन मोड",
-  "offlinePlayAgain": "फिर से",
+  "offlinePlayAgain": "नया खेल",
   "rulesAlternateStarts": "कौन पहले चलता है, वह पार्टी दर पार्टी बदलता है।",
   "settingsModeOffline": "ऑफ़लाइन",
   "settingsModeOnline": "ऑनलाइन",
@@ -1505,8 +1505,8 @@
   "supportTitle": "सहायता",
   "supportUnavailable": "सहायता उपलब्ध नहीं है",
   "supportOpenFailed": "सहायता चैट नहीं खुल सकी",
-  "coinsGrantedTitle": "आपको {amount} सिक्के जमा किए गए",
-  "coinsDeductedTitle": "{amount} सिक्के काटे गए",
+  "coinsGrantedTitle": "{amount, plural, one{आपको {amount} सिक्के जमा किए गए} other{आपको {amount} सिक्के जमा किए गए}}",
+  "coinsDeductedTitle": "{amount, plural, one{{amount} सिक्के काटे गए} other{{amount} सिक्के काटे गए}}",
   "coinsCreditCardTitle": "आपको सिक्के जमा किए गए",
   "coinsClaim": "प्राप्त करें",
   "durakActionPass": "पास",
@@ -1591,7 +1591,7 @@
   "adminCoinsAmountHint": "मात्रा (ऋण = कटौती)",
   "adminReasonOptional": "कारण (वैकल्पिक)",
   "adminGrantSent": "कार्ड सहायता चैट में भेजा गया",
-  "adminCoinsDebited": "{amount} कांस्य काटे गए",
+  "adminCoinsDebited": "{amount, plural, one{{amount} कांस्य काटे गए} other{{amount} कांस्य काटे गए}}",
   "adminGrantVerb": "दें",
   "adminNewPasswordHint": "नया पासवर्ड (कम से कम 6)",
   "adminPasswordReset": "पासवर्ड रीसेट हो गया",
@@ -1698,5 +1698,6 @@
   "btPlayerWaiting": "{name} से संपर्क टूट गया। प्रतीक्षा कर रहे हैं…",
   "btPlayerBack": "{name} फिर से जुड़ गए",
   "btHostLeft": "गेम बंद: {name} बाहर चले गए",
-  "btOfflineHint": "आस-पास के दोस्तों के साथ Bluetooth से खेल और चैट कर सकते हैं।"
+  "btOfflineHint": "आस-पास के दोस्तों के साथ Bluetooth से खेल और चैट कर सकते हैं।",
+  "gameNewGame": "नया खेल"
 }

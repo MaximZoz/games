@@ -459,7 +459,7 @@
   "unoDrawnHint": "Spil det trukne kort eller behold det",
   "unoPlayHint": "Spil et kort eller træk fra bunken",
   "unoDrawHint": "Du kan trække et kort fra bunken",
-  "unoPendingDraw": "+{count} kort",
+  "unoPendingDraw": "{count, plural, one{+{count} kort} other{+{count} kort}}",
   "unoYouWon": "Du vandt kampen!",
   "unoYouLost": "Kampen er slut",
   "unoYouLostTimeout": "Du tabte på tid",
@@ -618,7 +618,7 @@
   "gameWaitingOpponent": "Venter på modstander",
   "gameRematchOffer": "Modstanderen tilbyder revanche",
   "gameRematchDeclined": "Modstanderen afviste revanchen",
-  "gameRematch": "Revanche",
+  "gameRematch": "Nyt spil",
   "gameOtherOpponent": "Anden modstander",
   "gameSwapSidesAction": "Skift side",
   "gameWriteMessage": "Skriv en besked",
@@ -730,7 +730,7 @@
   "coinGold": "Guld",
   "coinDiamond": "Diamant",
   "balanceZeroBronze": "0 bronze",
-  "balanceBronzes": "{count} bronze",
+  "balanceBronzes": "{count, plural, one{{count} bronze} other{{count} bronze}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -738,7 +738,7 @@
       }
     }
   },
-  "balanceSilvers": "{count} sølv",
+  "balanceSilvers": "{count, plural, one{{count} sølv} other{{count} sølv}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -746,7 +746,7 @@
       }
     }
   },
-  "balanceGolds": "{count} guld",
+  "balanceGolds": "{count, plural, one{{count} guld} other{{count} guld}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -754,7 +754,7 @@
       }
     }
   },
-  "balanceDiamonds": "{count} diamanter",
+  "balanceDiamonds": "{count, plural, one{{count} diamanter} other{{count} diamanter}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -912,7 +912,7 @@
     }
   },
   "userInfoTitle": "Brugerinfo",
-  "profileAgeYears": "{age} år",
+  "profileAgeYears": "{age, plural, one{{age} år} other{{age} år}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1312,7 +1312,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "{count} emojis · {price} pr.",
+  "shopEmojiGroupMeta": "{count, plural, one{{count} emojis · {price} pr.} other{{count} emojis · {price} pr.}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1326,7 +1326,7 @@
   "chatsExpandPanel": "Udvid panel",
   "chatsCollapsePanel": "Skjul panel",
   "chatReplySourceMissing": "Originalbesked ikke fundet",
-  "shopStakeTitleSilver": "Indsats {n} sølv",
+  "shopStakeTitleSilver": "{n, plural, one{Indsats {n} sølv} other{Indsats {n} sølv}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1334,7 +1334,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "Indsats {n} guld",
+  "shopStakeTitleGold": "{n, plural, one{Indsats {n} guld} other{Indsats {n} guld}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "Låser op for indsats på {n} sølv",
+  "shopStakeDescSilver": "{n, plural, one{Låser op for indsats på {n} sølv} other{Låser op for indsats på {n} sølv}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1350,7 +1350,7 @@
       }
     }
   },
-  "shopStakeDescGold": "Låser op for indsats på {n} guld",
+  "shopStakeDescGold": "{n, plural, one{Låser op for indsats på {n} guld} other{Låser op for indsats på {n} guld}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1493,7 +1493,7 @@
   "serverReachableAgain": "Forbindelsen til serveren er genoprettet.",
   "offlineOnlineOnlyHint": "Tilgængelig i online-tilstand",
   "offlineModePopupTitle": "Offline-tilstand",
-  "offlinePlayAgain": "Igen",
+  "offlinePlayAgain": "Nyt spil",
   "rulesAlternateStarts": "Hvem der trækker først skifter fra parti til parti.",
   "settingsModeOffline": "Offline",
   "settingsModeOnline": "Online",
@@ -1505,8 +1505,8 @@
   "supportTitle": "Support",
   "supportUnavailable": "Support er utilgængelig",
   "supportOpenFailed": "Kunne ikke åbne supportchat",
-  "coinsGrantedTitle": "Du har fået {amount} mønter",
-  "coinsDeductedTitle": "{amount} mønter er trukket",
+  "coinsGrantedTitle": "{amount, plural, one{Du har fået {amount} mønter} other{Du har fået {amount} mønter}}",
+  "coinsDeductedTitle": "{amount, plural, one{{amount} mønter er trukket} other{{amount} mønter er trukket}}",
   "coinsCreditCardTitle": "Du har fået mønter",
   "coinsClaim": "Hent",
   "durakActionPass": "Pas",
@@ -1591,7 +1591,7 @@
   "adminCoinsAmountHint": "Antal (negativt = træk fra)",
   "adminReasonOptional": "Årsag (valgfri)",
   "adminGrantSent": "Kortet blev sendt til supportchatten",
-  "adminCoinsDebited": "Trak {amount} bronze",
+  "adminCoinsDebited": "{amount, plural, one{Trak {amount} bronze} other{Trak {amount} bronze}}",
   "adminGrantVerb": "Giv",
   "adminNewPasswordHint": "Ny adgangskode (min. 6)",
   "adminPasswordReset": "Adgangskoden er nulstillet",
@@ -1698,5 +1698,6 @@
   "btPlayerWaiting": "Forbindelsen til {name} blev afbrudt. Vi venter…",
   "btPlayerBack": "{name} er tilbage",
   "btHostLeft": "Spillet er lukket: {name} forlod",
-  "btOfflineHint": "Med venner i nærheden kan du spille og chatte via Bluetooth."
+  "btOfflineHint": "Med venner i nærheden kan du spille og chatte via Bluetooth.",
+  "gameNewGame": "Nyt spil"
 }

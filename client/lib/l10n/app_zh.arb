@@ -459,7 +459,7 @@
   "unoDrawnHint": "打出抽到的牌或保留",
   "unoPlayHint": "出牌，或从牌堆摸一张",
   "unoDrawHint": "可以从牌堆摸一张牌",
-  "unoPendingDraw": "+{count}张",
+  "unoPendingDraw": "{count, plural, one{+{count}张} other{+{count}张}}",
   "unoYouWon": "你赢得了比赛！",
   "unoYouLost": "比赛结束",
   "unoYouLostTimeout": "你因超时而输了",
@@ -618,7 +618,7 @@
   "gameWaitingOpponent": "等待对手",
   "gameRematchOffer": "对手请求再来一局",
   "gameRematchDeclined": "对手拒绝了再战",
-  "gameRematch": "再来一局",
+  "gameRematch": "新游戏",
   "gameOtherOpponent": "换对手",
   "gameSwapSidesAction": "交换阵营",
   "gameWriteMessage": "写一条消息",
@@ -730,7 +730,7 @@
   "coinGold": "黄金",
   "coinDiamond": "钻石",
   "balanceZeroBronze": "0 青铜",
-  "balanceBronzes": "{count} 青铜",
+  "balanceBronzes": "{count, plural, one{{count} 青铜} other{{count} 青铜}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -738,7 +738,7 @@
       }
     }
   },
-  "balanceSilvers": "{count} 白银",
+  "balanceSilvers": "{count, plural, one{{count} 白银} other{{count} 白银}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -746,7 +746,7 @@
       }
     }
   },
-  "balanceGolds": "{count} 黄金",
+  "balanceGolds": "{count, plural, one{{count} 黄金} other{{count} 黄金}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -754,7 +754,7 @@
       }
     }
   },
-  "balanceDiamonds": "{count} 钻石",
+  "balanceDiamonds": "{count, plural, one{{count} 钻石} other{{count} 钻石}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -912,7 +912,7 @@
     }
   },
   "userInfoTitle": "用户信息",
-  "profileAgeYears": "{age} 岁",
+  "profileAgeYears": "{age, plural, other{{age} 岁}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1312,7 +1312,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "{count} 个表情 · 每个 {price}",
+  "shopEmojiGroupMeta": "{count, plural, one{{count} 个表情 · 每个 {price}} other{{count} 个表情 · 每个 {price}}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1326,7 +1326,7 @@
   "chatsExpandPanel": "展开面板",
   "chatsCollapsePanel": "收起面板",
   "chatReplySourceMissing": "找不到原消息",
-  "shopStakeTitleSilver": "赌注 {n} 银",
+  "shopStakeTitleSilver": "{n, plural, one{赌注 {n} 银} other{赌注 {n} 银}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1334,7 +1334,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "赌注 {n} 金",
+  "shopStakeTitleGold": "{n, plural, one{赌注 {n} 金} other{赌注 {n} 金}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "解锁以 {n} 银下注",
+  "shopStakeDescSilver": "{n, plural, one{解锁以 {n} 银下注} other{解锁以 {n} 银下注}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1350,7 +1350,7 @@
       }
     }
   },
-  "shopStakeDescGold": "解锁以 {n} 金下注",
+  "shopStakeDescGold": "{n, plural, one{解锁以 {n} 金下注} other{解锁以 {n} 金下注}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1493,7 +1493,7 @@
   "serverReachableAgain": "已恢复与服务器的连接。",
   "offlineOnlineOnlyHint": "在线模式下可用",
   "offlineModePopupTitle": "离线模式",
-  "offlinePlayAgain": "再来一局",
+  "offlinePlayAgain": "新游戏",
   "rulesAlternateStarts": "谁先手每局轮换。",
   "settingsModeOffline": "离线",
   "settingsModeOnline": "在线",
@@ -1505,8 +1505,8 @@
   "supportTitle": "客服支持",
   "supportUnavailable": "客服暂不可用",
   "supportOpenFailed": "无法打开客服聊天",
-  "coinsGrantedTitle": "已为您发放 {amount} 枚金币",
-  "coinsDeductedTitle": "已扣除 {amount} 枚金币",
+  "coinsGrantedTitle": "{amount, plural, one{已为您发放 {amount} 枚金币} other{已为您发放 {amount} 枚金币}}",
+  "coinsDeductedTitle": "{amount, plural, one{已扣除 {amount} 枚金币} other{已扣除 {amount} 枚金币}}",
   "coinsCreditCardTitle": "已为您发放金币",
   "coinsClaim": "领取",
   "durakActionPass": "过牌",
@@ -1591,7 +1591,7 @@
   "adminCoinsAmountHint": "数量（负数为扣除）",
   "adminReasonOptional": "原因（可选）",
   "adminGrantSent": "卡片已发到支持聊天",
-  "adminCoinsDebited": "已扣除 {amount} 铜币",
+  "adminCoinsDebited": "{amount, plural, one{已扣除 {amount} 铜币} other{已扣除 {amount} 铜币}}",
   "adminGrantVerb": "发放",
   "adminNewPasswordHint": "新密码（至少 6 位）",
   "adminPasswordReset": "密码已重置",
@@ -1698,5 +1698,6 @@
   "btPlayerWaiting": "与 {name} 的连接已断开，正在等待…",
   "btPlayerBack": "{name} 已重新连接",
   "btHostLeft": "游戏已关闭：{name} 已离开",
-  "btOfflineHint": "和附近的朋友可以通过蓝牙一起玩游戏、聊天。"
+  "btOfflineHint": "和附近的朋友可以通过蓝牙一起玩游戏、聊天。",
+  "gameNewGame": "新游戏"
 }

@@ -244,7 +244,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get offlineBotThinking => 'Boten tenker…';
 
   @override
-  String get offlinePlayAgain => 'Igjen';
+  String get offlinePlayAgain => 'Nytt spill';
 
   @override
   String offlineBotName(int n) {
@@ -1260,7 +1260,13 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String unoPendingDraw(int count) {
-    return '+$count kort';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count kort',
+      one: '+$count kort',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1708,7 +1714,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get gameRematchDeclined => 'Motstanderen avslo omkampen';
 
   @override
-  String get gameRematch => 'Omkamp';
+  String get gameRematch => 'Nytt spill';
 
   @override
   String get gameOtherOpponent => 'Annen motstander';
@@ -2050,22 +2056,46 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String balanceBronzes(int count) {
-    return '$count bronse';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bronse',
+      one: '$count bronse',
+    );
+    return '$_temp0';
   }
 
   @override
   String balanceSilvers(int count) {
-    return '$count sølv';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sølv',
+      one: '$count sølv',
+    );
+    return '$_temp0';
   }
 
   @override
   String balanceGolds(int count) {
-    return '$count gull';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gull',
+      one: '$count gull',
+    );
+    return '$_temp0';
   }
 
   @override
   String balanceDiamonds(int count) {
-    return '$count diamanter';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count diamanter',
+      one: '$count diamanter',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2256,7 +2286,13 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String profileAgeYears(int age) {
-    return '$age år';
+    String _temp0 = intl.Intl.pluralLogic(
+      age,
+      locale: localeName,
+      other: '$age år',
+      one: '$age år',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2789,7 +2825,13 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String shopEmojiGroupMeta(int count, String price) {
-    return '$count emojier · $price';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count emojier · $price',
+      one: '$count emojier · $price',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2803,22 +2845,46 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String shopStakeTitleSilver(int n) {
-    return 'Innsats $n sølv';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Innsats $n sølv',
+      one: 'Innsats $n sølv',
+    );
+    return '$_temp0';
   }
 
   @override
   String shopStakeTitleGold(int n) {
-    return 'Innsats $n gull';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Innsats $n gull',
+      one: 'Innsats $n gull',
+    );
+    return '$_temp0';
   }
 
   @override
   String shopStakeDescSilver(int n) {
-    return 'Låser opp innsats på $n sølv';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Låser opp innsats på $n sølv',
+      one: 'Låser opp innsats på $n sølv',
+    );
+    return '$_temp0';
   }
 
   @override
   String shopStakeDescGold(int n) {
-    return 'Låser opp innsats på $n gull';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Låser opp innsats på $n gull',
+      one: 'Låser opp innsats på $n gull',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3033,12 +3099,24 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String coinsGrantedTitle(int amount) {
-    return 'Du har fått $amount mynter';
+    String _temp0 = intl.Intl.pluralLogic(
+      amount,
+      locale: localeName,
+      other: 'Du har fått $amount mynter',
+      one: 'Du har fått $amount mynter',
+    );
+    return '$_temp0';
   }
 
   @override
   String coinsDeductedTitle(int amount) {
-    return '$amount mynter ble trukket';
+    String _temp0 = intl.Intl.pluralLogic(
+      amount,
+      locale: localeName,
+      other: '$amount mynter ble trukket',
+      one: '$amount mynter ble trukket',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3223,7 +3301,13 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String adminCoinsDebited(int amount) {
-    return 'Trakk $amount bronse';
+    String _temp0 = intl.Intl.pluralLogic(
+      amount,
+      locale: localeName,
+      other: 'Trakk $amount bronse',
+      one: 'Trakk $amount bronse',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3602,4 +3686,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get btOfflineHint => 'Med venner i nærheten kan du spille og chatte via Bluetooth.';
+
+  @override
+  String get gameNewGame => 'Nytt spill';
 }

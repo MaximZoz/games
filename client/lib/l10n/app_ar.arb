@@ -459,7 +459,7 @@
   "unoDrawnHint": "العب البطاقة المسحوبة أو احتفظ بها",
   "unoPlayHint": "العب بطاقة أو اسحب من الرزمة",
   "unoDrawHint": "يمكنك سحب بطاقة من الرزمة",
-  "unoPendingDraw": "+{count} بطاقات",
+  "unoPendingDraw": "{count, plural, one{+{count} بطاقات} other{+{count} بطاقات}}",
   "unoYouWon": "فزت بالمباراة!",
   "unoYouLost": "انتهت المباراة",
   "unoYouLostTimeout": "لقد خسرت بسبب الوقت",
@@ -618,7 +618,7 @@
   "gameWaitingOpponent": "بانتظار المنافس",
   "gameRematchOffer": "المنافس يعرض إعادة المباراة",
   "gameRematchDeclined": "رفض المنافس إعادة المباراة",
-  "gameRematch": "إعادة المباراة",
+  "gameRematch": "لعبة جديدة",
   "gameOtherOpponent": "منافس آخر",
   "gameSwapSidesAction": "تبديل الجانب",
   "gameWriteMessage": "اكتب رسالة",
@@ -730,7 +730,7 @@
   "coinGold": "ذهب",
   "coinDiamond": "ألماس",
   "balanceZeroBronze": "0 برونز",
-  "balanceBronzes": "{count} برونز",
+  "balanceBronzes": "{count, plural, one{{count} برونز} other{{count} برونز}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -738,7 +738,7 @@
       }
     }
   },
-  "balanceSilvers": "{count} فضة",
+  "balanceSilvers": "{count, plural, one{{count} فضة} other{{count} فضة}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -746,7 +746,7 @@
       }
     }
   },
-  "balanceGolds": "{count} ذهب",
+  "balanceGolds": "{count, plural, one{{count} ذهب} other{{count} ذهب}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -754,7 +754,7 @@
       }
     }
   },
-  "balanceDiamonds": "{count} ألماس",
+  "balanceDiamonds": "{count, plural, one{{count} ألماس} other{{count} ألماس}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -912,7 +912,7 @@
     }
   },
   "userInfoTitle": "معلومات المستخدم",
-  "profileAgeYears": "{age} سنة",
+  "profileAgeYears": "{age, plural, zero{{age} سنة} one{سنة واحدة} two{سنتان} few{{age} سنوات} many{{age} سنة} other{{age} سنة}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1312,7 +1312,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "{count} رموز · {price}",
+  "shopEmojiGroupMeta": "{count, plural, one{{count} رموز · {price}} other{{count} رموز · {price}}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1326,7 +1326,7 @@
   "chatsExpandPanel": "توسيع اللوحة",
   "chatsCollapsePanel": "طي اللوحة",
   "chatReplySourceMissing": "لم يتم العثور على الرسالة الأصلية",
-  "shopStakeTitleSilver": "رهان {n} فضة",
+  "shopStakeTitleSilver": "{n, plural, one{رهان {n} فضة} other{رهان {n} فضة}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1334,7 +1334,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "رهان {n} ذهب",
+  "shopStakeTitleGold": "{n, plural, one{رهان {n} ذهب} other{رهان {n} ذهب}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "يفتح الرهان بـ {n} فضة",
+  "shopStakeDescSilver": "{n, plural, one{يفتح الرهان بـ {n} فضة} other{يفتح الرهان بـ {n} فضة}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1350,7 +1350,7 @@
       }
     }
   },
-  "shopStakeDescGold": "يفتح الرهان بـ {n} ذهب",
+  "shopStakeDescGold": "{n, plural, one{يفتح الرهان بـ {n} ذهب} other{يفتح الرهان بـ {n} ذهب}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1493,7 +1493,7 @@
   "serverReachableAgain": "تمت استعادة الاتصال بالخادم.",
   "offlineOnlineOnlyHint": "متاح في وضع الاتصال",
   "offlineModePopupTitle": "وضع عدم الاتصال",
-  "offlinePlayAgain": "مرة أخرى",
+  "offlinePlayAgain": "لعبة جديدة",
   "rulesAlternateStarts": "من يبدأ بالتناوب من جولة إلى أخرى.",
   "settingsModeOffline": "غير متصل",
   "settingsModeOnline": "متصل",
@@ -1505,8 +1505,8 @@
   "supportTitle": "الدعم",
   "supportUnavailable": "الدعم غير متاح",
   "supportOpenFailed": "تعذر فتح محادثة الدعم",
-  "coinsGrantedTitle": "تم إضافة {amount} عملة إلى رصيدك",
-  "coinsDeductedTitle": "تم خصم {amount} عملة",
+  "coinsGrantedTitle": "{amount, plural, one{تم إضافة {amount} عملة إلى رصيدك} other{تم إضافة {amount} عملة إلى رصيدك}}",
+  "coinsDeductedTitle": "{amount, plural, one{تم خصم {amount} عملة} other{تم خصم {amount} عملة}}",
   "coinsCreditCardTitle": "تم إضافة عملات إلى رصيدك",
   "coinsClaim": "استلام",
   "durakActionPass": "تمرير",
@@ -1591,7 +1591,7 @@
   "adminCoinsAmountHint": "الكمية (السالب = خصم)",
   "adminReasonOptional": "السبب (اختياري)",
   "adminGrantSent": "أُرسلت البطاقة إلى دردشة الدعم",
-  "adminCoinsDebited": "خُصم {amount} من البرونز",
+  "adminCoinsDebited": "{amount, plural, one{خُصم {amount} من البرونز} other{خُصم {amount} من البرونز}}",
   "adminGrantVerb": "منح",
   "adminNewPasswordHint": "كلمة مرور جديدة (6 على الأقل)",
   "adminPasswordReset": "أُعيد تعيين كلمة المرور",
@@ -1698,5 +1698,6 @@
   "btPlayerWaiting": "انقطع الاتصال مع {name}. ننتظر…",
   "btPlayerBack": "عاد {name} إلى الاتصال",
   "btHostLeft": "أُغلقت اللعبة: غادر {name}",
-  "btOfflineHint": "مع الأصدقاء القريبين يمكنك اللعب والتحدث عبر البلوتوث."
+  "btOfflineHint": "مع الأصدقاء القريبين يمكنك اللعب والتحدث عبر البلوتوث.",
+  "gameNewGame": "لعبة جديدة"
 }
