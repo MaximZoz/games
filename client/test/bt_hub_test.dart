@@ -80,18 +80,21 @@ void main() {
     expect(radio.prepareCalls, 1);
   });
 
-  test('в онлайне Bluetooth-режим не работает, даже если включён', () async {
+  test('Bluetooth работает и в онлайне, если пользователь его включил', () async {
     final a = hub('a');
     await a.init();
-    expect(await a.enable(), BtHubPhase.off);
+    expect(a.phase, BtHubPhase.off);
     expect(a.mesh.running, isFalse);
+
+    expect(await a.enable(), BtHubPhase.on);
+    expect(a.mesh.running, isTrue);
 
     a.setOffline(true);
     await btWaitFor(() => a.phase == BtHubPhase.on);
 
     a.setOffline(false);
-    await btWaitFor(() => !a.mesh.running);
-    expect(a.phase, BtHubPhase.off);
+    await btSettle();
+    expect(a.phase, BtHubPhase.on, reason: 'выход в онлайн радио не гасит');
     expect(a.wanted, isTrue, reason: 'выбор пользователя сохраняется');
   });
 

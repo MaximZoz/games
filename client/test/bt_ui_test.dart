@@ -1919,7 +1919,7 @@ void main() {
       });
       b.lobby.open(
         game: 'checkers',
-        settings: const {'mode': 'russian'},
+        settings: const {'mode': 'giveaway'},
         minPlayers: 2,
         maxPlayers: 2,
       );

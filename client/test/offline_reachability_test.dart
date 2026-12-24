@@ -177,5 +177,16 @@ void main() {
       expect(s.isOffline, isFalse);
       expect(s.hasNetwork, isTrue);
     });
+
+    test('в офлайне при живой связи можно предложить онлайн', () {
+      const s = OfflineModeState(
+        preference: OfflinePreference.offline,
+        deviceOnline: true,
+        serverReachable: true,
+      );
+      expect(s.isOffline, isTrue);
+      expect(s.shouldOfferOnline, isTrue);
+      expect(s.shouldOfferOffline, isFalse);
+    });
   });
 }

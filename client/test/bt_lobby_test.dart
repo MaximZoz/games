@@ -66,7 +66,7 @@ void main() {
     final a = await join('a');
     final b = await join('b');
     a.open('checkers', settings: {'mode': 'russian'});
-    b.open('checkers', settings: {'mode': 'giveaway'});
+    b.open('checkers', settings: {'mode': 'russian'});
 
     await btWaitFor(() => a.starts.isNotEmpty && b.starts.isNotEmpty);
     final host = a.starts.single.isHost ? a : b;
@@ -80,11 +80,40 @@ void main() {
     expect(hostStart.seats.map((s) => s.deviceId), [host.id, guest.id]);
     expect(guestStart.seats.map((s) => s.deviceId), [host.id, guest.id]);
     expect(guestStart.mySeat, 1);
-    // Играем по настройкам хоста.
+    // Играем по настройкам того лобби, в которое вошли.
     expect(guestStart.settings, hostStart.settings);
+    expect(hostStart.settings['mode'], 'russian');
     expect(a.lobby.active, isFalse);
     expect(b.lobby.active, isFalse);
     expect(a.device.mesh.status, isEmpty);
+  });
+
+  test('разные режимы не сводят лобби и не дают смешанную партию', () async {
+    final a = await join('a');
+    final b = await join('b');
+    a.open('checkers', settings: {'mode': 'russian'});
+    b.open('checkers', settings: {'mode': 'giveaway'});
+    await btSettle(250);
+
+    expect(a.starts, isEmpty);
+    expect(b.starts, isEmpty);
+    expect(a.lobby.members, hasLength(1));
+    expect(b.lobby.members, hasLength(1));
+    expect(a.lobby.mismatchedLobbies.keys, contains('b'));
+    expect(b.lobby.mismatchedLobbies.keys, contains('a'));
+  });
+
+  test('дурак на 24 и 36 карт не начинает партию', () async {
+    final a = await join('a');
+    final b = await join('b');
+    a.open('durak', settings: {'deck': '24', 'players': '2'});
+    b.open('durak', settings: {'deck': '36', 'players': '2'});
+    await btSettle(250);
+
+    expect(a.starts, isEmpty);
+    expect(b.starts, isEmpty);
+    expect(a.lobby.settings['deck'], '24');
+    expect(b.lobby.settings['deck'], '36');
   });
 
   test('разные игры не сводятся, но видно, во что хочет играть сосед',

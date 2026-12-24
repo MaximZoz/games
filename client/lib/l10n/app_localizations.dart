@@ -6760,6 +6760,132 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Новая игра'**
   String get gameNewGame;
+
+  /// No description provided for @onlineOfferTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Связь появилась'**
+  String get onlineOfferTitle;
+
+  /// No description provided for @onlineOfferBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Интернет снова есть. Можно перейти в онлайн или остаться в офлайне.'**
+  String get onlineOfferBody;
+
+  /// No description provided for @onlineOfferGoOnline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перейти в онлайн'**
+  String get onlineOfferGoOnline;
+
+  /// No description provided for @onlineOfferStayOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остаться в офлайне'**
+  String get onlineOfferStayOffline;
+
+  /// No description provided for @onlineStayOfflineNoInternet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Интернета всё ещё нет. Вы остаётесь в офлайне.'**
+  String get onlineStayOfflineNoInternet;
+
+  /// No description provided for @onlineStayOfflineServer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер всё ещё недоступен. Вы остаётесь в офлайне.'**
+  String get onlineStayOfflineServer;
+
+  /// No description provided for @btLobbySectionTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лобби по Bluetooth'**
+  String get btLobbySectionTitle;
+
+  /// No description provided for @btLobbyJoin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти'**
+  String get btLobbyJoin;
+
+  /// No description provided for @btLobbyCreatedBy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создал {name}'**
+  String btLobbyCreatedBy(String name);
+
+  /// No description provided for @btLobbySettingsDiffer.
+  ///
+  /// In ru, this message translates to:
+  /// **'У {name} другие настройки'**
+  String btLobbySettingsDiffer(String name);
+
+  /// No description provided for @btLobbySettingsDifferHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Партия начнётся только с настройками того лобби, в которое вы войдёте.'**
+  String get btLobbySettingsDifferHint;
+
+  /// No description provided for @btLobbyInviteNearby.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пригласить рядом'**
+  String get btLobbyInviteNearby;
+
+  /// No description provided for @btLobbyInvite.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пригласить {name}'**
+  String btLobbyInvite(String name);
+
+  /// No description provided for @btLobbyInviteShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пригласить'**
+  String get btLobbyInviteShort;
+
+  /// No description provided for @btLobbyInviteReceived.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name} приглашает в игру'**
+  String btLobbyInviteReceived(String name);
+
+  /// No description provided for @btNearbyPlayerNotifyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рядом игрок'**
+  String get btNearbyPlayerNotifyTitle;
+
+  /// No description provided for @btNearbyPlayerNotifyBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name} рядом по Bluetooth'**
+  String btNearbyPlayerNotifyBody(String name);
+
+  /// No description provided for @btLobbyNotifyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лобби по Bluetooth'**
+  String get btLobbyNotifyTitle;
+
+  /// No description provided for @btLobbyNotifyBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name} открыл {game}'**
+  String btLobbyNotifyBody(String name, String game);
+
+  /// No description provided for @btInviteNotifyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приглашение в игру'**
+  String get btInviteNotifyTitle;
+
+  /// No description provided for @btInviteNotifyBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name} приглашает в игру по Bluetooth'**
+  String btInviteNotifyBody(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -3713,4 +3713,81 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get gameNewGame => 'Нова гра';
+
+  @override
+  String get onlineOfferTitle => 'Зв’язок з’явився';
+
+  @override
+  String get onlineOfferBody => 'Інтернет знову є. Можна перейти в онлайн або залишитися в офлайні.';
+
+  @override
+  String get onlineOfferGoOnline => 'Перейти в онлайн';
+
+  @override
+  String get onlineOfferStayOffline => 'Залишитися в офлайні';
+
+  @override
+  String get onlineStayOfflineNoInternet => 'Інтернету все ще немає. Ви залишаєтеся в офлайні.';
+
+  @override
+  String get onlineStayOfflineServer => 'Сервер усе ще недоступний. Ви залишаєтеся в офлайні.';
+
+  @override
+  String get btLobbySectionTitle => 'Лобі через Bluetooth';
+
+  @override
+  String get btLobbyJoin => 'Увійти';
+
+  @override
+  String btLobbyCreatedBy(String name) {
+    return 'Створив $name';
+  }
+
+  @override
+  String btLobbySettingsDiffer(String name) {
+    return 'В $name інші налаштування';
+  }
+
+  @override
+  String get btLobbySettingsDifferHint => 'Партія почнеться лише з налаштуваннями того лобі, до якого ви увійдете.';
+
+  @override
+  String get btLobbyInviteNearby => 'Запросити поруч';
+
+  @override
+  String btLobbyInvite(String name) {
+    return 'Запросити $name';
+  }
+
+  @override
+  String get btLobbyInviteShort => 'Запросити';
+
+  @override
+  String btLobbyInviteReceived(String name) {
+    return '$name запрошує в гру';
+  }
+
+  @override
+  String get btNearbyPlayerNotifyTitle => 'Гравець поруч';
+
+  @override
+  String btNearbyPlayerNotifyBody(String name) {
+    return '$name поруч через Bluetooth';
+  }
+
+  @override
+  String get btLobbyNotifyTitle => 'Лобі через Bluetooth';
+
+  @override
+  String btLobbyNotifyBody(String name, String game) {
+    return '$name відкрив $game';
+  }
+
+  @override
+  String get btInviteNotifyTitle => 'Запрошення в гру';
+
+  @override
+  String btInviteNotifyBody(String name) {
+    return '$name запрошує в гру через Bluetooth';
+  }
 }

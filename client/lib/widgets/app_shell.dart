@@ -56,6 +56,8 @@ import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/shop/unread_gifted_collections.dart';
 import 'package:multigames_client/admin/admin_provider.dart';
 import 'package:multigames_client/ui/widgets/app_snack_bar.dart';
+import 'package:multigames_client/ui/widgets/go_online_dialog.dart';
+import 'package:multigames_client/widgets/online_return_gate.dart';
 import 'package:multigames_client/widgets/server_unreachable_gate.dart';
 
 Future<void> _flushBluetoothOnline(WidgetRef ref) async {
@@ -88,6 +90,13 @@ Future<void> _flushBluetoothOnline(WidgetRef ref) async {
                   (base64: image.base64, mime: image.mime),
               ],
       );
+    },
+    markRead: (chatId) async {
+      await chats.markRead(chatId);
+      final prev = ref.read(locallyReadChatIdsProvider);
+      if (!prev.contains(chatId)) {
+        ref.read(locallyReadChatIdsProvider.notifier).state = {...prev, chatId};
+      }
     },
   );
 }
@@ -1214,39 +1223,17 @@ class _AppShellState extends ConsumerState<AppShell> {
                                     tooltip: context.l10n.offlineBadgeTooltip,
                                     visualDensity: VisualDensity.compact,
                                     onPressed: () {
-                                      showDialog<void>(
-                                        context: context,
-                                        builder: (ctx) => AlertDialog(
-                                          title: Text(
-                                            ctx.l10n.offlineModePopupTitle,
-                                          ),
-                                          content: Text(
-                                            bluetooth
-                                                ? '${ctx.l10n.offlineModePopupBody}'
-                                                    '\n\n${ctx.l10n.btOfflineHint}'
-                                                : ctx.l10n.offlineModePopupBody,
-                                          ),
-                                          actions: [
-                                            TextButton(
-                                              onPressed: () =>
-                                                  Navigator.of(ctx).pop(),
-                                              child: Text(
-                                                ctx.l10n.commonClose,
-                                              ),
-                                            ),
-                                            FilledButton(
-                                              onPressed: () {
-                                                Navigator.of(ctx).pop();
-                                                context.go('/settings');
-                                              },
-                                              child: Text(
-                                                ctx.l10n
-                                                    .offlineModePopupSettings,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      );
+                                      unawaited(() async {
+                                        final choice =
+                                            await showGoOnlineDialog(context);
+                                        if (!context.mounted) return;
+                                        if (choice == GoOnlineChoice.goOnline) {
+                                          await ref
+                                              .read(pendingPurchasesProvider
+                                                  .notifier)
+                                              .flush();
+                                        }
+                                      }());
                                     },
                                   ),
                                 if (canLogout)
@@ -1528,7 +1515,9 @@ class _AppShellState extends ConsumerState<AppShell> {
                 padding: EdgeInsets.only(
                   bottom: shellOwnsKeyboardInset ? shellKeyboardInset : 0,
                 ),
-                child: ServerUnreachableGate(child: shellBody),
+                child: ServerUnreachableGate(
+                  child: OnlineReturnGate(child: shellBody),
+                ),
               ),
             ),
             bottomNavigationBar: bottomNav,

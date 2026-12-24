@@ -30,8 +30,8 @@ class ChatsLayoutScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final btDeviceId = btChatDeviceId(this.chatId);
     // Адрес Bluetooth-переписки после выхода из офлайна ведёт в список.
-    final offlineBt = ref.watch(btAvailableProvider);
-    final chatId = (!offlineBt && btDeviceId != null) ? null : this.chatId;
+    final btSession = ref.watch(btChatSessionProvider);
+    final chatId = (!btSession && btDeviceId != null) ? null : this.chatId;
     final wide = isWide(context);
 
     if (!wide) {

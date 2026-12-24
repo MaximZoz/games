@@ -87,7 +87,7 @@ ChatPreviewItem btEntryToPreview({
       avatarValue: entry.avatarValue,
       frameCode: entry.frameCode,
       frameColor: entry.frameColor,
-      isOnline: entry.linked,
+      isOnline: entry.nearby || entry.linked,
     ),
     lastMessage: last == null
         ? null
@@ -102,6 +102,8 @@ ChatPreviewItem btEntryToPreview({
         DateTime.fromMillisecondsSinceEpoch(0).toUtc().toIso8601String(),
     updatedAt: last?.at.toUtc().toIso8601String() ??
         DateTime.fromMillisecondsSinceEpoch(0).toUtc().toIso8601String(),
+    nearbyBluetooth: entry.nearby,
+    nearbyNow: entry.nearby,
   );
 }
 

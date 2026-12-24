@@ -205,6 +205,12 @@ class ChatPreviewItem {
   final String createdAt;
   final String updatedAt;
 
+  /// Сосед сейчас в зоне Bluetooth.
+  final bool nearbyBluetooth;
+
+  /// Рядом по Bluetooth прямо сейчас — такие строки стоят в начале списка.
+  final bool nearbyNow;
+
   ChatPreviewItem({
     required this.chatID,
     required this.user,
@@ -217,6 +223,8 @@ class ChatPreviewItem {
     required this.unreadCount,
     required this.createdAt,
     required this.updatedAt,
+    this.nearbyBluetooth = false,
+    this.nearbyNow = false,
   });
 
   bool get isGroup => kind == 'group';
@@ -225,10 +233,13 @@ class ChatPreviewItem {
     ChatMessageItem? lastMessage,
     int? unreadCount,
     String? updatedAt,
+    ChatUserItem? user,
+    bool? nearbyBluetooth,
+    bool? nearbyNow,
   }) {
     return ChatPreviewItem(
       chatID: chatID,
-      user: user,
+      user: user ?? this.user,
       kind: kind,
       title: title,
       lobbyId: lobbyId,
@@ -238,6 +249,8 @@ class ChatPreviewItem {
       unreadCount: unreadCount ?? this.unreadCount,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      nearbyBluetooth: nearbyBluetooth ?? this.nearbyBluetooth,
+      nearbyNow: nearbyNow ?? this.nearbyNow,
     );
   }
 

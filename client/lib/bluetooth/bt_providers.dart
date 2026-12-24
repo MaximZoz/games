@@ -50,8 +50,8 @@ Future<void> _syncBtProfile(BtHub hub, AuthUser? user) async {
   );
 }
 
-/// Соседи, переписка и столы по Bluetooth. Работает только в офлайн режиме
-/// и только после того, как пользователь сам включил Bluetooth.
+/// Соседи, переписка и столы по Bluetooth. Радио включается после того,
+/// как пользователь сам включил Bluetooth — и в офлайне, и в онлайне.
 final btHubProvider = ChangeNotifierProvider<BtHub>((ref) {
   final hub = BtHub(
     radio: ref.watch(btRadioProvider),
@@ -93,6 +93,20 @@ final btNoticesProvider = StreamProvider<BtTableNotice>((ref) {
 /// В офлайне есть вкладка «Сообщения» и кнопка «По Bluetooth».
 final btAvailableProvider = Provider<bool>((ref) {
   return ref.watch(btSupportedProvider) && ref.watch(isOfflineProvider);
+});
+
+/// Радио Bluetooth сейчас ищет соседей: значок рядом можно показать и в онлайне.
+final btRadioOnProvider = Provider<bool>((ref) {
+  if (!ref.watch(btSupportedProvider)) return false;
+  return ref.watch(
+    btHubProvider.select((h) => h.ready && h.phase == BtHubPhase.on),
+  );
+});
+
+/// Переписка с соседом доступна: офлайн или радио уже включено.
+final btChatSessionProvider = Provider<bool>((ref) {
+  if (ref.watch(btAvailableProvider)) return true;
+  return ref.watch(btRadioOnProvider);
 });
 
 /// Адрес переписки с соседом. Приставка отличает её от серверных чатов:

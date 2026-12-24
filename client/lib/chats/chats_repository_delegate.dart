@@ -18,8 +18,10 @@ class ChatsRepositoryDelegate {
 
   String? _selfId() => _ref.read(authStateProvider).valueOrNull?.id;
 
+  bool _btSession() => _ref.read(btChatSessionProvider);
+
   bool _btActive(String chatID) {
-    if (!_ref.read(btAvailableProvider)) return false;
+    if (!_btSession()) return false;
     return btChatDeviceId(chatID) != null;
   }
 
@@ -47,7 +49,7 @@ class ChatsRepositoryDelegate {
 
   Future<void> clearChat(String chatID) async {
     final device = _btDevice(chatID);
-    if (device != null && _ref.read(btAvailableProvider)) {
+    if (device != null && _btSession()) {
       _btChat.deleteThread(device);
       return;
     }
@@ -89,7 +91,7 @@ class ChatsRepositoryDelegate {
     if (device != null &&
         self != null &&
         self.isNotEmpty &&
-        _ref.read(btAvailableProvider)) {
+        _btSession()) {
       return btListMessages(
         chat: _btChat,
         deviceId: device,
@@ -116,7 +118,7 @@ class ChatsRepositoryDelegate {
     if (device != null &&
         self != null &&
         self.isNotEmpty &&
-        _ref.read(btAvailableProvider)) {
+        _btSession()) {
       final album = <BtChatImage>[];
       if (images != null && images.isNotEmpty) {
         for (final img in images.take(btChatMaxImages)) {
@@ -156,37 +158,47 @@ class ChatsRepositoryDelegate {
   }
 
   Future<ChatMessageItem> editMessage(String messageID, String message) async {
-    if (_ref.read(btAvailableProvider)) {
+    if (_btSession()) {
       final device = _btChat.deviceIdForMessage(messageID);
-      final self = _selfId();
-      if (device == null || self == null || self.isEmpty) {
-        throw btChatFailed(LocaleService.l10n.chatEditFailed);
-      }
-      if (!_btChat.editMessage(device, messageID, message)) {
-        throw btChatFailed(LocaleService.l10n.chatEditFailed);
-      }
-      for (final m in _btChat.messages(device)) {
-        if (m.id == messageID) {
-          return btChatMessageToItem(
-            message: m,
-            chatID: '$btChatPathPrefix$device',
-            selfUserId: self,
-            peerDeviceId: device,
-          );
+      if (device != null) {
+        final self = _selfId();
+        if (self == null || self.isEmpty) {
+          throw btChatFailed(LocaleService.l10n.chatEditFailed);
         }
+        if (!_btChat.editMessage(device, messageID, message)) {
+          throw btChatFailed(LocaleService.l10n.chatEditFailed);
+        }
+        for (final m in _btChat.messages(device)) {
+          if (m.id == messageID) {
+            return btChatMessageToItem(
+              message: m,
+              chatID: '$btChatPathPrefix$device',
+              selfUserId: self,
+              peerDeviceId: device,
+            );
+          }
+        }
+        throw btChatFailed(LocaleService.l10n.chatEditFailed);
       }
-      throw btChatFailed(LocaleService.l10n.chatEditFailed);
+      if (_ref.read(btAvailableProvider)) {
+        throw btChatFailed(LocaleService.l10n.chatEditFailed);
+      }
     }
     return _online.editMessage(messageID, message);
   }
 
   Future<void> deleteMessage(String messageID) async {
-    if (_ref.read(btAvailableProvider)) {
+    if (_btSession()) {
       final device = _btChat.deviceIdForMessage(messageID);
-      if (device == null || !_btChat.deleteMessage(device, messageID)) {
+      if (device != null) {
+        if (!_btChat.deleteMessage(device, messageID)) {
+          throw btChatFailed(LocaleService.l10n.chatDeleteFailed);
+        }
+        return;
+      }
+      if (_ref.read(btAvailableProvider)) {
         throw btChatFailed(LocaleService.l10n.chatDeleteFailed);
       }
-      return;
     }
     return _online.deleteMessage(messageID);
   }
@@ -198,7 +210,7 @@ class ChatsRepositoryDelegate {
     final key = '$messageID#$index';
     final cached = btChatImageBytesStore[key];
     if (cached != null) return cached;
-    if (_ref.read(btAvailableProvider)) {
+    if (_btSession()) {
       final device = _btChat.deviceIdForMessage(messageID);
       if (device != null) {
         for (final m in _btChat.messages(device)) {
@@ -208,15 +220,18 @@ class ChatsRepositoryDelegate {
           final again = btChatImageBytesStore[key];
           if (again != null) return again;
         }
+        throw btChatFailed();
       }
-      throw btChatFailed();
+      if (_ref.read(btAvailableProvider)) {
+        throw btChatFailed();
+      }
     }
     return _online.fetchMessageImageBytes(messageID, index: index);
   }
 
   Future<int> markRead(String chatID) async {
     final device = _btDevice(chatID);
-    if (device != null && _ref.read(btAvailableProvider)) {
+    if (device != null && _btSession()) {
       _btChat.open(device);
       return 0;
     }

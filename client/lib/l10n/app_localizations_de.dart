@@ -3689,4 +3689,81 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get gameNewGame => 'Neues Spiel';
+
+  @override
+  String get onlineOfferTitle => 'Connection is back';
+
+  @override
+  String get onlineOfferBody => 'Internet is available again. You can go online or stay offline.';
+
+  @override
+  String get onlineOfferGoOnline => 'Go online';
+
+  @override
+  String get onlineOfferStayOffline => 'Stay offline';
+
+  @override
+  String get onlineStayOfflineNoInternet => 'There is still no internet. You stay offline.';
+
+  @override
+  String get onlineStayOfflineServer => 'The server is still unavailable. You stay offline.';
+
+  @override
+  String get btLobbySectionTitle => 'Bluetooth lobbies';
+
+  @override
+  String get btLobbyJoin => 'Join';
+
+  @override
+  String btLobbyCreatedBy(String name) {
+    return 'Created by $name';
+  }
+
+  @override
+  String btLobbySettingsDiffer(String name) {
+    return '$name has different settings';
+  }
+
+  @override
+  String get btLobbySettingsDifferHint => 'The match starts only with the settings of the lobby you join.';
+
+  @override
+  String get btLobbyInviteNearby => 'Invite nearby';
+
+  @override
+  String btLobbyInvite(String name) {
+    return 'Invite $name';
+  }
+
+  @override
+  String get btLobbyInviteShort => 'Invite';
+
+  @override
+  String btLobbyInviteReceived(String name) {
+    return '$name invites you to a game';
+  }
+
+  @override
+  String get btNearbyPlayerNotifyTitle => 'Player nearby';
+
+  @override
+  String btNearbyPlayerNotifyBody(String name) {
+    return '$name is nearby via Bluetooth';
+  }
+
+  @override
+  String get btLobbyNotifyTitle => 'Bluetooth lobby';
+
+  @override
+  String btLobbyNotifyBody(String name, String game) {
+    return '$name opened $game';
+  }
+
+  @override
+  String get btInviteNotifyTitle => 'Game invite';
+
+  @override
+  String btInviteNotifyBody(String name) {
+    return '$name invites you to a Bluetooth game';
+  }
 }
