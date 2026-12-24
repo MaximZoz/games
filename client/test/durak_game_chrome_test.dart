@@ -7,6 +7,7 @@ import 'package:multigames_client/l10n/app_localizations.dart';
 import 'package:multigames_client/screens/durak_game_screen.dart';
 import 'package:multigames_client/ui/durak/deck_pile.dart';
 import 'package:multigames_client/ui/widgets/game_screen_widgets.dart';
+import 'package:multigames_game_kit/multigames_game_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'test_locale.dart';
@@ -37,6 +38,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.byType(GameScreenScaffold), findsOneWidget);
+    // Подсветка стола обрывалась горизонтальной полосой над веером.
+    expect(find.byType(TableGrain), findsNothing);
     final rules = find.byKey(const ValueKey('game-chrome-rules'));
     expect(rules, findsOneWidget);
 

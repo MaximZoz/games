@@ -190,8 +190,10 @@ class OfflineDurakSession extends ChangeNotifier with BtTableMixin {
   DurakGameView toView([int seat = me]) {
     final over = _game.isOver || _agreedDraw;
     final g = _game;
-    final trumpCard = g.openTrumpCard ??
-        (g.bito.isNotEmpty ? g.bito.last : PlayingCard(Rank.ace, g.trump));
+    // Козырь задан при раздаче. Когда последние карты уходят в руку,
+    // колода пустеет — подставлять верх биты нельзя, иначе на столе
+    // внезапно оказывается другая карта.
+    final trumpCard = g.trumpCard;
     final phase = _revealPhase ?? _phaseOf(g.turn);
     final hands = <DurakHandView>[
       for (var i = 0; i < g.playerCount; i++)

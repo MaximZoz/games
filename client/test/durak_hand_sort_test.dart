@@ -313,6 +313,29 @@ void main() {
   });
 
   group('OfflineDurakSession FX hold', () {
+    test('taking the last cards keeps the opening trump card', () {
+      final session = OfflineDurakSession.create(
+        humanUserId: 'user-1',
+        deckSize: 36,
+        playerCount: 2,
+        gameId: 'offline:durak:trump-persist',
+      );
+      addTearDown(session.dispose);
+      final opening = session.view.trumpCard.toPlayingCard();
+      expect(opening, session.engine.trumpCard);
+      // Последний добор: колода пуста, в бите уже лежит другая карта.
+      session.engine.deck.cards.clear();
+      final discarded = opening == const PlayingCard(Rank.king, Suit.hearts)
+          ? const PlayingCard(Rank.queen, Suit.hearts)
+          : const PlayingCard(Rank.king, Suit.hearts);
+      session.engine.bito
+        ..clear()
+        ..add(discarded);
+      final afterTake = session.toView().trumpCard.toPlayingCard();
+      expect(afterTake, opening);
+      expect(afterTake, isNot(discarded));
+    });
+
     test('fresh view matches opening-deal predicate', () {
       final session = OfflineDurakSession.create(
         humanUserId: 'user-1',
