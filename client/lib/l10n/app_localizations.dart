@@ -515,6 +515,18 @@ abstract class AppLocalizations {
   /// **'Офлайн режим'**
   String get offlineBadgeTooltip;
 
+  /// No description provided for @offlineBadgeNoLink.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи'**
+  String get offlineBadgeNoLink;
+
+  /// No description provided for @offlineBadgeCanGoOnline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Связь есть — можно перейти в онлайн'**
+  String get offlineBadgeCanGoOnline;
+
   /// No description provided for @offlineModePopupTitle.
   ///
   /// In ru, this message translates to:
@@ -2906,7 +2918,7 @@ abstract class AppLocalizations {
   /// No description provided for @rulesPokerTable.
   ///
   /// In ru, this message translates to:
-  /// **'Стол играется до победителя — кто соберёт все фишки. Блайнды растут каждые 6–8 раздач: вдвоём — 8, втроём — 7, вчетвером — 6. Банк ставки делится по местам: втроём 1-й забирает 2/3, 2-е место ничего не теряет; вчетвером 1-й — 3/4; впятером 1-й — 3/5; вшестером 1-й — 4/6.'**
+  /// **'Стол играется до победителя — кто соберёт все фишки. Блайнды растут каждые 6–8 раздач: вдвоём — 8, втроём — 7, вчетвером — 6. Победитель забирает весь банк ставки, остальные теряют свою ставку.'**
   String get rulesPokerTable;
 
   /// No description provided for @gamesRules.
@@ -3086,7 +3098,7 @@ abstract class AppLocalizations {
   /// No description provided for @rulesDurakLoser.
   ///
   /// In ru, this message translates to:
-  /// **'Проигравший — у кого в конце партии остались карты, «дурак».'**
+  /// **'Проигравший — у кого в конце партии остались карты, «дурак». Победитель один и забирает банк оставшихся. Если кто-то вышел из партии, его ставка делится поровну между оставшимися. В начале все ставят одинаковую ставку.'**
   String get rulesDurakLoser;
 
   /// No description provided for @lobbyPlayersCount.

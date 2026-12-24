@@ -56,7 +56,9 @@ class _BattleshipLobbyScreenState extends ConsumerState<BattleshipLobbyScreen> {
     if (_startingSearch) return;
     setState(() => _startingSearch = true);
     try {
-      await ref.read(battleshipRepositoryProvider).startMatchmake(widget.lobbyId);
+      await ref
+          .read(battleshipRepositoryProvider)
+          .startMatchmake(widget.lobbyId);
       if (!mounted) return;
       ref.invalidate(battleshipLobbyProvider(widget.lobbyId));
       ref.invalidate(openLobbiesProvider);
@@ -67,6 +69,7 @@ class _BattleshipLobbyScreenState extends ConsumerState<BattleshipLobbyScreen> {
       if (mounted) setState(() => _startingSearch = false);
     }
   }
+
   bool _linkCopied = false;
   Timer? _linkTimer;
 
@@ -250,79 +253,82 @@ class _BattleshipLobbyScreenState extends ConsumerState<BattleshipLobbyScreen> {
     return SwipeBackScope(
       enabled: !_leaving,
       onBack: guest ? () => exitLobbyGuest(context) : _confirmLeave,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
+      child: wrapLobbyGamepad(
+        onCancel: guest ? () => exitLobbyGuest(context) : _confirmLeave,
+        child: Scaffold(
           backgroundColor: Colors.transparent,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: _leaving
-                ? null
-                : guest
-                    ? () => exitLobbyGuest(context)
-                    : _confirmLeave,
-          ),
-          titleSpacing: 8,
-          title: GameLobbyAppBarTitle(
-            gameType: LobbyGameKind.battleship,
-            title: lobbyAppBarTitle(
-              status: lobby?.status,
-              initialMode: widget.initialMode,
-              lobbyMode: lobby?.mode,
-              fromInviteLink: guest && lobby.mode != 'matchmake',
-              isLobbyMember: lobby != null && !guest,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_rounded),
+              onPressed: _leaving
+                  ? null
+                  : guest
+                      ? () => exitLobbyGuest(context)
+                      : _confirmLeave,
             ),
+            titleSpacing: 8,
+            title: GameLobbyAppBarTitle(
+              gameType: LobbyGameKind.battleship,
+              title: lobbyAppBarTitle(
+                status: lobby?.status,
+                initialMode: widget.initialMode,
+                lobbyMode: lobby?.mode,
+                fromInviteLink: guest && lobby.mode != 'matchmake',
+                isLobbyMember: lobby != null && !guest,
+              ),
+            ),
+            centerTitle: false,
+            actions: [
+              if (lobby != null && !guest)
+                LobbySearchAction(
+                  searching: isMatchmake,
+                  busy: _startingSearch,
+                  onStart: _startSearch,
+                ),
+              if (lobby != null)
+                IconButton(
+                  tooltip: context.l10n.gamesRulesTitle,
+                  icon: const Icon(Icons.rule_rounded),
+                  onPressed: () => showGameRulesDialog(
+                    context: context,
+                    content: rulesTextLines(battleshipRuleLines(
+                      turnTimeSec: lobby.turnTimeSec,
+                      stakeBronze: lobby.stakeBronze,
+                      l10n: context.l10n,
+                    )),
+                    closeLabel: context.l10n.commonClose,
+                  ),
+                ),
+            ],
           ),
-          centerTitle: false,
-          actions: [
-            if (lobby != null && !guest)
-              LobbySearchAction(
-                searching: isMatchmake,
-                busy: _startingSearch,
-                onStart: _startSearch,
-              ),
-            if (lobby != null)
-              IconButton(
-                tooltip: context.l10n.gamesRulesTitle,
-                icon: const Icon(Icons.rule_rounded),
-                onPressed: () => showGameRulesDialog(
-                  context: context,
-                  content: rulesTextLines(battleshipRuleLines(
-                    turnTimeSec: lobby.turnTimeSec,
-                    stakeBronze: lobby.stakeBronze,
-                    l10n: context.l10n,
-                  )),
-                  closeLabel: context.l10n.commonClose,
+          body: GradientBackground(
+            child: SafeArea(
+              child: lobbyAsync.when(
+                skipLoadingOnReload: true,
+                skipLoadingOnRefresh: true,
+                data: (lobby) {
+                  if (lobby.gameId != null && lobby.gameId!.isNotEmpty) {
+                    return Center(
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.accentStart,
+                      ),
+                    );
+                  }
+                  return _buildBody(lobby, friendsAsync, isMatchmake);
+                },
+                loading: () => Center(
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.accentStart,
+                  ),
                 ),
-              ),
-          ],
-        ),
-        body: GradientBackground(
-          child: SafeArea(
-            child: lobbyAsync.when(
-              skipLoadingOnReload: true,
-              skipLoadingOnRefresh: true,
-              data: (lobby) {
-                if (lobby.gameId != null && lobby.gameId!.isNotEmpty) {
-                  return Center(
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.accentStart,
-                    ),
-                  );
-                }
-                return _buildBody(lobby, friendsAsync, isMatchmake);
-              },
-              loading: () => Center(
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.accentStart,
-                ),
-              ),
-              error: (e, _) => Center(
-                child: Text(
-                  formatUserError(e, fallback: context.l10n.lobbyGone),
-                  style: const TextStyle(color: Colors.red),
+                error: (e, _) => Center(
+                  child: Text(
+                    formatUserError(e, fallback: context.l10n.lobbyGone),
+                    style: const TextStyle(color: Colors.red),
+                  ),
                 ),
               ),
             ),

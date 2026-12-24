@@ -196,6 +196,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get offlineBadgeTooltip => 'Tryb offline';
 
   @override
+  String get offlineBadgeNoLink => 'Brak połączenia';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'Jest połączenie — można przejść online';
+
+  @override
   String get offlineModePopupTitle => 'Tryb offline';
 
   @override
@@ -1472,7 +1478,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get pokerShowCards => 'Show cards';
 
   @override
-  String get rulesPokerTable => 'The table plays until one player holds all the chips. Blinds rise every 6–8 hands (heads-up 8, 3-max 7, 4-max 6).';
+  String get rulesPokerTable => 'Stół gra się do zwycięzcy — kto zbierze wszystkie żetony. Blindów przybywa co 6–8 rozdań (heads-up 8, 3-max 7, 4-max 6). Zwycięzca zabiera całą pulę stawki, pozostali tracą swoją stawkę.';
 
   @override
   String get gamesRules => 'Zasady';
@@ -1566,7 +1572,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get rulesDurakBeat => 'Gdy wszystkie karty są bite, atakujący mówi «Bito», a karty idą na stos. W przeciwnym razie obrońca bierze wszystko ze stołu.';
 
   @override
-  String get rulesDurakLoser => 'Przegrywa ten, kto na końcu ma karty — «dureń».';
+  String get rulesDurakLoser => 'Przegrywa ten, kto na końcu ma karty — «dureń». Zwycięzca jest jeden i zabiera pulę pozostałych. Jeśli ktoś opuści partię, jego stawka jest dzielona równo między pozostałych. Na starcie wszyscy stawiają tyle samo.';
 
   @override
   String lobbyPlayersCount(int count, int maxPlayers) {

@@ -1190,9 +1190,12 @@ class DominoGame {
       if (player.score == bestScore) same++;
     }
     if (same == alive) return;
-    for (final player in players) {
-      if (player.forfeited || player.score != bestScore) continue;
-      winnerUserIds.add(player.userId);
+    final n = players.length;
+    for (var step = 0; step < n; step++) {
+      final i = (starter + step) % n;
+      if (players[i].forfeited || players[i].score != bestScore) continue;
+      winnerUserIds = [players[i].userId];
+      return;
     }
   }
 
@@ -1217,10 +1220,12 @@ class DominoGame {
       if (players[i].score < minScore) minScore = players[i].score;
     }
     if (minScore == 1 << 30 || minScore == bestScore) return;
-    for (var i = 0; i < players.length; i++) {
+    for (var step = 0; step < n; step++) {
+      final i = (starter + step) % n;
       if (players[i].forfeited || i == best) continue;
       if (players[i].score == minScore) {
-        winnerUserIds.add(players[i].userId);
+        winnerUserIds = [players[i].userId];
+        return;
       }
     }
   }

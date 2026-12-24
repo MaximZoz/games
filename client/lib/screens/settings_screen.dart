@@ -374,14 +374,16 @@ class SettingsScreen extends ConsumerWidget {
                           builder: (context, _) {
                             final pads = GamepadService.instance.devices.value;
                             final enabled = ref.watch(gamepadEnabledProvider);
-                            final family = pads.isEmpty
-                                ? GamepadFamily.xbox
-                                : gamepadFamilyFromName(pads.first.name);
+                            final family = currentGamepadFamily();
+                            final activeName =
+                                GamepadService.instance.lastActiveDeviceName;
                             final padName = pads.isEmpty
                                 ? ''
                                 : (pads.first.id == GamepadService.keyPadId
                                     ? l10n.settingsGamepadGenericName
-                                    : pads.first.name);
+                                    : (activeName?.trim().isNotEmpty == true
+                                        ? activeName!
+                                        : pads.first.name));
                             final connected = pads.isNotEmpty
                                 ? l10n.settingsGamepadConnected(padName)
                                 : l10n.settingsGamepadDisconnected;
@@ -392,6 +394,8 @@ class SettingsScreen extends ConsumerWidget {
                                 l10n.settingsGamepadLayoutPlayStation,
                               GamepadFamily.nintendo =>
                                 l10n.settingsGamepadLayoutNintendo,
+                              GamepadFamily.generic =>
+                                l10n.settingsGamepadGenericName,
                             };
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,

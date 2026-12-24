@@ -196,6 +196,12 @@ class AppLocalizationsFi extends AppLocalizations {
   String get offlineBadgeTooltip => 'Offline-tila';
 
   @override
+  String get offlineBadgeNoLink => 'Ei yhteyttä';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'Yhteys on — voit siirtyä online-tilaan';
+
+  @override
   String get offlineModePopupTitle => 'Offline-tila';
 
   @override
@@ -1470,7 +1476,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get pokerShowCards => 'Show cards';
 
   @override
-  String get rulesPokerTable => 'The table plays until one player holds all the chips. Blinds rise every 6–8 hands (heads-up 8, 3-max 7, 4-max 6).';
+  String get rulesPokerTable => 'Pöytä pelataan, kunnes yksi pelaaja kerää kaikki merkit. Blindit nousevat 6–8 kättä välein (heads-up 8, 3-max 7, 4-max 6). Voittaja saa koko panospotin; muut menettävät panoksensa.';
 
   @override
   String get gamesRules => 'Säännöt';
@@ -1564,7 +1570,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get rulesDurakBeat => 'Kun kaikki kortit on lyöty, hyökkääjä sanoo «Bito» ja kortit menevät poistopakkaan. Muuten puolustaja ottaa kaiken pöydästä.';
 
   @override
-  String get rulesDurakLoser => 'Häviäjä on se, jolla on kortteja lopussa — «durak».';
+  String get rulesDurakLoser => 'Häviäjä on se, jolla on kortteja lopussa — «durak». Voittajia on yksi, ja hän saa jäljellä olevan potin. Jos joku poistuu, hänen panoksensa jaetaan tasan jäljelle jääneiden kesken. Alussa kaikki panostavat saman summan.';
 
   @override
   String lobbyPlayersCount(int count, int maxPlayers) {

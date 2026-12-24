@@ -173,6 +173,8 @@ class MainActivity : FlutterActivity() {
             keyCode == KeyEvent.KEYCODE_BUTTON_R2 ||
             keyCode == KeyEvent.KEYCODE_BUTTON_START ||
             keyCode == KeyEvent.KEYCODE_BUTTON_SELECT ||
+            keyCode == KeyEvent.KEYCODE_BUTTON_C ||
+            keyCode == KeyEvent.KEYCODE_BUTTON_Z ||
             keyCode in KeyEvent.KEYCODE_BUTTON_1..KeyEvent.KEYCODE_BUTTON_16
 
     private fun InputDevice.isGamepadLike(): Boolean {

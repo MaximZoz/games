@@ -1529,7 +1529,7 @@ func (h *GamesHandler) onPokerTableFinished(ctx context.Context, gameID string, 
 	h.recordPokerGameResult(ctx, gameID, m, state, stakeBronze, finishReason)
 }
 
-// settlePokerCoins — банк stake×N по местам (см. poker.PlaceCredit); учитывает early_paid.
+// settlePokerCoins — один победитель забирает банк stake×N; учитывает early_paid.
 func (h *GamesHandler) settlePokerCoins(ctx context.Context, gameID string, m map[string]string, state *poker.Game, stakeBronze int) {
 	if stakeBronze <= 0 || h.Pool == nil || h.Rdb == nil {
 		return

@@ -43,6 +43,23 @@ class _GoOnlineDialogState extends ConsumerState<GoOnlineDialog> {
   bool _closed = false;
   String? _reason;
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final state = ref.read(offlineModeProvider);
+      if (state.hasNetwork) return;
+      final l10n = context.l10n;
+      setState(() {
+        _reason = state.onlineUnavailableReason ==
+                OnlineUnavailableReason.noInternet
+            ? l10n.onlineStayOfflineNoInternet
+            : l10n.onlineStayOfflineServer;
+      });
+    });
+  }
+
   void _close([GoOnlineChoice? choice]) {
     if (_closed || !mounted) return;
     _closed = true;

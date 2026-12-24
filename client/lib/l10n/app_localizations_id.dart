@@ -196,6 +196,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get offlineBadgeTooltip => 'Mode offline';
 
   @override
+  String get offlineBadgeNoLink => 'Tidak ada koneksi';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'Terhubung — bisa kembali online';
+
+  @override
   String get offlineModePopupTitle => 'Mode offline';
 
   @override
@@ -1470,7 +1476,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get pokerShowCards => 'Show cards';
 
   @override
-  String get rulesPokerTable => 'The table plays until one player holds all the chips. Blinds rise every 6–8 hands (heads-up 8, 3-max 7, 4-max 6).';
+  String get rulesPokerTable => 'Meja dimainkan sampai satu pemain mengumpulkan semua chip. Blind naik setiap 6–8 tangan (heads-up 8, 3-max 7, 4-max 6). Pemenang mengambil seluruh pot taruhan; yang lain kehilangan taruhan mereka.';
 
   @override
   String get gamesRules => 'Aturan';
@@ -1564,7 +1570,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get rulesDurakBeat => 'Jika semua kartu dikalahkan, penyerang bilang «Bito» dan kartu ke buangan. Jika tidak, bertahan mengambil semua dari meja.';
 
   @override
-  String get rulesDurakLoser => 'Yang kalah adalah yang masih punya kartu di akhir — «durak».';
+  String get rulesDurakLoser => 'Yang kalah adalah yang masih punya kartu di akhir — «durak». Ada satu pemenang yang mengambil pot tersisa. Jika seseorang keluar, taruhannya dibagi rata di antara yang masih bermain. Di awal semua memasang taruhan yang sama.';
 
   @override
   String lobbyPlayersCount(int count, int maxPlayers) {

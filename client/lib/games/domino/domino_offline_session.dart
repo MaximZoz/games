@@ -34,6 +34,7 @@ class OfflineDominoSession extends ChangeNotifier with BtTableMixin {
     if (bluetooth != null) {
       btSeats = bluetooth.seats;
       btGuest = bluetooth.guest;
+      btLocalSeat = bluetooth.mySeat;
     }
     _startFresh();
   }
@@ -138,6 +139,7 @@ class OfflineDominoSession extends ChangeNotifier with BtTableMixin {
       unawaited(btSend({'type': btActRestart}).catchError((_) {}));
       return;
     }
+    btClearRematch();
     _startFresh();
     _started = false;
     notifyListeners();
@@ -296,6 +298,14 @@ class OfflineDominoSession extends ChangeNotifier with BtTableMixin {
     if (_disposed) throw GamesException(404, 'offline game not found');
     final type = action['type'];
     if (type == btActRestart) return restart();
+    if (type == btActRematchOffer ||
+        type == btActRematchAccept ||
+        type == btActRematchDecline ||
+        type == btActRematchCancel) {
+      final rematch = btHandleRematchAct(seat, '${action['type']}');
+      if (rematch == BtRematchActResult.restart) return restart();
+      return;
+    }
     final tile = action['tile'];
     final end = action['end'];
     if (type is! String || (tile != null && tile is! int)) {

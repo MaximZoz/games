@@ -125,7 +125,8 @@ class OfflineTttSession extends ChangeNotifier with BtTableMixin {
       ),
     )
       ..btSeats = setup.seats
-      ..btGuest = setup.guest;
+      ..btGuest = setup.guest
+      ..btLocalSeat = setup.mySeat;
     final first = setup.firstView;
     if (first != null) {
       session.btShow(first);
@@ -173,6 +174,7 @@ class OfflineTttSession extends ChangeNotifier with BtTableMixin {
       unawaited(btSend({'type': btActRestart}).catchError((_) {}));
       return;
     }
+    btClearRematch();
     if (isBtTable) {
       // Первый ход переходит к следующему игроку.
       if (swapRule) _btShift = (_btShift + 1) % _marks.length;
@@ -426,6 +428,14 @@ class OfflineTttSession extends ChangeNotifier with BtTableMixin {
         _acceptDraw(seat);
       case btActRestart:
         await restart();
+      case btActRematchOffer:
+      case btActRematchAccept:
+      case btActRematchDecline:
+      case btActRematchCancel:
+        final rematch = btHandleRematchAct(seat, '${action['type']}');
+        if (rematch == BtRematchActResult.restart) {
+          await restart();
+        }
       default:
         throw GamesException(400, 'unknown action');
     }

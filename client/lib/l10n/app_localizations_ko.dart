@@ -196,6 +196,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get offlineBadgeTooltip => '오프라인 모드';
 
   @override
+  String get offlineBadgeNoLink => '연결 없음';
+
+  @override
+  String get offlineBadgeCanGoOnline => '연결됨 — 온라인으로 전환할 수 있습니다';
+
+  @override
   String get offlineModePopupTitle => '오프라인 모드';
 
   @override
@@ -1470,7 +1476,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pokerShowCards => 'Show cards';
 
   @override
-  String get rulesPokerTable => 'The table plays until one player holds all the chips. Blinds rise every 6–8 hands (heads-up 8, 3-max 7, 4-max 6).';
+  String get rulesPokerTable => '한 명이 칩을 모두 모을 때까지 진행합니다. 블라인드는 6–8핸드마다 오릅니다(헤즈업 8, 3맥스 7, 4맥스 6). 승자가 판돈 전부를 가져가고 나머지는 자신의 판돈을 잃습니다.';
 
   @override
   String get gamesRules => '규칙';
@@ -1564,7 +1570,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get rulesDurakBeat => '모든 카드가 막히면 공격자가 «비토»를 말하고 카드는 버림 더미로 갑니다. 아니면 수비자가 테이블의 카드를 모두 가져갑니다.';
 
   @override
-  String get rulesDurakLoser => '마지막에 카드가 남은 사람이 패배 — «바보»입니다.';
+  String get rulesDurakLoser => '마지막에 카드가 남은 사람이 패배 — «바보»입니다. 승자는 한 명이며 남은 판돈을 가져갑니다. 누군가 나가면 그 판돈은 남은 사람들에게 똑같이 나뉩니다. 시작할 때 모두 같은 금액을 겁니다.';
 
   @override
   String lobbyPlayersCount(int count, int maxPlayers) {

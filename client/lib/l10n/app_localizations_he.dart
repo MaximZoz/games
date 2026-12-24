@@ -196,6 +196,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get offlineBadgeTooltip => 'מצב אופליין';
 
   @override
+  String get offlineBadgeNoLink => 'אין חיבור';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'יש חיבור — אפשר לעבור לאונליין';
+
+  @override
   String get offlineModePopupTitle => 'מצב אופליין';
 
   @override
@@ -1470,7 +1476,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get pokerShowCards => 'Show cards';
 
   @override
-  String get rulesPokerTable => 'The table plays until one player holds all the chips. Blinds rise every 6–8 hands (heads-up 8, 3-max 7, 4-max 6).';
+  String get rulesPokerTable => 'השולחן נמשך עד ששחקן אחד אוסף את כל הז\'יטונים. הבליינדים עולים כל 6–8 ידיים (הדס-אפ 8, 3-מקס 7, 4-מקס 6). המנצח לוקח את כל קופת ההימור; האחרים מאבדים את ההימור שלהם.';
 
   @override
   String get gamesRules => 'חוקים';
@@ -1564,7 +1570,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get rulesDurakBeat => 'כשכל הקלפים מכוסים, התוקף אומר «ביטו» והקלפים הולכים לערימת הפסילה. אחרת המגן לוקח הכול מהשולחן.';
 
   @override
-  String get rulesDurakLoser => 'המפסיד הוא מי שנשאר עם קלפים בסוף — ה«טיפש».';
+  String get rulesDurakLoser => 'המפסיד הוא מי שנשאר עם קלפים בסוף — ה«טיפש». יש מנצח אחד שלוקח את הקופה שנותרה. אם מישהו עוזב, ההימור שלו מתחלק שווה בשווה בין הנשארים. בהתחלה כולם שמים אותו הימור.';
 
   @override
   String lobbyPlayersCount(int count, int maxPlayers) {

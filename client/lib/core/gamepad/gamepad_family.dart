@@ -3,7 +3,7 @@ import 'package:multigames_client/core/gamepad/gamepad_action.dart';
 import 'package:multigames_client/core/gamepad/gamepad_service.dart';
 
 /// Семейство контроллера — от него зависят подписи и цвета кнопок.
-enum GamepadFamily { xbox, playstation, nintendo }
+enum GamepadFamily { xbox, playstation, nintendo, generic }
 
 /// Определяет семейство по имени устройства (Gamepad API / HID).
 GamepadFamily gamepadFamilyFromName(String name) {
@@ -26,12 +26,32 @@ GamepadFamily gamepadFamilyFromName(String name) {
       n.contains('057e')) {
     return GamepadFamily.nintendo;
   }
+  if (n.contains('xbox') ||
+      n.contains('xinput') ||
+      n.contains('045e') ||
+      n.contains('microsoft')) {
+    return GamepadFamily.xbox;
+  }
+  if (n.contains('8bitdo') ||
+      n.contains('gamesir') ||
+      n.contains('ipega') ||
+      n.contains('logitech') ||
+      n.contains('backbone') ||
+      n.contains('kishi') ||
+      n.contains('mfi')) {
+    return GamepadFamily.generic;
+  }
   return GamepadFamily.xbox;
 }
 
 GamepadFamily currentGamepadFamily() {
-  final pads = GamepadService.instance.devices.value;
+  final service = GamepadService.instance;
+  final pads = service.devices.value;
   if (pads.isEmpty) return GamepadFamily.xbox;
+  final active = service.lastActiveDeviceName;
+  if (active != null && active.isNotEmpty) {
+    return gamepadFamilyFromName(active);
+  }
   return gamepadFamilyFromName(pads.first.name);
 }
 
@@ -93,8 +113,8 @@ GamepadButtonLook gamepadButtonLook(
           const GamepadButtonLook(label: 'B', color: Color(0xFF3EB245)),
         GamepadAction.cancel =>
           const GamepadButtonLook(label: 'A', color: Color(0xFFE33C3C)),
-        GamepadAction.actionX =>
-          const GamepadButtonLook(label: 'Y', color: Color(0xFFE3C13C), darkLabel: true),
+        GamepadAction.actionX => const GamepadButtonLook(
+            label: 'Y', color: Color(0xFFE3C13C), darkLabel: true),
         GamepadAction.actionY =>
           const GamepadButtonLook(label: 'X', color: Color(0xFF3C7BE3)),
         GamepadAction.shoulderL =>
@@ -121,6 +141,7 @@ GamepadButtonLook gamepadButtonLook(
           const GamepadButtonLook(label: 'RS', color: Color(0xFF5B6478)),
       };
     case GamepadFamily.xbox:
+    case GamepadFamily.generic:
       return switch (action) {
         GamepadAction.confirm =>
           const GamepadButtonLook(label: 'A', color: Color(0xFF3EB245)),
@@ -128,8 +149,8 @@ GamepadButtonLook gamepadButtonLook(
           const GamepadButtonLook(label: 'B', color: Color(0xFFE33C3C)),
         GamepadAction.actionX =>
           const GamepadButtonLook(label: 'X', color: Color(0xFF3C7BE3)),
-        GamepadAction.actionY =>
-          const GamepadButtonLook(label: 'Y', color: Color(0xFFE3C13C), darkLabel: true),
+        GamepadAction.actionY => const GamepadButtonLook(
+            label: 'Y', color: Color(0xFFE3C13C), darkLabel: true),
         GamepadAction.shoulderL =>
           const GamepadButtonLook(label: 'LB', color: Color(0xFF5B6478)),
         GamepadAction.shoulderR =>

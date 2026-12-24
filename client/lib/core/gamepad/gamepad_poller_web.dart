@@ -63,10 +63,13 @@ class WebGamepadPoller implements GamepadPoller {
 
       final pressedNow = <GamepadAction>{};
       final heldDirections = <GamepadAction>{};
+      final standard = pad.mapping == 'standard';
       for (var i = 0; i < buttons.length; i++) {
-        final down = buttons[i].pressed;
+        final down = buttons[i].pressed || buttons[i].value > 0.5;
         final was = i < prev.length && prev[i];
-        final action = gamepadActionFromStandardButton(i);
+        final action = standard
+            ? gamepadActionFromStandardButton(i)
+            : gamepadActionFromGenericButton(i);
         if (action != null && down) {
           if (action.isDirection) {
             heldDirections.add(action);
@@ -88,13 +91,54 @@ class WebGamepadPoller implements GamepadPoller {
         if (stick != null) heldDirections.add(stick);
       }
       if (axes.length >= 4) {
+        final rightX = standard || axes.length < 5
+            ? axes[2].toDartDouble
+            : axes[axes.length >= 6 ? 3 : 2].toDartDouble;
+        final rightY = standard || axes.length < 5
+            ? axes[3].toDartDouble
+            : axes[axes.length >= 6 ? 4 : 3].toDartDouble;
         final scroll = gamepadIndependentScroll(
           leftX: leftX,
           leftY: leftY,
-          rightX: axes[2].toDartDouble,
-          rightY: axes[3].toDartDouble,
+          rightX: rightX,
+          rightY: rightY,
         );
         if (scroll != null) heldDirections.add(scroll);
+      }
+      if (!standard) {
+        double trigger(int axisIndex, int buttonIndex) {
+          var value = 0.0;
+          if (axisIndex < axes.length) {
+            final raw = axes[axisIndex].toDartDouble;
+            value = raw < 0 ? (raw + 1) / 2 : raw;
+          }
+          if (buttonIndex < buttons.length) {
+            value = value > buttons[buttonIndex].value
+                ? value
+                : buttons[buttonIndex].value;
+          }
+          return value;
+        }
+
+        if (trigger(axes.length > 5 ? 4 : 2, 6) > 0.55) {
+          pressedNow.add(GamepadAction.triggerL);
+        }
+        if (trigger(axes.length > 5 ? 5 : 3, 7) > 0.55) {
+          pressedNow.add(GamepadAction.triggerR);
+        }
+      }
+      if (!standard && axes.length >= 10) {
+        final hat = gamepadActionFromHat(
+          axes[9].toDartDouble,
+          axes.length > 10 ? axes[10].toDartDouble : 0,
+        );
+        if (hat != null) heldDirections.add(hat);
+      } else if (!standard && axes.length >= 8) {
+        final hat = gamepadActionFromHat(
+          axes[6].toDartDouble,
+          axes[7].toDartDouble,
+        );
+        if (hat != null) heldDirections.add(hat);
       }
 
       final tracker = _repeat.putIfAbsent(index, GamepadRepeatTracker.new);

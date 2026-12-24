@@ -8,10 +8,13 @@ import 'package:multigames_client/core/gamepad/gamepad_repeat.dart';
 
 const androidGamepadChannel = MethodChannel('zozu/gamepad');
 
-/// Список HID-геймпадов на Android. На вебе и других ОС — пусто.
+/// Список HID-геймпадов на Android и iOS. На вебе — пусто.
 Future<List<GamepadDevice>> listNativeGamepads() async {
   if (kIsWeb) return const [];
-  if (defaultTargetPlatform != TargetPlatform.android) return const [];
+  if (defaultTargetPlatform != TargetPlatform.android &&
+      defaultTargetPlatform != TargetPlatform.iOS) {
+    return const [];
+  }
   try {
     final raw = await androidGamepadChannel.invokeMethod<List<dynamic>>(
       'listDevices',
@@ -75,6 +78,21 @@ class AndroidGamepadBridge {
 
   Future<void> _onCall(MethodCall call) async {
     final args = call.arguments;
+    if (call.method == 'devices') {
+      final raw = args is Map ? args['devices'] : args;
+      if (raw is List) {
+        onDevices([
+          for (final row in raw)
+            if (row is Map)
+              GamepadDevice(
+                id: '${row['id'] ?? ''}',
+                name: '${row['name'] ?? 'Gamepad'}',
+                index: (row['index'] as num?)?.toInt() ?? 0,
+              ),
+        ].where((d) => d.id.isNotEmpty).toList(growable: false));
+      }
+      return;
+    }
     if (args is! Map) return;
     if (call.method == 'motion') {
       _id = '${args['id'] ?? _id}';
@@ -89,7 +107,11 @@ class AndroidGamepadBridge {
       _rt = (args['rt'] as num?)?.toDouble() ?? 0;
       final devices = <GamepadDevice>[
         GamepadDevice(
-          id: _id.isEmpty ? 'android-pad' : _id,
+          id: _id.isEmpty
+              ? (defaultTargetPlatform == TargetPlatform.iOS
+                  ? 'ios-pad'
+                  : 'android-pad')
+              : _id,
           name: _name,
           index: 0,
         ),
@@ -106,10 +128,13 @@ class AndroidGamepadBridge {
         (args['keyCode'] as num?)?.toInt() ?? 0,
       );
       if (action == null) return;
+      final name = '${args['name'] ?? _name}';
+      if (name.trim().isNotEmpty) _name = name;
       onEvent(
         GamepadActionEvent(
           action: action,
-          source: 'android',
+          source:
+              defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
           deviceId: _id,
           deviceName: _name,
         ),

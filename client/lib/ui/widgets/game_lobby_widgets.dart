@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:multigames_client/core/gamepad/gamepad_confirm_dialog.dart';
+import 'package:multigames_client/games/framework/game_gamepad.dart';
 import 'package:multigames_client/core/presence_provider.dart';
 import 'package:multigames_client/core/presence_sort.dart';
 import 'package:multigames_client/friends/friends_repository.dart';
@@ -24,6 +26,9 @@ import 'package:multigames_client/ui/widgets/gradient_card.dart';
 import 'package:multigames_ui/widgets/gradient_border.dart';
 import 'package:multigames_client/ui/widgets/user_profile_dialog.dart';
 import 'package:multigames_client/utils/user_error.dart';
+
+export 'package:multigames_client/games/framework/game_gamepad.dart'
+    show wrapLobbyGamepad;
 
 const List<IconData> kLobbyPresetAvatarIcons = [
   Icons.face_rounded,
@@ -157,58 +162,64 @@ class LobbyShareLinkCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GradientCard(
-      animate: false,
-      padding: EdgeInsets.zero,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: AppColors.accentSoft,
-                    borderRadius: BorderRadius.circular(10),
+    return gamepadFocusTarget(
+      autofocus: true,
+      radius: AppRadius.card,
+      onActivate: onTap,
+      child: GradientCard(
+        animate: false,
+        padding: EdgeInsets.zero,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.accentSoft,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    alignment: Alignment.center,
+                    child:
+                        Icon(Icons.link_rounded, color: AppColors.accentStart),
                   ),
-                  alignment: Alignment.center,
-                  child: Icon(Icons.link_rounded, color: AppColors.accentStart),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        hint,
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 13,
+                        const SizedBox(height: 2),
+                        Text(
+                          hint,
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 13,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                Icon(
-                  copied ? Icons.check_rounded : Icons.copy_rounded,
-                  color: AppColors.accentStart,
-                ),
-              ],
+                  Icon(
+                    copied ? Icons.check_rounded : Icons.copy_rounded,
+                    color: AppColors.accentStart,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -265,42 +276,47 @@ class LobbySearchAction extends StatelessWidget {
                 size: 16,
                 color: AppColors.accentStart,
               );
-        return Tooltip(
-          message: searching ? context.l10n.lobbySearchingOpponent : label,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Material(
-              color: AppColors.surfaceCard,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-                side: BorderSide(
-                  color: AppColors.accentStart.withValues(
-                    alpha: active || showLoading ? 0.7 : 0.35,
+        return gamepadFocusTarget(
+          radius: 10,
+          includeInEdgeFocus: false,
+          onActivate: onTap,
+          child: Tooltip(
+            message: searching ? context.l10n.lobbySearchingOpponent : label,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Material(
+                color: AppColors.surfaceCard,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  side: BorderSide(
+                    color: AppColors.accentStart.withValues(
+                      alpha: active || showLoading ? 0.7 : 0.35,
+                    ),
                   ),
                 ),
-              ),
-              child: InkWell(
-                onTap: onTap,
-                splashColor: apiActionSplash,
-                highlightColor: apiActionSplash,
-                borderRadius: BorderRadius.circular(10),
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      leading,
-                      const SizedBox(width: 4),
-                      Text(
-                        label,
-                        style: TextStyle(
-                          color: AppColors.accentStart,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12,
+                child: InkWell(
+                  onTap: onTap,
+                  splashColor: apiActionSplash,
+                  highlightColor: apiActionSplash,
+                  borderRadius: BorderRadius.circular(10),
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        leading,
+                        const SizedBox(width: 4),
+                        Text(
+                          label,
+                          style: TextStyle(
+                            color: AppColors.accentStart,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -606,24 +622,13 @@ Future<bool> confirmLeaveLobbyDialog({
   required String cancelLabel,
   required String leaveLabel,
 }) async {
-  final ok = await showDialog<bool>(
+  return showGamepadChoiceDialog(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(ctx).pop(false),
-          child: Text(cancelLabel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(ctx).pop(true),
-          child: Text(leaveLabel),
-        ),
-      ],
-    ),
+    title: title,
+    message: message,
+    cancelLabel: cancelLabel,
+    confirmLabel: leaveLabel,
   );
-  return ok == true;
 }
 
 /// Скелет экрана «Своя игра» в состоянии ожидания игроков.
@@ -824,24 +829,28 @@ class LobbyInviteAcceptView extends StatelessWidget {
                   ] else
                     const Spacer(),
                   const SizedBox(height: 16),
-                  ApiActionSurface(
-                    onPressed: onJoin,
-                    loading: joining,
-                    builder: (context, showLoading, onTap) => FilledButton(
-                      onPressed: onTap,
-                      style: AppButtonStyles.of(
-                        minimumSize: const Size.fromHeight(48),
+                  gamepadFocusTarget(
+                    autofocus: true,
+                    onActivate: joining ? null : onJoin,
+                    child: ApiActionSurface(
+                      onPressed: onJoin,
+                      loading: joining,
+                      builder: (context, showLoading, onTap) => FilledButton(
+                        onPressed: onTap,
+                        style: AppButtonStyles.of(
+                          minimumSize: const Size.fromHeight(48),
+                        ),
+                        child: showLoading
+                            ? SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.textPrimary,
+                                ),
+                              )
+                            : Text(l10n.lobbyEnterGame),
                       ),
-                      child: showLoading
-                          ? SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppColors.textPrimary,
-                              ),
-                            )
-                          : Text(l10n.lobbyEnterGame),
                     ),
                   ),
                 ],
@@ -1182,7 +1191,7 @@ class LobbyFriendPresenceAvatar extends StatelessWidget {
             width: 8,
             height: 8,
             decoration: BoxDecoration(
-              color: const Color(0xFF4CAF50),
+              color: AppColors.success,
               shape: BoxShape.circle,
               border: Border.all(color: AppColors.surfaceCard, width: 1),
             ),
@@ -1224,50 +1233,54 @@ class LobbyInviteActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ApiActionSurface(
-      onPressed: enabled ? onPressed : null,
-      loading: busy,
-      builder: (context, showLoading, onTap) {
-        final active = onTap != null;
-        return Material(
-          color: AppColors.surfaceCard,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-            side: BorderSide(
-              color: AppColors.accentStart
-                  .withValues(alpha: active || showLoading ? 0.7 : 0.35),
+    return gamepadFocusTarget(
+      radius: 8,
+      onActivate: enabled && !busy ? onPressed : null,
+      child: ApiActionSurface(
+        onPressed: enabled ? onPressed : null,
+        loading: busy,
+        builder: (context, showLoading, onTap) {
+          final active = onTap != null;
+          return Material(
+            color: AppColors.surfaceCard,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+              side: BorderSide(
+                color: AppColors.accentStart
+                    .withValues(alpha: active || showLoading ? 0.7 : 0.35),
+              ),
             ),
-          ),
-          child: InkWell(
-            onTap: onTap,
-            splashColor: apiActionSplash,
-            highlightColor: apiActionSplash,
-            borderRadius: BorderRadius.circular(8),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-              child: showLoading
-                  ? SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.accentStart,
-                      ),
-                    )
-                  : Text(
-                      label,
-                      style: TextStyle(
-                        color: AppColors.accentStart.withValues(
-                          alpha: enabled ? 1 : 0.45,
+            child: InkWell(
+              onTap: onTap,
+              splashColor: apiActionSplash,
+              highlightColor: apiActionSplash,
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                child: showLoading
+                    ? SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.accentStart,
                         ),
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
+                      )
+                    : Text(
+                        label,
+                        style: TextStyle(
+                          color: AppColors.accentStart.withValues(
+                            alpha: enabled ? 1 : 0.45,
+                          ),
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
                       ),
-                    ),
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

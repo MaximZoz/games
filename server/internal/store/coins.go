@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -301,9 +302,19 @@ func StakePotRefundsEveryone(isDraw bool, winnerIDs []string) bool {
 	return isDraw || len(winnerIDs) == 0
 }
 
-// SettleStakePot — общий банк stake×N игроков (крестики / дурак multi).
-// Ничья или пустой список победителей при isDraw: возврат stake каждому человеку.
-// Иначе весь банк делится между winnerIDs (1 победитель → stake×N).
+// SingleWinnerIDs оставляет не больше одного победителя: первый непустой id.
+func SingleWinnerIDs(winnerIDs []string) []string {
+	for _, id := range winnerIDs {
+		if strings.TrimSpace(id) != "" {
+			return []string{id}
+		}
+	}
+	return nil
+}
+
+// SettleStakePot — общий банк stake×N игроков.
+// Ничья или пустой список победителей: возврат stake каждому человеку.
+// Иначе весь банк получает один победитель (первый из winnerIDs).
 func SettleStakePot(
 	ctx context.Context,
 	pool *pgxpool.Pool,
@@ -319,6 +330,7 @@ func SettleStakePot(
 	if isBotFn == nil {
 		isBotFn = func(string) bool { return false }
 	}
+	winnerIDs = SingleWinnerIDs(winnerIDs)
 	if StakePotRefundsEveryone(isDraw, winnerIDs) {
 		for _, pid := range playerIDs {
 			if isBotFn(pid) {
@@ -332,31 +344,15 @@ func SettleStakePot(
 		}
 		return nil
 	}
-	humans := make([]uuid.UUID, 0, len(winnerIDs))
-	for _, pid := range winnerIDs {
-		if isBotFn(pid) {
-			continue
-		}
-		if u, e := uuid.Parse(pid); e == nil {
-			humans = append(humans, u)
-		}
-	}
-	if len(humans) == 0 {
+	pid := winnerIDs[0]
+	if isBotFn(pid) {
 		return nil
 	}
-	pot := stakeBronze * len(playerIDs)
-	share := pot / len(humans)
-	rem := pot % len(humans)
-	for i, u := range humans {
-		extra := share
-		if i < rem {
-			extra++
-		}
-		if err := AddCoins(ctx, pool, u, extra); err != nil {
-			return err
-		}
+	u, err := uuid.Parse(pid)
+	if err != nil {
+		return nil
 	}
-	return nil
+	return AddCoins(ctx, pool, u, stakeBronze*len(playerIDs))
 }
 
 // SettleGameCoins: winner gets 2*stake, loser gets 0. On draw both get stake back.

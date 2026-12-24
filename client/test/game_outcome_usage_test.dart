@@ -22,8 +22,11 @@ void main() {
       expect(src.contains('sharedGameOutcomeText') || src.contains('sharedGamePlaceText') || src.contains('gameYouWon'),
           isTrue,
           reason: '$name должен брать итог из общего каркаса');
-      expect(src.contains('GameNewGameButton'), isTrue,
-          reason: '$name должен ставить общую кнопку новой игры');
+      expect(
+          src.contains('GameNewGameButton') ||
+              src.contains('OfflineGameFinishBar'),
+          isTrue,
+          reason: '$name должен ставить общие кнопки после партии');
       expect(src.contains('offlinePlayAgain'), isFalse,
           reason: '$name не должен оставлять свою подпись повтора');
       expect(src.contains('lossReasonFool'), isFalse,

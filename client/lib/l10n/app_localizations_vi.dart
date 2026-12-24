@@ -196,6 +196,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get offlineBadgeTooltip => 'Chế độ ngoại tuyến';
 
   @override
+  String get offlineBadgeNoLink => 'Không có kết nối';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'Đã có kết nối — có thể chuyển sang trực tuyến';
+
+  @override
   String get offlineModePopupTitle => 'Chế độ ngoại tuyến';
 
   @override
@@ -1470,7 +1476,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pokerShowCards => 'Show cards';
 
   @override
-  String get rulesPokerTable => 'The table plays until one player holds all the chips. Blinds rise every 6–8 hands (heads-up 8, 3-max 7, 4-max 6).';
+  String get rulesPokerTable => 'Bàn chơi đến khi một người gom hết chip. Blind tăng mỗi 6–8 ván (heads-up 8, 3 người 7, 4 người 6). Người thắng lấy toàn bộ hũ cược; những người khác mất tiền cược của mình.';
 
   @override
   String get gamesRules => 'Luật';
@@ -1564,7 +1570,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rulesDurakBeat => 'Khi tất cả bài đã bị chắn, người tấn nói «Bito» và bài vào chồng bỏ. Nếu không, người thủ lấy hết bài trên bàn.';
 
   @override
-  String get rulesDurakLoser => 'Người thua là người còn bài lúc kết thúc — «kẻ ngốc».';
+  String get rulesDurakLoser => 'Người thua là người còn bài lúc kết thúc — «kẻ ngốc». Chỉ có một người thắng và lấy hũ còn lại. Nếu ai đó rời ván, tiền cược của họ được chia đều cho những người còn lại. Lúc bắt đầu mọi người đặt cùng một mức cược.';
 
   @override
   String lobbyPlayersCount(int count, int maxPlayers) {

@@ -40,6 +40,30 @@ GamepadAction? gamepadActionFromStandardButton(int index) {
   }
 }
 
+/// Нестандартный HID: те же индексы, что у W3C, плюс запасные кнопки 1–16.
+GamepadAction? gamepadActionFromGenericButton(int index) {
+  final standard = gamepadActionFromStandardButton(index);
+  if (standard != null) return standard;
+  switch (index) {
+    case 10:
+      return GamepadAction.menu;
+    case 11:
+      return GamepadAction.select;
+    default:
+      return null;
+  }
+}
+
+/// Крестовина через hat-оси, если кнопок D-pad нет.
+GamepadAction? gamepadActionFromHat(double x, double y,
+    {double deadzone = 0.5}) {
+  if (x.abs() < deadzone && y.abs() < deadzone) return null;
+  if (x.abs() >= y.abs()) {
+    return x < 0 ? GamepadAction.left : GamepadAction.right;
+  }
+  return y < 0 ? GamepadAction.up : GamepadAction.down;
+}
+
 /// Стик → одно направление (берём большую ось, без диагоналей).
 ///
 /// [y] в стандартном mapping: отрицательный — вверх.
@@ -161,11 +185,41 @@ GamepadAction? gamepadActionFromKey(LogicalKeyboardKey key) {
       key == LogicalKeyboardKey.goBack) {
     return GamepadAction.cancel;
   }
-  if (key == LogicalKeyboardKey.gameButtonX) {
+  if (key == LogicalKeyboardKey.gameButtonX ||
+      key == LogicalKeyboardKey.gameButtonC ||
+      key == LogicalKeyboardKey.gameButton3) {
     return GamepadAction.actionX;
   }
-  if (key == LogicalKeyboardKey.gameButtonY) {
+  if (key == LogicalKeyboardKey.gameButtonY ||
+      key == LogicalKeyboardKey.gameButtonZ ||
+      key == LogicalKeyboardKey.gameButton4) {
     return GamepadAction.actionY;
+  }
+  if (key == LogicalKeyboardKey.gameButton1) {
+    return GamepadAction.confirm;
+  }
+  if (key == LogicalKeyboardKey.gameButton2) {
+    return GamepadAction.cancel;
+  }
+  if (key == LogicalKeyboardKey.gameButton7) {
+    return GamepadAction.triggerL;
+  }
+  if (key == LogicalKeyboardKey.gameButton8) {
+    return GamepadAction.triggerR;
+  }
+  if (key == LogicalKeyboardKey.gameButton9) {
+    return GamepadAction.select;
+  }
+  if (key == LogicalKeyboardKey.gameButton10) {
+    return GamepadAction.menu;
+  }
+  if (key == LogicalKeyboardKey.gameButton11 ||
+      key == LogicalKeyboardKey.gameButton12 ||
+      key == LogicalKeyboardKey.gameButton13 ||
+      key == LogicalKeyboardKey.gameButton14 ||
+      key == LogicalKeyboardKey.gameButton15 ||
+      key == LogicalKeyboardKey.gameButton16) {
+    return GamepadAction.select;
   }
   if (key == LogicalKeyboardKey.gameButtonLeft1 ||
       key == LogicalKeyboardKey.gameButton5 ||
@@ -228,6 +282,33 @@ GamepadAction? gamepadActionFromAndroidKeyCode(int keyCode) {
       return GamepadAction.menu;
     case 109: // KEYCODE_BUTTON_SELECT
       return GamepadAction.select;
+    case 188: // KEYCODE_BUTTON_1
+      return GamepadAction.confirm;
+    case 189: // KEYCODE_BUTTON_2
+      return GamepadAction.cancel;
+    case 190: // KEYCODE_BUTTON_3
+      return GamepadAction.actionX;
+    case 191: // KEYCODE_BUTTON_4
+      return GamepadAction.actionY;
+    case 194: // KEYCODE_BUTTON_7
+      return GamepadAction.triggerL;
+    case 195: // KEYCODE_BUTTON_8
+      return GamepadAction.triggerR;
+    case 196: // KEYCODE_BUTTON_9
+      return GamepadAction.select;
+    case 197: // KEYCODE_BUTTON_10
+      return GamepadAction.menu;
+    case 198: // KEYCODE_BUTTON_11
+    case 199: // KEYCODE_BUTTON_12
+    case 200: // KEYCODE_BUTTON_13
+    case 201: // KEYCODE_BUTTON_14
+    case 202: // KEYCODE_BUTTON_15
+    case 203: // KEYCODE_BUTTON_16
+      return GamepadAction.select;
+    case 98: // KEYCODE_BUTTON_C
+      return GamepadAction.actionX;
+    case 101: // KEYCODE_BUTTON_Z
+      return GamepadAction.actionY;
     default:
       return null;
   }

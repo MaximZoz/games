@@ -196,6 +196,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get offlineBadgeTooltip => 'Çevrimdışı mod';
 
   @override
+  String get offlineBadgeNoLink => 'Bağlantı yok';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'Bağlantı var — çevrimiçi olunabilir';
+
+  @override
   String get offlineModePopupTitle => 'Çevrimdışı mod';
 
   @override
@@ -1470,7 +1476,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pokerShowCards => 'Show cards';
 
   @override
-  String get rulesPokerTable => 'The table plays until one player holds all the chips. Blinds rise every 6–8 hands (heads-up 8, 3-max 7, 4-max 6).';
+  String get rulesPokerTable => 'Masa bir oyuncu tüm fişleri toplayana kadar oynanır. Blindler her 6–8 elde artar (heads-up 8, 3-max 7, 4-max 6). Kazanan tüm bahis potunu alır; diğerleri bahislerini kaybeder.';
 
   @override
   String get gamesRules => 'Kurallar';
@@ -1564,7 +1570,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get rulesDurakBeat => 'Tüm kartlar dövülünce saldıran «Bito» der ve kartlar atığa gider. Yoksa savunan masadaki her şeyi alır.';
 
   @override
-  String get rulesDurakLoser => 'Kaybeden, sonda kartı kalan kişidir — «durak».';
+  String get rulesDurakLoser => 'Kaybeden, sonda kartı kalan kişidir — «durak». Tek kazanan kalır ve kalan potu alır. Biri oyundan çıkarsa bahsi kalanlar arasında eşit bölünür. Başta herkes aynı bahsi koyar.';
 
   @override
   String lobbyPlayersCount(int count, int maxPlayers) {

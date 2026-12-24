@@ -33,6 +33,7 @@ class OfflinePokerSession extends ChangeNotifier with BtTableMixin {
     if (bluetooth != null) {
       btSeats = bluetooth.seats;
       btGuest = bluetooth.guest;
+      btLocalSeat = bluetooth.mySeat;
     }
     _startFresh();
   }
@@ -157,6 +158,7 @@ class OfflinePokerSession extends ChangeNotifier with BtTableMixin {
       unawaited(btSend({'type': btActRestart}).catchError((_) {}));
       return;
     }
+    btClearRematch();
     _dealer = (_dealer + 1) % playerCount.clamp(2, 6);
     _startFresh();
     _started = false;
@@ -444,6 +446,15 @@ class OfflinePokerSession extends ChangeNotifier with BtTableMixin {
     switch (type) {
       case btActRestart:
         return restart();
+      case btActRematchOffer:
+      case btActRematchAccept:
+      case btActRematchDecline:
+      case btActRematchCancel:
+        final rematch = btHandleRematchAct(seat, '${action['type']}');
+        if (rematch == BtRematchActResult.restart) {
+          return restart();
+        }
+        return;
       case btActForfeit:
         return _forfeitSeat(seat);
       case _actShow:

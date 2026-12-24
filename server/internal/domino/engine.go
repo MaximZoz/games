@@ -1220,11 +1220,14 @@ func (g *Game) settlePositive() {
 	if same == alive {
 		return
 	}
-	for i := range g.Players {
+	n := len(g.Players)
+	for step := 0; step < n; step++ {
+		i := (g.Starter + step) % n
 		if g.Players[i].Forfeited || g.Players[i].Score != bestScore {
 			continue
 		}
-		g.WinnerUserIDs = append(g.WinnerUserIDs, g.Players[i].UserID)
+		g.WinnerUserIDs = []string{g.Players[i].UserID}
+		return
 	}
 }
 
@@ -1259,12 +1262,14 @@ func (g *Game) settleScores() {
 	if minScore == int(^uint(0)>>1) || minScore == bestScore {
 		return
 	}
-	for i := range g.Players {
+	for step := 0; step < n; step++ {
+		i := (g.Starter + step) % n
 		if g.Players[i].Forfeited || i == best {
 			continue
 		}
 		if g.Players[i].Score == minScore {
-			g.WinnerUserIDs = append(g.WinnerUserIDs, g.Players[i].UserID)
+			g.WinnerUserIDs = []string{g.Players[i].UserID}
+			return
 		}
 	}
 }

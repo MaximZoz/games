@@ -36,6 +36,7 @@ class OfflineDurakSession extends ChangeNotifier with BtTableMixin {
     if (bluetooth != null) {
       btSeats = bluetooth.seats;
       btGuest = bluetooth.guest;
+      btLocalSeat = bluetooth.mySeat;
     }
     _startFresh();
   }
@@ -179,6 +180,7 @@ class OfflineDurakSession extends ChangeNotifier with BtTableMixin {
       unawaited(btSend({'type': btActRestart}).catchError((_) {}));
       return;
     }
+    btClearRematch();
     _startFresh();
     notifyListeners();
     _scheduleBot();
@@ -654,6 +656,15 @@ class OfflineDurakSession extends ChangeNotifier with BtTableMixin {
     switch (type) {
       case btActRestart:
         return restart();
+      case btActRematchOffer:
+      case btActRematchAccept:
+      case btActRematchDecline:
+      case btActRematchCancel:
+        final rematch = btHandleRematchAct(seat, '${action['type']}');
+        if (rematch == BtRematchActResult.restart) {
+          return restart();
+        }
+        return;
       case btActForfeit:
         return _forfeitSeat(seat);
       case btActDrawOffer:

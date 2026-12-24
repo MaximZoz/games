@@ -196,6 +196,12 @@ class AppLocalizationsUz extends AppLocalizations {
   String get offlineBadgeTooltip => 'Oflayn rejim';
 
   @override
+  String get offlineBadgeNoLink => 'Aloqa yo‘q';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'Aloqa bor — onlaynga o‘tish mumkin';
+
+  @override
   String get offlineModePopupTitle => 'Oflayn rejim';
 
   @override
@@ -1470,7 +1476,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get pokerShowCards => 'Show cards';
 
   @override
-  String get rulesPokerTable => 'The table plays until one player holds all the chips. Blinds rise every 6–8 hands (heads-up 8, 3-max 7, 4-max 6).';
+  String get rulesPokerTable => 'Stol bitta g‘olib barcha fishkalarni yig‘guncha o‘ynaladi. Blaindlar har 6–8 tarqatishda oshadi: ikkovlon — 8, uchovlon — 7, to‘rtovlon — 6. G‘olib butun stavka bankini oladi, qolganlar o‘z stavkasini yo‘qotadi.';
 
   @override
   String get gamesRules => 'Qoidalar';
@@ -1564,7 +1570,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get rulesDurakBeat => 'Barcha kartalar urilganda hujumchi «Bito» deydi, kartalar otboyga ketadi. Aks holda himoyachi stoldagi hammasini oladi.';
 
   @override
-  String get rulesDurakLoser => 'Yutqazgan — partiya oxirida kartalari qolgan o‘yinchi, «durak».';
+  String get rulesDurakLoser => 'Yutqazgan — partiya oxirida kartalari qolgan o‘yinchi, «durak». G‘olib bitta va qolganlar bankini oladi. Agar kimdir partiyadan chiqsa, uning stavkasi qolganlar o‘rtasida teng bo‘linadi. Boshida hamma bir xil stavka qo‘yadi.';
 
   @override
   String lobbyPlayersCount(int count, int maxPlayers) {

@@ -17,7 +17,9 @@ import 'package:multigames_client/core/haptics.dart';
 import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
-import 'package:multigames_client/games/framework/game_new_game_button.dart';
+import 'package:multigames_client/core/gamepad/gamepad_confirm_dialog.dart';
+import 'package:multigames_client/games/framework/game_gamepad.dart';
+import 'package:multigames_client/games/framework/offline_game_finish_bar.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
 import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
@@ -53,20 +55,13 @@ import 'package:multigames_client/ui/widgets/user_profile_dialog.dart';
 import 'package:multigames_client/utils/user_error.dart';
 import 'package:multigames_game_kit/multigames_game_kit.dart';
 
-/// Итог стола покера совпадает с выплатой [pokerPlaceCredit]:
-/// 1-е место — победа, возврат ставки 2-му и 3-му на 5–6 игроков —
-/// нейтральная плашка, место без доли банка — поражение.
+/// Итог стола покера: один победитель забирает банк, остальные проиграли.
 GameOutcomeKind pokerOutcomeKind({
   required bool iWon,
   required int myPlace,
   required int playerCount,
 }) {
   if (iWon || myPlace == 1) return GameOutcomeKind.win;
-  final n = playerCount < 2 ? 2 : (playerCount > 6 ? 6 : playerCount);
-  if (myPlace > 1 &&
-      pokerPlaceCredit(stake: 1, playerCount: n, place: myPlace) > 0) {
-    return GameOutcomeKind.neutral;
-  }
   return GameOutcomeKind.lose;
 }
 
@@ -87,6 +82,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
     with TickerProviderStateMixin {
   bool _busy = false;
   int _gamepadActionIndex = 0;
+
   /// Ход ушёл на сервер — не возвращать «Фолд», пока снимок не подтвердит.
   bool _hideActionsUntilSync = false;
 
@@ -517,8 +513,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
   bool _showPokerActions(PokerGameView game) {
     final meFolded = game.me?.folded ?? false;
     final acted = _actedDecisionKey;
-    final decisionChanged =
-        acted != null && pokerDecisionKey(game) != acted;
+    final decisionChanged = acted != null && pokerDecisionKey(game) != acted;
     final keepHidden = pokerShouldKeepActionBarHidden(
       hideUntilSync: _hideActionsUntilSync,
       isMyTurn: game.isMyTurn,
@@ -583,16 +578,12 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
         } catch (_) {}
       }
     } on GamesException catch (e) {
-      if (mounted &&
-          !isStaleNotYourTurnError(e) &&
-          !isStaleGameOverError(e)) {
+      if (mounted && !isStaleNotYourTurnError(e) && !isStaleGameOverError(e)) {
         showAppSnackBar(context,
             message: formatUserError(e), kind: AppSnackKind.error);
       }
     } catch (e) {
-      if (mounted &&
-          !isStaleNotYourTurnError(e) &&
-          !isStaleGameOverError(e)) {
+      if (mounted && !isStaleNotYourTurnError(e) && !isStaleGameOverError(e)) {
         showAppSnackBar(context,
             message: formatUserError(e), kind: AppSnackKind.error);
       }
@@ -636,11 +627,13 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
                   value = (value + delta * step).clamp(minTo, maxTo);
                 });
               }
+
               return GamepadScope(
+                exclusive: true,
                 onAction: (action) {
                   if (action == GamepadAction.shoulderL ||
                       action == GamepadAction.shoulderR) {
-                    return false;
+                    return true;
                   }
                   if (action == GamepadAction.left ||
                       action == GamepadAction.down) {
@@ -663,87 +656,88 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
                   return true;
                 },
                 child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: GradientCard(
-                    animate: false,
-                    margin: EdgeInsets.zero,
-                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          ctx.l10n.pokerRaiseTitle,
-                          style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
-                                color: AppColors.textPrimary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          ctx.l10n.pokerRaiseTo(value),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: AppColors.accentStart,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: GradientCard(
+                      animate: false,
+                      margin: EdgeInsets.zero,
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            ctx.l10n.pokerRaiseTitle,
+                            style:
+                                Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                                      color: AppColors.textPrimary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                            textAlign: TextAlign.center,
                           ),
-                        ),
-                        Slider(
-                          min: minTo.toDouble(),
-                          max: maxTo.toDouble(),
-                          divisions: divisions,
-                          value: value.toDouble().clamp(
-                                minTo.toDouble(),
-                                maxTo.toDouble(),
-                              ),
-                          activeColor: AppColors.accentStart,
-                          label: '$value',
-                          onChanged: (v) => setSheet(() {
-                            final snapped = (v / step).round() * step;
-                            value = snapped.clamp(minTo, maxTo);
-                          }),
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text('$minTo',
-                                style: TextStyle(
-                                    color: AppColors.textSecondary)),
-                            Text('$maxTo',
-                                style: TextStyle(
-                                    color: AppColors.textSecondary)),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: () => Navigator.of(ctx).pop(),
-                                child: Text(ctx.l10n.commonCancel),
-                              ),
+                          const SizedBox(height: 8),
+                          Text(
+                            ctx.l10n.pokerRaiseTo(value),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: AppColors.accentStart,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: FilledButton(
-                                onPressed: () => Navigator.of(ctx).pop(value),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: AppColors.accentStart,
-                                  foregroundColor: Colors.white,
+                          ),
+                          Slider(
+                            min: minTo.toDouble(),
+                            max: maxTo.toDouble(),
+                            divisions: divisions,
+                            value: value.toDouble().clamp(
+                                  minTo.toDouble(),
+                                  maxTo.toDouble(),
                                 ),
-                                child: Text(ctx.l10n.pokerRaise),
+                            activeColor: AppColors.accentStart,
+                            label: '$value',
+                            onChanged: (v) => setSheet(() {
+                              final snapped = (v / step).round() * step;
+                              value = snapped.clamp(minTo, maxTo);
+                            }),
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text('$minTo',
+                                  style: TextStyle(
+                                      color: AppColors.textSecondary)),
+                              Text('$maxTo',
+                                  style: TextStyle(
+                                      color: AppColors.textSecondary)),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () => Navigator.of(ctx).pop(),
+                                  child: Text(ctx.l10n.commonCancel),
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: FilledButton(
+                                  onPressed: () => Navigator.of(ctx).pop(value),
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: AppColors.accentStart,
+                                    foregroundColor: Colors.white,
+                                  ),
+                                  child: Text(ctx.l10n.pokerRaise),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
               );
             },
           );
@@ -1119,70 +1113,76 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
     return GamepadScope(
       onAction: (action) {
         final current = ref.read(pokerGameProvider(widget.gameId)).valueOrNull;
+        if (gamepadShouldersPassToShell(action)) return false;
         if (current == null) return false;
-        return _onGamepad(current, action);
+        if (_onGamepad(current, action)) return true;
+        if (action == GamepadAction.cancel) {
+          unawaited(_onClosePressed());
+          return true;
+        }
+        return false;
       },
       child: SwipeBackScope.gameBoard(
-      onBack: _onClosePressed,
-      child: GameScreenScaffold(
-        chrome: GameChrome(
-          onClose: _onClosePressed,
-          leadingExtra: showGroupChat
-              ? GameIconWithBadge(
-                  icon: Icons.chat_bubble_outline_rounded,
-                  tooltip: context.l10n.chatGroupTooltip,
-                  badge: groupUnread,
-                  opponentTurn: !game.isMyTurn && !game.isOver,
-                  onPressed: () => _openGroupChat(game),
-                )
-              : null,
-          title: Text(context.l10n.gamesPoker),
-          centerTitle: true,
-          railOnDark: true,
-          onShowRules: () {
-            showGameRulesDialog(
-              context: context,
-              content: rulesTextLines(pokerRuleLines(
-                players: game?.playerIds.length ?? 2,
-                turnTimeSec: game?.turnTimeSec ?? 0,
-                stakeBronze: game?.stakeBronze ?? 0,
-                offlineBot: _isOffline,
-                l10n: context.l10n,
-              )),
-              closeLabel: context.l10n.commonClose,
-            );
-          },
-          turn: game == null || game.isOver || game.isHandOver
-              ? const GameTurnClock.idle()
-              : GameTurnClock(
-                  isMyTurn: game.isMyTurn,
-                  deadline: game.turnTimeSec > 0 ? game.turnDeadline : 0,
-                  turnTimeSec: game.turnTimeSec,
+        onBack: _onClosePressed,
+        child: GameScreenScaffold(
+          chrome: GameChrome(
+            onClose: _onClosePressed,
+            leadingExtra: showGroupChat
+                ? GameIconWithBadge(
+                    icon: Icons.chat_bubble_outline_rounded,
+                    tooltip: context.l10n.chatGroupTooltip,
+                    badge: groupUnread,
+                    opponentTurn: !game.isMyTurn && !game.isOver,
+                    onPressed: () => _openGroupChat(game),
+                  )
+                : null,
+            title: Text(context.l10n.gamesPoker),
+            centerTitle: true,
+            railOnDark: true,
+            onShowRules: () {
+              showGameRulesDialog(
+                context: context,
+                content: rulesTextLines(pokerRuleLines(
+                  players: game?.playerIds.length ?? 2,
+                  turnTimeSec: game?.turnTimeSec ?? 0,
+                  stakeBronze: game?.stakeBronze ?? 0,
+                  offlineBot: _isOffline,
+                  l10n: context.l10n,
+                )),
+                closeLabel: context.l10n.commonClose,
+              );
+            },
+            turn: game == null || game.isOver || game.isHandOver
+                ? const GameTurnClock.idle()
+                : GameTurnClock(
+                    isMyTurn: game.isMyTurn,
+                    deadline: game.turnTimeSec > 0 ? game.turnDeadline : 0,
+                    turnTimeSec: game.turnTimeSec,
+                  ),
+            onSurrender: game != null && !game.isOver && !game.iAmEliminated
+                ? () => unawaited(_confirmSurrender())
+                : null,
+          ),
+          body: SafeArea(
+            child: gameAsync.when(
+              skipLoadingOnReload: true,
+              skipLoadingOnRefresh: true,
+              data: (game) => _buildContent(game, narrow),
+              loading: () => Center(
+                child: CircularProgressIndicator(
+                    strokeWidth: 2, color: AppColors.accentStart),
+              ),
+              error: (e, _) => Center(
+                child: Text(
+                  formatUserError(e,
+                      fallback: context.l10n.commonServerErrorShort),
+                  style: const TextStyle(color: GamePalette.danger),
                 ),
-          onSurrender: game != null && !game.isOver && !game.iAmEliminated
-              ? () => unawaited(_confirmSurrender())
-              : null,
-        ),
-        body: SafeArea(
-          child: gameAsync.when(
-            skipLoadingOnReload: true,
-            skipLoadingOnRefresh: true,
-            data: (game) => _buildContent(game, narrow),
-            loading: () => Center(
-              child: CircularProgressIndicator(
-                  strokeWidth: 2, color: AppColors.accentStart),
-            ),
-            error: (e, _) => Center(
-              child: Text(
-                formatUserError(e,
-                    fallback: context.l10n.commonServerErrorShort),
-                style: const TextStyle(color: GamePalette.danger),
               ),
             ),
           ),
         ),
       ),
-    ),
     );
   }
 
@@ -1202,6 +1202,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
       return false;
     }
     if (game.isOver) return false;
+    if (action == GamepadAction.cancel) return false;
     final actions = _gamepadActions(game);
     if (actions.isNotEmpty) {
       _gamepadActionIndex = _gamepadActionIndex.clamp(0, actions.length - 1);
@@ -1410,49 +1411,52 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
       await showDialog<void>(
         context: context,
         builder: (ctx) {
-          return Dialog(
-            backgroundColor: Colors.transparent,
-            child: GradientCard(
-              animate: false,
-              margin: EdgeInsets.zero,
-              padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  GamePlayerAvatar(
-                    userId: p.id,
-                    displayName: _playerName(p),
-                    avatarKind: p.avatarKind,
-                    avatarValue: p.avatarValue,
-                    frameCode: p.frameCode,
-                    frameColor: p.frameColor,
-                    compact: false,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    _playerName(p),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
+          return wrapGamepadDismissDialog(
+            onDismiss: () => Navigator.of(ctx).pop(),
+            child: Dialog(
+              backgroundColor: Colors.transparent,
+              child: GradientCard(
+                animate: false,
+                margin: EdgeInsets.zero,
+                padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    GamePlayerAvatar(
+                      userId: p.id,
+                      displayName: _playerName(p),
+                      avatarKind: p.avatarKind,
+                      avatarValue: p.avatarValue,
+                      frameCode: p.frameCode,
+                      frameColor: p.frameColor,
+                      compact: false,
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${p.chips}',
-                    style: TextStyle(
-                      color: AppColors.accentStart,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
+                    const SizedBox(height: 12),
+                    Text(
+                      _playerName(p),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  TextButton(
-                    onPressed: () => Navigator.of(ctx).pop(),
-                    child: Text(context.l10n.commonClose),
-                  ),
-                ],
+                    const SizedBox(height: 6),
+                    Text(
+                      '${p.chips}',
+                      style: TextStyle(
+                        color: AppColors.accentStart,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    TextButton(
+                      onPressed: () => Navigator.of(ctx).pop(),
+                      child: Text(context.l10n.commonClose),
+                    ),
+                  ],
+                ),
               ),
             ),
           );
@@ -1511,11 +1515,23 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
           const SizedBox(height: 16),
         ],
         if (_isOffline)
-          Center(
-            child: GameNewGameButton(
-              onPressed: _rematch,
-              busy: _isRematching,
-            ),
+          Builder(
+            builder: (context) {
+              final session = OfflinePokerRegistry.instance.get(widget.gameId);
+              if (session == null) return const SizedBox.shrink();
+              return OfflineGameFinishBar(
+                session: session,
+                gameType: 'poker',
+                onBotNewGame: _rematch,
+                onOtherOpponent: () {
+                  if (session.isBtTable) {
+                    context.go('/games');
+                    return;
+                  }
+                  _rematch();
+                },
+              );
+            },
           )
         else
           GameRematchSection(
@@ -1664,7 +1680,8 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
                             anchor: oppAnchors[i],
                             // Область мест уже отступает от края на sidePad.
                             railWidth: railInset > 0 ? railInset - sidePad : 0,
-                            railHeight: GameChromeScope.railHeightOf(context) - seatAreaTop,
+                            railHeight: GameChromeScope.railHeightOf(context) -
+                                seatAreaTop,
                             mirrored: oppAnchors.any(
                               (a) =>
                                   a.x == -oppAnchors[i].x &&
@@ -2412,9 +2429,8 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
     final cardsWidth = holeSize.width * 1.55;
     final holePlace = pokerOppHolePlacement(align, sideways: sideways);
     final cardsOnLeft = align.x < -0.05;
-    final plateH = duel
-        ? pokerDuelPlateHeight()
-        : pokerOppPlateHeight(compact: compact);
+    final plateH =
+        duel ? pokerDuelPlateHeight() : pokerOppPlateHeight(compact: compact);
     final holeOffset = pokerOppHoleOffset(
       align: align,
       plateWidth: seatW,
@@ -2546,8 +2562,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
                     colors: [
-                      Color.lerp(
-                          GamePalette.amber, Colors.white, i * 0.1)!,
+                      Color.lerp(GamePalette.amber, Colors.white, i * 0.1)!,
                       GamePalette.amberDeep,
                     ],
                   ),
@@ -3013,9 +3028,8 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
     return SizedBox(
       height: height,
       child: FilledButton(
-        onPressed: (_busy || _turnAction.held)
-            ? null
-            : () => unawaited(_showCards()),
+        onPressed:
+            (_busy || _turnAction.held) ? null : () => unawaited(_showCards()),
         style: FilledButton.styleFrom(
           backgroundColor: GamePalette.goDeep,
           foregroundColor: Colors.white,
@@ -3404,8 +3418,7 @@ class _TableChipStack extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Color.lerp(
-                          GamePalette.amber, Colors.white, i * 0.08)!,
+                      Color.lerp(GamePalette.amber, Colors.white, i * 0.08)!,
                       Color.lerp(GamePalette.amberDeep, Colors.black, 0.2)!,
                     ],
                   ),

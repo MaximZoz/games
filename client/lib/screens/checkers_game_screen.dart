@@ -8,6 +8,7 @@ import 'package:multigames_client/core/gamepad/gamepad_action.dart';
 import 'package:multigames_client/core/gamepad/gamepad_grid.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
 import 'package:multigames_client/core/gamepad/gamepad_service.dart';
+import 'package:multigames_client/games/framework/game_gamepad.dart';
 import 'package:multigames_client/core/realtime_events_provider.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
 import 'package:multigames_client/games/checkers/checkers_board.dart';
@@ -19,7 +20,7 @@ import 'package:multigames_client/games/checkers/checkers_provider.dart';
 import 'package:multigames_client/games/checkers/checkers_repository.dart';
 import 'package:multigames_client/games/checkers/checkers_rules.dart';
 import 'package:multigames_client/games/board_move_sfx.dart';
-import 'package:multigames_client/games/framework/game_new_game_button.dart';
+import 'package:multigames_client/games/framework/offline_game_finish_bar.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
 import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
@@ -692,58 +693,74 @@ class _CheckersGameScreenState extends ConsumerState<CheckersGameScreen> {
     // _isReviewing — шапка и доска должны видеть один и тот же «мой ход».
     final shown = game == null ? null : _shown(game);
 
-    return SwipeBackScope.gameBoard(
-      onBack: _onClosePressed,
-      child: GameScreenScaffold(
-        chrome: GameChrome(
-          onClose: _busy ? null : () => unawaited(_onClosePressed()),
-          title: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CheckersGameIcon(
-                size: narrow ? 20 : 22,
-                color: AppColors.accentStart,
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  context.l10n.gamesCheckers,
-                  overflow: TextOverflow.ellipsis,
+    return GamepadScope(
+      onAction: (action) {
+        if (gamepadShouldersPassToShell(action)) return false;
+        final current = game;
+        if (current != null &&
+            _onGamepad(current, action,
+                flip: _flipOverride ?? (current.myIndex != 1))) {
+          return true;
+        }
+        if (action == GamepadAction.cancel) {
+          unawaited(_onClosePressed());
+          return true;
+        }
+        return false;
+      },
+      child: SwipeBackScope.gameBoard(
+        onBack: _onClosePressed,
+        child: GameScreenScaffold(
+          chrome: GameChrome(
+            onClose: _busy ? null : () => unawaited(_onClosePressed()),
+            title: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CheckersGameIcon(
+                  size: narrow ? 20 : 22,
+                  color: AppColors.accentStart,
                 ),
-              ),
-            ],
-          ),
-          centerTitle: true,
-          onShowRules: () => showGameRulesDialog(
-            context: context,
-            content: rulesTextLines(checkersRuleLines(
-              gameMode: game?.gameMode ?? CheckersEngine.modeRussian,
-              turnTimeSec: game?.turnTimeSec ?? 0,
-              stakeBronze: game?.stakeBronze ?? 0,
-              offline: _isOffline,
-              l10n: context.l10n,
-            )),
-            closeLabel: context.l10n.commonClose,
-          ),
-          turn: shown == null || shown.isOver
-              ? const GameTurnClock.idle()
-              : GameTurnClock(
-                  isMyTurn: shown.isMyTurn && !_isReviewing,
-                  deadline: shown.turnTimeSec > 0 ? shown.turnDeadline : 0,
-                  turnTimeSec: shown.turnTimeSec,
-                  onExpired: _onTurnExpired,
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    context.l10n.gamesCheckers,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-          onSurrender: game == null || game.isOver
-              ? null
-              : () => unawaited(_confirmSurrender()),
-          draw: canDraw || draw.iOffered || draw.opponentOffered
-              ? GameDrawOffer(
-                  onPressed: () => unawaited(_confirmDraw()),
-                  flags: draw,
-                )
-              : null,
+              ],
+            ),
+            centerTitle: true,
+            onShowRules: () => showGameRulesDialog(
+              context: context,
+              content: rulesTextLines(checkersRuleLines(
+                gameMode: game?.gameMode ?? CheckersEngine.modeRussian,
+                turnTimeSec: game?.turnTimeSec ?? 0,
+                stakeBronze: game?.stakeBronze ?? 0,
+                offline: _isOffline,
+                l10n: context.l10n,
+              )),
+              closeLabel: context.l10n.commonClose,
+            ),
+            turn: shown == null || shown.isOver
+                ? const GameTurnClock.idle()
+                : GameTurnClock(
+                    isMyTurn: shown.isMyTurn && !_isReviewing,
+                    deadline: shown.turnTimeSec > 0 ? shown.turnDeadline : 0,
+                    turnTimeSec: shown.turnTimeSec,
+                    onExpired: _onTurnExpired,
+                  ),
+            onSurrender: game == null || game.isOver
+                ? null
+                : () => unawaited(_confirmSurrender()),
+            draw: canDraw || draw.iOffered || draw.opponentOffered
+                ? GameDrawOffer(
+                    onPressed: () => unawaited(_confirmDraw()),
+                    flags: draw,
+                  )
+                : null,
+          ),
+          body: SafeArea(child: body),
         ),
-        body: SafeArea(child: body),
       ),
     );
   }
@@ -933,6 +950,7 @@ class _CheckersGameScreenState extends ConsumerState<CheckersGameScreen> {
           children: [
             if (top != null) top,
             Expanded(child: Center(child: board)),
+            const GameBoardGamepadHints(),
             bottom,
           ],
         );
@@ -1010,19 +1028,16 @@ class _CheckersGameScreenState extends ConsumerState<CheckersGameScreen> {
   Widget _buildBoard(CheckersGameView live, CheckersGameView display) {
     final flip = _flipOverride ?? (live.myIndex != 1);
     final interactive = !_isReviewing;
-    return GamepadScope(
-      onAction: (action) => _onGamepad(live, action, flip: flip),
-      child: CheckersBoard(
-        game: display,
-        selected: interactive ? _selected : null,
-        cursor: interactive && GamepadService.instance.isRecentlyActive
-            ? _cursor
-            : null,
-        flip: flip,
-        onSquareTap: interactive
-            ? (r, c) => unawaited(_onSquareTap(live, r, c))
-            : (_, __) {},
-      ),
+    return CheckersBoard(
+      game: display,
+      selected: interactive ? _selected : null,
+      cursor: interactive && GamepadService.instance.isRecentlyActive
+          ? _cursor
+          : null,
+      flip: flip,
+      onSquareTap: interactive
+          ? (r, c) => unawaited(_onSquareTap(live, r, c))
+          : (_, __) {},
     );
   }
 
@@ -1031,6 +1046,7 @@ class _CheckersGameScreenState extends ConsumerState<CheckersGameScreen> {
     GamepadAction action, {
     required bool flip,
   }) {
+    if (gamepadShouldersPassToShell(action)) return false;
     if (game.isOver || _isReviewing) return false;
     if (action.isDirection) {
       final cursor = GamepadGridCursor(
@@ -1062,11 +1078,19 @@ class _CheckersGameScreenState extends ConsumerState<CheckersGameScreen> {
 
   Widget _buildFinishRow(CheckersGameView game, String? me) {
     if (_isOffline) {
-      return Center(
-        child: GameNewGameButton(
-          onPressed: _rematch,
-          busy: _isRematching,
-        ),
+      final session = OfflineCheckersRegistry.instance.get(widget.gameId);
+      if (session == null) return const SizedBox.shrink();
+      return OfflineGameFinishBar(
+        session: session,
+        gameType: 'checkers',
+        onBotNewGame: _rematch,
+        onOtherOpponent: () {
+          if (session.isBtTable) {
+            context.go('/games?tab=lobbies');
+            return;
+          }
+          _rematch();
+        },
       );
     }
     return GameRematchSection(

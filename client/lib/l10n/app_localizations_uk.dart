@@ -196,6 +196,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get offlineBadgeTooltip => 'Офлайн режим';
 
   @override
+  String get offlineBadgeNoLink => 'Немає зв’язку';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'Зв’язок є — можна перейти в онлайн';
+
+  @override
   String get offlineModePopupTitle => 'Офлайн режим';
 
   @override
@@ -1472,7 +1478,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get pokerShowCards => 'Show cards';
 
   @override
-  String get rulesPokerTable => 'The table plays until one player holds all the chips. Blinds rise every 6–8 hands (heads-up 8, 3-max 7, 4-max 6).';
+  String get rulesPokerTable => 'Стіл грається до переможця — хто збере всі фішки. Блайнди зростають кожні 6–8 роздач: удвох — 8, утрьох — 7, учотирьох — 6. Переможець забирає весь банк ставки, решта втрачають свою ставку.';
 
   @override
   String get gamesRules => 'Правила';
@@ -1566,7 +1572,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get rulesDurakBeat => 'Коли всі карти биті — атакувальник каже «Бито», карти йдуть у відбій. Інакше захисник бере все зі столу.';
 
   @override
-  String get rulesDurakLoser => 'Програє той, у кого в кінці лишилися карти, — «дурак».';
+  String get rulesDurakLoser => 'Програє той, у кого в кінці лишилися карти, — «дурак». Переможець один і забирає банк тих, хто лишився. Якщо хтось вийшов з партії, його ставка ділиться порівну між тими, хто лишився. На початку всі ставлять однакову ставку.';
 
   @override
   String lobbyPlayersCount(int count, int maxPlayers) {

@@ -23,7 +23,8 @@ import 'package:multigames_client/games/durak/durak_repository.dart';
 import 'package:multigames_client/games/durak/durak_rules.dart';
 import 'package:multigames_client/games/durak/durak_fx_layout.dart';
 import 'package:multigames_client/games/durak/durak_table_layout.dart';
-import 'package:multigames_client/games/framework/game_new_game_button.dart';
+import 'package:multigames_client/games/framework/game_gamepad.dart';
+import 'package:multigames_client/games/framework/offline_game_finish_bar.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
 import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
@@ -58,9 +59,8 @@ const double _kDefendLandAngle = 0.22;
 
 /// Плашка итога дурака по тем же флагам, что и `_liveTurnHint`.
 ///
-/// Ничья лидеров — ничья, не победа первому и поражение второму.
-/// В 3–4 игроках оплачиваемое место ниже первого — нейтральная плашка:
-/// текст пишет место, доля банка не равна полному проигрышу.
+/// Один победитель: первое место — победа, остальные — поражение.
+/// Ничья лидеров больше не делит банк: побеждает первый из вышедших.
 @visibleForTesting
 GameOutcomeKind durakOutcomeKind({
   required bool isDraw,
@@ -68,14 +68,8 @@ GameOutcomeKind durakOutcomeKind({
   required int tiedLeaders,
   required int playerCount,
 }) {
-  final tied = tiedLeaders >= 2 && myPlace > 0 && myPlace <= tiedLeaders;
-  if (isDraw || tied) return GameOutcomeKind.draw;
+  if (isDraw) return GameOutcomeKind.draw;
   if (myPlace == 1) return GameOutcomeKind.win;
-  final n = playerCount >= 2 ? playerCount : 2;
-  final paidPlaces = durakPlaceShareNumerators(n).length;
-  if (myPlace > 1 && myPlace <= paidPlaces) {
-    return GameOutcomeKind.neutral;
-  }
   return GameOutcomeKind.lose;
 }
 
@@ -115,6 +109,8 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
   bool _suppressFanLayoutAnim = false;
   final Set<PlayingCard> _selected = {};
   int _gamepadHandIndex = 0;
+  PlayingCard? _gamepadDefendCard;
+  int _gamepadDefendCursor = 0;
 
   /// Карты, скрытые в веере на время полёта/ожидания сервера.
   final Set<PlayingCard> _flyingFromHand = {};
@@ -1762,6 +1758,7 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
     List<PlayingCard> cards, {
     Rect? fromOverride,
     Offset? pointer,
+    int? defendTarget,
   }) async {
     if (_busy || view.isOver || cards.isEmpty) return false;
     final isDefend = _isDefendPhase(view);
@@ -1817,8 +1814,10 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
     }
 
     final screen = _flyScreen;
-    final defendIdx =
-        doDefend ? _defendTargetIndex(view, cards.first, pointer: pointer) : -1;
+    final defendIdx = doDefend
+        ? (defendTarget ??
+            _defendTargetIndex(view, cards.first, pointer: pointer))
+        : -1;
 
     final fallback = cardFanApproxOrigin(
           _fanKey.currentContext ?? context,
@@ -5240,7 +5239,8 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
         if (!mounted || !_gameUiActive) return;
         if (seat == view.myIndex) {
           if (myIdx >= myCards.length) continue;
-          flights.add(_flyOpeningDealCardToFan(myCards[myIdx], flyDuration: fly));
+          flights
+              .add(_flyOpeningDealCardToFan(myCards[myIdx], flyDuration: fly));
           myIdx++;
         } else {
           flights.add(_animateDealToOpponent(seat, 1, flyDuration: fly));
@@ -5278,7 +5278,8 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
         if (!mounted || !_gameUiActive) return;
         if (seat == view.myIndex) {
           if (myIdx >= myCards.length) continue;
-          flights.add(_flyOpeningDealCardToFan(myCards[myIdx], flyDuration: fly));
+          flights
+              .add(_flyOpeningDealCardToFan(myCards[myIdx], flyDuration: fly));
           myIdx++;
         } else {
           flights.add(_animateDealToOpponent(seat, 1, flyDuration: fly));
@@ -6978,9 +6979,15 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
     }();
     return GamepadScope(
       onAction: (action) {
+        if (gamepadShouldersPassToShell(action)) return false;
         final current = ref.read(durakGameProvider(widget.gameId)).valueOrNull;
         if (current == null) return false;
-        return _onGamepad(current, action);
+        if (_onGamepad(current, action)) return true;
+        if (action == GamepadAction.cancel) {
+          unawaited(_onClosePressed());
+          return true;
+        }
+        return false;
       },
       child: SwipeBackScope.gameBoard(
         onBack: _onClosePressed,
@@ -7132,6 +7139,34 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
       return false;
     }
     if (view.isOver) return false;
+    if (_gamepadDefendCard != null) {
+      final targets = _defendTargetIndexes(view, _gamepadDefendCard).toList()
+        ..sort();
+      if (targets.isEmpty) {
+        setState(() => _gamepadDefendCard = null);
+        return true;
+      }
+      _gamepadDefendCursor = _gamepadDefendCursor.clamp(0, targets.length - 1);
+      if (action.isDirection) {
+        setState(() {
+          _gamepadDefendCursor =
+              cycleIndex(_gamepadDefendCursor, targets.length, action);
+        });
+        return true;
+      }
+      if (action == GamepadAction.confirm) {
+        final card = _gamepadDefendCard!;
+        final target = targets[_gamepadDefendCursor];
+        setState(() => _gamepadDefendCard = null);
+        unawaited(_playCards(view, [card], defendTarget: target));
+        return true;
+      }
+      if (action == GamepadAction.cancel) {
+        setState(() => _gamepadDefendCard = null);
+        return true;
+      }
+      return true;
+    }
     final hand = _gamepadHand(view);
     if (hand.isNotEmpty) {
       _gamepadHandIndex = _gamepadHandIndex.clamp(0, hand.length - 1);
@@ -7146,6 +7181,14 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
     if (action == GamepadAction.confirm) {
       if (_busy || !view.canAct || hand.isEmpty) return true;
       final card = hand[_gamepadHandIndex];
+      final targets = _defendTargetIndexes(view, card);
+      if (_isDefendPhase(view) && targets.length > 1) {
+        setState(() {
+          _gamepadDefendCard = card;
+          _gamepadDefendCursor = 0;
+        });
+        return true;
+      }
       unawaited(_playCards(view, _cardsToPlay(view, card)));
       return true;
     }
@@ -7367,11 +7410,19 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
 
     Widget rematchBlock() {
       if (_isOffline) {
-        return Center(
-          child: GameNewGameButton(
-            onPressed: _rematch,
-            busy: _isRematching,
-          ),
+        final session = OfflineDurakRegistry.instance.get(widget.gameId);
+        if (session == null) return const SizedBox.shrink();
+        return OfflineGameFinishBar(
+          session: session,
+          gameType: 'durak',
+          onBotNewGame: _rematch,
+          onOtherOpponent: () {
+            if (session.isBtTable) {
+              context.go('/games');
+              return;
+            }
+            _rematch();
+          },
         );
       }
       return GameRematchSection(
@@ -8302,7 +8353,20 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
                         ),
                       ),
                     ),
-                highlightAttack: hold == null && defendTargets.contains(i),
+                highlightAttack: hold == null &&
+                    (defendTargets.contains(i) ||
+                        (_gamepadDefendCard != null &&
+                            _defendTargetIndexes(view, _gamepadDefendCard)
+                                .contains(i) &&
+                            (_defendTargetIndexes(view, _gamepadDefendCard)
+                                    .toList()
+                                  ..sort())[_gamepadDefendCursor.clamp(
+                                  0,
+                                  _defendTargetIndexes(view, _gamepadDefendCard)
+                                          .length -
+                                      1,
+                                )] ==
+                                i)),
                 attackKey: _attackKeyFor(
                   sourceTable[i].attack.toPlayingCard(),
                 ),
@@ -8584,14 +8648,10 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
   int _rewardChipBronze(DurakGameView view) {
     if (view.stakeBronze <= 0) return 0;
     if (view.isDraw) return 0;
-    if (view.tiedLeaders >= 2 &&
-        view.myPlace > 0 &&
-        view.myPlace <= view.tiedLeaders) {
-      return 0;
-    }
-    final net = _rewardBronze(view);
-    if (net > 0) return net;
-    if (view.isOver || view.iAmEliminated) return -view.stakeBronze;
+    final credit = _rewardCredit(view);
+    if (credit > view.stakeBronze) return credit - view.stakeBronze;
+    if (credit == view.stakeBronze) return 0;
+    if (view.isOver || view.iAmEliminated) return credit - view.stakeBronze;
     return 0;
   }
 
@@ -8606,25 +8666,23 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
   /// Сколько сервер реально зачислит на баланс (банк / возврат ставки).
   int _rewardCredit(DurakGameView view) {
     if (view.isDraw) return view.stakeBronze;
-    if (view.myPlace <= 0) return 0;
     final n = view.playerIds.length >= 2 ? view.playerIds.length : 2;
-    final pot = view.stakeBronze * n;
-    // Ничья лидеров: весь банк мест делится поровну.
-    if (view.tiedLeaders >= 2 && view.myPlace <= view.tiedLeaders) {
-      return pot ~/ view.tiedLeaders +
-          (view.myPlace == 1 ? pot % view.tiedLeaders : 0);
-    }
-    // Mid-game: фиксированная доля места (без roll-up) — как CreditForPlace на сервере.
-    // В конце партии — с roll-up по реально занятым местам.
-    final placesFilled = (!view.isOver && view.iAmFinished)
-        ? durakPlaceShareNumerators(n).length.clamp(1, n)
-        : view.winnerPlaceOrder.length.clamp(1, n);
-    return durakPlaceCredit(
+    final leave = durakLeaveCreditsReceived(
       stake: view.stakeBronze,
       playerCount: n,
-      place: view.myPlace,
-      placesFilled: placesFilled,
+      mySeat: view.myIndex,
+      eliminated: view.eliminated,
     );
+    if (!view.isOver) return leave;
+    if (view.myPlace == 1) {
+      return leave +
+          durakWinnerPot(
+            stake: view.stakeBronze,
+            playerCount: n,
+            eliminated: view.eliminated,
+          );
+    }
+    return leave;
   }
 
   /// Чистый плюс относительно доматчевого баланса (для чипа «+N»).

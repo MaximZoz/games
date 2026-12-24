@@ -196,6 +196,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get offlineBadgeTooltip => 'وضع عدم الاتصال';
 
   @override
+  String get offlineBadgeNoLink => 'لا يوجد اتصال';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'الاتصال متاح — يمكن العودة إلى الإنترنت';
+
+  @override
   String get offlineModePopupTitle => 'وضع عدم الاتصال';
 
   @override
@@ -1470,7 +1476,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pokerShowCards => 'Show cards';
 
   @override
-  String get rulesPokerTable => 'The table plays until one player holds all the chips. Blinds rise every 6–8 hands (heads-up 8, 3-max 7, 4-max 6).';
+  String get rulesPokerTable => 'تستمر الطاولة حتى يجمع لاعب واحد كل الرقائق. ترتفع الستائر كل 6–8 أيادٍ (ثنائي 8، ثلاثة 7، أربعة 6). الفائز يأخذ كامل وعاء الرهان، والباقون يخسرون رهانهم.';
 
   @override
   String get gamesRules => 'القواعد';
@@ -1564,7 +1570,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rulesDurakBeat => 'عندما تُرد كل الأوراق يقول المهاجم «بيتو» وتذهب إلى المهمل. وإلا يأخذ المدافع كل ما على الطاولة.';
 
   @override
-  String get rulesDurakLoser => 'الخاسر من تبقى معه أوراق في النهاية — «الأحمق».';
+  String get rulesDurakLoser => 'الخاسر من تبقى معه أوراق في النهاية — «الأحمق». هناك فائز واحد يأخذ الوعاء المتبقي. إذا غادر أحدهم تُقسَّم رهانه بالتساوي بين الباقين. في البداية يضع الجميع الرهان نفسه.';
 
   @override
   String lobbyPlayersCount(int count, int maxPlayers) {

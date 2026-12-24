@@ -196,6 +196,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get offlineBadgeTooltip => 'Офлайн режим';
 
   @override
+  String get offlineBadgeNoLink => 'Байланыс жоқ';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'Байланыс бар — онлайнға өтуге болады';
+
+  @override
   String get offlineModePopupTitle => 'Офлайн режим';
 
   @override
@@ -1470,7 +1476,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get pokerShowCards => 'Show cards';
 
   @override
-  String get rulesPokerTable => 'The table plays until one player holds all the chips. Blinds rise every 6–8 hands (heads-up 8, 3-max 7, 4-max 6).';
+  String get rulesPokerTable => 'Үстел бір жеңімпаз барлық фишканы жинағанша ойналады. Блайндтар әр 6–8 таратылымда өседі: екеуара — 8, үшеу — 7, төртеу — 6. Жеңімпаз бүкіл ставка банкін алады, қалғандары өз ставкасынан айырылады.';
 
   @override
   String get gamesRules => 'Ережелер';
@@ -1564,7 +1570,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get rulesDurakBeat => 'Барлық карта ұрылғанда шабуылшы «Бита» дейді, карталар отбойға кетеді. Әйтпесе қорғаушы үстелдегінің бәрін алады.';
 
   @override
-  String get rulesDurakLoser => 'Жеңілген — партия соңында карталары қалған ойыншы, «дурак».';
+  String get rulesDurakLoser => 'Жеңілген — партия соңында карталары қалған ойыншы, «дурак». Жеңімпаз біреу және қалғандардың банкін алады. Егер біреу партиядан шықса, оның ставкасы қалғандарға тең бөлінеді. Басында бәрі бірдей ставка қояды.';
 
   @override
   String lobbyPlayersCount(int count, int maxPlayers) {

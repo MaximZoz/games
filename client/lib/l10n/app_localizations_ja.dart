@@ -196,6 +196,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get offlineBadgeTooltip => 'オフラインモード';
 
   @override
+  String get offlineBadgeNoLink => '接続なし';
+
+  @override
+  String get offlineBadgeCanGoOnline => '接続あり — オンラインに戻れます';
+
+  @override
   String get offlineModePopupTitle => 'オフラインモード';
 
   @override
@@ -1470,7 +1476,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pokerShowCards => 'Show cards';
 
   @override
-  String get rulesPokerTable => 'The table plays until one player holds all the chips. Blinds rise every 6–8 hands (heads-up 8, 3-max 7, 4-max 6).';
+  String get rulesPokerTable => '誰かがチップをすべて集めるまで対局します。ブラインドは 6〜8 ハンドごとに上がります（ヘッズアップ 8、3人 7、4人 6）。勝者が賭け金ポットをすべて取り、他の人は自分の賭け金を失います。';
 
   @override
   String get gamesRules => 'ルール';
@@ -1564,7 +1570,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rulesDurakBeat => 'すべて打てたら攻撃側が「ビト」と言い、カードは捨て札へ。できなければ守備側が場の札をすべて取ります。';
 
   @override
-  String get rulesDurakLoser => '最後に手札が残った人が負け — 「愚か者」です。';
+  String get rulesDurakLoser => '最後に手札が残った人が負け — 「愚か者」です。 勝者は一人で、残りのポットを取ります。誰かが抜けると、その賭け金は残った人で等分されます。開始時は全員が同じ額を賭けます。';
 
   @override
   String lobbyPlayersCount(int count, int maxPlayers) {

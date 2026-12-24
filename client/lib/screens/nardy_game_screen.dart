@@ -11,7 +11,8 @@ import 'package:multigames_client/core/gamepad/gamepad_service.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/core/realtime_events_provider.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
-import 'package:multigames_client/games/framework/game_new_game_button.dart';
+import 'package:multigames_client/games/framework/game_gamepad.dart';
+import 'package:multigames_client/games/framework/offline_game_finish_bar.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
 import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
@@ -752,8 +753,20 @@ class _NardyGameScreenState extends ConsumerState<NardyGameScreen> {
       onAction: (action) {
         final raw = ref.read(nardyGameProvider(widget.gameId)).valueOrNull;
         final current = _optimisticGame?.id == raw?.id ? _optimisticGame : raw;
-        if (current == null) return false;
-        return _onGamepad(current, action);
+        if (gamepadShouldersPassToShell(action)) return false;
+        if (current == null) {
+          if (action == GamepadAction.cancel) {
+            unawaited(_onClosePressed());
+            return true;
+          }
+          return false;
+        }
+        if (_onGamepad(current, action)) return true;
+        if (action == GamepadAction.cancel) {
+          unawaited(_onClosePressed());
+          return true;
+        }
+        return false;
       },
       child: SwipeBackScope.gameBoard(
         onBack: _onClosePressed,
@@ -1240,11 +1253,19 @@ class _NardyGameScreenState extends ConsumerState<NardyGameScreen> {
 
   Widget _buildFinishRow(NardyGameView game, String? me) {
     if (_isOffline) {
-      return Center(
-        child: GameNewGameButton(
-          onPressed: _rematch,
-          busy: _isRematching,
-        ),
+      final session = OfflineNardyRegistry.instance.get(widget.gameId);
+      if (session == null) return const SizedBox.shrink();
+      return OfflineGameFinishBar(
+        session: session,
+        gameType: 'nardy',
+        onBotNewGame: _rematch,
+        onOtherOpponent: () {
+          if (session.isBtTable) {
+            context.go('/games?tab=lobbies');
+            return;
+          }
+          _rematch();
+        },
       );
     }
     return GameRematchSection(

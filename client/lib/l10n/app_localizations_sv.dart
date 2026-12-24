@@ -196,6 +196,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get offlineBadgeTooltip => 'Offline-läge';
 
   @override
+  String get offlineBadgeNoLink => 'Ingen anslutning';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'Anslutning finns — du kan gå online';
+
+  @override
   String get offlineModePopupTitle => 'Offline-läge';
 
   @override
@@ -1470,7 +1476,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get pokerShowCards => 'Show cards';
 
   @override
-  String get rulesPokerTable => 'The table plays until one player holds all the chips. Blinds rise every 6–8 hands (heads-up 8, 3-max 7, 4-max 6).';
+  String get rulesPokerTable => 'Bordet spelas tills en spelare har alla marker. Mörkarna höjs var 6–8:e hand (heads-up 8, 3-max 7, 4-max 6). Vinnaren tar hela insats-potten; övriga förlorar sin insats.';
 
   @override
   String get gamesRules => 'Regler';
@@ -1564,7 +1570,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get rulesDurakBeat => 'När alla kort är slagna säger anfallaren «Bito» och korten går till högen. Annars tar försvararen allt från bordet.';
 
   @override
-  String get rulesDurakLoser => 'Förloraren är den som har kort kvar i slutet — «dåren».';
+  String get rulesDurakLoser => 'Förloraren är den som har kort kvar i slutet — «dåren». Det finns en vinnare som tar den återstående potten. Om någon lämnar delas hens insats lika mellan dem som är kvar. I början satsar alla lika mycket.';
 
   @override
   String lobbyPlayersCount(int count, int maxPlayers) {

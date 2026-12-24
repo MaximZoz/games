@@ -1959,7 +1959,7 @@ void main() {
       // Ушли назад — место в лобби свободно.
       await tester.tap(find.byKey(const ValueKey('bt-lobby-back')));
       await _pumpUntil(tester, () => !a.lobby.active);
-      expect(bench.location, '/games');
+      expect(bench.location, '/games?tab=lobbies');
       expect(tester.takeException(), isNull);
       await bench.close();
     });

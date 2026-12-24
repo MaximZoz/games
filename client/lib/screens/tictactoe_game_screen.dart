@@ -9,11 +9,13 @@ import 'package:multigames_client/core/gamepad/gamepad_action.dart';
 import 'package:multigames_client/core/gamepad/gamepad_grid.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
 import 'package:multigames_client/core/gamepad/gamepad_service.dart';
+import 'package:multigames_client/games/framework/game_gamepad.dart';
+import 'package:multigames_client/ui/widgets/game_card_widgets.dart';
 import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/core/realtime_events_provider.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
 import 'package:multigames_client/games/durak/durak_provider.dart';
-import 'package:multigames_client/games/framework/game_new_game_button.dart';
+import 'package:multigames_client/games/framework/offline_game_finish_bar.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
 import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
@@ -516,460 +518,487 @@ class _TicTacToeGameScreenState extends ConsumerState<TicTacToeGameScreen>
     final railInset = chrome.hasRail ? GameScreenScaffold.railWidth : 0.0;
     // Доска у левого края: свайп вправо не должен жать крестик выхода
     // (как веер в дураке исключён из полосы свайпа).
-    return SwipeBackScope.gameBoard(
-      enabled: false,
-      onBack: goBack,
-      child: GameScreenScaffold(
-        chrome: chrome,
-        body: effectiveGameAsync.when(
-          skipLoadingOnReload: true,
-          skipLoadingOnRefresh: true,
-          data: (game) {
-            final isOver = game.status != 'active';
-            final isMultiGame = game.maxPlayers > 2;
-            final meIdForPeers = currentUser?.id;
-            final peerIds = game.playerUserIds
-                .where((id) => id.isNotEmpty && id != meIdForPeers)
-                .toList(growable: false);
-            final opponentId = peerIds.isNotEmpty
-                ? peerIds.first
-                : (game.xUserId == currentUser?.id
-                    ? game.oUserId
-                    : game.xUserId);
-            final myMark = game.markForUser(currentUser?.id);
-            final iWonEarly = isOver &&
-                game.status.endsWith('_won') &&
-                myMark != null &&
-                game.winner == myMark;
-            final isDraw = isOver && game.status == 'draw';
-            if (isOver &&
-                (_prevGameStatus == 'active' || _prevGameStatus == null)) {
-              _rematchPollTimer?.cancel();
-              _prevGameStatus = game.status;
-              final invitePeers =
-                  currentUser == null ? const <String>[] : peerIds;
-              // Не трогаем провайдеры из build — только после кадра.
-              // Сервер: банк stake*N победителю (общий SettleStakePot / game_stake).
-              final playersN = game.playerUserIds.length >= 2
-                  ? game.playerUserIds.length
-                  : (game.maxPlayers > 2 ? game.maxPlayers : 2);
-              final pot = stakeWinnerCredit(
-                stake: game.stakeBronze,
-                playerCount: playersN,
-                winnerCount: 1,
-              );
-              final netProfit = stakeWinnerNetProfit(
-                stake: game.stakeBronze,
-                playerCount: playersN,
-                winnerCount: 1,
-              );
-              final settledCredit = iWonEarly ? pot : 0;
-              final settledReward = iWonEarly ? netProfit : 0;
-              final settledLost = stakeLostOnFinish(
-                stakeBronze: game.stakeBronze,
-                isDraw: isDraw,
-                iWon: iWonEarly,
-              );
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (!mounted) return;
-                for (final peerId in invitePeers) {
-                  ref
-                      .read(gameInvitesProvider.notifier)
-                      .removeByCreatorId(peerId);
-                }
-                // Партия окончена — снять active/observation/пин, иначе
-                // «Создать/Найти» блокируется «завершите текущую игру».
-                _clearSessionForFinishedGame();
-                setState(() {
-                  _rematchLobbyId = null;
-                  _rematchDeclined = false;
-                  _iDeclinedRematch = false;
-                  _rematchRespondedIds.clear();
-                  _isRematching = false;
-                  _isFindingGame = false;
-                });
-                unawaited(_onGameSettled(
-                  creditBronze: settledCredit,
-                  displayRewardBronze: settledReward,
-                  lostBronze: settledLost,
-                ));
-              });
-            } else {
-              _prevGameStatus = game.status;
-            }
-            final eliminatedNow = myMark != null && game.isEliminated(myMark);
-            // Пин/observation — только после кадра (не в build).
-            if (!isOver && !eliminatedNow) {
-              final alreadyPinned =
-                  ref.read(blockingGamePinProvider)?.gameId == widget.gameId;
-              if (!alreadyPinned) {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (!mounted) return;
-                  final g = ref
-                          .read(gameStateOverrideProvider(widget.gameId)) ??
-                      ref.read(gameStateProvider(widget.gameId)).valueOrNull;
-                  if (g == null || g.status != 'active') return;
-                  final mark = g
-                      .markForUser(ref.read(authStateProvider).valueOrNull?.id);
-                  if (mark != null && g.isEliminated(mark)) return;
-                  pinBlockingGame(ref, widget.gameId);
-                });
-              }
-            } else if (eliminatedNow && !isOver) {
-              final alreadyObs =
-                  ref.read(observationGameProvider)?.gameId == widget.gameId;
-              if (!alreadyObs) {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (!mounted) return;
-                  clearBlockingGamePin(ref, ifGameId: widget.gameId);
-                  enterGameObservation(ref, widget.gameId,
-                      gameType: 'tictactoe');
-                });
-              }
-            }
-            // Полное состояние игры — источник истины для текущего хода.
-            final isMyTurn = game.isTurnOf(currentUser?.id) && !eliminatedNow;
-            final opponentName = opponentId.startsWith('bot:')
-                ? context.l10n.gameBot
-                : (game.xUserId == currentUser?.id
-                    ? (game.oDisplayName ?? context.l10n.gameOpponent)
-                    : (game.xDisplayName ?? context.l10n.gameOpponent));
-            final opponentAvatarKind = game.xUserId == currentUser?.id
-                ? game.oAvatarKind
-                : game.xAvatarKind;
-            final opponentAvatarValue = game.xUserId == currentUser?.id
-                ? game.oAvatarValue
-                : game.xAvatarValue;
-            final opponentFrameCode = game.xUserId == currentUser?.id
-                ? game.oFrameCode
-                : game.xFrameCode;
-            final opponentFrameColor = game.xUserId == currentUser?.id
-                ? game.oFrameColor
-                : game.xFrameColor;
-
-            String statusText = '';
-            String? statusMark;
-            if (isOver) {
-              if (game.status.endsWith('_won')) {
-                statusText = sharedGameOutcomeText(
-                  context.l10n,
-                  isDraw: false,
+    return GamepadScope(
+      onAction: (action) {
+        if (gamepadShouldersPassToShell(action)) return false;
+        if (action == GamepadAction.cancel) {
+          goBack();
+          return true;
+        }
+        return false;
+      },
+      child: SwipeBackScope.gameBoard(
+        enabled: false,
+        onBack: goBack,
+        child: GameScreenScaffold(
+          chrome: chrome,
+          body: effectiveGameAsync.when(
+            skipLoadingOnReload: true,
+            skipLoadingOnRefresh: true,
+            data: (game) {
+              final isOver = game.status != 'active';
+              final isMultiGame = game.maxPlayers > 2;
+              final meIdForPeers = currentUser?.id;
+              final peerIds = game.playerUserIds
+                  .where((id) => id.isNotEmpty && id != meIdForPeers)
+                  .toList(growable: false);
+              final opponentId = peerIds.isNotEmpty
+                  ? peerIds.first
+                  : (game.xUserId == currentUser?.id
+                      ? game.oUserId
+                      : game.xUserId);
+              final myMark = game.markForUser(currentUser?.id);
+              final iWonEarly = isOver &&
+                  game.status.endsWith('_won') &&
+                  myMark != null &&
+                  game.winner == myMark;
+              final isDraw = isOver && game.status == 'draw';
+              if (isOver &&
+                  (_prevGameStatus == 'active' || _prevGameStatus == null)) {
+                _rematchPollTimer?.cancel();
+                _prevGameStatus = game.status;
+                final invitePeers =
+                    currentUser == null ? const <String>[] : peerIds;
+                // Не трогаем провайдеры из build — только после кадра.
+                // Сервер: банк stake*N победителю (общий SettleStakePot / game_stake).
+                final playersN = game.playerUserIds.length >= 2
+                    ? game.playerUserIds.length
+                    : (game.maxPlayers > 2 ? game.maxPlayers : 2);
+                final pot = stakeWinnerCredit(
+                  stake: game.stakeBronze,
+                  playerCount: playersN,
+                  winnerCount: 1,
+                );
+                final netProfit = stakeWinnerNetProfit(
+                  stake: game.stakeBronze,
+                  playerCount: playersN,
+                  winnerCount: 1,
+                );
+                final settledCredit = iWonEarly ? pot : 0;
+                final settledReward = iWonEarly ? netProfit : 0;
+                final settledLost = stakeLostOnFinish(
+                  stakeBronze: game.stakeBronze,
+                  isDraw: isDraw,
                   iWon: iWonEarly,
                 );
-              } else if (game.status == 'draw') {
-                // В multi значка/режима ничьей нет — нейтральный итог.
-                statusText = sharedGameOutcomeText(
-                  context.l10n,
-                  isDraw: true,
-                  iWon: false,
-                  spectator: isMultiGame,
-                );
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (!mounted) return;
+                  for (final peerId in invitePeers) {
+                    ref
+                        .read(gameInvitesProvider.notifier)
+                        .removeByCreatorId(peerId);
+                  }
+                  // Партия окончена — снять active/observation/пин, иначе
+                  // «Создать/Найти» блокируется «завершите текущую игру».
+                  _clearSessionForFinishedGame();
+                  setState(() {
+                    _rematchLobbyId = null;
+                    _rematchDeclined = false;
+                    _iDeclinedRematch = false;
+                    _rematchRespondedIds.clear();
+                    _isRematching = false;
+                    _isFindingGame = false;
+                  });
+                  unawaited(_onGameSettled(
+                    creditBronze: settledCredit,
+                    displayRewardBronze: settledReward,
+                    lostBronze: settledLost,
+                  ));
+                });
+              } else {
+                _prevGameStatus = game.status;
               }
-            } else if (eliminatedNow) {
-              statusText = context.l10n.gameYouEliminated;
-              statusMark = myMark;
-            } else if (isMyTurn) {
-              statusText = context.l10n.gamesMyTurn;
-              statusMark = myMark;
-            } else {
-              // «Ход {логин}» — чей сейчас ход (не себя).
-              // chatsList через read: не пересобираем доску на каждый poll чатов.
-              final turnMeta = game.playerMeta(game.turn);
-              final fromMeta = turnMeta?.displayName?.trim() ?? '';
-              final turnName = fromMeta.isNotEmpty
-                  ? fromMeta
-                  : _resolvePlayerLogin(
-                      turnMeta,
-                      chatsList:
-                          ref.read(chatsListProvider).valueOrNull ?? const [],
-                      chatId: game.chatId,
-                    );
-              statusText = turnName.isNotEmpty
-                  ? context.l10n.gameTurnOf(turnName)
-                  : context.l10n.gamesOpponentTurn;
-              statusMark = game.turn.trim().isEmpty ? null : game.turn;
-            }
-
-            final iWon = iWonEarly;
-            final playersNForReward = game.playerUserIds.length >= 2
-                ? game.playerUserIds.length
-                : (game.maxPlayers > 2 ? game.maxPlayers : 2);
-            final iLost = isOver && !iWon && !isDraw && game.stakeBronze > 0;
-            final rewardBronze = stakeFinishRewardChip(
-              stakeBronze: game.stakeBronze,
-              isDraw: isDraw,
-              iWon: iWon,
-              netProfit: stakeWinnerNetProfit(
-                stake: game.stakeBronze,
-                playerCount: playersNForReward,
-                winnerCount: 1,
-              ),
-            );
-            final showRewardChip = stakeShowFinishReward(
-                  stakeBronze: game.stakeBronze,
-                  isOver: isOver,
-                  isDraw: isDraw,
-                  rewardChip: rewardBronze,
-                ) &&
-                (iWon || (iLost && _lossChipRevealed));
-            final isDesktop = isWide(context);
-            final narrow = isNarrow(context);
-            final phoneLandscape = isPhoneLandscape(context);
-            // Планшет landscape: доска слева (как телефон), иначе низ обрезается.
-            final landscapeSideBySide = phoneLandscape ||
-                (isTablet(context) &&
-                    MediaQuery.sizeOf(context).width >
-                        MediaQuery.sizeOf(context).height);
-            final contentPadding =
-                landscapeSideBySide ? 8.0 : (narrow ? 12.0 : 24.0);
-            final verticalSpacing =
-                landscapeSideBySide ? 6.0 : (narrow ? 10.0 : 20.0);
-
-            Widget opponentCard() {
-              if (isMultiGame) {
-                final fromGame = (game.chatId ?? '').trim();
-                if (fromGame.isNotEmpty) {
-                  _stickyGroupChatId = fromGame;
+              final eliminatedNow = myMark != null && game.isEliminated(myMark);
+              // Пин/observation — только после кадра (не в build).
+              if (!isOver && !eliminatedNow) {
+                final alreadyPinned =
+                    ref.read(blockingGamePinProvider)?.gameId == widget.gameId;
+                if (!alreadyPinned) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (!mounted) return;
+                    final g = ref
+                            .read(gameStateOverrideProvider(widget.gameId)) ??
+                        ref.read(gameStateProvider(widget.gameId)).valueOrNull;
+                    if (g == null || g.status != 'active') return;
+                    final mark = g.markForUser(
+                        ref.read(authStateProvider).valueOrNull?.id);
+                    if (mark != null && g.isEliminated(mark)) return;
+                    pinBlockingGame(ref, widget.gameId);
+                  });
                 }
-                final chatId = fromGame.isNotEmpty
-                    ? fromGame
-                    : (_stickyGroupChatId ?? '').trim();
-                final chats = ref.watch(chatsListProvider).valueOrNull;
-                final chatStillExists = chatId.isNotEmpty &&
-                    (chats?.any((c) => c.chatID == chatId) ?? false);
-                // После конца партии чат удаляется — иконка остаётся, но disabled.
-                final canOpenChat = !isOver && chatStillExists;
-                // Только unread нужного группового чата — не весь список.
-                final groupUnread = !canOpenChat
-                    ? 0
-                    : ref.watch(chatsListProvider.select((async) {
-                        final list = async.valueOrNull;
-                        if (list == null) return 0;
-                        for (final c in list) {
-                          if (c.chatID == chatId) return c.unreadCount;
-                        }
-                        return 0;
-                      }));
-                final seats = _MultiOpponentsCard(
-                  game: game,
-                  // Только чужие; без me — пусто (не мелькает «я» / «Соперник»).
-                  opponents: game.opponentsOf(currentUser?.id),
-                  rematchRespondedIds: _rematchLobbyId == null
-                      ? const <String>{}
-                      : _rematchRespondedIds,
-                  chatsList: chats ?? const [],
-                  groupUnread: groupUnread,
-                  showGroupChat: chatId.isNotEmpty && !isOver,
-                  onGroupChatTap:
-                      canOpenChat ? () => _openGroupChat(context, game) : null,
+              } else if (eliminatedNow && !isOver) {
+                final alreadyObs =
+                    ref.read(observationGameProvider)?.gameId == widget.gameId;
+                if (!alreadyObs) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (!mounted) return;
+                    clearBlockingGamePin(ref, ifGameId: widget.gameId);
+                    enterGameObservation(ref, widget.gameId,
+                        gameType: 'tictactoe');
+                  });
+                }
+              }
+              // Полное состояние игры — источник истины для текущего хода.
+              final isMyTurn = game.isTurnOf(currentUser?.id) && !eliminatedNow;
+              final opponentName = opponentId.startsWith('bot:')
+                  ? context.l10n.gameBot
+                  : (game.xUserId == currentUser?.id
+                      ? (game.oDisplayName ?? context.l10n.gameOpponent)
+                      : (game.xDisplayName ?? context.l10n.gameOpponent));
+              final opponentAvatarKind = game.xUserId == currentUser?.id
+                  ? game.oAvatarKind
+                  : game.xAvatarKind;
+              final opponentAvatarValue = game.xUserId == currentUser?.id
+                  ? game.oAvatarValue
+                  : game.xAvatarValue;
+              final opponentFrameCode = game.xUserId == currentUser?.id
+                  ? game.oFrameCode
+                  : game.xFrameCode;
+              final opponentFrameColor = game.xUserId == currentUser?.id
+                  ? game.oFrameColor
+                  : game.xFrameColor;
+
+              String statusText = '';
+              String? statusMark;
+              if (isOver) {
+                if (game.status.endsWith('_won')) {
+                  statusText = sharedGameOutcomeText(
+                    context.l10n,
+                    isDraw: false,
+                    iWon: iWonEarly,
+                  );
+                } else if (game.status == 'draw') {
+                  // В multi значка/режима ничьей нет — нейтральный итог.
+                  statusText = sharedGameOutcomeText(
+                    context.l10n,
+                    isDraw: true,
+                    iWon: false,
+                    spectator: isMultiGame,
+                  );
+                }
+              } else if (eliminatedNow) {
+                statusText = context.l10n.gameYouEliminated;
+                statusMark = myMark;
+              } else if (isMyTurn) {
+                statusText = context.l10n.gamesMyTurn;
+                statusMark = myMark;
+              } else {
+                // «Ход {логин}» — чей сейчас ход (не себя).
+                // chatsList через read: не пересобираем доску на каждый poll чатов.
+                final turnMeta = game.playerMeta(game.turn);
+                final fromMeta = turnMeta?.displayName?.trim() ?? '';
+                final turnName = fromMeta.isNotEmpty
+                    ? fromMeta
+                    : _resolvePlayerLogin(
+                        turnMeta,
+                        chatsList:
+                            ref.read(chatsListProvider).valueOrNull ?? const [],
+                        chatId: game.chatId,
+                      );
+                statusText = turnName.isNotEmpty
+                    ? context.l10n.gameTurnOf(turnName)
+                    : context.l10n.gamesOpponentTurn;
+                statusMark = game.turn.trim().isEmpty ? null : game.turn;
+              }
+
+              final iWon = iWonEarly;
+              final playersNForReward = game.playerUserIds.length >= 2
+                  ? game.playerUserIds.length
+                  : (game.maxPlayers > 2 ? game.maxPlayers : 2);
+              final iLost = isOver && !iWon && !isDraw && game.stakeBronze > 0;
+              final rewardBronze = stakeFinishRewardChip(
+                stakeBronze: game.stakeBronze,
+                isDraw: isDraw,
+                iWon: iWon,
+                netProfit: stakeWinnerNetProfit(
+                  stake: game.stakeBronze,
+                  playerCount: playersNForReward,
+                  winnerCount: 1,
+                ),
+              );
+              final showRewardChip = stakeShowFinishReward(
+                    stakeBronze: game.stakeBronze,
+                    isOver: isOver,
+                    isDraw: isDraw,
+                    rewardChip: rewardBronze,
+                  ) &&
+                  (iWon || (iLost && _lossChipRevealed));
+              final isDesktop = isWide(context);
+              final narrow = isNarrow(context);
+              final phoneLandscape = isPhoneLandscape(context);
+              // Планшет landscape: доска слева (как телефон), иначе низ обрезается.
+              final landscapeSideBySide = phoneLandscape ||
+                  (isTablet(context) &&
+                      MediaQuery.sizeOf(context).width >
+                          MediaQuery.sizeOf(context).height);
+              final contentPadding =
+                  landscapeSideBySide ? 8.0 : (narrow ? 12.0 : 24.0);
+              final verticalSpacing =
+                  landscapeSideBySide ? 6.0 : (narrow ? 10.0 : 20.0);
+
+              Widget opponentCard() {
+                if (isMultiGame) {
+                  final fromGame = (game.chatId ?? '').trim();
+                  if (fromGame.isNotEmpty) {
+                    _stickyGroupChatId = fromGame;
+                  }
+                  final chatId = fromGame.isNotEmpty
+                      ? fromGame
+                      : (_stickyGroupChatId ?? '').trim();
+                  final chats = ref.watch(chatsListProvider).valueOrNull;
+                  final chatStillExists = chatId.isNotEmpty &&
+                      (chats?.any((c) => c.chatID == chatId) ?? false);
+                  // После конца партии чат удаляется — иконка остаётся, но disabled.
+                  final canOpenChat = !isOver && chatStillExists;
+                  // Только unread нужного группового чата — не весь список.
+                  final groupUnread = !canOpenChat
+                      ? 0
+                      : ref.watch(chatsListProvider.select((async) {
+                          final list = async.valueOrNull;
+                          if (list == null) return 0;
+                          for (final c in list) {
+                            if (c.chatID == chatId) return c.unreadCount;
+                          }
+                          return 0;
+                        }));
+                  final seats = _MultiOpponentsCard(
+                    game: game,
+                    // Только чужие; без me — пусто (не мелькает «я» / «Соперник»).
+                    opponents: game.opponentsOf(currentUser?.id),
+                    rematchRespondedIds: _rematchLobbyId == null
+                        ? const <String>{}
+                        : _rematchRespondedIds,
+                    chatsList: chats ?? const [],
+                    groupUnread: groupUnread,
+                    showGroupChat: chatId.isNotEmpty && !isOver,
+                    onGroupChatTap: canOpenChat
+                        ? () => _openGroupChat(context, game)
+                        : null,
+                    turnDeadline: game.turnDeadline ?? 0,
+                    turnTimeSec: game.turnTimeSec,
+                    onTurnExpired: _onTurnTimeExpired,
+                    onPlayerTap: (player, login) => openGameOpponentProfile(
+                      context: context,
+                      ref: ref,
+                      opponent: GameOpponent(
+                        userId: player.userId,
+                        displayName: login,
+                        avatarKind: player.avatarKind,
+                        avatarValue: player.avatarValue,
+                        frameCode: player.frameCode,
+                        frameColor: player.frameColor,
+                      ),
+                      gameType: 'tictactoe',
+                      gameId: widget.gameId,
+                    ),
+                  );
+                  // Карточка во всю ширину — под флагом «сдаться» оказался бы
+                  // групповой чат. В альбоме отступ уже у всей правой колонки.
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      right: isDesktop || landscapeSideBySide ? 0 : railInset,
+                    ),
+                    child: seats,
+                  );
+                }
+                return GameOpponentPanel(
+                  opponent: GameOpponent(
+                    userId: opponentId,
+                    displayName: opponentName,
+                    avatarKind: opponentAvatarKind,
+                    avatarValue: opponentAvatarValue,
+                    frameCode: opponentFrameCode,
+                    frameColor: opponentFrameColor,
+                    isBot: opponentId.startsWith('bot:'),
+                  ),
+                  gameType: 'tictactoe',
+                  gameId: widget.gameId,
+                  isTheirTurn: !isOver &&
+                      opponentId.isNotEmpty &&
+                      game.markForUser(opponentId) == game.turn,
                   turnDeadline: game.turnDeadline ?? 0,
                   turnTimeSec: game.turnTimeSec,
                   onTurnExpired: _onTurnTimeExpired,
-                  onPlayerTap: (player, login) => openGameOpponentProfile(
-                    context: context,
-                    ref: ref,
-                    opponent: GameOpponent(
-                      userId: player.userId,
-                      displayName: login,
-                      avatarKind: player.avatarKind,
-                      avatarValue: player.avatarValue,
-                      frameCode: player.frameCode,
-                      frameColor: player.frameColor,
-                    ),
-                    gameType: 'tictactoe',
-                    gameId: widget.gameId,
-                  ),
-                );
-                // Карточка во всю ширину — под флагом «сдаться» оказался бы
-                // групповой чат. В альбоме отступ уже у всей правой колонки.
-                return Padding(
-                  padding: EdgeInsets.only(
-                    right: isDesktop || landscapeSideBySide ? 0 : railInset,
-                  ),
-                  child: seats,
+                  reserveRail: !landscapeSideBySide,
                 );
               }
-              return GameOpponentPanel(
-                opponent: GameOpponent(
-                  userId: opponentId,
-                  displayName: opponentName,
-                  avatarKind: opponentAvatarKind,
-                  avatarValue: opponentAvatarValue,
-                  frameCode: opponentFrameCode,
-                  frameColor: opponentFrameColor,
-                  isBot: opponentId.startsWith('bot:'),
-                ),
-                gameType: 'tictactoe',
-                gameId: widget.gameId,
-                isTheirTurn: !isOver &&
-                    opponentId.isNotEmpty &&
-                    game.markForUser(opponentId) == game.turn,
-                turnDeadline: game.turnDeadline ?? 0,
-                turnTimeSec: game.turnTimeSec,
-                onTurnExpired: _onTurnTimeExpired,
-                reserveRail: !landscapeSideBySide,
-              );
-            }
 
-            Widget statusBlock() => Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: landscapeSideBySide ? 0 : railInset,
-                      ),
-                      child: isOver
-                          ? GameOutcomePanel(
-                              kind: gameOutcomeKind(
-                                isDraw: isDraw,
-                                iWon: iWon,
-                                neutral: isMultiGame && isDraw,
-                              ),
-                              child: _StatusWithReward(
+              Widget statusBlock() => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: landscapeSideBySide ? 0 : railInset,
+                        ),
+                        child: isOver
+                            ? GameOutcomePanel(
+                                kind: gameOutcomeKind(
+                                  isDraw: isDraw,
+                                  iWon: iWon,
+                                  neutral: isMultiGame && isDraw,
+                                ),
+                                child: _StatusWithReward(
+                                  statusText: statusText,
+                                  statusMark: null,
+                                  showReward: showRewardChip,
+                                  rewardBronze: rewardBronze,
+                                  rewardKey: _winRewardKey,
+                                  fontSize: narrow ? 15 : null,
+                                ),
+                              )
+                            : _StatusWithReward(
                                 statusText: statusText,
-                                statusMark: null,
+                                statusMark: statusMark,
                                 showReward: showRewardChip,
                                 rewardBronze: rewardBronze,
                                 rewardKey: _winRewardKey,
                                 fontSize: narrow ? 15 : null,
                               ),
-                            )
-                          : _StatusWithReward(
-                              statusText: statusText,
-                              statusMark: statusMark,
-                              showReward: showRewardChip,
-                              rewardBronze: rewardBronze,
-                              rewardKey: _winRewardKey,
-                              fontSize: narrow ? 15 : null,
+                      ),
+                      if (isOver) ...[
+                        SizedBox(height: verticalSpacing * 0.8),
+                        if (OfflineTttRegistry.instance
+                            .isOffline(widget.gameId))
+                          Builder(
+                            builder: (context) {
+                              final session = OfflineTttRegistry.instance
+                                  .get(widget.gameId);
+                              if (session == null) {
+                                return const SizedBox.shrink();
+                              }
+                              return OfflineGameFinishBar(
+                                session: session,
+                                gameType: 'tictactoe',
+                                onBotNewGame: () => _rematch(context),
+                                onOtherOpponent: () {
+                                  if (session.isBtTable) {
+                                    context.go('/games?tab=lobbies');
+                                    return;
+                                  }
+                                  _rematch(context);
+                                },
+                              );
+                            },
+                          )
+                        else
+                          GameRematchSection(
+                            rematchLobbyId: _rematchLobbyId,
+                            rematchDeclined: _rematchDeclined,
+                            iDeclinedRematch: _iDeclinedRematch,
+                            isRematching: _isRematching,
+                            isAcceptingRematch: _isAcceptingRematch,
+                            isFindingGame: _isFindingGame,
+                            peerIds: peerIds,
+                            invites: ref.watch(gameInvitesProvider),
+                            onRematch: () => _rematch(context),
+                            onAccept: _acceptRematch,
+                            onDecline: _declineRematch,
+                            onCancelWait: _cancelRematchWait,
+                            onFindGame: () => _findGame(context),
+                            compact: true,
+                            table: RematchTable(
+                              gameType: 'tictactoe',
+                              stakeBronze: game.stakeBronze,
+                              variant: game.variant,
                             ),
-                    ),
-                    if (isOver) ...[
-                      SizedBox(height: verticalSpacing * 0.8),
-                      if (OfflineTttRegistry.instance.isOffline(widget.gameId))
-                        Center(
-                          child: GameNewGameButton(
-                            onPressed: () => _rematch(context),
-                            busy: _isRematching,
                           ),
-                        )
-                      else
-                        GameRematchSection(
-                          rematchLobbyId: _rematchLobbyId,
-                          rematchDeclined: _rematchDeclined,
-                          iDeclinedRematch: _iDeclinedRematch,
-                          isRematching: _isRematching,
-                          isAcceptingRematch: _isAcceptingRematch,
-                          isFindingGame: _isFindingGame,
-                          peerIds: peerIds,
-                          invites: ref.watch(gameInvitesProvider),
-                          onRematch: () => _rematch(context),
-                          onAccept: _acceptRematch,
-                          onDecline: _declineRematch,
-                          onCancelWait: _cancelRematchWait,
-                          onFindGame: () => _findGame(context),
-                          compact: true,
-                          table: RematchTable(
-                            gameType: 'tictactoe',
-                            stakeBronze: game.stakeBronze,
-                            variant: game.variant,
-                          ),
-                        ),
+                      ],
                     ],
-                  ],
-                );
+                  );
 
-            Widget board() => Center(
-                  child: _GameBoard(
-                    game: game,
-                    isMyTurn: isMyTurn,
-                    isOver: isOver,
-                    isMakingMove: _isMakingMove,
-                    onMove: _makeMove,
-                    // Pulse на 8×8/10×10 — десятки AnimatedBuilder каждый кадр.
-                    pulseController:
-                        game.gridSize <= 3 ? _pulseController : null,
-                    compact: narrow,
-                  ),
-                );
+              Widget board() => Center(
+                    child: _GameBoard(
+                      game: game,
+                      isMyTurn: isMyTurn,
+                      isOver: isOver,
+                      isMakingMove: _isMakingMove,
+                      onMove: _makeMove,
+                      // Pulse на 8×8/10×10 — десятки AnimatedBuilder каждый кадр.
+                      pulseController:
+                          game.gridSize <= 3 ? _pulseController : null,
+                      compact: narrow,
+                    ),
+                  );
 
-            // Телефон/планшет landscape: доска слева, статус справа —
-            // «Повторить» / «Другой соперник» не обрезаются снизу.
-            final Widget bodyLayout;
-            if (landscapeSideBySide) {
-              bodyLayout = Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(flex: 5, child: board()),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    flex: 4,
-                    child: SingleChildScrollView(
-                      // Правый верхний угол занят столбиком «сдаться / ничья».
-                      padding: EdgeInsets.only(right: railInset),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          opponentCard(),
-                          SizedBox(height: verticalSpacing),
-                          statusBlock(),
-                        ],
+              // Телефон/планшет landscape: доска слева, статус справа —
+              // «Повторить» / «Другой соперник» не обрезаются снизу.
+              final Widget bodyLayout;
+              if (landscapeSideBySide) {
+                bodyLayout = Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(flex: 5, child: board()),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      flex: 4,
+                      child: SingleChildScrollView(
+                        // Правый верхний угол занят столбиком «сдаться / ничья».
+                        padding: EdgeInsets.only(right: railInset),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            opponentCard(),
+                            SizedBox(height: verticalSpacing),
+                            statusBlock(),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              );
-            } else if (isDesktop) {
-              bodyLayout = Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  opponentCard(),
-                  SizedBox(height: verticalSpacing),
-                  statusBlock(),
-                  SizedBox(height: verticalSpacing),
-                  Expanded(child: board()),
-                ],
-              );
-            } else {
-              // Шапка по контенту — доска забирает всё оставшееся место
-              // (раньше Flexible+Expanded делили высоту пополам → пустоты у гомоку).
-              bodyLayout = Column(
-                mainAxisSize: MainAxisSize.max,
-                children: [
-                  opponentCard(),
-                  SizedBox(height: verticalSpacing * 0.6),
-                  statusBlock(),
-                  SizedBox(height: verticalSpacing * 0.6),
-                  Expanded(child: board()),
-                ],
-              );
-            }
+                  ],
+                );
+              } else if (isDesktop) {
+                bodyLayout = Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    opponentCard(),
+                    SizedBox(height: verticalSpacing),
+                    statusBlock(),
+                    SizedBox(height: verticalSpacing),
+                    Expanded(child: board()),
+                  ],
+                );
+              } else {
+                // Шапка по контенту — доска забирает всё оставшееся место
+                // (раньше Flexible+Expanded делили высоту пополам → пустоты у гомоку).
+                bodyLayout = Column(
+                  mainAxisSize: MainAxisSize.max,
+                  children: [
+                    opponentCard(),
+                    SizedBox(height: verticalSpacing * 0.6),
+                    statusBlock(),
+                    SizedBox(height: verticalSpacing * 0.6),
+                    Expanded(child: board()),
+                  ],
+                );
+              }
 
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                SafeArea(
-                  child: Padding(
-                    padding: EdgeInsets.all(contentPadding),
-                    child: bodyLayout,
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  SafeArea(
+                    child: Padding(
+                      padding: EdgeInsets.all(contentPadding),
+                      child: bodyLayout,
+                    ),
                   ),
-                ),
-                if (iWon)
-                  Positioned.fill(
-                    child: const GameConfettiOverlay(),
-                  ),
-              ],
-            );
-          },
-          loading: () => Center(
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: AppColors.accentStart,
+                  if (iWon)
+                    Positioned.fill(
+                      child: const GameConfettiOverlay(),
+                    ),
+                ],
+              );
+            },
+            loading: () => Center(
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppColors.accentStart,
+              ),
             ),
-          ),
-          error: (_, __) => Center(
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: AppColors.accentStart,
+            error: (_, __) => Center(
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppColors.accentStart,
+              ),
             ),
           ),
         ),
@@ -1501,67 +1530,22 @@ class _TicTacToeGameScreenState extends ConsumerState<TicTacToeGameScreen>
   void _showGameRules(BuildContext context) {
     final game = ref.read(gameStateProvider(widget.gameId)).valueOrNull;
     if (game == null) return;
-    final isDesktop = MediaQuery.sizeOf(context).width >= 700;
-    showDialog<void>(
+    showGameRulesDialog(
       context: context,
-      builder: (ctx) => Dialog(
-        insetPadding: EdgeInsets.symmetric(
-          horizontal: isDesktop ? 80 : 14,
-          vertical: isDesktop ? 40 : 20,
-        ),
-        backgroundColor: Colors.transparent,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: isDesktop ? 380 : double.infinity,
-          ),
-          child: GradientCard(
-            animate: false,
-            margin: EdgeInsets.zero,
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        context.l10n.gamesRulesTitle,
-                        style:
-                            Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.textPrimary,
-                                ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: context.l10n.commonClose,
-                      icon: const Icon(Icons.close_rounded),
-                      onPressed: () => Navigator.of(ctx).pop(),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                SingleChildScrollView(
-                  child: buildTictactoeRulesTextWidget(
-                    variant: game.variant,
-                    gridSize: game.gridSize,
-                    turnTimeSec: game.turnTimeSec,
-                    swapRule: false,
-                    firstMoveRestriction: false,
-                    stakeBronze: game.stakeBronze,
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 13,
-                      height: 1.35,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+      content: buildTictactoeRulesTextWidget(
+        variant: game.variant,
+        gridSize: game.gridSize,
+        turnTimeSec: game.turnTimeSec,
+        swapRule: false,
+        firstMoveRestriction: false,
+        stakeBronze: game.stakeBronze,
+        style: TextStyle(
+          color: AppColors.textSecondary,
+          fontSize: 13,
+          height: 1.35,
         ),
       ),
+      closeLabel: context.l10n.commonClose,
     );
   }
 
@@ -2076,6 +2060,7 @@ class _GameBoardState extends State<_GameBoard>
   }
 
   bool _onGamepad(GamepadAction action) {
+    if (gamepadShouldersPassToShell(action)) return false;
     if (widget.isOver) return false;
     if (action.isDirection) {
       if (_cursor.move(action)) setState(() {});
@@ -2153,109 +2138,115 @@ class _GameBoardState extends State<_GameBoard>
           child: GameTableSurface(
             padding: EdgeInsets.zero,
             child: Padding(
-                padding: EdgeInsets.all(
-                  compact
-                      ? (gridSize >= 10 ? 4.0 : 6.0)
-                      : (gridSize >= 10 ? 6.0 : (boardSize > 280 ? 12.0 : 8.0)),
-                ),
-                child: _WinningLineOverlay(
-                  winningCells: game.effectiveWinningCells,
-                  gridSize: gridSize,
-                  child: CustomPaint(
-                    painter: _GridPainter(
-                      gridSize: gridSize,
-                      ultimate: isUltimate,
-                    ),
-                    child: LayoutBuilder(
-                      builder: (context, innerConstraints) {
-                        final cellW = innerConstraints.maxWidth / gridSize;
-                        final cellH = innerConstraints.maxHeight / gridSize;
-                        final gap = gridSize >= 10
-                            ? 1.0
-                            : (boardSize > 280
-                                ? (gridSize >= 8 ? 1.5 : 4.0)
-                                : 2.0);
-                        final cells = List.generate(n, (visualIndex) {
-                          final cellIndex = isUltimate
-                              ? _ultimateCellFromVisualIndex(visualIndex)
-                              : visualIndex;
-                          final row = visualIndex ~/ gridSize;
-                          final col = visualIndex % gridSize;
-                          final cell = cellIndex < game.board.length
-                              ? game.board[cellIndex]
-                              : '';
-                          final sub = isUltimate ? cellIndex ~/ 9 : -1;
-                          final meta = isUltimate && sub >= 0
-                              ? (sub < game.metaBoard.length
-                                  ? game.metaBoard[sub]
-                                  : '')
-                              : '';
-                          final cellCanTap =
-                              cell.isEmpty && legalCells.contains(cellIndex);
-                          return Positioned(
-                            left: col * cellW + gap,
-                            top: row * cellH + gap,
-                            width: cellW - gap * 2,
-                            height: cellH - gap * 2,
-                            child: _AnimatedGameCell(
-                              symbol: cell,
-                              isMyTurn: isMyTurn && !isOver && !isMakingMove,
-                              canTap: cellCanTap,
-                              isForbidden: cell.isEmpty &&
-                                  isMyTurn &&
-                                  !isOver &&
-                                  !isMakingMove &&
-                                  !cellCanTap,
-                              isActiveBoard: isUltimate &&
-                                  game.nextBoard != null &&
-                                  game.nextBoard == sub,
-                              isClosedBoard: meta.isNotEmpty,
-                              onTap: cellCanTap
-                                  ? () => _handleMove(cellIndex)
-                                  : null,
-                              pulse: cellCanTap ? pulseController : null,
-                              highlighted:
-                                  showCursor && visualIndex == _cursor.index,
-                            ),
-                          );
-                        });
-                        return Stack(
-                          children: [
-                            ...cells,
-                            if (isUltimate)
-                              _UltimateMetaOverlay(metaBoard: game.metaBoard),
-                          ],
+              padding: EdgeInsets.all(
+                compact
+                    ? (gridSize >= 10 ? 4.0 : 6.0)
+                    : (gridSize >= 10 ? 6.0 : (boardSize > 280 ? 12.0 : 8.0)),
+              ),
+              child: _WinningLineOverlay(
+                winningCells: game.effectiveWinningCells,
+                gridSize: gridSize,
+                child: CustomPaint(
+                  painter: _GridPainter(
+                    gridSize: gridSize,
+                    ultimate: isUltimate,
+                  ),
+                  child: LayoutBuilder(
+                    builder: (context, innerConstraints) {
+                      final cellW = innerConstraints.maxWidth / gridSize;
+                      final cellH = innerConstraints.maxHeight / gridSize;
+                      final gap = gridSize >= 10
+                          ? 1.0
+                          : (boardSize > 280
+                              ? (gridSize >= 8 ? 1.5 : 4.0)
+                              : 2.0);
+                      final cells = List.generate(n, (visualIndex) {
+                        final cellIndex = isUltimate
+                            ? _ultimateCellFromVisualIndex(visualIndex)
+                            : visualIndex;
+                        final row = visualIndex ~/ gridSize;
+                        final col = visualIndex % gridSize;
+                        final cell = cellIndex < game.board.length
+                            ? game.board[cellIndex]
+                            : '';
+                        final sub = isUltimate ? cellIndex ~/ 9 : -1;
+                        final meta = isUltimate && sub >= 0
+                            ? (sub < game.metaBoard.length
+                                ? game.metaBoard[sub]
+                                : '')
+                            : '';
+                        final cellCanTap =
+                            cell.isEmpty && legalCells.contains(cellIndex);
+                        return Positioned(
+                          left: col * cellW + gap,
+                          top: row * cellH + gap,
+                          width: cellW - gap * 2,
+                          height: cellH - gap * 2,
+                          child: _AnimatedGameCell(
+                            symbol: cell,
+                            isMyTurn: isMyTurn && !isOver && !isMakingMove,
+                            canTap: cellCanTap,
+                            isForbidden: cell.isEmpty &&
+                                isMyTurn &&
+                                !isOver &&
+                                !isMakingMove &&
+                                !cellCanTap,
+                            isActiveBoard: isUltimate &&
+                                game.nextBoard != null &&
+                                game.nextBoard == sub,
+                            isClosedBoard: meta.isNotEmpty,
+                            onTap: cellCanTap
+                                ? () => _handleMove(cellIndex)
+                                : null,
+                            pulse: cellCanTap ? pulseController : null,
+                            highlighted:
+                                showCursor && visualIndex == _cursor.index,
+                          ),
                         );
-                      },
-                    ),
+                      });
+                      return Stack(
+                        children: [
+                          ...cells,
+                          if (isUltimate)
+                            _UltimateMetaOverlay(metaBoard: game.metaBoard),
+                        ],
+                      );
+                    },
                   ),
                 ),
               ),
             ),
-          );
+          ),
+        );
 
         return GamepadScope(
           onAction: _onGamepad,
-          child: Center(
-            child: SizedBox.square(
-              dimension: viewportSize,
-              child: _zoomableVariant
-                  ? InteractiveViewer(
-                      transformationController: _transform,
-                      // scale=1: доска = viewport → с boundaryMargin=0 пан
-                      // невозможен; при зуме край доски не уезжает за кадр.
-                      boundaryMargin: EdgeInsets.zero,
-                      minScale: 1,
-                      maxScale: 3.5,
-                      // Зум/пан только на своём ходе.
-                      scaleEnabled: _interactionEnabled,
-                      panEnabled: _interactionEnabled,
-                      clipBehavior: Clip.hardEdge,
-                      onInteractionEnd: _onInteractionEnd,
-                      child: board,
-                    )
-                  : board,
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Center(
+                child: SizedBox.square(
+                  dimension: viewportSize,
+                  child: _zoomableVariant
+                      ? InteractiveViewer(
+                          transformationController: _transform,
+                          // scale=1: доска = viewport → с boundaryMargin=0 пан
+                          // невозможен; при зуме край доски не уезжает за кадр.
+                          boundaryMargin: EdgeInsets.zero,
+                          minScale: 1,
+                          maxScale: 3.5,
+                          // Зум/пан только на своём ходе.
+                          scaleEnabled: _interactionEnabled,
+                          panEnabled: _interactionEnabled,
+                          clipBehavior: Clip.hardEdge,
+                          onInteractionEnd: _onInteractionEnd,
+                          child: board,
+                        )
+                      : board,
+                ),
+              ),
+              const GameBoardGamepadHints(),
+            ],
           ),
         );
       },

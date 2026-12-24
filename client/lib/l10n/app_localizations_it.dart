@@ -196,6 +196,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get offlineBadgeTooltip => 'Modalità offline';
 
   @override
+  String get offlineBadgeNoLink => 'Nessuna connessione';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'Connessione presente: puoi passare online';
+
+  @override
   String get offlineModePopupTitle => 'Modalità offline';
 
   @override
@@ -1470,7 +1476,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pokerShowCards => 'Show cards';
 
   @override
-  String get rulesPokerTable => 'The table plays until one player holds all the chips. Blinds rise every 6–8 hands (heads-up 8, 3-max 7, 4-max 6).';
+  String get rulesPokerTable => 'Il tavolo si gioca finché un giocatore ha tutte le chip. I bui salgono ogni 6–8 mani (heads-up 8, 3-max 7, 4-max 6). Il vincitore prende l’intero piatto della posta; gli altri perdono la propria posta.';
 
   @override
   String get gamesRules => 'Regole';
@@ -1564,7 +1570,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rulesDurakBeat => 'Quando tutte le carte sono battute, l’attaccante dice «Bito» e le carte vanno nello scarto. Altrimenti il difensore prende tutto dal tavolo.';
 
   @override
-  String get rulesDurakLoser => 'Perde chi resta con le carte alla fine — il «durak».';
+  String get rulesDurakLoser => 'Perde chi resta con le carte alla fine — il «durak». C’è un solo vincitore, che prende il piatto rimasto. Se qualcuno lascia la partita, la sua posta si divide in parti uguali tra chi resta. All’inizio tutti puntano la stessa posta.';
 
   @override
   String lobbyPlayersCount(int count, int maxPlayers) {

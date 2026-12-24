@@ -243,90 +243,93 @@ class _ChessLobbyScreenState extends ConsumerState<ChessLobbyScreen> {
     return SwipeBackScope(
       enabled: !_leaving,
       onBack: guest ? () => exitLobbyGuest(context) : _confirmLeave,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
+      child: wrapLobbyGamepad(
+        onCancel: guest ? () => exitLobbyGuest(context) : _confirmLeave,
+        child: Scaffold(
           backgroundColor: Colors.transparent,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: _leaving
-                ? null
-                : guest
-                    ? () => exitLobbyGuest(context)
-                    : _confirmLeave,
-          ),
-          title: guest
-              ? GameLobbyAppBarTitle(
-                  gameType: 'chess',
-                  title: context.l10n.lobbyEnterGame,
-                )
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ChessGameIcon(
-                      size: narrow ? 20 : 22,
-                      color: AppColors.accentStart,
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        context.l10n.gamesChess,
-                        overflow: TextOverflow.ellipsis,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_rounded),
+              onPressed: _leaving
+                  ? null
+                  : guest
+                      ? () => exitLobbyGuest(context)
+                      : _confirmLeave,
+            ),
+            title: guest
+                ? GameLobbyAppBarTitle(
+                    gameType: 'chess',
+                    title: context.l10n.lobbyEnterGame,
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ChessGameIcon(
+                        size: narrow ? 20 : 22,
+                        color: AppColors.accentStart,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          context.l10n.gamesChess,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+            centerTitle: false,
+            actions: [
+              if (lobby != null && !guest)
+                LobbySearchAction(
+                  searching: isMatchmake,
+                  busy: _startingSearch,
+                  onStart: _startSearch,
                 ),
-          centerTitle: false,
-          actions: [
-            if (lobby != null && !guest)
-              LobbySearchAction(
-                searching: isMatchmake,
-                busy: _startingSearch,
-                onStart: _startSearch,
-              ),
-            if (lobby != null)
-              IconButton(
-                tooltip: context.l10n.gamesRulesTitle,
-                icon: const Icon(Icons.rule_rounded),
-                onPressed: () => showGameRulesDialog(
-                  context: context,
-                  content: rulesTextLines(chessRuleLines(
-                    gameMode: lobby.gameMode,
-                    turnTimeSec: lobby.turnTimeSec,
-                    stakeBronze: lobby.stakeBronze,
-                    l10n: context.l10n,
-                  )),
-                  closeLabel: context.l10n.commonClose,
+              if (lobby != null)
+                IconButton(
+                  tooltip: context.l10n.gamesRulesTitle,
+                  icon: const Icon(Icons.rule_rounded),
+                  onPressed: () => showGameRulesDialog(
+                    context: context,
+                    content: rulesTextLines(chessRuleLines(
+                      gameMode: lobby.gameMode,
+                      turnTimeSec: lobby.turnTimeSec,
+                      stakeBronze: lobby.stakeBronze,
+                      l10n: context.l10n,
+                    )),
+                    closeLabel: context.l10n.commonClose,
+                  ),
                 ),
-              ),
-          ],
-        ),
-        body: GradientBackground(
-          child: SafeArea(
-            child: lobbyAsync.when(
-              skipLoadingOnReload: true,
-              skipLoadingOnRefresh: true,
-              data: (lobby) {
-                if ((lobby.gameId ?? '').isNotEmpty) {
-                  return Center(
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.accentStart,
-                    ),
-                  );
-                }
-                return _buildBody(lobby, friendsAsync, isMatchmake);
-              },
-              loading: () => Center(
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.accentStart,
+            ],
+          ),
+          body: GradientBackground(
+            child: SafeArea(
+              child: lobbyAsync.when(
+                skipLoadingOnReload: true,
+                skipLoadingOnRefresh: true,
+                data: (lobby) {
+                  if ((lobby.gameId ?? '').isNotEmpty) {
+                    return Center(
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.accentStart,
+                      ),
+                    );
+                  }
+                  return _buildBody(lobby, friendsAsync, isMatchmake);
+                },
+                loading: () => Center(
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.accentStart,
+                  ),
                 ),
-              ),
-              error: (e, _) => Center(
-                child: Text(
-                  formatUserError(e, fallback: context.l10n.lobbyGone),
-                  style: const TextStyle(color: Colors.red),
+                error: (e, _) => Center(
+                  child: Text(
+                    formatUserError(e, fallback: context.l10n.lobbyGone),
+                    style: const TextStyle(color: Colors.red),
+                  ),
                 ),
               ),
             ),

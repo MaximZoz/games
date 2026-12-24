@@ -4,6 +4,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
+import 'package:multigames_client/core/gamepad/gamepad_action.dart';
+import 'package:multigames_client/core/gamepad/gamepad_confirm_dialog.dart';
+import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
+import 'package:multigames_client/core/gamepad/gamepad_ui.dart';
+import 'package:multigames_client/games/framework/game_gamepad.dart';
 import 'package:multigames_client/core/haptics.dart';
 import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/games/game_balance_settle.dart';
@@ -636,13 +641,18 @@ class GameActionsOverlay extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (canSurrender)
-          IconButton(
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-            iconSize: 22,
-            icon: const Icon(Icons.flag_outlined),
-            tooltip: surrenderTooltip,
-            onPressed: onSurrender,
+          gamepadFocusTarget(
+            radius: 22,
+            includeInEdgeFocus: false,
+            onActivate: onSurrender,
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              iconSize: 22,
+              icon: const Icon(Icons.flag_outlined),
+              tooltip: surrenderTooltip,
+              onPressed: onSurrender,
+            ),
           ),
         if (canDraw) ...[
           if (canSurrender) const SizedBox(height: 4),
@@ -1592,12 +1602,18 @@ class GameCloseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      padding: EdgeInsets.zero,
-      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-      icon: const Icon(Icons.close_rounded),
-      tooltip: tooltip ?? MaterialLocalizations.of(context).closeButtonTooltip,
-      onPressed: onPressed,
+    return gamepadFocusTarget(
+      radius: 22,
+      includeInEdgeFocus: false,
+      onActivate: onPressed,
+      child: IconButton(
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        icon: const Icon(Icons.close_rounded),
+        tooltip:
+            tooltip ?? MaterialLocalizations.of(context).closeButtonTooltip,
+        onPressed: onPressed,
+      ),
     );
   }
 }
@@ -1769,22 +1785,27 @@ class _DrawOfferButtonState extends State<DrawOfferButton>
     return AnimatedBuilder(
       animation: _color,
       builder: (_, child) => child!,
-      child: IconButton(
-        padding: EdgeInsets.zero,
-        constraints: widget.constraints,
-        iconSize: widget.iconSize,
-        icon: Icon(
-          widget.opponentOffered
-              ? Icons.handshake_rounded
-              : Icons.handshake_outlined,
-          color: widget.opponentOffered
-              ? _color.value
-              : (widget.iOffered
-                  ? AppColors.accentStart.withValues(alpha: 0.45)
-                  : null),
+      child: gamepadFocusTarget(
+        radius: 22,
+        includeInEdgeFocus: false,
+        onActivate: widget.iOffered ? null : widget.onPressed,
+        child: IconButton(
+          padding: EdgeInsets.zero,
+          constraints: widget.constraints,
+          iconSize: widget.iconSize,
+          icon: Icon(
+            widget.opponentOffered
+                ? Icons.handshake_rounded
+                : Icons.handshake_outlined,
+            color: widget.opponentOffered
+                ? _color.value
+                : (widget.iOffered
+                    ? AppColors.accentStart.withValues(alpha: 0.45)
+                    : null),
+          ),
+          tooltip: tooltip,
+          onPressed: widget.iOffered ? null : widget.onPressed,
         ),
-        tooltip: tooltip,
-        onPressed: widget.iOffered ? null : widget.onPressed,
       ),
     );
   }
@@ -2123,16 +2144,20 @@ class GameReviewBar extends StatelessWidget {
       final color = onTap == null
           ? Colors.black38
           : (highlighted ? AppColors.accentStart : AppColors.textPrimary);
-      return IconButton(
-        padding: EdgeInsets.zero,
-        visualDensity: VisualDensity.compact,
-        constraints: BoxConstraints.tightFor(width: width, height: 36),
-        iconSize: iconSize,
-        icon: Icon(icon, color: color),
-        color: color,
-        disabledColor: Colors.black38,
-        tooltip: tip,
-        onPressed: onTap,
+      return gamepadFocusTarget(
+        radius: 12,
+        onActivate: onTap,
+        child: IconButton(
+          padding: EdgeInsets.zero,
+          visualDensity: VisualDensity.compact,
+          constraints: BoxConstraints.tightFor(width: width, height: 36),
+          iconSize: iconSize,
+          icon: Icon(icon, color: color),
+          color: color,
+          disabledColor: Colors.black38,
+          tooltip: tip,
+          onPressed: onTap,
+        ),
       );
     }
 
@@ -2188,24 +2213,13 @@ Future<bool> confirmGameActionDialog({
   required String cancelLabel,
   required String confirmLabel,
 }) async {
-  final ok = await showDialog<bool>(
+  return showGamepadChoiceDialog(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        FramedButton(
-          onPressed: () => Navigator.of(ctx).pop(false),
-          label: cancelLabel,
-        ),
-        FramedButton(
-          onPressed: () => Navigator.of(ctx).pop(true),
-          label: confirmLabel,
-        ),
-      ],
-    ),
+    title: title,
+    message: message,
+    cancelLabel: cancelLabel,
+    confirmLabel: confirmLabel,
   );
-  return ok == true;
 }
 
 /// Подтверждение сдачи. Один диалог для всех игр.
@@ -2226,46 +2240,72 @@ Future<bool> confirmSurrenderDialog(BuildContext context) {
 Future<bool> confirmDrawDialog(BuildContext context,
     {bool accept = false}) async {
   final l10n = context.l10n;
-  final ok = await showDialog<bool>(
+  final result = await showDialog<bool>(
     context: context,
-    builder: (ctx) {
-      Widget action(String label, bool value) => FramedButton(
-            onPressed: () => Navigator.of(ctx).pop(value),
-            label: label,
-            expanded: true,
-            minHeight: 40,
-            fontSize: 13,
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+    builder: (dialogContext) {
+      var closed = false;
+      void close([bool ok = false]) {
+        if (closed) return;
+        closed = true;
+        final nav = Navigator.of(dialogContext);
+        if (nav.canPop()) nav.pop(ok);
+      }
+
+      Widget action(String label, bool value) => Expanded(
+            child: gamepadFocusTarget(
+              autofocus: !value,
+              onActivate: () => close(value),
+              child: FramedButton(
+                onPressed: () => close(value),
+                label: label,
+                expanded: true,
+                minHeight: 40,
+                fontSize: 13,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              ),
+            ),
           );
-      return AlertDialog(
-        title:
-            Text(accept ? l10n.gameAcceptDrawTitle : l10n.gameOfferDrawTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              accept ? l10n.gameAcceptDrawConfirm : l10n.gameOfferDrawConfirm,
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(child: action(l10n.commonCancel, false)),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: action(
-                    accept ? l10n.gameDraw : l10n.gameOfferDraw,
-                    true,
-                  ),
-                ),
-              ],
-            ),
-          ],
+
+      return GamepadScope(
+        exclusive: true,
+        onAction: (action) {
+          if (action == GamepadAction.cancel) {
+            close(false);
+            return true;
+          }
+          if (action == GamepadAction.confirm) {
+            return handleGamepadUiAction(dialogContext, action);
+          }
+          if (action.isDirection || action.isScroll) {
+            return handleGamepadUiAction(dialogContext, action);
+          }
+          return true;
+        },
+        child: AlertDialog(
+          title:
+              Text(accept ? l10n.gameAcceptDrawTitle : l10n.gameOfferDrawTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                accept ? l10n.gameAcceptDrawConfirm : l10n.gameOfferDrawConfirm,
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  action(l10n.commonCancel, false),
+                  const SizedBox(width: 12),
+                  action(accept ? l10n.gameDraw : l10n.gameOfferDraw, true),
+                ],
+              ),
+            ],
+          ),
         ),
       );
     },
   );
-  return ok == true;
+  return result == true;
 }
 
 /// Крестик / свайп «назад» на экране партии — общая логика для всех игр.
@@ -2737,17 +2777,25 @@ class GameRematchSection extends StatelessWidget {
                 spacing: compact ? 10 : 12,
                 runSpacing: 8,
                 children: [
-                  FramedButton(
-                    onPressed: () => onDecline(rematchOffer.lobbyId),
-                    label: context.l10n.commonDecline,
-                    padding: btnPad,
-                    danger: true,
+                  gamepadFocusTarget(
+                    onActivate: () => onDecline(rematchOffer.lobbyId),
+                    child: FramedButton(
+                      onPressed: () => onDecline(rematchOffer.lobbyId),
+                      label: context.l10n.commonDecline,
+                      padding: btnPad,
+                      danger: true,
+                    ),
                   ),
-                  FramedButton(
-                    onPressed: () => onAccept(rematchOffer.lobbyId),
-                    icon: Icons.check_rounded,
-                    label: context.l10n.commonAccept,
-                    padding: btnPad,
+                  gamepadFocusTarget(
+                    autofocus: true,
+                    onActivate: () => onAccept(rematchOffer.lobbyId),
+                    child: FramedButton(
+                      onPressed: () => onAccept(rematchOffer.lobbyId),
+                      icon: Icons.check_rounded,
+                      label: context.l10n.commonAccept,
+                      padding: btnPad,
+                      gamepadAction: GamepadAction.confirm,
+                    ),
                   ),
                 ],
               ),
@@ -2801,38 +2849,51 @@ class GameRematchSection extends StatelessWidget {
             ),
           ),
           if (onCancelWait != null)
-            TextButton(
-              onPressed: onCancelWait,
-              child: Text(context.l10n.commonCancel),
+            gamepadFocusTarget(
+              autofocus: true,
+              onActivate: onCancelWait,
+              child: TextButton(
+                onPressed: onCancelWait,
+                child: Text(context.l10n.commonCancel),
+              ),
             ),
         ],
       );
     }
     const pad = EdgeInsets.symmetric(horizontal: 8, vertical: 8);
-    final rematch = FramedButton(
-      onPressed: isRematching ? null : onRematch,
-      icon: Icons.replay_rounded,
-      label:
-          isRematching ? context.l10n.commonCreating : context.l10n.gameNewGame,
-      loading: isRematching,
-      expanded: true,
-      padding: pad,
-      minHeight: 40,
-      fontSize: 13,
-      iconSize: 16,
+    final rematch = gamepadFocusTarget(
+      autofocus: true,
+      onActivate: isRematching ? null : onRematch,
+      child: FramedButton(
+        onPressed: isRematching ? null : onRematch,
+        icon: Icons.replay_rounded,
+        label: isRematching
+            ? context.l10n.commonCreating
+            : context.l10n.gameNewGame,
+        loading: isRematching,
+        expanded: true,
+        padding: pad,
+        minHeight: 40,
+        fontSize: 13,
+        iconSize: 16,
+        gamepadAction: GamepadAction.confirm,
+      ),
     );
-    final other = FramedButton(
-      onPressed: isFindingGame ? null : onFindGame,
-      icon: Icons.search_rounded,
-      label: isFindingGame
-          ? context.l10n.commonSearching
-          : context.l10n.gameOtherOpponent,
-      loading: isFindingGame,
-      expanded: true,
-      padding: pad,
-      minHeight: 40,
-      fontSize: 13,
-      iconSize: 16,
+    final other = gamepadFocusTarget(
+      onActivate: isFindingGame ? null : onFindGame,
+      child: FramedButton(
+        onPressed: isFindingGame ? null : onFindGame,
+        icon: Icons.search_rounded,
+        label: isFindingGame
+            ? context.l10n.commonSearching
+            : context.l10n.gameOtherOpponent,
+        loading: isFindingGame,
+        expanded: true,
+        padding: pad,
+        minHeight: 40,
+        fontSize: 13,
+        iconSize: 16,
+      ),
     );
     return Row(
       children: [

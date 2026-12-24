@@ -47,6 +47,7 @@ class AppPalette {
     required this.accentEnd,
     required this.accentSoft,
     required this.danger,
+    required this.success,
     required this.navPill,
     required this.buttonBorder,
     required this.onAccent,
@@ -64,6 +65,7 @@ class AppPalette {
   final Color accentEnd;
   final Color accentSoft;
   final Color danger;
+  final Color success;
   final Color navPill;
   final Color buttonBorder;
   final Color onAccent;
@@ -141,6 +143,7 @@ class AppPalettes {
   static const Color lightAccentEnd = Color(0xFF8B5CF6);
   static const Color lightAccentSoft = Color(0xFFE0E7FF);
   static const Color lightDanger = Color(0xFFE53935);
+  static const Color lightSuccess = Color(0xFF2E7D32);
   static const Color lightNavPill = Color(0x296366F1);
   static const Color lightButtonBorder = Color(0xFFB3B3E6);
   static const Color lightOnAccent = Color(0xFFFFFFFF);
@@ -169,6 +172,7 @@ class AppPalettes {
     accentEnd: lightAccentEnd,
     accentSoft: lightAccentSoft,
     danger: lightDanger,
+    success: lightSuccess,
     navPill: lightNavPill,
     buttonBorder: lightButtonBorder,
     onAccent: lightOnAccent,
@@ -188,6 +192,7 @@ class AppPalettes {
     accentEnd: Color(0xFF8B5CF6),
     accentSoft: Color(0xFF5C4A68),
     danger: Color(0xFFFFAB91),
+    success: Color(0xFF81C784),
     navPill: Color(0x40E8B48A),
     buttonBorder: Color(0xFFD7B59A),
     onAccent: Color(0xFFFFFFFF),
@@ -218,6 +223,7 @@ class AppPalettes {
     accentEnd: Color(0xFF8B5CF6),
     accentSoft: Color(0xFF3A4266),
     danger: Color(0xFFFF8A80),
+    success: Color(0xFF69F0AE),
     navPill: Color(0x406366F1),
     buttonBorder: Color(0xFF8E96D8),
     onAccent: Color(0xFFFFFFFF),
@@ -248,6 +254,7 @@ class AppPalettes {
     accentEnd: Color(0xFFFF2BD6),
     accentSoft: Color(0xFF1A2A36),
     danger: Color(0xFFFF4D6D),
+    success: Color(0xFF39FF14),
     navPill: Color(0x4000F0FF),
     buttonBorder: Color(0xFF00E5FF),
     onAccent: Color(0xFF07080D),
@@ -310,6 +317,7 @@ class AppColors {
   static Color get accentEnd => _palette.accentEnd;
   static Color get accentSoft => _palette.accentSoft;
   static Color get danger => _palette.danger;
+  static Color get success => _palette.success;
   static Color get navPill => _palette.navPill;
   static Color get buttonFill => _palette.buttonFill;
   static Color get buttonBorder => _palette.buttonBorder;

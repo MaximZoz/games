@@ -364,17 +364,37 @@ func TestAttackManySameRank(t *testing.T) {
 }
 
 func TestPlaceShareNumerators(t *testing.T) {
-	if got := PlaceShareNumerators(3); len(got) != 2 || got[0] != 2 || got[1] != 1 {
-		t.Fatalf("3p shares=%v want [2 1]", got)
+	if got := PlaceShareNumerators(3); len(got) != 1 || got[0] != 3 {
+		t.Fatalf("3p shares=%v want [3]", got)
 	}
-	if got := PlaceShareNumerators(4); len(got) != 3 || got[0] != 2 || got[1] != 1 || got[2] != 1 {
-		t.Fatalf("4p shares=%v want [2 1 1]", got)
+	if got := PlaceShareNumerators(4); len(got) != 1 || got[0] != 4 {
+		t.Fatalf("4p shares=%v want [4]", got)
 	}
-	if CreditForPlace(10, 3, 0) != 20 || CreditForPlace(10, 3, 1) != 10 {
-		t.Fatalf("3p credits want 20/10, got %d/%d", CreditForPlace(10, 3, 0), CreditForPlace(10, 3, 1))
+	if CreditForPlace(10, 3, 0) != 30 || CreditForPlace(10, 3, 1) != 0 {
+		t.Fatalf("3p credits want 30/0, got %d/%d", CreditForPlace(10, 3, 0), CreditForPlace(10, 3, 1))
 	}
-	if CreditForPlace(10, 4, 0) != 20 || CreditForPlace(10, 4, 1) != 10 || CreditForPlace(10, 4, 2) != 10 {
-		t.Fatalf("4p credits want 20/10/10")
+	if CreditForPlace(10, 4, 0) != 40 || CreditForPlace(10, 4, 1) != 0 || CreditForPlace(10, 4, 2) != 0 {
+		t.Fatalf("4p credits want 40/0/0")
+	}
+}
+
+func TestLeaveShareCreditsSplitEqually(t *testing.T) {
+	got := LeaveShareCredits(10, []int{0, 1, 2})
+	if got[0] != 4 || got[1] != 3 || got[2] != 3 {
+		t.Fatalf("leave shares=%v want 4/3/3", got)
+	}
+	if LeaveCreditsReceived(10, 4, 0, []int{3}) != 4 {
+		t.Fatalf("seat 0 after one leave want 4, got %d", LeaveCreditsReceived(10, 4, 0, []int{3}))
+	}
+	if LeaveCreditsReceived(10, 4, 3, []int{3}) != 0 {
+		t.Fatalf("leaver gets 0")
+	}
+	// 3 ушёл, потом 2: место 0 получает 4+5=9, место 1 — 3+5=8.
+	if LeaveCreditsReceived(10, 4, 0, []int{3, 2}) != 9 {
+		t.Fatalf("seat 0 after two leaves want 9, got %d", LeaveCreditsReceived(10, 4, 0, []int{3, 2}))
+	}
+	if LeaveCreditsReceived(10, 4, 2, []int{3, 2}) != 3 {
+		t.Fatalf("seat 2 keeps share from first leave, got %d", LeaveCreditsReceived(10, 4, 2, []int{3, 2}))
 	}
 }
 
@@ -408,9 +428,9 @@ func TestWinnerPlaceOrderAfterEliminate(t *testing.T) {
 	if len(got) != 2 || got[0] != 0 || got[1] != 1 {
 		t.Fatalf("place order=%v want [0 1] (1st + 2nd; eliminated out)", got)
 	}
-	// Доли банка 3p: 2/3 и 1/3 — без roll-up всего банка первому.
-	if c1, c2 := CreditForPlace(2, 3, 0), CreditForPlace(2, 3, 1); c1 != 4 || c2 != 2 {
-		t.Fatalf("credits want 4/2, got %d/%d", c1, c2)
+	// Один победитель забирает банк оставшихся; 2-е место долю не получает.
+	if c1, c2 := CreditForPlace(2, 3, 0), CreditForPlace(2, 3, 1); c1 != 6 || c2 != 0 {
+		t.Fatalf("credits want 6/0, got %d/%d", c1, c2)
 	}
 }
 

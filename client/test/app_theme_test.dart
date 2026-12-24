@@ -29,6 +29,7 @@ void main() {
     expect(light.accentEnd, const Color(0xFF8B5CF6));
     expect(light.accentSoft, const Color(0xFFE0E7FF));
     expect(light.danger, const Color(0xFFE53935));
+    expect(light.success, const Color(0xFF2E7D32));
     expect(light.buttonBorder, const Color(0xFFB3B3E6));
     expect(light.buttonFill, light.surfaceUnified);
     expect(light.brightness, Brightness.light);
@@ -76,6 +77,14 @@ void main() {
       expect(
         _contrast(palette.surfaceCard, palette.surfaceUnified),
         greaterThan(1.15),
+      );
+      expect(
+        _contrast(palette.success, palette.surfaceUnified),
+        greaterThan(2.2),
+      );
+      expect(
+        _contrast(palette.danger, palette.surfaceUnified),
+        greaterThan(2.2),
       );
       if (palette.id != AppThemeId.neon) {
         expect(palette.accentStart, AppPalettes.light.accentStart);

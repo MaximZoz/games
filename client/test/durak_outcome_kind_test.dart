@@ -3,7 +3,7 @@ import 'package:multigames_client/screens/durak_game_screen.dart';
 import 'package:multigames_client/ui/widgets/game_outcome_panel.dart';
 
 void main() {
-  test('ничья партии и ничья лидеров дают плашку ничьей', () {
+  test('ничья партии даёт плашку ничьей', () {
     expect(
       durakOutcomeKind(
         isDraw: true,
@@ -13,27 +13,9 @@ void main() {
       ),
       GameOutcomeKind.draw,
     );
-    expect(
-      durakOutcomeKind(
-        isDraw: false,
-        myPlace: 1,
-        tiedLeaders: 2,
-        playerCount: 3,
-      ),
-      GameOutcomeKind.draw,
-    );
-    expect(
-      durakOutcomeKind(
-        isDraw: false,
-        myPlace: 2,
-        tiedLeaders: 2,
-        playerCount: 3,
-      ),
-      GameOutcomeKind.draw,
-    );
   });
 
-  test('первое место без ничьей — победа', () {
+  test('первое место — победа, в том числе при одновременном выходе', () {
     expect(
       durakOutcomeKind(
         isDraw: false,
@@ -43,9 +25,27 @@ void main() {
       ),
       GameOutcomeKind.win,
     );
+    expect(
+      durakOutcomeKind(
+        isDraw: false,
+        myPlace: 1,
+        tiedLeaders: 2,
+        playerCount: 3,
+      ),
+      GameOutcomeKind.win,
+    );
   });
 
-  test('оплачиваемые места 3–4 игроков не считаются поражением', () {
+  test('любое место кроме первого — поражение', () {
+    expect(
+      durakOutcomeKind(
+        isDraw: false,
+        myPlace: 2,
+        tiedLeaders: 2,
+        playerCount: 3,
+      ),
+      GameOutcomeKind.lose,
+    );
     expect(
       durakOutcomeKind(
         isDraw: false,
@@ -53,7 +53,7 @@ void main() {
         tiedLeaders: 0,
         playerCount: 3,
       ),
-      GameOutcomeKind.neutral,
+      GameOutcomeKind.lose,
     );
     expect(
       durakOutcomeKind(
@@ -62,11 +62,8 @@ void main() {
         tiedLeaders: 0,
         playerCount: 4,
       ),
-      GameOutcomeKind.neutral,
+      GameOutcomeKind.lose,
     );
-  });
-
-  test('дурак и последнее место без доли банка — поражение', () {
     expect(
       durakOutcomeKind(
         isDraw: false,

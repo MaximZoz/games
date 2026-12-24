@@ -196,6 +196,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get offlineBadgeTooltip => 'Režim offline';
 
   @override
+  String get offlineBadgeNoLink => 'Bez připojení';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'Připojení je — lze přejít online';
+
+  @override
   String get offlineModePopupTitle => 'Režim offline';
 
   @override
@@ -1470,7 +1476,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get pokerShowCards => 'Show cards';
 
   @override
-  String get rulesPokerTable => 'The table plays until one player holds all the chips. Blinds rise every 6–8 hands (heads-up 8, 3-max 7, 4-max 6).';
+  String get rulesPokerTable => 'Stůl se hraje, dokud jeden hráč neseberé všechny žetony. Blindů přibývá každých 6–8 rozdání (heads-up 8, 3-max 7, 4-max 6). Vítěz bere celý bank sázky; ostatní svou sázku ztrácejí.';
 
   @override
   String get gamesRules => 'Pravidla';
@@ -1564,7 +1570,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get rulesDurakBeat => 'Když jsou všechny karty bity, útočník řekne «Bito» a karty jdou do odhozu. Jinak si obránce vezme všechno ze stolu.';
 
   @override
-  String get rulesDurakLoser => 'Prohrává ten, komu na konci zůstanou karty — «hlupák».';
+  String get rulesDurakLoser => 'Prohrává ten, komu na konci zůstanou karty — «hlupák». Vítěz je jeden a bere zbývající bank. Pokud někdo odejde, jeho sázka se rovnoměrně rozdělí mezi zbývající. Na začátku všichni sázejí stejně.';
 
   @override
   String lobbyPlayersCount(int count, int maxPlayers) {

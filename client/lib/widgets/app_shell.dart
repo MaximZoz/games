@@ -57,7 +57,7 @@ import 'package:multigames_client/shop/unread_gifted_collections.dart';
 import 'package:multigames_client/admin/admin_provider.dart';
 import 'package:multigames_client/ui/widgets/app_snack_bar.dart';
 import 'package:multigames_client/ui/widgets/go_online_dialog.dart';
-import 'package:multigames_client/widgets/online_return_gate.dart';
+import 'package:multigames_client/widgets/offline_network_badge.dart';
 import 'package:multigames_client/widgets/server_unreachable_gate.dart';
 
 Future<void> _flushBluetoothOnline(WidgetRef ref) async {
@@ -1215,13 +1215,10 @@ class _AppShellState extends ConsumerState<AppShell> {
                                   ),
                                 ),
                                 if (isOffline)
-                                  IconButton(
-                                    icon: const Icon(
-                                      Icons.cloud_off_rounded,
-                                      size: 20,
-                                    ),
-                                    tooltip: context.l10n.offlineBadgeTooltip,
-                                    visualDensity: VisualDensity.compact,
+                                  OfflineNetworkBadge(
+                                    hasNetwork: ref
+                                        .watch(offlineModeProvider)
+                                        .hasNetwork,
                                     onPressed: () {
                                       unawaited(() async {
                                         final choice =
@@ -1516,7 +1513,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                   bottom: shellOwnsKeyboardInset ? shellKeyboardInset : 0,
                 ),
                 child: ServerUnreachableGate(
-                  child: OnlineReturnGate(child: shellBody),
+                  child: shellBody,
                 ),
               ),
             ),

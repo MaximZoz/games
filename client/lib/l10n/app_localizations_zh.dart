@@ -196,6 +196,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get offlineBadgeTooltip => '离线模式';
 
   @override
+  String get offlineBadgeNoLink => '无连接';
+
+  @override
+  String get offlineBadgeCanGoOnline => '已连接 — 可以回到在线';
+
+  @override
   String get offlineModePopupTitle => '离线模式';
 
   @override
@@ -1470,7 +1476,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pokerShowCards => 'Show cards';
 
   @override
-  String get rulesPokerTable => 'The table plays until one player holds all the chips. Blinds rise every 6–8 hands (heads-up 8, 3-max 7, 4-max 6).';
+  String get rulesPokerTable => '牌桌一直进行到有人收齐全部筹码。盲注每 6–8 手上涨（单挑 8、三人 7、四人 6）。获胜者拿走全部赌注奖池，其余人输掉自己的赌注。';
 
   @override
   String get gamesRules => '规则';
@@ -1564,7 +1570,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rulesDurakBeat => '全部盖住后，进攻方说「打完」，牌进入弃牌堆；否则防守方收走桌上所有牌。';
 
   @override
-  String get rulesDurakLoser => '终局仍有手牌的人落败——「傻瓜」。';
+  String get rulesDurakLoser => '终局仍有手牌的人落败——「傻瓜」。 只有一名获胜者，拿走剩余奖池。若有人离开，其赌注由仍在局中的人平分。开局时所有人下相同赌注。';
 
   @override
   String lobbyPlayersCount(int count, int maxPlayers) {
