@@ -35,6 +35,8 @@ concurrency:
 
 jobs:
   release:
+    # Влитие пачки из графа помечает коммит [hold-deploy]: пуш ждёт, граф запускает одну выкладку.
+    if: ${{ !(github.event_name == 'push' && github.ref_name == 'develop' && contains(github.event.head_commit.message, '[hold-deploy]')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
