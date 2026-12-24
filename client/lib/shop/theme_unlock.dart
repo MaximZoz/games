@@ -7,8 +7,8 @@ import 'package:multigames_client/shop/shop_repository.dart';
 /// Код платной темы в магазине. Это не рамка `frame_neon`.
 const neonThemeItemCode = 'theme_neon';
 
-/// Цена темы «Неон» в бронзе. Рамки для ориентира: 50, 5000 и 500000.
-const neonThemePriceBronze = 25000;
+/// Цена темы «Неон»: 1 серебро = 100 бронзы.
+const neonThemePriceBronze = 100;
 
 const neonThemeOwnedPrefsKey = 'theme_neon_owned';
 
