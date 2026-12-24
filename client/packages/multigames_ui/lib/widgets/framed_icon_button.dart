@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import 'api_action_surface.dart';
+import 'gradient_border.dart';
 
 /// Кнопка-иконка с мягкой лавандовой рамкой (как у свайп-действий в чатах).
 class FramedIconButton extends StatelessWidget {
@@ -33,10 +34,8 @@ class FramedIconButton extends StatelessWidget {
   final double borderWidth;
   final double borderRadius;
 
-  /// Сплошная рамка вместо фиолетового градиента.
+  /// Сплошная рамка вместо градиента темы.
   final Color? borderColor;
-
-  static const _gradientStop = 0.22;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +52,46 @@ class FramedIconButton extends StatelessWidget {
     final enabled = onTap != null;
     final color = iconColor ?? AppColors.textPrimary;
     final innerRadius = (borderRadius - borderWidth).clamp(0.0, borderRadius);
+    final glyph = Center(
+      child: showLoading
+          ? SizedBox(
+              width: iconSize,
+              height: iconSize,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: color,
+              ),
+            )
+          : Icon(icon, size: iconSize, color: color),
+    );
+    final fill = filled ? AppColors.surfaceCard : Colors.transparent;
+    final framed = borderColor == null
+        ? GradientBorder(
+            borderWidth: borderWidth,
+            borderRadius: BorderRadius.circular(borderRadius),
+            color: fill,
+            child: SizedBox(
+              width: size - borderWidth * 2,
+              height: size - borderWidth * 2,
+              child: glyph,
+            ),
+          )
+        : Container(
+            width: size,
+            height: size,
+            padding: EdgeInsets.all(borderWidth),
+            decoration: BoxDecoration(
+              color: borderColor,
+              borderRadius: BorderRadius.circular(borderRadius),
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: fill,
+                borderRadius: BorderRadius.circular(innerRadius),
+              ),
+              child: glyph,
+            ),
+          );
     return Tooltip(
       message: tooltip,
       child: Opacity(
@@ -65,36 +104,7 @@ class FramedIconButton extends StatelessWidget {
             splashColor: apiActionSplash,
             highlightColor: apiActionSplash,
             borderRadius: BorderRadius.circular(borderRadius),
-            child: Container(
-              width: size,
-              height: size,
-              padding: EdgeInsets.all(borderWidth),
-              decoration: BoxDecoration(
-                color: borderColor,
-                gradient: borderColor == null
-                    ? AppGradients.borderAt(_gradientStop)
-                    : null,
-                borderRadius: BorderRadius.circular(borderRadius),
-              ),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: filled ? AppColors.surfaceCard : Colors.transparent,
-                  borderRadius: BorderRadius.circular(innerRadius),
-                ),
-                child: Center(
-                  child: showLoading
-                      ? SizedBox(
-                          width: iconSize,
-                          height: iconSize,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: color,
-                          ),
-                        )
-                      : Icon(icon, size: iconSize, color: color),
-                ),
-              ),
-            ),
+            child: framed,
           ),
         ),
       ),

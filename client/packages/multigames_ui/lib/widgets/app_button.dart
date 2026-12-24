@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import 'api_action_surface.dart';
+import 'gradient_border.dart';
 import 'ui_shaders.dart';
 
-/// Текстовая кнопка: заливка цветом фона приложения, лавандовая рамка, чёрный текст.
+/// Текстовая кнопка: заливка цветом фона приложения, градиентная рамка, цвет текста темы.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -14,7 +15,7 @@ class AppButton extends StatelessWidget {
     this.style = AppButtonStyle.normal,
     this.isLoading = false,
     this.expanded = false,
-    this.animateBorder = false,
+    this.animateBorder = true,
   });
 
   final VoidCallback? onPressed;
@@ -26,7 +27,7 @@ class AppButton extends StatelessWidget {
   /// true — кнопка тянется на всю ширину (форма входа/регистрации).
   final bool expanded;
 
-  /// Сохранено для совместимости: анимация рамки отключена.
+  /// Циклическая анимация градиентной рамки.
   final bool animateBorder;
 
   @override
@@ -42,6 +43,7 @@ class AppButton extends StatelessWidget {
         style: style,
         expanded: expanded,
         showLoading: showLoading,
+        animateBorder: animateBorder,
         onTap: onTap,
       ),
     );
@@ -57,6 +59,7 @@ class _AppButtonBody extends StatelessWidget {
     required this.style,
     required this.expanded,
     required this.showLoading,
+    required this.animateBorder,
     required this.onTap,
   });
 
@@ -65,6 +68,7 @@ class _AppButtonBody extends StatelessWidget {
   final AppButtonStyle style;
   final bool expanded;
   final bool showLoading;
+  final bool animateBorder;
   final VoidCallback? onTap;
 
   @override
@@ -73,7 +77,7 @@ class _AppButtonBody extends StatelessWidget {
     final isDanger = style == AppButtonStyle.danger;
     final enabled = onTap != null;
     final fg = isDanger ? Colors.red.shade800 : AppColors.textPrimary;
-    final border = isDanger ? Colors.red.shade400 : AppColors.buttonBorder;
+    final radius = BorderRadius.circular(AppRadius.button);
     final child = showLoading
         ? SizedBox(
             width: 22,
@@ -93,29 +97,43 @@ class _AppButtonBody extends StatelessWidget {
             ),
           );
 
-    return Opacity(
-      opacity: enabled ? 1 : 0.6,
-      child: Material(
-        color: AppColors.buttonFill,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.button),
-          side: BorderSide(color: border),
-        ),
-        child: ButtonSheen(
-          enabled: enabled && !isDanger,
-          borderRadius: BorderRadius.circular(AppRadius.button),
-          child: InkWell(
-            onTap: onTap,
-            splashColor: apiActionSplash,
-            highlightColor: apiActionSplash,
-            borderRadius: BorderRadius.circular(AppRadius.button),
-            child: Padding(
-              padding: padding,
-              child: expanded ? Center(child: child) : child,
-            ),
+    final body = Material(
+      color: AppColors.buttonFill,
+      borderRadius: radius,
+      child: ButtonSheen(
+        enabled: enabled && !isDanger,
+        borderRadius: radius,
+        child: InkWell(
+          onTap: onTap,
+          splashColor: apiActionSplash,
+          highlightColor: apiActionSplash,
+          borderRadius: radius,
+          child: Padding(
+            padding: padding,
+            child: expanded ? Center(child: child) : child,
           ),
         ),
       ),
+    );
+
+    return Opacity(
+      opacity: enabled ? 1 : 0.6,
+      child: isDanger
+          ? Material(
+              color: AppColors.buttonFill,
+              shape: RoundedRectangleBorder(
+                borderRadius: radius,
+                side: BorderSide(color: Colors.red.shade400),
+              ),
+              child: body,
+            )
+          : GradientBorder(
+              borderWidth: 1.6,
+              borderRadius: radius,
+              color: AppColors.buttonFill,
+              animate: animateBorder,
+              child: body,
+            ),
     );
   }
 }

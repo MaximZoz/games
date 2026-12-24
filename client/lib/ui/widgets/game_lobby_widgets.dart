@@ -6,7 +6,10 @@ import 'package:multigames_client/core/presence_provider.dart';
 import 'package:multigames_client/core/presence_sort.dart';
 import 'package:multigames_client/friends/friends_repository.dart';
 import 'package:multigames_client/games/games_repository.dart'
-    show LobbyPlayer, formatStakeAmount, stakeCoinType; // stake — LobbyStakeChip
+    show
+        LobbyPlayer,
+        formatStakeAmount,
+        stakeCoinType; // stake — LobbyStakeChip
 import 'package:multigames_client/l10n/display_names.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
@@ -18,6 +21,7 @@ import 'package:multigames_client/ui/widgets/framed_avatar.dart';
 import 'package:multigames_client/ui/widgets/game_type_icon.dart';
 import 'package:multigames_client/ui/widgets/app_empty_state.dart';
 import 'package:multigames_client/ui/widgets/gradient_card.dart';
+import 'package:multigames_ui/widgets/gradient_border.dart';
 import 'package:multigames_client/ui/widgets/user_profile_dialog.dart';
 import 'package:multigames_client/utils/user_error.dart';
 
@@ -98,15 +102,11 @@ class LobbyStakeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Container(
+      child: GradientBorder(
+        borderWidth: 1.6,
+        borderRadius: BorderRadius.circular(999),
+        color: AppColors.surfaceCard,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceCard,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: AppColors.accentSoft.withValues(alpha: 0.9),
-          ),
-        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -177,8 +177,7 @@ class LobbyShareLinkCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   alignment: Alignment.center,
-                  child: Icon(Icons.link_rounded,
-                      color: AppColors.accentStart),
+                  child: Icon(Icons.link_rounded, color: AppColors.accentStart),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -531,9 +530,7 @@ class LobbyPlayerAvatar extends StatelessWidget {
           : CircleAvatar(radius: radius, backgroundImage: img);
     } else if (player.avatarKind == 'preset' && player.avatarValue != null) {
       final idx = int.tryParse(player.avatarValue!);
-      avatar = idx != null &&
-              idx >= 0 &&
-              idx < kLobbyPresetAvatarIcons.length
+      avatar = idx != null && idx >= 0 && idx < kLobbyPresetAvatarIcons.length
           ? CircleAvatar(
               radius: radius,
               backgroundColor: AppColors.accentSoft,
@@ -716,9 +713,8 @@ class GameLobbyWaitingLayout extends StatelessWidget {
             maxWidth: phoneLandscape ? 720 : maxWidth,
           ),
           child: Padding(
-            padding: phoneLandscape
-                ? padding.copyWith(top: 6, bottom: 6)
-                : padding,
+            padding:
+                phoneLandscape ? padding.copyWith(top: 6, bottom: 6) : padding,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -730,8 +726,8 @@ class GameLobbyWaitingLayout extends StatelessWidget {
                           estimateLobbyFriendsCardHeight(friendsCount);
                       // В альбоме высоты почти нет: список всегда занимает
                       // остаток и скроллится, иначе карточка обрезается.
-                      final expand = phoneLandscape ||
-                          estimated >= constraints.maxHeight;
+                      final expand =
+                          phoneLandscape || estimated >= constraints.maxHeight;
                       final card = friendsCardBuilder(expand);
                       if (expand) return card;
                       // Мало друзей — высота по контенту, карточка сверху.
@@ -1160,9 +1156,7 @@ class LobbyFriendPresenceAvatar extends StatelessWidget {
           : CircleAvatar(radius: radius, backgroundImage: img);
     } else if (user.avatarKind == 'preset' && user.avatarValue != null) {
       final idx = int.tryParse(user.avatarValue!);
-      avatar = idx != null &&
-              idx >= 0 &&
-              idx < kLobbyPresetAvatarIcons.length
+      avatar = idx != null && idx >= 0 && idx < kLobbyPresetAvatarIcons.length
           ? CircleAvatar(
               radius: radius,
               backgroundColor: AppColors.accentSoft,

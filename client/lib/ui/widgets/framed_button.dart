@@ -3,6 +3,7 @@ import 'package:multigames_client/core/gamepad/gamepad_action.dart';
 import 'package:multigames_client/core/gamepad/gamepad_glyph.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_ui/widgets/api_action_surface.dart';
+import 'package:multigames_ui/widgets/gradient_border.dart';
 import 'package:multigames_ui/widgets/ui_shaders.dart';
 
 /// Текстовая кнопка: заливка цветом фона приложения, лавандовая рамка, чёрный текст.
@@ -53,7 +54,6 @@ class FramedButton extends StatelessWidget {
     final enabled = onTap != null;
     final radius = BorderRadius.circular(AppRadius.button);
     final fg = danger ? Colors.red.shade800 : AppColors.textPrimary;
-    final border = danger ? Colors.red.shade400 : AppColors.buttonBorder;
     final child = ConstrainedBox(
       constraints: BoxConstraints(minHeight: minHeight),
       child: Padding(
@@ -100,27 +100,39 @@ class FramedButton extends StatelessWidget {
       ),
     );
 
-    final button = Opacity(
-      opacity: enabled ? 1 : 0.55,
-      child: Material(
-        color: AppColors.buttonFill,
-        shape: RoundedRectangleBorder(
+    final inner = Material(
+      color: AppColors.buttonFill,
+      borderRadius: radius,
+      child: ButtonSheen(
+        enabled: enabled && !danger,
+        borderRadius: radius,
+        child: InkWell(
+          onTap: onTap,
+          splashColor: apiActionSplash,
+          highlightColor: apiActionSplash,
           borderRadius: radius,
-          side: BorderSide(color: border),
-        ),
-        child: ButtonSheen(
-          enabled: enabled && !danger,
-          borderRadius: radius,
-          child: InkWell(
-            onTap: onTap,
-            splashColor: apiActionSplash,
-            highlightColor: apiActionSplash,
-            borderRadius: radius,
-            child: child,
-          ),
+          child: child,
         ),
       ),
     );
-    return button;
+    final framed = danger
+        ? Material(
+            color: AppColors.buttonFill,
+            shape: RoundedRectangleBorder(
+              borderRadius: radius,
+              side: BorderSide(color: Colors.red.shade400),
+            ),
+            child: inner,
+          )
+        : GradientBorder(
+            borderWidth: 1.6,
+            borderRadius: radius,
+            color: AppColors.buttonFill,
+            child: inner,
+          );
+    return Opacity(
+      opacity: enabled ? 1 : 0.55,
+      child: framed,
+    );
   }
 }
