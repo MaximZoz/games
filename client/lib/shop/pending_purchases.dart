@@ -199,6 +199,10 @@ class PendingPurchasesNotifier extends StateNotifier<List<PendingPurchase>> {
     if (item?.kind == 'stake_unlock') {
       throw AuthException(400, LocaleService.l10n.shopStakes);
     }
+    // Тема покупается на аккаунте: без сети покупку не ставим в очередь.
+    if (item?.kind == 'theme' || code == 'theme_neon') {
+      throw AuthException(400, LocaleService.l10n.settingsThemeBuyOffline);
+    }
 
     final next = [
       ...state.where((e) => e.code != code),

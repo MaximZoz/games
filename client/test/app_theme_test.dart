@@ -42,6 +42,9 @@ void main() {
     expect(AppThemeId.fromStorage('paper'), AppThemeId.light);
     expect(AppThemeId.fromStorage(' night '), AppThemeId.night);
     expect(AppThemeId.fromStorage('dusk'), AppThemeId.dusk);
+    expect(AppThemeId.fromStorage('neon'), AppThemeId.neon);
+    expect(AppThemeId.neon.isPaid, isTrue);
+    expect(AppThemeId.night.isPaid, isFalse);
   });
 
   test('сумерки и ночь темнее светлой и читаются', () {
@@ -74,10 +77,21 @@ void main() {
         _contrast(palette.surfaceCard, palette.surfaceUnified),
         greaterThan(1.15),
       );
-      expect(palette.accentStart, AppPalettes.light.accentStart);
+      if (palette.id != AppThemeId.neon) {
+        expect(palette.accentStart, AppPalettes.light.accentStart);
+      }
     }
     expect(AppPalettes.dusk.brightness, Brightness.dark);
     expect(AppPalettes.night.brightness, Brightness.dark);
+    expect(AppPalettes.neon.brightness, Brightness.dark);
+    expect(AppPalettes.neon.accentStart, isNot(AppPalettes.night.accentStart));
+    expect(AppPalettes.neon.accentEnd, isNot(AppPalettes.night.accentEnd));
+    expect(
+      AppPalettes.neon.surfaceUnified,
+      isNot(AppPalettes.night.surfaceUnified),
+    );
+    expect(AppPalettes.neon.scanlines, isTrue);
+    expect(AppPalettes.night.scanlines, isFalse);
   });
 
   test('стол и оболочка следуют теме', () {
@@ -158,9 +172,16 @@ void main() {
 
     final lightTop =
         tester.getTopLeft(find.byKey(const ValueKey('theme-light'))).dy;
+    final duskTop =
+        tester.getTopLeft(find.byKey(const ValueKey('theme-dusk'))).dy;
     final nightTop =
         tester.getTopLeft(find.byKey(const ValueKey('theme-night'))).dy;
-    expect((lightTop - nightTop).abs(), lessThan(8));
+    final neonTop =
+        tester.getTopLeft(find.byKey(const ValueKey('theme-neon'))).dy;
+    expect((lightTop - duskTop).abs(), lessThan(8));
+    expect((nightTop - neonTop).abs(), lessThan(8));
+    expect(nightTop, greaterThan(lightTop + 40));
+    expect(find.byKey(const ValueKey('theme-neon-buy')), findsOneWidget);
     expect(find.byKey(const ValueKey('settings-theme-close')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('settings-theme-close')));
@@ -168,6 +189,53 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const ValueKey('theme-light')), findsNothing);
     expect(find.text('Светлая'), findsOneWidget);
+  });
+
+  testWidgets('некупленный неон из памяти не включается', (tester) async {
+    SharedPreferences.setMockInitialValues({appThemePrefsKey: 'neon'});
+    await _pumpSettings(tester);
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(find.text('Светлая'), findsOneWidget);
+    expect(_settingsScaffold(tester).backgroundColor,
+        AppPalettes.light.surfaceUnified);
+  });
+
+  testWidgets('закрытый неон виден, но не включается', (tester) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await _pumpSettings(tester);
+    await tester.tap(find.byKey(const ValueKey('settings-theme')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const ValueKey('theme-neon')), findsOneWidget);
+    expect(find.text('Неон'), findsOneWidget);
+    expect(find.text('Закрыто — сначала купите тему'), findsOneWidget);
+    expect(find.byKey(const ValueKey('theme-neon-buy')), findsOneWidget);
+    expect(find.text('Цена: 25000'), findsNothing);
+    expect(find.textContaining('2 золотых'), findsOneWidget);
+    expect(find.textContaining('50 серебряных'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('theme-neon-buy')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Купить?'), findsOneWidget);
+    expect(find.textContaining('2 золотых'), findsWidgets);
+    await tester.tap(find.text('Отмена'));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Купить?'), findsNothing);
+    expect(find.byKey(const ValueKey('theme-neon')), findsOneWidget);
+
+    await tester.tap(find.text('Неон'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const ValueKey('theme-neon')), findsOneWidget);
+    expect(_settingsScaffold(tester).backgroundColor,
+        AppPalettes.light.surfaceUnified);
   });
 
   testWidgets('битое значение в памяти остаётся светлой темой', (tester) async {

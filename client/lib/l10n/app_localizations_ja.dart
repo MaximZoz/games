@@ -60,6 +60,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsThemeNightHint => '冷たい暗い背景';
 
   @override
+  String get settingsThemeNeon => 'ネオン';
+
+  @override
+  String get settingsThemeNeonHint => 'サイバーパンク：シアンとマゼンタ';
+
+  @override
+  String get settingsThemeLocked => 'ロック中 — 先にテーマを購入してください';
+
+  @override
+  String get settingsThemeNeedPurchase => '先にネオンテーマを購入してください';
+
+  @override
+  String get settingsThemeBuyOffline => 'テーマはオンライン時のみ購入できます';
+
+  @override
   String get settingsSoundTitle => 'サウンド';
 
   @override
@@ -734,7 +749,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeShop => 'ショップ';
 
   @override
-  String get homeShopSubtitle => '絵文字、賭け金、コレクション';
+  String get homeShopSubtitle => '絵文字、賭け、コレクション、テーマ';
 
   @override
   String get gamesTitle => 'ゲーム';
@@ -1921,6 +1936,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shopStakesSubtitle => 'より高い賭け金を解除';
 
   @override
+  String get shopThemes => 'テーマ';
+
+  @override
+  String get shopThemesSubtitle => '有料のアプリ外観';
+
+  @override
   String get shopEmojisHelp => 'チャット用のアニメ絵文字。セットを買って友達に送れます。';
 
   @override
@@ -1930,6 +1951,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shopStakesHelp => 'より高い賭け金を解除。賭け金が高いほどポットと配当が大きくなります。';
 
   @override
+  String get shopThemesHelp => 'ネオンテーマは一度購入するとアカウントに保存されます。購入後は設定でオンにできます。未購入では別の端末でも有効にできません。オフラインでも購入済みテーマは使えます。';
+
+  @override
   String get inventoryTitle => 'アイテム';
 
   @override
@@ -1937,6 +1961,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get inventoryFrames => 'フレーム';
+
+  @override
+  String get inventoryThemes => 'テーマ';
 
   @override
   String get inventoryClaim => '受け取る';
@@ -2384,6 +2411,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get inventoryNoFrames => 'フレームがありません — リーグで10勝（実績）';
+
+  @override
+  String get inventoryNoThemes => '購入済みテーマはありません — ショップを見てください';
 
   @override
   String get inventoryNoStakes => '購入済みの賭け金がありません';

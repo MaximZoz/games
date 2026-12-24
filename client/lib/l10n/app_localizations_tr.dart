@@ -60,6 +60,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsThemeNightHint => 'Soğuk koyu arka plan';
 
   @override
+  String get settingsThemeNeon => 'Neon';
+
+  @override
+  String get settingsThemeNeonHint => 'Siberpunk: camgöbeği ve macenta';
+
+  @override
+  String get settingsThemeLocked => 'Kilitli — önce temayı satın alın';
+
+  @override
+  String get settingsThemeNeedPurchase => 'Önce Neon temasını satın alın';
+
+  @override
+  String get settingsThemeBuyOffline => 'Tema yalnızca çevrimiçiyken satın alınabilir';
+
+  @override
   String get settingsSoundTitle => 'Ses';
 
   @override
@@ -734,7 +749,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get homeShop => 'Mağaza';
 
   @override
-  String get homeShopSubtitle => 'Emoji, bahisler, koleksiyonlar';
+  String get homeShopSubtitle => 'Emojiler, bahisler, koleksiyonlar, temalar';
 
   @override
   String get gamesTitle => 'Oyunlar';
@@ -1921,6 +1936,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get shopStakesSubtitle => 'Daha yüksek bahisleri açın';
 
   @override
+  String get shopThemes => 'Temalar';
+
+  @override
+  String get shopThemesSubtitle => 'Ücretli uygulama görünümü';
+
+  @override
   String get shopEmojisHelp => 'Sohbet için animasyonlu emojiler. Bir set alın ve arkadaşlarınıza gönderin.';
 
   @override
@@ -1930,6 +1951,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get shopStakesHelp => 'Daha yüksek bahislerin kilidini açın. Bahis ne kadar yüksekse pot ve kazanç o kadar büyük olur.';
 
   @override
+  String get shopThemesHelp => 'Neon teması bir kez satın alınır ve hesapta saklanır. Satın aldıktan sonra Ayarlar’dan açabilirsiniz. Satın alınmadan tema, başka cihazda da açılmaz. Çevrimdışıyken daha önce alınan tema kullanılabilir kalır.';
+
+  @override
   String get inventoryTitle => 'Eşyalar';
 
   @override
@@ -1937,6 +1961,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get inventoryFrames => 'Çerçeveler';
+
+  @override
+  String get inventoryThemes => 'Temalar';
 
   @override
   String get inventoryClaim => 'Al';
@@ -2384,6 +2411,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get inventoryNoFrames => 'Çerçeve yok — ligde 10 oyun kazanın (başarımlar)';
+
+  @override
+  String get inventoryNoThemes => 'Satın alınmış tema yok — mağazaya bakın';
 
   @override
   String get inventoryNoStakes => 'Satın alınmış bahis yok';

@@ -259,6 +259,9 @@ String? offlineRedirectFor(String path, {bool bluetooth = false}) {
   if (path == '/shop/stakes' || path.endsWith('/shop/stakes')) {
     return '/shop';
   }
+  if (path == '/shop/themes' || path.endsWith('/shop/themes')) {
+    return '/shop';
+  }
   // Статистика и админка целиком на API.
   if (path == '/stats') return '/';
   if (path == '/admin') return '/games';
@@ -449,6 +452,15 @@ final goRouterProvider = Provider<GoRouter>((ref) {
                           state,
                           const ShopSectionScreen(
                             kind: 'stake_unlock',
+                          ),
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'themes',
+                        pageBuilder: (_, state) => _noTransitionPage(
+                          state,
+                          const ShopSectionScreen(
+                            kind: 'theme',
                           ),
                         ),
                       ),

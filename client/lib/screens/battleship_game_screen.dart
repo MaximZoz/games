@@ -40,7 +40,7 @@ import 'package:multigames_game_kit/multigames_game_kit.dart';
 /// Цвета клеток Морского боя.
 Color get _kWater => GamePalette.water;
 Color get _kPendingWater => GamePalette.waterSoft;
-const Color _kShip = GamePalette.highlight;
+Color get _kShip => GamePalette.highlight;
 const Color _kConflictShip = GamePalette.dangerSoft;
 const Color _kPreviewOk = GamePalette.go;
 const Color _kHit = GamePalette.danger;
@@ -1741,7 +1741,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
         if (shot && !ship) {
           return const _CellPaint(color: _kMiss, mark: _CellMark.miss);
         }
-        if (ship) return const _CellPaint(color: _kShip);
+        if (ship) return _CellPaint(color: _kShip);
         return _CellPaint(color: _kWater);
       },
     );
@@ -1793,7 +1793,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
             );
           case BattleshipAttackMark.water:
             if (revealed.contains(cell)) {
-              return const _CellPaint(color: _kShip);
+              return _CellPaint(color: _kShip);
             }
             return _CellPaint(color: _kWater);
         }

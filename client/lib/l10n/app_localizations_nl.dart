@@ -60,6 +60,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsThemeNightHint => 'Koele donkere achtergrond';
 
   @override
+  String get settingsThemeNeon => 'Neon';
+
+  @override
+  String get settingsThemeNeonHint => 'Cyberpunk: cyaan en magenta';
+
+  @override
+  String get settingsThemeLocked => 'Vergrendeld — koop eerst het thema';
+
+  @override
+  String get settingsThemeNeedPurchase => 'Koop eerst het thema Neon';
+
+  @override
+  String get settingsThemeBuyOffline => 'Een thema kun je alleen online kopen';
+
+  @override
   String get settingsSoundTitle => 'Geluid';
 
   @override
@@ -734,7 +749,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get homeShop => 'Winkel';
 
   @override
-  String get homeShopSubtitle => 'Emoji’s, inzetten, collecties';
+  String get homeShopSubtitle => 'Emoji’s, inzetten, collecties, thema’s';
 
   @override
   String get gamesTitle => 'Spellen';
@@ -1921,6 +1936,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get shopStakesSubtitle => 'Hogere inzetten ontgrendelen';
 
   @override
+  String get shopThemes => 'Thema’s';
+
+  @override
+  String get shopThemesSubtitle => 'Betaald uiterlijk van de app';
+
+  @override
   String get shopEmojisHelp => 'Geanimeerde emoji’s voor de chat. Koop een set en stuur ze naar vrienden.';
 
   @override
@@ -1930,6 +1951,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get shopStakesHelp => 'Ontgrendel hogere inzetten. Hoe hoger de inzet, hoe groter de pot en de winst.';
 
   @override
+  String get shopThemesHelp => 'Het thema Neon koop je één keer en het blijft op het account. Daarna kun je het in Instellingen aanzetten. Zonder aankoop blijft het vergrendeld, ook op een ander apparaat. Offline blijft een al gekocht thema beschikbaar.';
+
+  @override
   String get inventoryTitle => 'Items';
 
   @override
@@ -1937,6 +1961,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get inventoryFrames => 'Kaders';
+
+  @override
+  String get inventoryThemes => 'Thema’s';
 
   @override
   String get inventoryClaim => 'Claimen';
@@ -2384,6 +2411,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get inventoryNoFrames => 'Geen kaders — win 10 competitiewedstrijden (prestaties)';
+
+  @override
+  String get inventoryNoThemes => 'Geen gekochte thema’s — kijk in de winkel';
 
   @override
   String get inventoryNoStakes => 'Geen gekochte inzetten';

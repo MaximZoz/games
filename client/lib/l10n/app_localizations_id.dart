@@ -60,6 +60,21 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsThemeNightHint => 'Latar gelap dingin';
 
   @override
+  String get settingsThemeNeon => 'Neon';
+
+  @override
+  String get settingsThemeNeonHint => 'Cyberpunk: cyan dan magenta';
+
+  @override
+  String get settingsThemeLocked => 'Terkunci — beli tema dulu';
+
+  @override
+  String get settingsThemeNeedPurchase => 'Beli tema Neon dulu';
+
+  @override
+  String get settingsThemeBuyOffline => 'Tema hanya bisa dibeli saat online';
+
+  @override
   String get settingsSoundTitle => 'Suara';
 
   @override
@@ -734,7 +749,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get homeShop => 'Toko';
 
   @override
-  String get homeShopSubtitle => 'Emoji, taruhan, koleksi';
+  String get homeShopSubtitle => 'Emoji, taruhan, koleksi, tema';
 
   @override
   String get gamesTitle => 'Game';
@@ -1921,6 +1936,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get shopStakesSubtitle => 'Buka taruhan lebih tinggi';
 
   @override
+  String get shopThemes => 'Tema';
+
+  @override
+  String get shopThemesSubtitle => 'Tampilan berbayar aplikasi';
+
+  @override
   String get shopEmojisHelp => 'Emoji animasi untuk obrolan. Beli satu set dan kirim ke teman.';
 
   @override
@@ -1930,6 +1951,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get shopStakesHelp => 'Buka taruhan lebih tinggi. Semakin tinggi taruhan, semakin besar pot dan kemenangan.';
 
   @override
+  String get shopThemesHelp => 'Tema Neon dibeli sekali dan tersimpan di akun. Setelah membeli, tema bisa dinyalakan di Pengaturan. Tanpa pembelian tema tidak aktif, termasuk di perangkat lain. Saat luring, tema yang sudah dibeli tetap tersedia.';
+
+  @override
   String get inventoryTitle => 'Item';
 
   @override
@@ -1937,6 +1961,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get inventoryFrames => 'Bingkai';
+
+  @override
+  String get inventoryThemes => 'Tema';
 
   @override
   String get inventoryClaim => 'Klaim';
@@ -2384,6 +2411,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get inventoryNoFrames => 'Tidak ada bingkai — menangkan 10 pertandingan liga (pencapaian)';
+
+  @override
+  String get inventoryNoThemes => 'Belum ada tema yang dibeli — cek toko';
 
   @override
   String get inventoryNoStakes => 'Tidak ada taruhan yang dibeli';

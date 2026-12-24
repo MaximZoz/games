@@ -60,6 +60,21 @@ class AppLocalizationsFi extends AppLocalizations {
   String get settingsThemeNightHint => 'Viileä tumma tausta';
 
   @override
+  String get settingsThemeNeon => 'Neon';
+
+  @override
+  String get settingsThemeNeonHint => 'Kyberpunk: syaani ja magenta';
+
+  @override
+  String get settingsThemeLocked => 'Lukittu — osta teema ensin';
+
+  @override
+  String get settingsThemeNeedPurchase => 'Osta Neon-teema ensin';
+
+  @override
+  String get settingsThemeBuyOffline => 'Teeman voi ostaa vain verkossa';
+
+  @override
   String get settingsSoundTitle => 'Ääni';
 
   @override
@@ -734,7 +749,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get homeShop => 'Kauppa';
 
   @override
-  String get homeShopSubtitle => 'Emojit, panokset, kokoelmat';
+  String get homeShopSubtitle => 'Hymiöt, panokset, kokoelmat, teemat';
 
   @override
   String get gamesTitle => 'Pelit';
@@ -1921,6 +1936,12 @@ class AppLocalizationsFi extends AppLocalizations {
   String get shopStakesSubtitle => 'Avaa korkeammat panokset';
 
   @override
+  String get shopThemes => 'Teemat';
+
+  @override
+  String get shopThemesSubtitle => 'Sovelluksen maksullinen ulkoasu';
+
+  @override
   String get shopEmojisHelp => 'Animoidut emojit chattiin. Osta setti ja lähetä niitä ystäville.';
 
   @override
@@ -1930,6 +1951,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get shopStakesHelp => 'Avaa korkeammat panokset. Mitä korkeampi panos, sitä suurempi potti ja voitto.';
 
   @override
+  String get shopThemesHelp => 'Neon-teema ostetaan kerran ja se tallentuu tilille. Oston jälkeen sen voi ottaa käyttöön asetuksista. Ilman ostoa teemaa ei voi ottaa käyttöön, ei myöskään toisella laitteella. Offline-tilassa jo ostettu teema pysyy käytettävissä.';
+
+  @override
   String get inventoryTitle => 'Esineet';
 
   @override
@@ -1937,6 +1961,9 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get inventoryFrames => 'Kehykset';
+
+  @override
+  String get inventoryThemes => 'Teemat';
 
   @override
   String get inventoryClaim => 'Nouda';
@@ -2384,6 +2411,9 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get inventoryNoFrames => 'Ei kehyksiä — voita 10 liigaottelua (saavutukset)';
+
+  @override
+  String get inventoryNoThemes => 'Ei ostettuja teemoja — katso kaupasta';
 
   @override
   String get inventoryNoStakes => 'Ei ostettuja panoksia';

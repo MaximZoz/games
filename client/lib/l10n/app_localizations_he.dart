@@ -60,6 +60,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settingsThemeNightHint => 'רקע כהה וקר';
 
   @override
+  String get settingsThemeNeon => 'ניאון';
+
+  @override
+  String get settingsThemeNeonHint => 'סייברפאנק: ציאן ומג\'נטה';
+
+  @override
+  String get settingsThemeLocked => 'נעול — קנו קודם את ערכת הנושא';
+
+  @override
+  String get settingsThemeNeedPurchase => 'קנו קודם את ערכת ניאון';
+
+  @override
+  String get settingsThemeBuyOffline => 'אפשר לקנות ערכת נושא רק כשיש חיבור';
+
+  @override
   String get settingsSoundTitle => 'צליל';
 
   @override
@@ -734,7 +749,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get homeShop => 'חנות';
 
   @override
-  String get homeShopSubtitle => 'אימוג׳ים, הימורים, אוספים';
+  String get homeShopSubtitle => 'אימוג׳י, הימורים, אוספים, ערכות נושא';
 
   @override
   String get gamesTitle => 'משחקים';
@@ -1921,6 +1936,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get shopStakesSubtitle => 'פתיחת הימורים גבוהים יותר';
 
   @override
+  String get shopThemes => 'ערכות נושא';
+
+  @override
+  String get shopThemesSubtitle => 'מראה בתשלום לאפליקציה';
+
+  @override
   String get shopEmojisHelp => 'אימוג\'ים מונפשים לצ\'אט. קנו סט ושלחו אותם לחברים.';
 
   @override
@@ -1930,6 +1951,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get shopStakesHelp => 'פתחו הימורים גבוהים יותר. ככל שההימור גבוה יותר, כך הקופה והזכייה גדולים יותר.';
 
   @override
+  String get shopThemesHelp => 'ערכת ניאון נקנית פעם אחת ונשמרת בחשבון. אחרי הרכישה אפשר להפעיל אותה בהגדרות. בלי רכישה הערכה לא תופעל, גם במכשיר אחר. במצב לא מקוון ערכה שכבר נקנתה נשארת זמינה.';
+
+  @override
   String get inventoryTitle => 'פריטים';
 
   @override
@@ -1937,6 +1961,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get inventoryFrames => 'מסגרות';
+
+  @override
+  String get inventoryThemes => 'ערכות נושא';
 
   @override
   String get inventoryClaim => 'קבלת';
@@ -2384,6 +2411,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get inventoryNoFrames => 'אין מסגרות — נצחו 10 משחקי ליגה (הישגים)';
+
+  @override
+  String get inventoryNoThemes => 'אין ערכות שנקנו — בדקו בחנות';
 
   @override
   String get inventoryNoStakes => 'אין הימורים שנרכשו';

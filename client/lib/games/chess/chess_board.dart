@@ -9,9 +9,9 @@ Color get _kLightSquare => GamePalette.boardLight;
 Color get _kDarkSquare => GamePalette.boardDark;
 
 /// Клетки последнего хода: сама клетка становится янтарной, светлая и
-/// тёмная чуть разными.
-const Color _kLastLight = GamePalette.boardMarkLight;
-const Color _kLastDark = GamePalette.boardMarkDark;
+/// тёмная чуть разными. В «Неон» подсветка циановая.
+Color get _kLastLight => GamePalette.boardMarkLight;
+Color get _kLastDark => GamePalette.boardMarkDark;
 const Color _kSelect = GamePalette.amber;
 const Color _kCheck = GamePalette.danger;
 

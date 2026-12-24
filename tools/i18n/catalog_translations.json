@@ -224,6 +224,7 @@
     "emoji_worried": "Worried",
     "frame_bronze": "Bronze Frame",
     "frame_gold": "Gold Frame",
+    "theme_neon": "Neon",
     "frame_silver": "Silver Frame",
     "pack_animals": "Animals Pack",
     "pack_emotions": "Emotions Pack",
@@ -380,7 +381,8 @@
       "Wine": "نبيذ",
       "Wink": "غمزة",
       "Worried": "قلق",
-      "Zany": "مجنون"
+      "Zany": "مجنون",
+      "theme_neon": "نيون"
     },
     "be": {
       "Airplane": "Самалёт",
@@ -529,7 +531,8 @@
       "Wine": "Віно",
       "Wink": "Падморгванне",
       "Worried": "Хваляванне",
-      "Zany": "Крэйзі"
+      "Zany": "Крэйзі",
+      "theme_neon": "Неон"
     },
     "cs": {
       "Airplane": "Letadlo",
@@ -678,7 +681,8 @@
       "Wine": "Víno",
       "Wink": "Mrknutí",
       "Worried": "Ustaraný",
-      "Zany": "Bláznivý"
+      "Zany": "Bláznivý",
+      "theme_neon": "Neon"
     },
     "da": {
       "Airplane": "Fly",
@@ -827,7 +831,8 @@
       "Wine": "Vin",
       "Wink": "Blink",
       "Worried": "Bekymret",
-      "Zany": "Skør"
+      "Zany": "Skør",
+      "theme_neon": "Neon"
     },
     "de": {
       "Airplane": "Flugzeug",
@@ -976,7 +981,8 @@
       "Wine": "Wein",
       "Wink": "Zwinkern",
       "Worried": "Besorgt",
-      "Zany": "Verrückt"
+      "Zany": "Verrückt",
+      "theme_neon": "Neon"
     },
     "el": {
       "Airplane": "Αεροπλάνο",
@@ -1125,7 +1131,8 @@
       "Wine": "Κρασί",
       "Wink": "Κλείσιμο ματιού",
       "Worried": "Ανήσυχος",
-      "Zany": "Τρελός"
+      "Zany": "Τρελός",
+      "theme_neon": "Νέον"
     },
     "es": {
       "Airplane": "Avión",
@@ -1274,7 +1281,8 @@
       "Wine": "Vino",
       "Wink": "Guiño",
       "Worried": "Preocupado",
-      "Zany": "Loco"
+      "Zany": "Loco",
+      "theme_neon": "Neón"
     },
     "fi": {
       "Airplane": "Lentokone",
@@ -1423,7 +1431,8 @@
       "Wine": "Viini",
       "Wink": "Silmänisku",
       "Worried": "Huolestunut",
-      "Zany": "Hullu"
+      "Zany": "Hullu",
+      "theme_neon": "Neon"
     },
     "fr": {
       "Airplane": "Avion",
@@ -1572,7 +1581,8 @@
       "Wine": "Vin",
       "Wink": "Clin d’œil",
       "Worried": "Inquiet",
-      "Zany": "Fou"
+      "Zany": "Fou",
+      "theme_neon": "Néon"
     },
     "he": {
       "Airplane": "מטוס",
@@ -1721,7 +1731,8 @@
       "Wine": "יין",
       "Wink": "קריצה",
       "Worried": "מודאג",
-      "Zany": "משוגע"
+      "Zany": "משוגע",
+      "theme_neon": "ניאון"
     },
     "hi": {
       "Airplane": "हवाई जहाज़",
@@ -1870,7 +1881,8 @@
       "Wine": "वाइन",
       "Wink": "आंख मारना",
       "Worried": "चिंतित",
-      "Zany": "पागल"
+      "Zany": "पागल",
+      "theme_neon": "नियॉन"
     },
     "id": {
       "Airplane": "Pesawat",
@@ -2019,7 +2031,8 @@
       "Wine": "Anggur",
       "Wink": "Kedip",
       "Worried": "Khawatir",
-      "Zany": "Gila"
+      "Zany": "Gila",
+      "theme_neon": "Neon"
     },
     "it": {
       "Airplane": "Aereo",
@@ -2168,7 +2181,8 @@
       "Wine": "Vino",
       "Wink": "Occhiolino",
       "Worried": "Preoccupato",
-      "Zany": "Pazzo"
+      "Zany": "Pazzo",
+      "theme_neon": "Neon"
     },
     "ja": {
       "Airplane": "飛行機",
@@ -2317,7 +2331,8 @@
       "Wine": "ワイン",
       "Wink": "ウインク",
       "Worried": "心配",
-      "Zany": "クレイジー"
+      "Zany": "クレイジー",
+      "theme_neon": "ネオン"
     },
     "kk": {
       "Airplane": "Ұшақ",
@@ -2466,7 +2481,8 @@
       "Wine": "Шарап",
       "Wink": "Көз қысу",
       "Worried": "Уайым",
-      "Zany": "Жынды"
+      "Zany": "Жынды",
+      "theme_neon": "Неон"
     },
     "ko": {
       "Airplane": "비행기",
@@ -2615,7 +2631,8 @@
       "Wine": "와인",
       "Wink": "윙크",
       "Worried": "걱정",
-      "Zany": "엉뚱"
+      "Zany": "엉뚱",
+      "theme_neon": "네온"
     },
     "nb": {
       "Airplane": "Fly",
@@ -2764,7 +2781,8 @@
       "Wine": "Vin",
       "Wink": "Blunk",
       "Worried": "Bekymret",
-      "Zany": "Galen"
+      "Zany": "Galen",
+      "theme_neon": "Neon"
     },
     "nl": {
       "Airplane": "Vliegtuig",
@@ -2913,7 +2931,8 @@
       "Wine": "Wijn",
       "Wink": "Knipoog",
       "Worried": "Bezorgd",
-      "Zany": "Gek"
+      "Zany": "Gek",
+      "theme_neon": "Neon"
     },
     "pl": {
       "Airplane": "Samolot",
@@ -3062,7 +3081,8 @@
       "Wine": "Wino",
       "Wink": "Mrugnięcie",
       "Worried": "Zaniepokojony",
-      "Zany": "Szalony"
+      "Zany": "Szalony",
+      "theme_neon": "Neon"
     },
     "pt": {
       "Airplane": "Avião",
@@ -3211,7 +3231,8 @@
       "Wine": "Vinho",
       "Wink": "Piscadela",
       "Worried": "Preocupado",
-      "Zany": "Maluco"
+      "Zany": "Maluco",
+      "theme_neon": "Néon"
     },
     "sv": {
       "Airplane": "Flygplan",
@@ -3360,7 +3381,8 @@
       "Wine": "Vin",
       "Wink": "Blinkning",
       "Worried": "Orolig",
-      "Zany": "Knäpp"
+      "Zany": "Knäpp",
+      "theme_neon": "Neon"
     },
     "th": {
       "Airplane": "เครื่องบิน",
@@ -3509,7 +3531,8 @@
       "Wine": "ไวน์",
       "Wink": "ขยิบตา",
       "Worried": "กังวล",
-      "Zany": "บ้าๆ"
+      "Zany": "บ้าๆ",
+      "theme_neon": "นีออน"
     },
     "tr": {
       "Airplane": "Uçak",
@@ -3658,7 +3681,8 @@
       "Wine": "Şarap",
       "Wink": "Göz kırpma",
       "Worried": "Endişeli",
-      "Zany": "Çılgın"
+      "Zany": "Çılgın",
+      "theme_neon": "Neon"
     },
     "uk": {
       "Airplane": "Літак",
@@ -3807,7 +3831,8 @@
       "Wine": "Вино",
       "Wink": "Підморгування",
       "Worried": "Хвилювання",
-      "Zany": "Крейзі"
+      "Zany": "Крейзі",
+      "theme_neon": "Неон"
     },
     "uz": {
       "Airplane": "Samolyot",
@@ -3956,7 +3981,8 @@
       "Wine": "Vino",
       "Wink": "Ko‘z qisish",
       "Worried": "Tashvish",
-      "Zany": "Crazy"
+      "Zany": "Crazy",
+      "theme_neon": "Neon"
     },
     "vi": {
       "Airplane": "Máy bay",
@@ -4105,7 +4131,8 @@
       "Wine": "Rượu vang",
       "Wink": "Nháy mắt",
       "Worried": "Lo lắng",
-      "Zany": "Điên rồ"
+      "Zany": "Điên rồ",
+      "theme_neon": "Neon"
     },
     "zh": {
       "Airplane": "飞机",
@@ -4254,7 +4281,14 @@
       "Wine": "葡萄酒",
       "Wink": "眨眼",
       "Worried": "担心",
-      "Zany": "搞怪"
+      "Zany": "搞怪",
+      "theme_neon": "霓虹"
+    },
+    "en": {
+      "theme_neon": "Neon"
+    },
+    "ru": {
+      "theme_neon": "Неон"
     }
   },
   "flags": {

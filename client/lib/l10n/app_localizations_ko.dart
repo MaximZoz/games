@@ -60,6 +60,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsThemeNightHint => '차가운 어두운 배경';
 
   @override
+  String get settingsThemeNeon => '네온';
+
+  @override
+  String get settingsThemeNeonHint => '사이버펑크: 시안과 마젠타';
+
+  @override
+  String get settingsThemeLocked => '잠김 — 먼저 테마를 구매하세요';
+
+  @override
+  String get settingsThemeNeedPurchase => '먼저 네온 테마를 구매하세요';
+
+  @override
+  String get settingsThemeBuyOffline => '테마는 온라인에서만 구매할 수 있습니다';
+
+  @override
   String get settingsSoundTitle => '소리';
 
   @override
@@ -734,7 +749,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeShop => '상점';
 
   @override
-  String get homeShopSubtitle => '이모지, 배팅, 컬렉션';
+  String get homeShopSubtitle => '이모지, 스테이크, 컬렉션, 테마';
 
   @override
   String get gamesTitle => '게임';
@@ -1921,6 +1936,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shopStakesSubtitle => '더 높은 배팅 잠금 해제';
 
   @override
+  String get shopThemes => '테마';
+
+  @override
+  String get shopThemesSubtitle => '유료 앱 테마';
+
+  @override
   String get shopEmojisHelp => '채팅용 애니메이션 이모지. 세트를 사서 친구에게 보내세요.';
 
   @override
@@ -1930,6 +1951,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shopStakesHelp => '더 높은 판돈을 잠금 해제하세요. 판돈이 클수록 팟과 배당이 커집니다.';
 
   @override
+  String get shopThemesHelp => '네온 테마는 한 번 구매하면 계정에 저장됩니다. 구매 후 설정에서 켤 수 있습니다. 구매하지 않으면 다른 기기에서도 켤 수 없습니다. 오프라인에서도 이미 구매한 테마는 사용할 수 있습니다.';
+
+  @override
   String get inventoryTitle => '아이템';
 
   @override
@@ -1937,6 +1961,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get inventoryFrames => '프레임';
+
+  @override
+  String get inventoryThemes => '테마';
 
   @override
   String get inventoryClaim => '받기';
@@ -2384,6 +2411,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get inventoryNoFrames => '프레임 없음 — 리그에서 10승 (업적)';
+
+  @override
+  String get inventoryNoThemes => '구매한 테마가 없습니다 — 상점을 확인하세요';
 
   @override
   String get inventoryNoStakes => '구매한 판돈 없음';

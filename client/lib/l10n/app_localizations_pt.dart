@@ -60,6 +60,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsThemeNightHint => 'Fundo escuro frio';
 
   @override
+  String get settingsThemeNeon => 'Néon';
+
+  @override
+  String get settingsThemeNeonHint => 'Cyberpunk: ciano e magenta';
+
+  @override
+  String get settingsThemeLocked => 'Bloqueado — compre o tema primeiro';
+
+  @override
+  String get settingsThemeNeedPurchase => 'Compre primeiro o tema Néon';
+
+  @override
+  String get settingsThemeBuyOffline => 'Só é possível comprar um tema online';
+
+  @override
   String get settingsSoundTitle => 'Som';
 
   @override
@@ -734,7 +749,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get homeShop => 'Loja';
 
   @override
-  String get homeShopSubtitle => 'Emojis, apostas, coleções';
+  String get homeShopSubtitle => 'Emojis, apostas, coleções, temas';
 
   @override
   String get gamesTitle => 'Jogos';
@@ -1921,6 +1936,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shopStakesSubtitle => 'Desbloquear apostas mais altas';
 
   @override
+  String get shopThemes => 'Temas';
+
+  @override
+  String get shopThemesSubtitle => 'Aparência paga do aplicativo';
+
+  @override
   String get shopEmojisHelp => 'Emojis animados para o chat. Compre um conjunto e envie nas mensagens aos amigos.';
 
   @override
@@ -1930,6 +1951,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shopStakesHelp => 'Desbloqueie apostas mais altas. Quanto maior a aposta, maior o pot e o prêmio.';
 
   @override
+  String get shopThemesHelp => 'O tema Néon é comprado uma vez e fica na conta. Depois você pode ativá-lo nas configurações. Sem compra o tema permanece bloqueado, inclusive em outro aparelho. Offline, um tema já comprado continua disponível.';
+
+  @override
   String get inventoryTitle => 'Itens';
 
   @override
@@ -1937,6 +1961,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get inventoryFrames => 'Molduras';
+
+  @override
+  String get inventoryThemes => 'Temas';
 
   @override
   String get inventoryClaim => 'Resgatar';
@@ -2384,6 +2411,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get inventoryNoFrames => 'Sem molduras — ganhe 10 jogos de liga (conquistas)';
+
+  @override
+  String get inventoryNoThemes => 'Nenhum tema comprado — veja a loja';
 
   @override
   String get inventoryNoStakes => 'Sem apostas compradas';

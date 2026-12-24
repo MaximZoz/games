@@ -60,6 +60,21 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsThemeNightHint => 'Chłodne ciemne tło';
 
   @override
+  String get settingsThemeNeon => 'Neon';
+
+  @override
+  String get settingsThemeNeonHint => 'Cyberpunk: cyjan i magenta';
+
+  @override
+  String get settingsThemeLocked => 'Zablokowane — najpierw kup motyw';
+
+  @override
+  String get settingsThemeNeedPurchase => 'Najpierw kup motyw Neon';
+
+  @override
+  String get settingsThemeBuyOffline => 'Motyw można kupić tylko online';
+
+  @override
   String get settingsSoundTitle => 'Dźwięk';
 
   @override
@@ -734,7 +749,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get homeShop => 'Sklep';
 
   @override
-  String get homeShopSubtitle => 'Emoji, stawki, kolekcje';
+  String get homeShopSubtitle => 'Emotki, stawki, kolekcje, motywy';
 
   @override
   String get gamesTitle => 'Gry';
@@ -1921,6 +1936,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get shopStakesSubtitle => 'Odblokuj wyższe stawki';
 
   @override
+  String get shopThemes => 'Motywy';
+
+  @override
+  String get shopThemesSubtitle => 'Płatny wygląd aplikacji';
+
+  @override
   String get shopEmojisHelp => 'Animowane emotikony do czatu. Kup zestaw i wysyłaj je znajomym.';
 
   @override
@@ -1930,6 +1951,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get shopStakesHelp => 'Odblokuj wyższe stawki. Im wyższa stawka, tym większa pula i wygrana.';
 
   @override
+  String get shopThemesHelp => 'Motyw Neon kupujesz raz i zostaje na koncie. Potem możesz włączyć go w ustawieniach. Bez zakupu motyw się nie włączy, także na innym urządzeniu. Offline wcześniej kupiony motyw pozostaje dostępny.';
+
+  @override
   String get inventoryTitle => 'Przedmioty';
 
   @override
@@ -1937,6 +1961,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get inventoryFrames => 'Ramki';
+
+  @override
+  String get inventoryThemes => 'Motywy';
 
   @override
   String get inventoryClaim => 'Odbierz';
@@ -2384,6 +2411,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get inventoryNoFrames => 'Brak ramek — wygraj 10 gier w lidze (osiągnięcia)';
+
+  @override
+  String get inventoryNoThemes => 'Brak kupionych motywów — zajrzyj do sklepu';
 
   @override
   String get inventoryNoStakes => 'Brak kupionych stawek';

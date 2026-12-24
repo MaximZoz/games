@@ -60,6 +60,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsThemeNightHint => 'Nền tối lạnh';
 
   @override
+  String get settingsThemeNeon => 'Neon';
+
+  @override
+  String get settingsThemeNeonHint => 'Cyberpunk: cyan và magenta';
+
+  @override
+  String get settingsThemeLocked => 'Đã khóa — hãy mua chủ đề trước';
+
+  @override
+  String get settingsThemeNeedPurchase => 'Hãy mua chủ đề Neon trước';
+
+  @override
+  String get settingsThemeBuyOffline => 'Chỉ mua được chủ đề khi trực tuyến';
+
+  @override
   String get settingsSoundTitle => 'Âm thanh';
 
   @override
@@ -734,7 +749,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeShop => 'Cửa hàng';
 
   @override
-  String get homeShopSubtitle => 'Emoji, cược, bộ sưu tập';
+  String get homeShopSubtitle => 'Emoji, cược, bộ sưu tập, chủ đề';
 
   @override
   String get gamesTitle => 'Trò chơi';
@@ -1921,6 +1936,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get shopStakesSubtitle => 'Mở khóa cược cao hơn';
 
   @override
+  String get shopThemes => 'Chủ đề';
+
+  @override
+  String get shopThemesSubtitle => 'Giao diện trả phí của ứng dụng';
+
+  @override
   String get shopEmojisHelp => 'Emoji động cho trò chuyện. Mua bộ và gửi cho bạn bè.';
 
   @override
@@ -1930,6 +1951,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get shopStakesHelp => 'Mở khóa mức cược cao hơn. Cược càng cao, pot và phần thắng càng lớn.';
 
   @override
+  String get shopThemesHelp => 'Chủ đề Neon mua một lần và lưu trên tài khoản. Sau khi mua có thể bật trong Cài đặt. Chưa mua thì không bật được, kể cả trên thiết bị khác. Ngoại tuyến, chủ đề đã mua vẫn dùng được.';
+
+  @override
   String get inventoryTitle => 'Vật phẩm';
 
   @override
@@ -1937,6 +1961,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get inventoryFrames => 'Khung';
+
+  @override
+  String get inventoryThemes => 'Chủ đề';
 
   @override
   String get inventoryClaim => 'Nhận';
@@ -2384,6 +2411,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get inventoryNoFrames => 'Không có khung — thắng 10 trận giải (thành tựu)';
+
+  @override
+  String get inventoryNoThemes => 'Chưa có chủ đề đã mua — xem cửa hàng';
 
   @override
   String get inventoryNoStakes => 'Không có mức cược đã mua';

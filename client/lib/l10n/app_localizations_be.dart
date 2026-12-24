@@ -60,6 +60,21 @@ class AppLocalizationsBe extends AppLocalizations {
   String get settingsThemeNightHint => 'Халодны цёмны фон';
 
   @override
+  String get settingsThemeNeon => 'Неон';
+
+  @override
+  String get settingsThemeNeonHint => 'Кіберпанк: цыян і маджэнта';
+
+  @override
+  String get settingsThemeLocked => 'Закрыта — спачатку купіце тэму';
+
+  @override
+  String get settingsThemeNeedPurchase => 'Спачатку купіце тэму «Неон»';
+
+  @override
+  String get settingsThemeBuyOffline => 'Купіць тэму можна толькі пры сувязі з серверам';
+
+  @override
   String get settingsSoundTitle => 'Гук';
 
   @override
@@ -734,7 +749,7 @@ class AppLocalizationsBe extends AppLocalizations {
   String get homeShop => 'Крама';
 
   @override
-  String get homeShopSubtitle => 'Эмодзі, стаўкі, калекцыі';
+  String get homeShopSubtitle => 'Смайлы, стаўкі, калекцыі, тэмы';
 
   @override
   String get gamesTitle => 'Гульні';
@@ -1921,6 +1936,12 @@ class AppLocalizationsBe extends AppLocalizations {
   String get shopStakesSubtitle => 'Разблакоўка павышаных ставак';
 
   @override
+  String get shopThemes => 'Тэмы';
+
+  @override
+  String get shopThemesSubtitle => 'Платнае афармленне праграмы';
+
+  @override
   String get shopEmojisHelp => 'Анімаваныя смайлікі для чата. Купіце набор і адпраўляйце іх у паведамленнях сябрам.';
 
   @override
@@ -1930,6 +1951,9 @@ class AppLocalizationsBe extends AppLocalizations {
   String get shopStakesHelp => 'Разблакуйце вышэйшыя стаўкі ў гульнях. Чым вышэйшая стаўка, тым большы банк і выйгрыш.';
 
   @override
+  String get shopThemesHelp => 'Тэма «Неон» купляецца адзін раз і захоўваецца на акаўнце. Пасля пакупкі яе можна ўключыць у наладах. Без пакупкі тэма не ўключаецца, у тым ліку на іншай прыладзе. Без сеткі ужо купленая тэма застаецца даступнай.';
+
+  @override
   String get inventoryTitle => 'Прадметы';
 
   @override
@@ -1937,6 +1961,9 @@ class AppLocalizationsBe extends AppLocalizations {
 
   @override
   String get inventoryFrames => 'Рамкі';
+
+  @override
+  String get inventoryThemes => 'Тэмы';
 
   @override
   String get inventoryClaim => 'Забраць';
@@ -2384,6 +2411,9 @@ class AppLocalizationsBe extends AppLocalizations {
 
   @override
   String get inventoryNoFrames => 'Няма рамак — выйграйце 10 гульняў у лізе (дасягненні)';
+
+  @override
+  String get inventoryNoThemes => 'Няма купленых тэм — зазірніце ў краму';
 
   @override
   String get inventoryNoStakes => 'Няма купленых ставак';

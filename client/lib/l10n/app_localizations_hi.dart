@@ -60,6 +60,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsThemeNightHint => 'ठंडी गहरी पृष्ठभूमि';
 
   @override
+  String get settingsThemeNeon => 'नियॉन';
+
+  @override
+  String get settingsThemeNeonHint => 'साइबरपंक: सियान और मैजेंटा';
+
+  @override
+  String get settingsThemeLocked => 'बंद — पहले थीम खरीदें';
+
+  @override
+  String get settingsThemeNeedPurchase => 'पहले नियॉन थीम खरीदें';
+
+  @override
+  String get settingsThemeBuyOffline => 'थीम केवल ऑनलाइन खरीदी जा सकती है';
+
+  @override
   String get settingsSoundTitle => 'ध्वनि';
 
   @override
@@ -734,7 +749,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeShop => 'दुकान';
 
   @override
-  String get homeShopSubtitle => 'इमोजी, दाँव, कलेक्शन';
+  String get homeShopSubtitle => 'इमोजी, दांव, संग्रह, थीम्स';
 
   @override
   String get gamesTitle => 'गेम';
@@ -1921,6 +1936,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get shopStakesSubtitle => 'उच्च दाँव अनलॉक करें';
 
   @override
+  String get shopThemes => 'थीम्स';
+
+  @override
+  String get shopThemesSubtitle => 'ऐप का सशुल्क रूप';
+
+  @override
   String get shopEmojisHelp => 'चैट के लिए एनिमेटेड इमोजी। सेट खरीदें और दोस्तों को भेजें।';
 
   @override
@@ -1930,6 +1951,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get shopStakesHelp => 'ऊँची बाज़ियाँ अनलॉक करें। बाज़ी जितनी बड़ी, पॉट और जीत उतनी बड़ी।';
 
   @override
+  String get shopThemesHelp => 'नियॉन थीम एक बार खरीदी जाती है और खाते पर रहती है। खरीद के बाद उसे सेटिंग्स में चालू कर सकते हैं। बिना खरीद के थीम दूसरे डिवाइस पर भी नहीं चलती। ऑफ़लाइन पहले से खरीदी थीम उपलब्ध रहती है।';
+
+  @override
   String get inventoryTitle => 'आइटम';
 
   @override
@@ -1937,6 +1961,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get inventoryFrames => 'फ़्रेम';
+
+  @override
+  String get inventoryThemes => 'थीम्स';
 
   @override
   String get inventoryClaim => 'दावा करें';
@@ -2384,6 +2411,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get inventoryNoFrames => 'कोई फ़्रेम नहीं — लीग में 10 खेल जीतें (उपलब्धियाँ)';
+
+  @override
+  String get inventoryNoThemes => 'कोई खरीदी थीम नहीं — दुकान देखें';
 
   @override
   String get inventoryNoStakes => 'कोई खरीदे गए दाँव नहीं';

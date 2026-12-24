@@ -60,6 +60,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsThemeNightHint => '冷色深色背景';
 
   @override
+  String get settingsThemeNeon => '霓虹';
+
+  @override
+  String get settingsThemeNeonHint => '赛博朋克：青色与品红';
+
+  @override
+  String get settingsThemeLocked => '未解锁 — 请先购买主题';
+
+  @override
+  String get settingsThemeNeedPurchase => '请先购买“霓虹”主题';
+
+  @override
+  String get settingsThemeBuyOffline => '只能在联网时购买主题';
+
+  @override
   String get settingsSoundTitle => '声音';
 
   @override
@@ -734,7 +749,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeShop => '商店';
 
   @override
-  String get homeShopSubtitle => '表情、赌注、收藏';
+  String get homeShopSubtitle => '表情、赌注、收藏、主题';
 
   @override
   String get gamesTitle => '游戏';
@@ -1921,6 +1936,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shopStakesSubtitle => '解锁更高赌注';
 
   @override
+  String get shopThemes => '主题';
+
+  @override
+  String get shopThemesSubtitle => '付费应用外观';
+
+  @override
   String get shopEmojisHelp => '聊天用动态表情。购买一套后即可发给好友。';
 
   @override
@@ -1930,6 +1951,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shopStakesHelp => '解锁更高赌注。赌注越高，奖池和收益越大。';
 
   @override
+  String get shopThemesHelp => '“霓虹”主题只需购买一次，并保存在账号中。购买后可在设置中启用。未购买时无法启用，换设备也一样。离线时已购买的主题仍可使用。';
+
+  @override
   String get inventoryTitle => '物品';
 
   @override
@@ -1937,6 +1961,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get inventoryFrames => '边框';
+
+  @override
+  String get inventoryThemes => '主题';
 
   @override
   String get inventoryClaim => '领取';
@@ -2384,6 +2411,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get inventoryNoFrames => '没有边框 — 在联赛中赢 10 场（成就）';
+
+  @override
+  String get inventoryNoThemes => '没有已购买的主题 — 去商店看看';
 
   @override
   String get inventoryNoStakes => '没有已购买的赌注';

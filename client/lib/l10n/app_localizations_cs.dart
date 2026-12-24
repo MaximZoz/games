@@ -60,6 +60,21 @@ class AppLocalizationsCs extends AppLocalizations {
   String get settingsThemeNightHint => 'Chladné tmavé pozadí';
 
   @override
+  String get settingsThemeNeon => 'Neon';
+
+  @override
+  String get settingsThemeNeonHint => 'Cyberpunk: azurová a purpurová';
+
+  @override
+  String get settingsThemeLocked => 'Zamčeno — nejdřív kupte motiv';
+
+  @override
+  String get settingsThemeNeedPurchase => 'Nejdřív kupte motiv Neon';
+
+  @override
+  String get settingsThemeBuyOffline => 'Motiv lze koupit jen online';
+
+  @override
   String get settingsSoundTitle => 'Zvuk';
 
   @override
@@ -734,7 +749,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get homeShop => 'Obchod';
 
   @override
-  String get homeShopSubtitle => 'Emoji, sázky, kolekce';
+  String get homeShopSubtitle => 'Emoji, sázky, sbírky, motivy';
 
   @override
   String get gamesTitle => 'Hry';
@@ -1921,6 +1936,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get shopStakesSubtitle => 'Odemknutí vyšších sázek';
 
   @override
+  String get shopThemes => 'Motivy';
+
+  @override
+  String get shopThemesSubtitle => 'Placený vzhled aplikace';
+
+  @override
   String get shopEmojisHelp => 'Animované smajlíky do chatu. Kupte sadu a posílejte je přátelům.';
 
   @override
@@ -1930,6 +1951,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get shopStakesHelp => 'Odemkněte vyšší sázky. Čím vyšší sázka, tím větší pot a výhra.';
 
   @override
+  String get shopThemesHelp => 'Motiv Neon se kupuje jednou a zůstává na účtu. Poté ho zapnete v nastavení. Bez nákupu se motiv nezapne, ani na jiném zařízení. Offline zůstane už koupený motiv dostupný.';
+
+  @override
   String get inventoryTitle => 'Předměty';
 
   @override
@@ -1937,6 +1961,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get inventoryFrames => 'Rámečky';
+
+  @override
+  String get inventoryThemes => 'Motivy';
 
   @override
   String get inventoryClaim => 'Vyzvednout';
@@ -2384,6 +2411,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get inventoryNoFrames => 'Žádné rámečky — vyhrajte 10 ligových her (úspěchy)';
+
+  @override
+  String get inventoryNoThemes => 'Žádné koupené motivy — podívejte se do obchodu';
 
   @override
   String get inventoryNoStakes => 'Žádné zakoupené sázky';

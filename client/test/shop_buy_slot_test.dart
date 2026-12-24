@@ -40,6 +40,7 @@ void main() {
     expect(_item('frame').boughtOnce, isTrue);
     expect(_item('stake_unlock').boughtOnce, isTrue);
     expect(_item('emoji_pack').boughtOnce, isTrue);
+    expect(_item('theme').boughtOnce, isTrue);
   });
 
   test('зависший SharedPreferences не ждём второй раз', () async {

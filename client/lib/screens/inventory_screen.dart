@@ -555,6 +555,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
     final emojis =
         items.where((e) => e.kind == 'emoji' && e.quantity > 0).toList();
     final frames = items.where((e) => e.kind == 'frame').toList();
+    final themes = items.where((e) => e.kind == 'theme').toList();
     final stakes = isOffline
         ? const <InventoryItem>[]
         : items.where((e) => e.kind == 'stake_unlock').toList();
@@ -731,6 +732,26 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                                       leading: FramePreviewBadge(
                                         frameCode: it.code,
                                         size: 36,
+                                      ),
+                                      title: catalogTitle(it.code,
+                                          fallback: it.title,
+                                          l10n: context.l10n),
+                                      subtitle: catalogDescription(it.code,
+                                          fallback: it.description,
+                                          l10n: context.l10n),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              _Section(
+                                title: context.l10n.inventoryThemes,
+                                empty: context.l10n.inventoryNoThemes,
+                                children: [
+                                  for (final it in themes)
+                                    _InvTile(
+                                      leading: Icon(
+                                        Icons.auto_awesome,
+                                        color: AppPalettes.neon.accentStart,
                                       ),
                                       title: catalogTitle(it.code,
                                           fallback: it.title,

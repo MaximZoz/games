@@ -21,7 +21,7 @@ class BattleshipFleetLine extends StatelessWidget {
   final String semanticsLabel;
 
   static const Color sunkColor = GamePalette.danger;
-  static const Color afloat = GamePalette.highlight;
+  static Color get afloat => GamePalette.highlight;
 
   @override
   Widget build(BuildContext context) {

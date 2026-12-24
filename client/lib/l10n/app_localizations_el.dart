@@ -60,6 +60,21 @@ class AppLocalizationsEl extends AppLocalizations {
   String get settingsThemeNightHint => 'Ψυχρό σκούρο φόντο';
 
   @override
+  String get settingsThemeNeon => 'Νέον';
+
+  @override
+  String get settingsThemeNeonHint => 'Cyberpunk: κυανό και ματζέντα';
+
+  @override
+  String get settingsThemeLocked => 'Κλειδωμένο — αγοράστε πρώτα το θέμα';
+
+  @override
+  String get settingsThemeNeedPurchase => 'Αγοράστε πρώτα το θέμα Νέον';
+
+  @override
+  String get settingsThemeBuyOffline => 'Το θέμα αγοράζεται μόνο όταν είστε online';
+
+  @override
   String get settingsSoundTitle => 'Ήχος';
 
   @override
@@ -734,7 +749,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get homeShop => 'Κατάστημα';
 
   @override
-  String get homeShopSubtitle => 'Emoji, πονταρίσματα, συλλογές';
+  String get homeShopSubtitle => 'Emoji, ποντάρισμα, συλλογές, θέματα';
 
   @override
   String get gamesTitle => 'Παιχνίδια';
@@ -1921,6 +1936,12 @@ class AppLocalizationsEl extends AppLocalizations {
   String get shopStakesSubtitle => 'Ξεκλείδωμα υψηλότερων πονταρισμάτων';
 
   @override
+  String get shopThemes => 'Θέματα';
+
+  @override
+  String get shopThemesSubtitle => 'Πληρωμένη εμφάνιση εφαρμογής';
+
+  @override
   String get shopEmojisHelp => 'Κινούμενα emoji για τη συνομιλία. Αγοράστε ένα σετ και στείλτε τα σε φίλους.';
 
   @override
@@ -1930,6 +1951,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get shopStakesHelp => 'Ξεκλειδώστε υψηλότερα πονταρίσματα. Όσο υψηλότερο το ποντάρισμα, τόσο μεγαλύτερο το pot και το κέρδος.';
 
   @override
+  String get shopThemesHelp => 'Το θέμα Νέον αγοράζεται μία φορά και μένει στον λογαριασμό. Μετά την αγορά το ενεργοποιείτε στις ρυθμίσεις. Χωρίς αγορά το θέμα δεν ενεργοποιείται, ούτε σε άλλη συσκευή. Εκτός σύνδεσης ένα ήδη αγορασμένο θέμα παραμένει διαθέσιμο.';
+
+  @override
   String get inventoryTitle => 'Αντικείμενα';
 
   @override
@@ -1937,6 +1961,9 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get inventoryFrames => 'Πλαίσια';
+
+  @override
+  String get inventoryThemes => 'Θέματα';
 
   @override
   String get inventoryClaim => 'Διεκδίκηση';
@@ -2384,6 +2411,9 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get inventoryNoFrames => 'Δεν υπάρχουν πλαίσια — κερδίστε 10 παιχνίδια λίγκας (επιτεύγματα)';
+
+  @override
+  String get inventoryNoThemes => 'Δεν υπάρχουν αγορασμένα θέματα — δείτε το κατάστημα';
 
   @override
   String get inventoryNoStakes => 'Δεν υπάρχουν αγορασμένα πονταρίσματα';

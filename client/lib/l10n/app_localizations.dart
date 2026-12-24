@@ -251,6 +251,36 @@ abstract class AppLocalizations {
   /// **'Холодный тёмный фон'**
   String get settingsThemeNightHint;
 
+  /// No description provided for @settingsThemeNeon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неон'**
+  String get settingsThemeNeon;
+
+  /// No description provided for @settingsThemeNeonHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Киберпанк: циан и маджента'**
+  String get settingsThemeNeonHint;
+
+  /// No description provided for @settingsThemeLocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыто — сначала купите тему'**
+  String get settingsThemeLocked;
+
+  /// No description provided for @settingsThemeNeedPurchase.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала купите тему «Неон»'**
+  String get settingsThemeNeedPurchase;
+
+  /// No description provided for @settingsThemeBuyOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Купить тему можно только при связи с сервером'**
+  String get settingsThemeBuyOffline;
+
   /// No description provided for @settingsSoundTitle.
   ///
   /// In ru, this message translates to:
@@ -1550,7 +1580,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeShopSubtitle.
   ///
   /// In ru, this message translates to:
-  /// **'Смайлы, ставки, коллекции'**
+  /// **'Смайлы, ставки, коллекции, темы'**
   String get homeShopSubtitle;
 
   /// No description provided for @gamesTitle.
@@ -3797,6 +3827,18 @@ abstract class AppLocalizations {
   /// **'Разблокировка повышенных ставок'**
   String get shopStakesSubtitle;
 
+  /// No description provided for @shopThemes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Темы'**
+  String get shopThemes;
+
+  /// No description provided for @shopThemesSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Платное оформление приложения'**
+  String get shopThemesSubtitle;
+
   /// No description provided for @shopEmojisHelp.
   ///
   /// In ru, this message translates to:
@@ -3815,6 +3857,12 @@ abstract class AppLocalizations {
   /// **'Разблокируйте более высокие ставки в играх. Чем выше ставка, тем больше банк и выигрыш.'**
   String get shopStakesHelp;
 
+  /// No description provided for @shopThemesHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема «Неон» покупается один раз и хранится на аккаунте. После покупки её можно включить в настройках. Без покупки тема не включается, в том числе на другом устройстве. Без сети уже купленная тема остаётся доступной.'**
+  String get shopThemesHelp;
+
   /// No description provided for @inventoryTitle.
   ///
   /// In ru, this message translates to:
@@ -3832,6 +3880,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Рамки'**
   String get inventoryFrames;
+
+  /// No description provided for @inventoryThemes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Темы'**
+  String get inventoryThemes;
 
   /// No description provided for @inventoryClaim.
   ///
@@ -4606,6 +4660,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Нет рамок — выиграйте 10 игр в лиге (достижения)'**
   String get inventoryNoFrames;
+
+  /// No description provided for @inventoryNoThemes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет купленных тем — загляните в магазин'**
+  String get inventoryNoThemes;
 
   /// No description provided for @inventoryNoStakes.
   ///
