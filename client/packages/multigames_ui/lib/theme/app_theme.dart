@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -150,10 +152,10 @@ class AppPalettes {
     Color(0xFFE8ECF4),
   ];
   static const List<Color> lightBorderCycle = [
-    Color(0xFFA5B4FC),
-    Color(0xFFC4B5FD),
-    Color(0xFF93C5FD),
-    Color(0xFFA5B4FC),
+    Color(0xFF4F46E5),
+    Color(0xFF7C3AED),
+    Color(0xFF2563EB),
+    Color(0xFF4F46E5),
   ];
 
   static const light = AppPalette(
@@ -393,16 +395,29 @@ class AppButtonStyles {
 class AppGradients {
   AppGradients._();
 
-  static LinearGradient borderAt(double t) {
-    final colors = AppColors.borderCycle;
-    final i = (t * (colors.length - 1)).floor().clamp(0, colors.length - 2);
-    return LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [colors[i], colors[i + 1]],
-      stops: const [0.0, 1.0],
+  /// Градиент рамки: цвета темы едут по контуру при росте [t].
+  static SweepGradient borderSweep(double t, {double opacity = 1}) {
+    final raw = AppColors.borderCycle;
+    final fade = opacity.clamp(0.0, 1.0);
+    final colors = <Color>[
+      for (final color in raw) color.withValues(alpha: color.a * fade),
+    ];
+    if (colors.isEmpty) {
+      colors.addAll([
+        AppColors.accentStart.withValues(alpha: fade),
+        AppColors.accentEnd.withValues(alpha: fade),
+        AppColors.accentStart.withValues(alpha: fade),
+      ]);
+    } else if (colors.first != colors.last) {
+      colors.add(colors.first);
+    }
+    return SweepGradient(
+      colors: colors,
+      transform: GradientRotation(t * 2 * math.pi),
     );
   }
+
+  static Gradient borderAt(double t) => borderSweep(t);
 
   /// Рамка текстовых кнопок следует акценту текущей темы.
   static LinearGradient get buttonBorder {

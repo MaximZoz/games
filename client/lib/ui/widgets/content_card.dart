@@ -18,7 +18,7 @@ class ContentCard extends StatelessWidget {
     this.onTap,
     this.animate = false,
     this.borderWidth = 2,
-    this.animateBorder = false,
+    this.animateBorder = true,
   });
 
   final Widget child;
@@ -30,8 +30,10 @@ class ContentCard extends StatelessWidget {
   final EdgeInsetsGeometry? margin;
   final VoidCallback? onTap;
   final bool animate;
+
   /// Толщина градиентной рамки.
   final double borderWidth;
+
   /// Циклическая анимация градиента рамки.
   final bool animateBorder;
 
@@ -71,10 +73,11 @@ class ContentCard extends StatelessWidget {
                     if (title != null)
                       Text(
                         title!,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
-                            ),
+                        style:
+                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textPrimary,
+                                ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),

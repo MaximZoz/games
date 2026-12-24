@@ -22,6 +22,7 @@ import 'core/settings_provider.dart';
 import 'core/sfx.dart';
 import 'core/ui_feedback.dart';
 import 'package:multigames_ui/widgets/api_action_surface.dart';
+import 'package:multigames_ui/widgets/border_animation_scope.dart';
 import 'package:multigames_ui/widgets/ui_shaders.dart';
 import 'core/push_lobby_join.dart';
 import 'core/push_notification_nav_stub.dart'
@@ -161,26 +162,28 @@ class MultiGamesApp extends ConsumerWidget {
       builder: (context, child) {
         return AppThemeRebuildScope(
           themeId: themeId,
-          child: AnnotatedRegion<SystemUiOverlayStyle>(
-            value: AppOverlays.forPalette(palette),
-            child: SelectionContainer.disabled(
-              child: Listener(
-                onPointerDown: (_) => Sfx.instance.warmup(),
-                child: BootSplashHost(
-                  // Непрозрачный фон под прозрачными Scaffold: иначе на Android
-                  // при смене вкладки/экрана мигает предыдущий кадр.
-                  child: ColoredBox(
-                    color: palette.surfaceUnified,
-                    child: CssSafeArea(
-                      child: FakeKeyboardInset(
-                        child: GamepadHost(
-                          child: Stack(
-                            children: [
-                              Positioned.fill(
-                                child: child ?? const SizedBox.shrink(),
-                              ),
-                              const OpenInAppBanner(),
-                            ],
+          child: BorderAnimationScope(
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: AppOverlays.forPalette(palette),
+              child: SelectionContainer.disabled(
+                child: Listener(
+                  onPointerDown: (_) => Sfx.instance.warmup(),
+                  child: BootSplashHost(
+                    // Непрозрачный фон под прозрачными Scaffold: иначе на Android
+                    // при смене вкладки/экрана мигает предыдущий кадр.
+                    child: ColoredBox(
+                      color: palette.surfaceUnified,
+                      child: CssSafeArea(
+                        child: FakeKeyboardInset(
+                          child: GamepadHost(
+                            child: Stack(
+                              children: [
+                                Positioned.fill(
+                                  child: child ?? const SizedBox.shrink(),
+                                ),
+                                const OpenInAppBanner(),
+                              ],
+                            ),
                           ),
                         ),
                       ),

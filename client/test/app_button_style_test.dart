@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/widgets/app_button.dart';
+import 'package:multigames_ui/widgets/gradient_border.dart';
 
 void main() {
   test('единый стиль: фон приложения, лавандовая рамка, чёрный текст', () {
@@ -43,7 +44,8 @@ void main() {
     expect(outlined.side!.resolve({})!.color, AppColors.buttonBorder);
   });
 
-  testWidgets('AppButton рисует фон приложения и лавандовую рамку', (tester) async {
+  testWidgets('AppButton рисует фон приложения и лавандовую рамку',
+      (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -59,8 +61,19 @@ void main() {
       ),
     );
     expect(material.color, AppColors.buttonFill);
-    final shape = material.shape! as RoundedRectangleBorder;
-    expect(shape.side.color, AppColors.buttonBorder);
+    expect(find.byType(GradientBorder), findsOneWidget);
+    final containers = tester.widgetList<Container>(
+      find.descendant(
+        of: find.byType(GradientBorder),
+        matching: find.byType(Container),
+      ),
+    );
+    expect(
+      containers.any((box) =>
+          box.decoration is BoxDecoration &&
+          (box.decoration! as BoxDecoration).gradient is SweepGradient),
+      isTrue,
+    );
     expect(find.text('Сохранить'), findsOneWidget);
   });
 }

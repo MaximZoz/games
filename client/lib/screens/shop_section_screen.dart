@@ -18,6 +18,7 @@ import 'package:multigames_client/ui/widgets/app_snack_bar.dart';
 import 'package:multigames_client/ui/widgets/desktop_tile_grid.dart';
 import 'package:multigames_client/ui/widgets/snug_bottom_list.dart';
 import 'package:multigames_client/ui/widgets/coin_icon.dart';
+import 'package:multigames_client/ui/widgets/gradient_card.dart';
 import 'package:multigames_client/core/gamepad/gamepad_back_button.dart';
 import 'package:multigames_client/core/gamepad/gamepad_confirm_dialog.dart';
 import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
@@ -241,74 +242,69 @@ class _ShopItemCard extends StatelessWidget {
       onActivate: item.owned || busy ? null : onBuy,
       child: Builder(
         builder: (inner) {
-          return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceCard,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: GamepadFocusBlock.frameColor(
-            inner,
-            Colors.black.withValues(alpha: 0.06),
-          ),
-        ),
-      ),
-      child: Row(
-        children: [
-          _preview(item),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          final hideFrame =
+              GamepadFocusBlock.watchOf(inner)?.highlighted ?? false;
+          return GradientCard(
+            animate: false,
+            borderOpacity: hideFrame ? 0 : 1,
+            padding: const EdgeInsets.all(14),
+            child: Row(
               children: [
-                Text(
-                  catalogTitle(item.code, fallback: item.title, l10n: l10n),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                Builder(
-                  builder: (context) {
-                    final desc = catalogDescription(
-                      item.code,
-                      fallback: item.description,
-                      l10n: l10n,
-                    );
-                    if (desc.isEmpty) return const SizedBox.shrink();
-                    return Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Text(
-                        desc,
+                _preview(item),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        catalogTitle(item.code,
+                            fallback: item.title, l10n: l10n),
                         style: TextStyle(
-                          fontSize: 12,
-                          color:
-                              AppColors.textSecondary.withValues(alpha: 0.95),
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
                         ),
                       ),
-                    );
-                  },
+                      Builder(
+                        builder: (context) {
+                          final desc = catalogDescription(
+                            item.code,
+                            fallback: item.description,
+                            l10n: l10n,
+                          );
+                          if (desc.isEmpty) return const SizedBox.shrink();
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              desc,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.textSecondary
+                                    .withValues(alpha: 0.95),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      BalanceDisplay(
+                        bronze: item.priceBronze,
+                        coinSize: 14,
+                        fontSize: 13,
+                        spacing: 6,
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 8),
-                BalanceDisplay(
-                  bronze: item.priceBronze,
-                  coinSize: 14,
-                  fontSize: 13,
-                  spacing: 6,
+                const SizedBox(width: 8),
+                ShopBuySlot(
+                  once: item.boughtOnce,
+                  owned: item.owned,
+                  busy: busy,
+                  onBuy: onBuy,
                 ),
               ],
             ),
-          ),
-          const SizedBox(width: 8),
-          ShopBuySlot(
-            once: item.boughtOnce,
-            owned: item.owned,
-            busy: busy,
-            onBuy: onBuy,
-          ),
-        ],
-      ),
-      );
+          );
         },
       ),
     );
@@ -326,7 +322,8 @@ class _ShopItemCard extends StatelessWidget {
           border: Border.all(color: color, width: 3),
           color: AppColors.surfaceCard,
         ),
-        child: Icon(Icons.person, color: color.withValues(alpha: 0.85), size: 22),
+        child:
+            Icon(Icons.person, color: color.withValues(alpha: 0.85), size: 22),
       );
     }
     if (item.kind == 'theme') {
@@ -352,9 +349,8 @@ class _ShopItemCard extends StatelessWidget {
     if (item.kind == 'stake_unlock') {
       final bronze = item.stakeBronze ?? 0;
       final coin = stakeCoinType(bronze);
-      final amount = item.stakeGold ??
-          item.stakeSilver ??
-          formatStakeAmount(bronze);
+      final amount =
+          item.stakeGold ?? item.stakeSilver ?? formatStakeAmount(bronze);
       final frameColor = switch (coin) {
         CoinType.gold => CoinColors.gold,
         CoinType.silver => CoinColors.silver,

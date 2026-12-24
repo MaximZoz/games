@@ -29,6 +29,7 @@ import 'package:multigames_client/ui/responsive.dart';
 import 'package:multigames_client/screens/theme_picker_sheet.dart';
 import 'package:multigames_client/ui/widgets/app_snack_bar.dart';
 import 'package:multigames_client/ui/widgets/app_update_dialog.dart';
+import 'package:multigames_client/ui/widgets/gradient_card.dart';
 
 void _applySoundCategories(WidgetRef ref) {
   Sfx.instance.setCategories(
@@ -594,8 +595,7 @@ class SettingsScreen extends ConsumerWidget {
                               ),
                               if (webPushEnabled) ...[
                                 const SizedBox(height: 8),
-                                Divider(
-                                    height: 1, color: AppColors.accentSoft),
+                                Divider(height: 1, color: AppColors.accentSoft),
                                 const SizedBox(height: 8),
                                 Wrap(
                                   spacing: 12,
@@ -969,26 +969,10 @@ class _SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: Material(
-        color: AppColors.surfaceCard,
-        elevation: 0,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        clipBehavior: Clip.antiAlias,
-        child: Container(
-          padding: const EdgeInsets.all(AppRadius.card),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            border: Border.all(
-              color: GamepadFocusBlock.frameColor(
-                context,
-                AppColors.accentSoft,
-              ),
-            ),
-          ),
-          child: child,
-        ),
-      ),
+    return GradientCard(
+      animate: false,
+      padding: const EdgeInsets.all(AppRadius.card),
+      child: child,
     );
   }
 }

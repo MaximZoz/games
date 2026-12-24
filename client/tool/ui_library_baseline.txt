@@ -73,7 +73,7 @@ lib/screens/chat_room_screen.dart	Color(0xFF8B5CF6)	1
 lib/screens/chat_room_screen.dart	Color(0xFFE9E4F8)	1
 lib/screens/chat_room_screen.dart	Colors.black26	2
 lib/screens/chat_room_screen.dart	Colors.red	4
-lib/screens/chat_room_screen.dart	Colors.white	5
+lib/screens/chat_room_screen.dart	Colors.white	4
 lib/screens/chat_room_screen.dart	FilledButton	1
 lib/screens/chats_screen.dart	Color(0xFF1E88E5)	1
 lib/screens/chats_screen.dart	Color(0xFF4CAF50)	1
@@ -146,7 +146,6 @@ lib/screens/settings_screen.dart	FilledButton.icon	1
 lib/screens/shop_collections_screen.dart	Colors.black	2
 lib/screens/shop_elixirs_screen.dart	Color(0xFF2E7D32)	1
 lib/screens/shop_emojis_screen.dart	Colors.black	2
-lib/screens/shop_section_screen.dart	Colors.black	1
 lib/screens/tictactoe_game_screen.dart	Colors.black	1
 lib/screens/tictactoe_game_screen.dart	Colors.white	1
 lib/screens/tictactoe_game_screen.dart	FilledButton.icon	1
@@ -323,7 +322,7 @@ lib/ui/widgets/game_card_widgets.dart	TextButton	1
 lib/ui/widgets/game_lobby_widgets.dart	Color(0xFF4CAF50)	1
 lib/ui/widgets/game_lobby_widgets.dart	Colors.red	1
 lib/ui/widgets/game_lobby_widgets.dart	Colors.redAccent	1
-lib/ui/widgets/game_lobby_widgets.dart	Colors.white	4
+lib/ui/widgets/game_lobby_widgets.dart	Colors.white	1
 lib/ui/widgets/game_lobby_widgets.dart	FilledButton	2
 lib/ui/widgets/game_lobby_widgets.dart	TextButton	1
 lib/ui/widgets/game_screen_widgets.dart	Color(0x33E53935)	1

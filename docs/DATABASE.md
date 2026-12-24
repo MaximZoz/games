@@ -131,7 +131,7 @@ docker exec -it multigames-postgres psql -U multigames -d multigames -c "\dt"
 - **`shop_items`** — каталог магазина: `code` (PK), `kind`
   (`emoji` / `stake_unlock` / `frame` / `theme` / `collection` / `elixir`), `title`, `price_bronze`,
   `payload` (JSONB), `stock_remaining` (NULL = безлимит), `active`, `sort_order`.
-  Платная тема `theme_neon` покупается один раз и хранится в `user_inventory`.
+  Платная тема `theme_neon` стоит 100 бронзы (1 серебро), покупается один раз и хранится в `user_inventory`. Смена цены не снимает уже купленную тему.
 - **`user_inventory`** — инвентарь покупок: `user_id`, `item_code`,
   `quantity`, `acquired_at`. PK `(user_id, item_code)`.
 - **`user_game_settings`** — настройки игр: `user_id`, `game_type`

@@ -86,7 +86,8 @@ void main() {
     );
   });
 
-  testWidgets('на холодном старте купленный неон не сбрасывается пустым инвентарём',
+  testWidgets(
+      'на холодном старте купленный неон не сбрасывается пустым инвентарём',
       (tester) async {
     SharedPreferences.setMockInitialValues({
       appThemePrefsKey: 'neon',
@@ -304,7 +305,6 @@ class _HoldAuthRepository extends AuthRepository {
   Future<AuthUser?> getStoredUser() => _stored.future;
 
   @override
-  Future<AuthUser?> fetchCurrentUser() async => _stored.isCompleted
-      ? _stored.future
-      : null;
+  Future<AuthUser?> fetchCurrentUser() async =>
+      _stored.isCompleted ? _stored.future : null;
 }

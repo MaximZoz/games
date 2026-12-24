@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/widgets/framed_button.dart';
+import 'package:multigames_ui/widgets/gradient_border.dart';
 
 void main() {
   testWidgets('FramedButton shows icon and label', (tester) async {
@@ -77,8 +78,19 @@ void main() {
     );
     expect(material.color, AppColors.buttonFill);
     expect(material.color, AppColors.surfaceUnified);
-    final shape = material.shape! as RoundedRectangleBorder;
-    expect(shape.side.color, AppColors.buttonBorder);
+    expect(find.byType(GradientBorder), findsOneWidget);
+    final containers = tester.widgetList<Container>(
+      find.descendant(
+        of: find.byType(GradientBorder),
+        matching: find.byType(Container),
+      ),
+    );
+    expect(
+      containers.any((box) =>
+          box.decoration is BoxDecoration &&
+          (box.decoration! as BoxDecoration).gradient is SweepGradient),
+      isTrue,
+    );
     final text = tester.widget<Text>(find.text('Сохранить'));
     expect(text.style?.color, AppColors.textPrimary);
   });

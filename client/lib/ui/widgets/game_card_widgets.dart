@@ -14,6 +14,7 @@ import 'package:multigames_client/core/gamepad/gamepad_scroll_dismiss.dart';
 import 'package:multigames_client/core/ui_feedback.dart';
 import 'package:multigames_client/ui/widgets/framed_button.dart';
 import 'package:multigames_client/ui/widgets/gradient_card.dart';
+import 'package:multigames_ui/widgets/gradient_border.dart';
 import 'package:multigames_ui/widgets/app_appear.dart';
 
 /// Flutter считает «Крестики-нолики» одним словом и ставит «...» вместо
@@ -212,54 +213,50 @@ class GameCardChip extends StatelessWidget {
       radius: 10,
       onActivate: tap == null ? null : handleTap,
       child: Material(
-      color: Colors.transparent,
-      child: InkWell(
-        canRequestFocus: false,
-        onTap: tap == null ? null : handleTap,
-        borderRadius: BorderRadius.circular(10),
-        splashColor: AppColors.accentStart.withValues(alpha: 0.2),
-        highlightColor: AppColors.accentStart.withValues(alpha: 0.1),
-        child: Container(
-          constraints: BoxConstraints(minHeight: chipH),
-          padding: EdgeInsets.symmetric(vertical: padV, horizontal: padH),
-          decoration: BoxDecoration(
-            color: AppColors.buttonFill,
+        color: Colors.transparent,
+        child: InkWell(
+          canRequestFocus: false,
+          onTap: tap == null ? null : handleTap,
+          borderRadius: BorderRadius.circular(10),
+          splashColor: AppColors.accentStart.withValues(alpha: 0.2),
+          highlightColor: AppColors.accentStart.withValues(alpha: 0.1),
+          child: GradientBorder(
+            borderWidth: 1.5,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: selected
-                  ? AppColors.accentStart.withValues(alpha: 0.3)
-                  : AppColors.textSecondary.withValues(alpha: 0.25),
-              width: 1,
+            color: AppColors.buttonFill,
+            opacity: selected ? 1 : 0.72,
+            child: Container(
+              constraints: BoxConstraints(minHeight: chipH - 3),
+              padding: EdgeInsets.symmetric(vertical: padV, horizontal: padH),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  if (showLeading) ...[
+                    iconChild ??
+                        (flipIcon
+                            ? DurakGameIcon(size: iconSz, color: color)
+                            : Icon(icon, size: iconSz, color: color)),
+                    SizedBox(width: compact ? 4 : 6),
+                  ],
+                  Text(
+                    label,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: color,
+                      fontWeight: FontWeight.w600,
+                      fontSize: fontSz,
+                      height: 1.35,
+                    ),
+                  ),
+                  if (trailing != null) ...[
+                    SizedBox(width: compact ? 4 : 6),
+                    trailing!,
+                  ],
+                ],
+              ),
             ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              if (showLeading) ...[
-                iconChild ??
-                    (flipIcon
-                        ? DurakGameIcon(size: iconSz, color: color)
-                        : Icon(icon, size: iconSz, color: color)),
-                SizedBox(width: compact ? 4 : 6),
-              ],
-              Text(
-                label,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w600,
-                  fontSize: fontSz,
-                  height: 1.35,
-                ),
-              ),
-              if (trailing != null) ...[
-                SizedBox(width: compact ? 4 : 6),
-                trailing!,
-              ],
-            ],
-          ),
         ),
-      ),
       ),
     );
   }
@@ -531,8 +528,7 @@ double gameCardChipHeight({
 }) {
   final padV = compact ? 4.0 : 6.0;
   final iconSz = compact ? 14.0 : (isDesktop ? 18.0 : 16.0);
-  final fontSz =
-      compact ? 11.0 : (isMedium ? 13.0 : (isDesktop ? 14.0 : 13.0));
+  final fontSz = compact ? 11.0 : (isMedium ? 13.0 : (isDesktop ? 14.0 : 13.0));
   return (math.max(iconSz, fontSz * 1.35) + padV * 2 + 2).ceilToDouble();
 }
 
@@ -612,28 +608,28 @@ class GameCardShell extends StatelessWidget {
     ];
     return AppAppear(
       child: GradientCard(
-      animate: false,
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 14 : (isMedium ? 18 : (isDesktop ? 24 : 20)),
-        vertical: compact ? 14 : (isMedium ? 16 : (isDesktop ? 22 : 20)),
-      ),
-      child: _GameCardBodyColumn(
-        headerGap: chipsGap,
-        actionsGap: actionsGap,
-        children: [
-          header,
-          SizedBox(
-            width: double.infinity,
-            child: Wrap(
-              spacing: isDesktop ? 10 : 8,
-              runSpacing: 8,
-              children: toggles,
+        animate: false,
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 14 : (isMedium ? 18 : (isDesktop ? 24 : 20)),
+          vertical: compact ? 14 : (isMedium ? 16 : (isDesktop ? 22 : 20)),
+        ),
+        child: _GameCardBodyColumn(
+          headerGap: chipsGap,
+          actionsGap: actionsGap,
+          children: [
+            header,
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                spacing: isDesktop ? 10 : 8,
+                runSpacing: 8,
+                children: toggles,
+              ),
             ),
-          ),
-          actions,
-        ],
+            actions,
+          ],
+        ),
       ),
-    ),
     );
   }
 }

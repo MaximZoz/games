@@ -32,13 +32,18 @@ void main() {
     await tester.pump();
 
     final card = AppPalettes.night.surfaceCard;
-    final stake = tester.widget<Container>(
+    final stakeFills = tester.widgetList<Container>(
       find.descendant(
         of: find.byType(LobbyStakeChip),
         matching: find.byType(Container),
-      ).first,
+      ),
     );
-    expect((stake.decoration as BoxDecoration).color, card);
+    expect(
+      stakeFills.any((box) =>
+          box.decoration is BoxDecoration &&
+          (box.decoration! as BoxDecoration).color == card),
+      isTrue,
+    );
 
     final invite = tester.widget<Material>(
       find.descendant(
