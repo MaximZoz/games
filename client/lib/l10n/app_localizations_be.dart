@@ -3711,4 +3711,81 @@ class AppLocalizationsBe extends AppLocalizations {
 
   @override
   String get gameNewGame => 'Новая гульня';
+
+  @override
+  String get onlineOfferTitle => 'Сувязь з’явілася';
+
+  @override
+  String get onlineOfferBody => 'Інтэрнэт зноў ёсць. Можна перайсці ў анлайн або застацца ў афлайне.';
+
+  @override
+  String get onlineOfferGoOnline => 'Перайсці ў анлайн';
+
+  @override
+  String get onlineOfferStayOffline => 'Застацца ў афлайне';
+
+  @override
+  String get onlineStayOfflineNoInternet => 'Інтэрнэту ўсё яшчэ няма. Вы застаяцеся ў афлайне.';
+
+  @override
+  String get onlineStayOfflineServer => 'Сервер усё яшчэ недаступны. Вы застаяцеся ў афлайне.';
+
+  @override
+  String get btLobbySectionTitle => 'Лобі па Bluetooth';
+
+  @override
+  String get btLobbyJoin => 'Увайсці';
+
+  @override
+  String btLobbyCreatedBy(String name) {
+    return 'Стварыў $name';
+  }
+
+  @override
+  String btLobbySettingsDiffer(String name) {
+    return 'У $name іншыя налады';
+  }
+
+  @override
+  String get btLobbySettingsDifferHint => 'Партыя пачнецца толькі з наладамі таго лобі, у якое вы ўвойдзеце.';
+
+  @override
+  String get btLobbyInviteNearby => 'Запрасіць побач';
+
+  @override
+  String btLobbyInvite(String name) {
+    return 'Запрасіць $name';
+  }
+
+  @override
+  String get btLobbyInviteShort => 'Запрасіць';
+
+  @override
+  String btLobbyInviteReceived(String name) {
+    return '$name запрашае ў гульню';
+  }
+
+  @override
+  String get btNearbyPlayerNotifyTitle => 'Гулец побач';
+
+  @override
+  String btNearbyPlayerNotifyBody(String name) {
+    return '$name побач па Bluetooth';
+  }
+
+  @override
+  String get btLobbyNotifyTitle => 'Лобі па Bluetooth';
+
+  @override
+  String btLobbyNotifyBody(String name, String game) {
+    return '$name адкрыў $game';
+  }
+
+  @override
+  String get btInviteNotifyTitle => 'Запрашэнне ў гульню';
+
+  @override
+  String btInviteNotifyBody(String name) {
+    return '$name запрашае ў гульню па Bluetooth';
+  }
 }

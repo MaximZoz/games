@@ -338,8 +338,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           bluetooth: ref.read(btSupportedProvider),
         );
         if (offlineTarget != null) return offlineTarget;
-      } else if (isBtLobbyPath(path)) {
-        // Лобби по Bluetooth есть только в офлайн режиме.
+      } else if (isBtLobbyPath(path) && !ref.read(btSupportedProvider)) {
+        // На вебе и компьютере Bluetooth-лобби нет.
         return '/games';
       }
 

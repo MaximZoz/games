@@ -75,7 +75,7 @@ const String btKeyChats = 'bt_chat_threads';
 const String btLocalPlayerId = 'local:player';
 
 enum BtHubPhase {
-  /// Bluetooth-режим выключен (или приложение не в офлайне).
+  /// Bluetooth-режим выключен.
   off,
 
   /// Ждём системные разрешения и адаптер.
@@ -144,6 +144,7 @@ class BtHub extends ChangeNotifier {
   BtChatController? _chat;
   BtLobby? _lobby;
   BtProfile _profile = const BtProfile();
+  // Сохраняем последний флаг офлайна: радио больше от него не зависит.
   bool _offline = false;
   bool _wanted = false;
   bool _starting = false;
@@ -178,7 +179,7 @@ class BtHub extends ChangeNotifier {
       (_host != null && !_host!.closed) || (_guest != null && !_guest!.closed);
 
   BtHubPhase get phase {
-    if (!supported || !_offline || !_wanted || _mesh == null) {
+    if (!supported || !_wanted || _mesh == null) {
       return BtHubPhase.off;
     }
     if (_starting) return BtHubPhase.starting;
@@ -297,12 +298,11 @@ class BtHub extends ChangeNotifier {
     if (mesh != null) mesh.setIdentity(_identity(mesh.identity.deviceId));
   }
 
-  /// Bluetooth живёт только в офлайн режиме приложения.
+  /// Офлайн приложения: радио от этого больше не зависит, выбор нужен лобби.
   void setOffline(bool offline) {
     if (_offline == offline) return;
     _offline = offline;
     notifyListeners();
-    unawaited(_sync());
   }
 
   /// Включает режим. Зовём по нажатию: система может спросить разрешения.
@@ -330,7 +330,7 @@ class BtHub extends ChangeNotifier {
   Future<void> _sync({bool force = false}) async {
     final mesh = _mesh;
     if (mesh == null || _disposed) return;
-    final shouldRun = supported && _offline && _wanted;
+    final shouldRun = supported && _wanted;
     if (!shouldRun) {
       if (mesh.running) {
         _lobby?.leave();

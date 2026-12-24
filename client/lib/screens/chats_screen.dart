@@ -11,6 +11,7 @@ import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/bt_peer_info.dart';
 import 'package:multigames_client/chats/bt_chat_bridge.dart';
+import 'package:multigames_client/chats/bt_chats_merge.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/chats/chats_repository.dart';
 import 'package:multigames_client/chats/chats_gamepad.dart';
@@ -132,7 +133,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
       if (db == null) return -1;
       return db.compareTo(da);
     });
-    return sorted;
+    return sortChatsNearbyFirst(sorted);
   }
 
   @override
@@ -199,7 +200,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
     unawaited(
       ref.read(blockedUsersProvider.future).then((_) {}, onError: (_, __) {}),
     );
-    if (ref.read(btAvailableProvider)) {
+    if (ref.read(btAvailableProvider) || ref.read(btRadioOnProvider)) {
       final hub = ref.read(btHubProvider);
       _btChatListenable = hub.chat;
       void onChanged() {
@@ -210,7 +211,15 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
             ? self
             : hubNow.selfSeat.authId;
         if (sid.isNotEmpty) {
-          final chats = _sortChats(btHubChatPreviews(hubNow, sid));
+          final chats = ref.read(btAvailableProvider)
+              ? _sortChats(btHubChatPreviews(hubNow, sid))
+              : _sortChats(mergeOnlineChatsWithBluetooth(
+                  online: _chats
+                      .where((c) => btChatDeviceId(c.chatID) == null)
+                      .toList(),
+                  hub: hubNow,
+                  selfUserId: sid,
+                ));
           updateChatsListCacheState(
             ref.read(chatsListCacheProvider.notifier),
             chats,
@@ -378,10 +387,18 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
     try {
       final btList = ref.read(btAvailableProvider);
       final pageSize = btList ? 200 : _chatsPageSize;
-      final raw = await ref
+      var raw = await ref
           .read(chatsRepositoryProvider)
           .listChats(limit: pageSize, offset: 0);
       if (!mounted) return;
+      if (!btList && ref.read(btRadioOnProvider)) {
+        final self = ref.read(authStateProvider).valueOrNull?.id ?? '';
+        raw = mergeOnlineChatsWithBluetooth(
+          online: raw,
+          hub: ref.read(btHubProvider),
+          selfUserId: self,
+        );
+      }
       final chats = _sortChats(raw);
       updateChatsListCacheState(
         ref.read(chatsListCacheProvider.notifier),
@@ -1754,6 +1771,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
     required BtHub hub,
     required Map<String, PresenceEntry> presence,
   }) {
+    if (item.nearbyNow) return true;
     if (!btMode) return presence[item.user.id]?.online;
     final id = btChatDeviceId(item.chatID);
     if (id == null || !hub.ready) return false;
@@ -1822,12 +1840,12 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (btMode)
+        if (btMode || ref.watch(btSupportedProvider))
           Padding(
             padding: const EdgeInsets.only(right: 4),
             child: BtSignalButton(enabled: !actionBusy),
-          )
-        else
+          ),
+        if (!btMode)
           Padding(
             padding: const EdgeInsets.only(right: 4),
             child: ChatsGamepadLtHint(
@@ -2003,8 +2021,9 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
       });
     });
     final btMode = ref.watch(btAvailableProvider);
+    final btNearby = ref.watch(btRadioOnProvider);
     final hub = ref.watch(btHubProvider);
-    if (btMode) {
+    if (btMode || btNearby) {
       ref.watch(
         btHubProvider.select(
           (h) => h.peers.map((p) => p.deviceId).join(','),
@@ -2063,8 +2082,20 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
         _isOpeningBlockedUsersDialog ||
         _isStartingChat ||
         _isNavigatingToChat;
-    final btOn = btMode && hub.phase == BtHubPhase.on;
+    final btOn = (btMode || btNearby) && hub.phase == BtHubPhase.on;
     if (btMode && hub.ready && !hub.wanted && !_btArming) {
+      _btArming = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        unawaited(ref.read(btHubProvider).enable());
+      });
+    }
+    if (!btMode &&
+        ref.watch(btSupportedProvider) &&
+        hub.ready &&
+        hub.wanted &&
+        hub.phase == BtHubPhase.off &&
+        !_btArming) {
       _btArming = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -2174,9 +2205,17 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                               itemCount: chats.length,
                               itemBuilder: (context, index) {
                                 final item = chats[index];
+                                final nearbyCount = nearbyChatsCount(chats);
                                 final btDeviceId = btChatDeviceId(item.chatID);
                                 return Padding(
-                                  padding: const EdgeInsets.only(bottom: 10),
+                                  padding: EdgeInsets.only(
+                                    bottom: 10,
+                                    top: nearbyCount > 0 &&
+                                            nearbyCount < chats.length &&
+                                            index == nearbyCount
+                                        ? 12
+                                        : 0,
+                                  ),
                                   child: Center(
                                     child: wrapGamepadCursor(
                                       highlighted: _isGamepadChat(item) &&
@@ -2216,6 +2255,8 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                                       hub: hub,
                                                       presence: presence,
                                                     ),
+                                                    nearbyBluetooth:
+                                                        item.nearbyBluetooth,
                                                   ),
                                             if (item.unreadCount > 0)
                                               Positioned(
@@ -2352,6 +2393,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                           delegate: SliverChildBuilderDelegate(
                             (context, index) {
                               final item = chats[index];
+                              final nearbyCount = nearbyChatsCount(chats);
                               final btDeviceId = btChatDeviceId(item.chatID);
                               final lastMessage = item.lastMessage;
                               final unread = item.unreadCount;
@@ -2393,7 +2435,11 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                     ? ValueKey('bt-chat-$btDeviceId')
                                     : _gamepadKeyForChat(item.chatID),
                                 padding: EdgeInsets.only(
-                                  top: index == 0 ? 0 : 10,
+                                  top: nearbyCount > 0 &&
+                                          nearbyCount < chats.length &&
+                                          index == nearbyCount
+                                      ? 22
+                                      : (index == 0 ? 0 : 10),
                                 ),
                                 child: Slidable(
                                   key: ValueKey('chat_${item.chatID}'),
@@ -2525,6 +2571,8 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                                             hub: hub,
                                                             presence: presence,
                                                           ),
+                                                          nearbyBluetooth:
+                                                              item.nearbyBluetooth,
                                                         ),
                                                       ),
                                                     ),
@@ -2955,11 +3003,13 @@ class _AvatarDot extends StatelessWidget {
     required this.user,
     this.radius = 20,
     this.isOnline,
+    this.nearbyBluetooth = false,
   });
 
   final ChatUserItem user;
   final double radius;
   final bool? isOnline;
+  final bool nearbyBluetooth;
 
   @override
   Widget build(BuildContext context) {
@@ -3026,24 +3076,45 @@ class _AvatarDot extends StatelessWidget {
       frameColor: user.frameColor,
       child: avatar,
     );
-    if (isOnline == true) {
+    if (isOnline == true || nearbyBluetooth) {
       return Stack(
         clipBehavior: Clip.none,
         children: [
           avatar,
-          Positioned(
-            right: -1,
-            bottom: -1,
-            child: Container(
-              width: radius * 0.4,
-              height: radius * 0.4,
-              decoration: BoxDecoration(
-                color: const Color(0xFF4CAF50),
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.surfaceCard, width: 1),
+          if (isOnline == true)
+            Positioned(
+              right: -1,
+              bottom: -1,
+              child: Container(
+                width: radius * 0.4,
+                height: radius * 0.4,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF4CAF50),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.surfaceCard, width: 1),
+                ),
               ),
             ),
-          ),
+          if (nearbyBluetooth)
+            Positioned(
+              left: -1,
+              bottom: -1,
+              child: Container(
+                key: const ValueKey('bt-nearby-badge'),
+                width: radius * 0.46,
+                height: radius * 0.46,
+                decoration: BoxDecoration(
+                  color: AppColors.accentStart,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.surfaceCard, width: 1),
+                ),
+                child: Icon(
+                  Icons.bluetooth_rounded,
+                  size: radius * 0.32,
+                  color: AppColors.buttonFill,
+                ),
+              ),
+            ),
         ],
       );
     }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:multigames_client/bluetooth/bt_lobby_settings.dart';
 import 'package:multigames_client/bluetooth/bt_mesh.dart';
 import 'package:multigames_client/bluetooth/bt_table.dart';
 
@@ -31,10 +32,51 @@ class BtLobbyStart {
   BtSeat get host => seats.first;
 }
 
+/// Приглашение в Bluetooth-лобби от соседа.
+@immutable
+class BtLobbyInvite {
+  const BtLobbyInvite({
+    required this.from,
+    required this.fromName,
+    required this.game,
+    required this.settings,
+    required this.nonce,
+  });
+
+  final String from;
+  final String fromName;
+  final String game;
+  final Map<String, dynamic> settings;
+  final int nonce;
+}
+
+/// Чужое лобби рядом: игра, хозяин, настройки и места.
+@immutable
+class BtNearbyLobby {
+  const BtNearbyLobby({
+    required this.hostId,
+    required this.hostName,
+    required this.game,
+    required this.settings,
+    required this.seats,
+    required this.maxPlayers,
+    required this.nonce,
+  });
+
+  final String hostId;
+  final String hostName;
+  final String game;
+  final Map<String, dynamic> settings;
+  final int seats;
+  final int maxPlayers;
+  final int nonce;
+}
+
 /// Лобби по Bluetooth. Каждый, кто нажал «По Bluetooth», открывает своё
-/// лобби и объявляет о нём соседям. Лобби одной игры сливаются сами:
-/// одиночка идёт туда, где людей больше, при равенстве — к тому, чей номер
-/// меньше. Правило у всех одно, поэтому договариваться не нужно.
+/// лобби и объявляет о нём соседям. Сливаются только лобби одной игры
+/// с одинаковыми настройками: иначе партия началась бы со смешанным режимом.
+/// Одиночка идёт туда, где людей больше, при равенстве — к тому, чей номер
+/// меньше.
 class BtLobby extends ChangeNotifier {
   BtLobby({
     required BtMesh mesh,
@@ -59,6 +101,7 @@ class BtLobby extends ChangeNotifier {
 
   final List<StreamSubscription<dynamic>> _subs = [];
   final StreamController<BtLobbyStart> _starts = StreamController.broadcast();
+  final StreamController<BtLobbyInvite> _invites = StreamController.broadcast();
 
   String? _game;
   Map<String, dynamic> _settings = const {};
@@ -75,6 +118,7 @@ class BtLobby extends ChangeNotifier {
   final Map<String, DateTime> _refusedUntil = {};
   bool _starting = false;
   bool _disposed = false;
+  String? _forcedHost;
 
   String? get game => _game;
   bool get active => _game != null;
@@ -91,6 +135,9 @@ class BtLobby extends ChangeNotifier {
   /// Событие «партия собрана» — у хоста и у каждого гостя.
   Stream<BtLobbyStart> get starts => _starts.stream;
 
+  /// Входящее приглашение в лобби.
+  Stream<BtLobbyInvite> get invites => _invites.stream;
+
   String get _me => _mesh.identity.deviceId;
 
   /// Соседи, которые ищут игру, но другую: показываем, во что они хотят.
@@ -101,6 +148,18 @@ class BtLobby extends ChangeNotifier {
       if (lobby is! Map) continue;
       final game = (lobby['g'] ?? '').toString();
       if (game.isNotEmpty && game != _game) result[peer.deviceId] = game;
+    }
+    return result;
+  }
+
+  /// Та же игра, но другие настройки: в одно лобби молча не садимся.
+  Map<String, BtNearbyLobby> get mismatchedLobbies {
+    final result = <String, BtNearbyLobby>{};
+    if (_game == null) return result;
+    for (final lobby in nearbyLobbiesOf(_mesh)) {
+      if (lobby.game != _game) continue;
+      if (btLobbySettingsMatch(lobby.settings, _ownSettings)) continue;
+      result[lobby.hostId] = lobby;
     }
     return result;
   }
@@ -152,6 +211,7 @@ class BtLobby extends ChangeNotifier {
     _game = null;
     _hostId = null;
     _joining = null;
+    _forcedHost = null;
     _joinTimer?.cancel();
     _retryTimer?.cancel();
     _starting = false;
@@ -211,6 +271,7 @@ class BtLobby extends ChangeNotifier {
         'n': _nonce,
         'c': _members.length,
         'm': _maxPlayers,
+        's': _settings,
       },
     });
   }
@@ -220,6 +281,15 @@ class BtLobby extends ChangeNotifier {
     if (_disposed || !isHost || _joining != null || _starting) return;
     // Собрав гостей, уже никуда не идём: к нам придут одиночки.
     if (_members.length > 1) return;
+    final forced = _forcedHost;
+    if (forced != null) {
+      for (final lobby in nearbyLobbiesOf(_mesh)) {
+        if (lobby.hostId != forced || lobby.game != _game) continue;
+        if (lobby.seats >= lobby.maxPlayers) continue;
+        _join(forced, lobby.nonce);
+        return;
+      }
+    }
     final now = DateTime.now();
     String? best;
     var bestCount = 0;
@@ -227,6 +297,12 @@ class BtLobby extends ChangeNotifier {
     for (final peer in _mesh.peers) {
       final lobby = peer.status['lobby'];
       if (lobby is! Map || lobby['g'] != _game) continue;
+      if (!btLobbySettingsMatch(
+        btLobbySettingsMap(lobby['s']),
+        _ownSettings,
+      )) {
+        continue;
+      }
       final count = lobby['c'];
       final limit = lobby['m'];
       final nonce = lobby['n'];
@@ -259,6 +335,48 @@ class BtLobby extends ChangeNotifier {
     return id.compareTo(otherId) < 0;
   }
 
+  /// Войти в конкретное чужое лобби: настройки берём у хозяина.
+  bool joinHost(String hostId) {
+    if (_disposed || !active) return false;
+    BtNearbyLobby? target;
+    for (final lobby in nearbyLobbiesOf(_mesh)) {
+      if (lobby.hostId == hostId) {
+        target = lobby;
+        break;
+      }
+    }
+    if (target == null) return false;
+    if (_members.length > 1 && isHost) return false;
+    _forcedHost = hostId;
+    final settings = <String, dynamic>{
+      for (final entry in target.settings.entries) entry.key.toString(): entry.value,
+    };
+    if (_game != target.game ||
+        !btLobbySettingsMatch(_ownSettings, settings) ||
+        !isHost) {
+      open(
+        game: target.game,
+        settings: settings,
+        minPlayers: _minPlayers,
+        maxPlayers: target.maxPlayers,
+      );
+    }
+    _join(hostId, target.nonce);
+    return true;
+  }
+
+  /// Позвать соседа в своё лобби.
+  Future<void> invite(String deviceId) async {
+    if (!isHost || _game == null) return;
+    await _mesh.send(deviceId, btLobbyTopic, {
+      'k': 'invite',
+      'g': _game,
+      'n': _nonce,
+      's': _settings,
+      'm': _maxPlayers,
+    });
+  }
+
   void _join(String hostId, int nonce) {
     _joining = hostId;
     _publish();
@@ -268,6 +386,7 @@ class BtLobby extends ChangeNotifier {
       'k': 'join',
       'g': _game,
       'n': nonce,
+      's': _ownSettings,
       'p': _self().toJson(),
     }).catchError((_) => _joinFailed(hostId));
   }
@@ -301,7 +420,25 @@ class BtLobby extends ChangeNotifier {
         if (_hostId == from && body['g'] == _game) _becomeSolo();
       case 'start':
         _onStart(from, body);
+      case 'invite':
+        _onInvite(from, body);
     }
+  }
+
+  void _onInvite(String from, Map<String, dynamic> body) {
+    final game = (body['g'] ?? '').toString();
+    if (game.isEmpty) return;
+    final nonce = body['n'];
+    if (nonce is! int) return;
+    final peer = _mesh.peer(from);
+    _invites.add(BtLobbyInvite(
+      from: from,
+      fromName: peer?.name ?? '',
+      game: game,
+      settings: btLobbySettingsMap(body['s']),
+      nonce: nonce,
+    ));
+    notifyListeners();
   }
 
   void _onJoin(String from, Map<String, dynamic> body) {
@@ -313,6 +450,7 @@ class BtLobby extends ChangeNotifier {
         _joining == null &&
         body['g'] == _game &&
         body['n'] == _nonce &&
+        btLobbySettingsMatch(btLobbySettingsMap(body['s']), _settings) &&
         _members.length < _maxPlayers &&
         _members.every((m) => m.deviceId != from);
     if (!accepted) {
@@ -447,6 +585,33 @@ class BtLobby extends ChangeNotifier {
     _joinTimer?.cancel();
     _retryTimer?.cancel();
     unawaited(_starts.close());
+    unawaited(_invites.close());
     super.dispose();
   }
+}
+
+/// Активные лобби соседей: кто создал, какая игра, настройки и места.
+List<BtNearbyLobby> nearbyLobbiesOf(BtMesh mesh) {
+  final result = <BtNearbyLobby>[];
+  for (final peer in mesh.peers) {
+    final lobby = peer.status['lobby'];
+    if (lobby is! Map) continue;
+    final game = (lobby['g'] ?? '').toString();
+    final count = lobby['c'];
+    final limit = lobby['m'];
+    final nonce = lobby['n'];
+    if (game.isEmpty || count is! int || limit is! int || nonce is! int) {
+      continue;
+    }
+    result.add(BtNearbyLobby(
+      hostId: peer.deviceId,
+      hostName: peer.name,
+      game: game,
+      settings: btLobbySettingsMap(lobby['s']),
+      seats: count,
+      maxPlayers: limit,
+      nonce: nonce,
+    ));
+  }
+  return result;
 }

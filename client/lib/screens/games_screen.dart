@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/bluetooth/bt_nav.dart';
+import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/game_engine/game_engine.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
 import 'package:multigames_client/games/battleship/battleship_provider.dart';
@@ -66,6 +67,7 @@ import 'package:multigames_client/ui/widgets/user_profile_dialog.dart';
 import 'package:multigames_client/l10n/display_names.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/widgets/game_type_icon.dart';
+import 'package:multigames_client/widgets/bt_games_lobby_section.dart';
 
 part 'game_hub_cards.dart';
 
@@ -136,6 +138,11 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
         ref.read(mobileToolbarLeadingProvider.notifier).state = null;
         ref.read(authStateProvider.notifier).refresh();
         _hydrateFromSavedSettings();
+        if (ref.read(btSupportedProvider) &&
+            (ref.read(isOfflineProvider) ||
+                ref.read(btHubProvider).wanted)) {
+          unawaited(ref.read(btHubProvider).enable());
+        }
       }
     });
   }
@@ -1846,6 +1853,7 @@ class _GamesPageContent extends ConsumerWidget {
                 isDesktop || phoneLandscape ? 24 : 16,
               ),
               children: [
+                const BtGamesLobbySection(),
                 gameCards(
                   (constraints.maxWidth - contentPadding * 2)
                       .clamp(0.0, 2000.0),

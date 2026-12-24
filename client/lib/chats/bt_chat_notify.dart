@@ -62,7 +62,9 @@ String btChatNotifyBody(BtChatMessage message, AppLocalizations l10n) {
 
 /// Локальные баннеры для входящих по Bluetooth, когда приложение вне чата.
 final btChatLocalNotifyProvider = Provider<void>((ref) {
-  if (!ref.watch(btAvailableProvider)) return;
+  if (!ref.watch(btChatSessionProvider) && !ref.watch(btRadioOnProvider)) {
+    return;
+  }
   if (kIsWeb || !localNotificationsSupported()) return;
 
   final lifecycle = _BtNotifyLifecycle();

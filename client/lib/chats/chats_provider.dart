@@ -6,6 +6,7 @@ import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/bt_chat_bridge.dart';
+import 'package:multigames_client/chats/bt_chats_merge.dart';
 import 'package:multigames_client/chats/chats_repository.dart';
 import 'package:multigames_client/chats/chats_repository_delegate.dart';
 import 'package:multigames_client/core/push_notification_nav_stub.dart'
@@ -149,6 +150,7 @@ final chatsListProvider = StreamProvider.autoDispose<List<ChatPreviewItem>>((ref
   final keepAliveLink = ref.keepAlive();
   final user = ref.watch(authStateProvider).valueOrNull;
   final btAvailable = ref.watch(btAvailableProvider);
+  final btRadioOn = ref.watch(btRadioOnProvider);
   if (user == null) {
     keepAliveLink.close();
     return Stream<List<ChatPreviewItem>>.value(const []);
@@ -168,9 +170,18 @@ final chatsListProvider = StreamProvider.autoDispose<List<ChatPreviewItem>>((ref
       do {
         loadQueued = false;
         try {
-          final chats = await ref
+          var chats = await ref
               .read(chatsRepositoryProvider)
               .listChats(limit: btAvailable ? 200 : 10, offset: 0);
+          if (!btAvailable && btRadioOn) {
+            chats = mergeOnlineChatsWithBluetooth(
+              online: chats,
+              hub: ref.read(btHubProvider),
+              selfUserId: user.id,
+            );
+          } else if (btAvailable) {
+            chats = sortChatsNearbyFirst(chats);
+          }
           final localRead = ref.read(locallyReadChatIdsProvider);
           final kept = locallyReadIdsToForget(
             localRead: localRead,
@@ -181,13 +192,21 @@ final chatsListProvider = StreamProvider.autoDispose<List<ChatPreviewItem>>((ref
             ref.read(locallyReadChatIdsProvider.notifier).state = kept;
           }
           final visible = applyLocallyReadChats(chats, kept);
-          await _emitAfterFrame(() {
+          if (btAvailable || btRadioOn) {
             if (!controller.isClosed) controller.add(visible);
-          });
+          } else {
+            await _emitAfterFrame(() {
+              if (!controller.isClosed) controller.add(visible);
+            });
+          }
         } catch (e, st) {
-          await _emitAfterFrame(() {
+          if (btAvailable || btRadioOn) {
             if (!controller.isClosed) controller.addError(e, st);
-          });
+          } else {
+            await _emitAfterFrame(() {
+              if (!controller.isClosed) controller.addError(e, st);
+            });
+          }
         }
       } while (loadQueued);
     } finally {
@@ -196,15 +215,21 @@ final chatsListProvider = StreamProvider.autoDispose<List<ChatPreviewItem>>((ref
   }
 
   void scheduleBtReload() {
-    if (!btAvailable) return;
+    if (!btAvailable && !btRadioOn) return;
     unawaited(load());
   }
 
-  if (btAvailable) {
-    final chat = ref.read(btHubProvider).chat;
-    void onBtChanged() => scheduleBtReload();
-    chat.addListener(onBtChanged);
-    ref.onDispose(() => chat.removeListener(onBtChanged));
+  if (btAvailable || btRadioOn) {
+    final hub = ref.read(btHubProvider);
+    if (hub.ready) {
+      void onBtChanged() => scheduleBtReload();
+      hub.chat.addListener(onBtChanged);
+      hub.addListener(onBtChanged);
+      ref.onDispose(() {
+        hub.chat.removeListener(onBtChanged);
+        hub.removeListener(onBtChanged);
+      });
+    }
   }
 
   ref.listen<AsyncValue<Map<String, dynamic>>>(

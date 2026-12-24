@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
@@ -46,6 +48,10 @@ class _BtSignalButtonState extends ConsumerState<BtSignalButton>
 
   void _onPressed(BtHub hub) {
     if (_live(hub)) return;
+    if (!hub.wanted || hub.phase == BtHubPhase.off) {
+      unawaited(hub.enable());
+      return;
+    }
     AlertSfx.playNotify();
     showAppSnackBar(
       context,

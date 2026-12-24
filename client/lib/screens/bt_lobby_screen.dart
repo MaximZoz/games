@@ -1,22 +1,27 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multigames_client/bluetooth/bt_game_list.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_lobby.dart';
+import 'package:multigames_client/bluetooth/bt_lobby_settings.dart';
+import 'package:multigames_client/bluetooth/bt_nav.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/bluetooth/bt_table.dart';
+import 'package:multigames_client/core/api_config.dart';
+import 'package:multigames_client/core/gamepad/gamepad_action.dart';
+import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
 import 'package:multigames_client/games/framework/game_registry.dart';
 import 'package:multigames_client/games/offline_session_hold.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
-import 'package:multigames_client/ui/widgets/app_snack_bar.dart';
-import 'package:multigames_client/ui/widgets/framed_button.dart';
-import 'package:multigames_client/ui/widgets/framed_icon_button.dart';
+import 'package:multigames_client/ui/responsive.dart';
 import 'package:multigames_client/ui/widgets/game_screen_widgets.dart';
 import 'package:multigames_client/ui/widgets/game_type_icon.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 import 'package:multigames_client/widgets/bt_status_panel.dart';
 
 /// Лобби по Bluetooth: ждём соседей, которые открыли ту же игру. Партия на
@@ -38,7 +43,18 @@ class BtLobbyScreen extends ConsumerStatefulWidget {
 class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
   BtHub? _hub;
   StreamSubscription<BtLobbyStart>? _startSub;
+  StreamSubscription<BtLobbyInvite>? _inviteSub;
   bool _opening = false;
+  bool _joinTried = false;
+  bool _linkCopied = false;
+
+  Map<String, String> get _settings =>
+      btLobbySettingsFromQuery(widget.settings);
+
+  String? get _joinHostId {
+    final raw = widget.settings['join']?.trim() ?? '';
+    return raw.isEmpty ? null : raw;
+  }
 
   @override
   void initState() {
@@ -60,13 +76,64 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
     if (!hub.ready || adapter == null) return;
     _hub = hub;
     _startSub ??= hub.lobby.starts.listen(_onStart);
+    _inviteSub ??= hub.lobby.invites.listen(_onInvite);
     if (hub.phase != BtHubPhase.on) return;
-    if (hub.lobby.active && hub.lobby.game == widget.game) return;
-    hub.lobby.open(
-      game: widget.game,
-      settings: widget.settings,
-      minPlayers: adapter.minPlayers,
-      maxPlayers: adapter.maxPlayers(widget.settings),
+    final settings = _settings;
+    if (!(hub.lobby.active && hub.lobby.game == widget.game)) {
+      hub.lobby.open(
+        game: widget.game,
+        settings: settings,
+        minPlayers: adapter.minPlayers,
+        maxPlayers: adapter.maxPlayers(settings),
+      );
+    }
+    final join = _joinHostId;
+    if (join != null && !_joinTried) {
+      _joinTried = true;
+      hub.lobby.joinHost(join);
+    }
+  }
+
+  void _onInvite(BtLobbyInvite invite) {
+    if (!mounted) return;
+    final l10n = context.l10n;
+    showAppSnackBar(
+      context,
+      message: l10n.btLobbyInviteReceived(invite.fromName),
+      actionLabel: l10n.btLobbyJoin,
+      onAction: () {
+        context.go(btLobbyPath(
+          invite.game,
+          {
+            for (final entry in invite.settings.entries)
+              entry.key.toString(): entry.value.toString(),
+          },
+          joinHostId: invite.from,
+        ));
+      },
+    );
+  }
+
+  Future<void> _copyLink() async {
+    final hub = _hub;
+    final host = hub?.mesh.identity.deviceId;
+    final link = Uri(
+      scheme: shareLinkBaseUri.scheme,
+      host: shareLinkBaseUri.host,
+      port: shareLinkBaseUri.hasPort ? shareLinkBaseUri.port : null,
+      path: '/games/${widget.game}/bluetooth',
+      queryParameters: {
+        ..._settings,
+        if (host != null && host.isNotEmpty) 'join': host,
+      },
+    ).toString();
+    await Clipboard.setData(ClipboardData(text: link));
+    if (!mounted) return;
+    setState(() => _linkCopied = true);
+    showAppSnackBar(
+      context,
+      message: context.l10n.lobbyLinkCopied,
+      kind: AppSnackKind.success,
     );
   }
 
@@ -92,6 +159,7 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
   @override
   void dispose() {
     unawaited(_startSub?.cancel());
+    unawaited(_inviteSub?.cancel());
     // Ушли с экрана — место в лобби освобождаем. Если партия уже
     // открывается, лобби закрылось само.
     final hub = _hub;
@@ -113,7 +181,15 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
     final gameName = descriptor?.localizedName(l10n) ?? widget.game;
     final on = hub.ready && hub.phase == BtHubPhase.on;
 
-    return Scaffold(
+    return GamepadScope(
+      onAction: (action) {
+        if (action == GamepadAction.cancel) {
+          context.go('/games');
+          return true;
+        }
+        return false;
+      },
+      child: Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Center(
@@ -173,6 +249,8 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
                   _LobbyBody(
                     hub: hub,
                     opening: _opening,
+                    linkCopied: _linkCopied,
+                    onCopyLink: _copyLink,
                     gameNameOf: (game) =>
                         gameRegistry.find(game)?.localizedName(l10n) ?? game,
                   ),
@@ -181,6 +259,7 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -190,11 +269,15 @@ class _LobbyBody extends StatelessWidget {
     required this.hub,
     required this.opening,
     required this.gameNameOf,
+    required this.onCopyLink,
+    required this.linkCopied,
   });
 
   final BtHub hub;
   final bool opening;
   final String Function(String game) gameNameOf;
+  final VoidCallback onCopyLink;
+  final bool linkCopied;
 
   @override
   Widget build(BuildContext context) {
@@ -205,6 +288,12 @@ class _LobbyBody extends StatelessWidget {
     final multi = lobby.maxPlayers > 2;
     final waitingHost = !lobby.isHost && members.isNotEmpty;
     final others = lobby.otherGames;
+    final mismatched = lobby.mismatchedLobbies;
+    final nearby = [
+      for (final peer in hub.peers)
+        if (lobby.members.every((m) => m.deviceId != peer.deviceId)) peer,
+    ];
+    final narrow = isNarrow(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -290,9 +379,64 @@ class _LobbyBody extends StatelessWidget {
                   ),
                 ),
               ],
+              const SizedBox(height: AppSpacing.md),
+              FramedButton(
+                key: const ValueKey('bt-lobby-copy-link'),
+                icon: Icons.link_rounded,
+                label: linkCopied ? l10n.lobbyLinkCopied : l10n.lobbyCopyLink,
+                expanded: true,
+                onPressed: onCopyLink,
+              ),
             ],
           ),
         ),
+        if (lobby.isHost && nearby.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            l10n.btLobbyInviteNearby,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          for (final peer in nearby)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: FramedButton(
+                key: ValueKey('bt-lobby-invite-${peer.deviceId}'),
+                icon: Icons.person_add_alt_1_rounded,
+                label: narrow
+                    ? l10n.btLobbyInviteShort
+                    : l10n.btLobbyInvite(peer.name),
+                expanded: true,
+                onPressed: () => unawaited(lobby.invite(peer.deviceId)),
+              ),
+            ),
+        ],
+        for (final lobbyInfo in mismatched.values)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: ContentCard(
+              title: l10n.btLobbySettingsDiffer(lobbyInfo.hostName),
+              subtitle: gameNameOf(lobbyInfo.game),
+              trailing: [
+                FramedButton(
+                  key: ValueKey('bt-lobby-join-${lobbyInfo.hostId}'),
+                  label: l10n.btLobbyJoin,
+                  onPressed: () => lobby.joinHost(lobbyInfo.hostId),
+                ),
+              ],
+              child: Text(
+                l10n.btLobbySettingsDifferHint,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+          ),
         for (final entry in others.entries)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.sm),
