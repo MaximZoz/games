@@ -561,7 +561,8 @@ func (h *GamesHandler) startDurakGame(ctx context.Context, w http.ResponseWriter
 		WriteErr(w, r, http.StatusBadRequest, err.Error())
 		return
 	}
-	// Списываем ставку у людей — как в крестиках-ноликах.
+	// Списываем одну и ту же ставку у всех людей: в дураке при выходе
+	// игрока его ставка делится между оставшимися, поэтому ставки равны.
 	// Баланс один (balance_bronze): 1 серебро = 100 бронзы.
 	if stakeBronze > 0 {
 		humans := make([]uuid.UUID, 0, len(players))
@@ -950,28 +951,14 @@ func (h *GamesHandler) scheduleDurakDealGrace(gameID string) {
 	}()
 }
 
-// promoteDurakFinishedPlayers — вышедший «в ноль» → observation; ранняя выплата доли места.
+// promoteDurakFinishedPlayers — вышедший «в ноль» → observation.
+// Монеты за место больше не платятся mid-game: один победитель получает банк в конце.
 func (h *GamesHandler) promoteDurakFinishedPlayers(ctx context.Context, gameID string, m map[string]string, state *durak.State) {
 	if state == nil || h.Rdb == nil || len(state.FinishedIndices) == 0 {
 		return
 	}
-	stakeBronze, _ := strconv.Atoi(m["stake_bronze"])
 	n := len(state.PlayerIDs)
-	// Ничья лидеров: банк мест (1+2+3…) делится поровну между TiedLeaders.
-	tiedCredits := map[int]int{}
-	if state.TiedLeaders >= 2 && stakeBronze > 0 {
-		pot := stakeBronze * n
-		each := pot / state.TiedLeaders
-		rem := pot % state.TiedLeaders
-		for i := 0; i < state.TiedLeaders && i < len(state.FinishedIndices); i++ {
-			c := each
-			if i == 0 {
-				c += rem
-			}
-			tiedCredits[state.FinishedIndices[i]] = c
-		}
-	}
-	for placeIdx, idx := range state.FinishedIndices {
+	for _, idx := range state.FinishedIndices {
 		if idx < 0 || idx >= n {
 			continue
 		}
@@ -983,36 +970,50 @@ func (h *GamesHandler) promoteDurakFinishedPlayers(ctx context.Context, gameID s
 		if err != nil {
 			continue
 		}
-		// Как сдача в multi: active → observation, пока партия идёт.
 		if state.Status == durak.StatusActive {
 			moveActiveToObserving(ctx, h.Rdb, u, gameID)
 		}
-		// Монеты при конце партии — в settleDurakCoins (с учётом early_paid).
-		if state.Status != durak.StatusActive || stakeBronze <= 0 || h.Pool == nil {
+	}
+}
+
+// payDurakLeaveShares — ставка вышедшего делится между оставшимися.
+func (h *GamesHandler) payDurakLeaveShares(ctx context.Context, gameID string, state *durak.State, stakeBronze int) {
+	if state == nil || stakeBronze <= 0 || h.Pool == nil || h.Rdb == nil {
+		return
+	}
+	if len(state.EliminatedIndices) == 0 {
+		return
+	}
+	leaver := state.EliminatedIndices[len(state.EliminatedIndices)-1]
+	ok, err := h.Rdb.HSetNX(ctx, "game:"+gameID, "leave_paid:"+strconv.Itoa(leaver), "1").Result()
+	if err != nil || !ok {
+		return
+	}
+	remaining := durak.RemainingSeatsAfterEliminations(len(state.PlayerIDs), state.EliminatedIndices)
+	shares := durak.LeaveShareCredits(stakeBronze, remaining)
+	paid := 0
+	for seat, credit := range shares {
+		if seat < 0 || seat >= len(state.PlayerIDs) {
 			continue
 		}
-		credit := 0
-		if c, ok := tiedCredits[idx]; ok {
-			credit = c
-		} else if state.TiedLeaders >= 2 && placeIdx < state.TiedLeaders {
-			continue
-		} else if state.TiedLeaders >= 2 {
-			// Места после ничьей лидеров уже «съедены» общим банком.
-			continue
-		} else {
-			credit = durak.CreditForPlace(stakeBronze, n, placeIdx)
-		}
-		if credit <= 0 {
+		pid := state.PlayerIDs[seat]
+		if isBot(pid) {
 			continue
 		}
-		ok, err := h.Rdb.HSetNX(ctx, "game:"+gameID, "early_paid:"+pid, strconv.Itoa(credit)).Result()
-		if err != nil || !ok {
+		u, err := uuid.Parse(pid)
+		if err != nil {
 			continue
 		}
 		if err := store.AddCoins(ctx, h.Pool, u, credit); err != nil {
-			// Откатить флаг, чтобы финальный settle мог выплатить.
-			h.Rdb.HDel(ctx, "game:"+gameID, "early_paid:"+pid)
+			continue
 		}
+		paid += credit
+		prev := h.durakEarlyPaid(ctx, gameID, pid)
+		h.Rdb.HSet(ctx, "game:"+gameID, "early_paid:"+pid, strconv.Itoa(prev+credit))
+	}
+	if paid > 0 {
+		prev, _ := h.Rdb.HGet(ctx, "game:"+gameID, "leave_paid_total").Int()
+		h.Rdb.HSet(ctx, "game:"+gameID, "leave_paid_total", strconv.Itoa(prev+paid))
 	}
 }
 
@@ -1483,6 +1484,8 @@ func (h *GamesHandler) ForfeitDurakGame(w http.ResponseWriter, r *http.Request, 
 		// Сбрасываем «липкий» forfeit от прошлой сдачи (если был).
 		h.Rdb.HDel(ctx, "game:"+gameID, "forfeit")
 		moveActiveToObserving(ctx, h.Rdb, userID, gameID)
+		stakeBronze, _ := strconv.Atoi(m["stake_bronze"])
+		h.payDurakLeaveShares(ctx, gameID, state, stakeBronze)
 		h.broadcastDurakState(ctx, gameID, m, state, map[string]any{
 			"forfeit":      true,
 			"left_user_id": userID.String(),
@@ -2018,6 +2021,8 @@ func (h *GamesHandler) applyDurakTurnTimeout(ctx context.Context, gameID string,
 				moveActiveToObserving(ctx, h.Rdb, u, gameID)
 			}
 		}
+		stakeBronze, _ := strconv.Atoi(fresh["stake_bronze"])
+		h.payDurakLeaveShares(ctx, gameID, state, stakeBronze)
 		h.broadcastDurakState(ctx, gameID, fresh, state, map[string]any{
 			"timeout": true,
 		})
@@ -2077,14 +2082,15 @@ func (h *GamesHandler) onDurakGameFinished(ctx context.Context, gameID string, m
 		notifyAchievementUnlocks(h.Hub, h.Push, uid, unlocked)
 	}
 	if m["draw"] != "1" && state.LoserIndex >= 0 && state.LoserIndex < len(state.PlayerIDs) {
-		for i, pid := range state.PlayerIDs {
-			if i == state.LoserIndex || isBot(pid) {
-				continue
-			}
-			if u, err := uuid.Parse(pid); err == nil {
-				_ = store.IncrementWinsByStake(ctx, h.Pool, u, stakeBronze)
-				unlocked, _ := store.EvaluateAndUnlock(ctx, h.Pool, u)
-				notifyAchievementUnlocks(h.Hub, h.Push, u, unlocked)
+		order := state.WinnerPlaceOrder()
+		if len(order) > 0 {
+			pid := state.PlayerIDs[order[0]]
+			if !isBot(pid) {
+				if u, err := uuid.Parse(pid); err == nil {
+					_ = store.IncrementWinsByStake(ctx, h.Pool, u, stakeBronze)
+					unlocked, _ := store.EvaluateAndUnlock(ctx, h.Pool, u)
+					notifyAchievementUnlocks(h.Hub, h.Push, u, unlocked)
+				}
 			}
 		}
 	}
@@ -2123,15 +2129,13 @@ func (h *GamesHandler) durakPayCreditDelta(ctx context.Context, gameID, playerID
 	_ = store.AddCoins(ctx, h.Pool, u, delta)
 }
 
-// settleDurakCoins — банк stake×N по местам выхода:
-// 3 игрока: 1-е 2/3, 2-е 1/3; 4 игрока: 1-е 2/4, 2-е и 3-е по 1/4; дурак — 0.
-// Сдавшиеся долю не получают. 1×1 — весь банк победителю.
-// Учитывает mid-game early_paid, чтобы не начислить дважды.
+// settleDurakCoins — один победитель забирает банк оставшихся.
+// Если кто-то вышел mid-game, его ставка уже разделена между оставшимися
+// (early_paid). Ничья — возврат ставки. Учитывает early_paid.
 func (h *GamesHandler) settleDurakCoins(ctx context.Context, gameID string, m map[string]string, state *durak.State, stakeBronze int) {
 	if stakeBronze <= 0 || h.Pool == nil || h.Rdb == nil {
 		return
 	}
-	// Идемпотентность: GetGame/timeout/forfeit не должны начислить дважды.
 	ok, err := h.Rdb.HSetNX(ctx, "game:"+gameID, "coins_settled", "1").Result()
 	if err != nil || !ok {
 		return
@@ -2157,79 +2161,21 @@ func (h *GamesHandler) settleDurakCoins(ctx context.Context, gameID string, m ma
 	if len(placeIdx) == 0 {
 		return
 	}
-	placeIDs := make([]string, 0, len(placeIdx))
-	for _, i := range placeIdx {
-		if i >= 0 && i < len(ids) {
-			placeIDs = append(placeIDs, ids[i])
-		}
-	}
-	if len(placeIDs) == 0 {
+	winner := ids[placeIdx[0]]
+	if isBot(winner) {
 		return
 	}
-	// 1×1 vs бот: человек проиграл — без выплат; победил — банк stake×2.
-	if len(ids) == 2 {
-		winner := placeIDs[0]
-		if isBot(winner) {
-			return
-		}
-		h.durakPayCreditDelta(ctx, gameID, winner, stakeBronze*2)
-		return
+	leavePaid, _ := h.Rdb.HGet(ctx, "game:"+gameID, "leave_paid_total").Int()
+	if leavePaid < 0 {
+		leavePaid = 0
 	}
 	pot := stakeBronze * len(ids)
-	// Ничья 1–2 (и т.п.): банк за 1/2/3 места делится поровну между лидерами.
-	if state.TiedLeaders >= 2 {
-		nTied := state.TiedLeaders
-		if nTied > len(placeIDs) {
-			nTied = len(placeIDs)
-		}
-		each := pot / nTied
-		rem := pot % nTied
-		for i := 0; i < nTied; i++ {
-			credit := each
-			if i == 0 {
-				credit += rem
-			}
-			h.durakPayCreditDelta(ctx, gameID, placeIDs[i], credit)
-		}
-		return
+	credit := pot - leavePaid
+	if credit < 0 {
+		credit = 0
 	}
-	nums := durak.PlaceShareNumerators(len(ids))
-	if len(nums) == 0 {
-		return
-	}
-	// Как SettleStakePotByShares: лишние доли → 1-му месту.
-	shareNums := append([]int(nil), nums...)
-	if len(placeIDs) < len(shareNums) {
-		extra := 0
-		for i := len(placeIDs); i < len(shareNums); i++ {
-			extra += shareNums[i]
-		}
-		shareNums = shareNums[:len(placeIDs)]
-		shareNums[0] += extra
-	}
-	denom := len(ids)
-	credits := make([]int, len(placeIDs))
-	paidTotal := 0
-	for i := range placeIDs {
-		if i >= len(shareNums) {
-			break
-		}
-		credits[i] = pot * shareNums[i] / denom
-		paidTotal += credits[i]
-	}
-	// Остаток от целочисленного деления — первому месту (человеку).
-	if rem := pot - paidTotal; rem > 0 && len(credits) > 0 {
-		for i, pid := range placeIDs {
-			if isBot(pid) {
-				continue
-			}
-			credits[i] += rem
-			break
-		}
-	}
-	for i, pid := range placeIDs {
-		h.durakPayCreditDelta(ctx, gameID, pid, credits[i])
-	}
+	already := h.durakEarlyPaid(ctx, gameID, winner)
+	h.durakPayCreditDelta(ctx, gameID, winner, already+credit)
 }
 
 func (h *GamesHandler) recordDurakGameResult(ctx context.Context, gameID string, m map[string]string, state *durak.State, stakeBronze int, finishReason string) {

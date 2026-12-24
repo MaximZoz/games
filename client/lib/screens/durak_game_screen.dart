@@ -58,9 +58,8 @@ const double _kDefendLandAngle = 0.22;
 
 /// Плашка итога дурака по тем же флагам, что и `_liveTurnHint`.
 ///
-/// Ничья лидеров — ничья, не победа первому и поражение второму.
-/// В 3–4 игроках оплачиваемое место ниже первого — нейтральная плашка:
-/// текст пишет место, доля банка не равна полному проигрышу.
+/// Один победитель: первое место — победа, остальные — поражение.
+/// Ничья лидеров больше не делит банк: побеждает первый из вышедших.
 @visibleForTesting
 GameOutcomeKind durakOutcomeKind({
   required bool isDraw,
@@ -68,14 +67,8 @@ GameOutcomeKind durakOutcomeKind({
   required int tiedLeaders,
   required int playerCount,
 }) {
-  final tied = tiedLeaders >= 2 && myPlace > 0 && myPlace <= tiedLeaders;
-  if (isDraw || tied) return GameOutcomeKind.draw;
+  if (isDraw) return GameOutcomeKind.draw;
   if (myPlace == 1) return GameOutcomeKind.win;
-  final n = playerCount >= 2 ? playerCount : 2;
-  final paidPlaces = durakPlaceShareNumerators(n).length;
-  if (myPlace > 1 && myPlace <= paidPlaces) {
-    return GameOutcomeKind.neutral;
-  }
   return GameOutcomeKind.lose;
 }
 
@@ -8584,14 +8577,10 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
   int _rewardChipBronze(DurakGameView view) {
     if (view.stakeBronze <= 0) return 0;
     if (view.isDraw) return 0;
-    if (view.tiedLeaders >= 2 &&
-        view.myPlace > 0 &&
-        view.myPlace <= view.tiedLeaders) {
-      return 0;
-    }
-    final net = _rewardBronze(view);
-    if (net > 0) return net;
-    if (view.isOver || view.iAmEliminated) return -view.stakeBronze;
+    final credit = _rewardCredit(view);
+    if (credit > view.stakeBronze) return credit - view.stakeBronze;
+    if (credit == view.stakeBronze) return 0;
+    if (view.isOver || view.iAmEliminated) return credit - view.stakeBronze;
     return 0;
   }
 
@@ -8606,25 +8595,23 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
   /// Сколько сервер реально зачислит на баланс (банк / возврат ставки).
   int _rewardCredit(DurakGameView view) {
     if (view.isDraw) return view.stakeBronze;
-    if (view.myPlace <= 0) return 0;
     final n = view.playerIds.length >= 2 ? view.playerIds.length : 2;
-    final pot = view.stakeBronze * n;
-    // Ничья лидеров: весь банк мест делится поровну.
-    if (view.tiedLeaders >= 2 && view.myPlace <= view.tiedLeaders) {
-      return pot ~/ view.tiedLeaders +
-          (view.myPlace == 1 ? pot % view.tiedLeaders : 0);
-    }
-    // Mid-game: фиксированная доля места (без roll-up) — как CreditForPlace на сервере.
-    // В конце партии — с roll-up по реально занятым местам.
-    final placesFilled = (!view.isOver && view.iAmFinished)
-        ? durakPlaceShareNumerators(n).length.clamp(1, n)
-        : view.winnerPlaceOrder.length.clamp(1, n);
-    return durakPlaceCredit(
+    final leave = durakLeaveCreditsReceived(
       stake: view.stakeBronze,
       playerCount: n,
-      place: view.myPlace,
-      placesFilled: placesFilled,
+      mySeat: view.myIndex,
+      eliminated: view.eliminated,
     );
+    if (!view.isOver) return leave;
+    if (view.myPlace == 1) {
+      return leave +
+          durakWinnerPot(
+            stake: view.stakeBronze,
+            playerCount: n,
+            eliminated: view.eliminated,
+          );
+    }
+    return leave;
   }
 
   /// Чистый плюс относительно доматчевого баланса (для чипа «+N»).

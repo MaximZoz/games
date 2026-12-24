@@ -1472,7 +1472,7 @@ class AppLocalizationsBe extends AppLocalizations {
   String get pokerShowCards => 'Show cards';
 
   @override
-  String get rulesPokerTable => 'The table plays until one player holds all the chips. Blinds rise every 6–8 hands (heads-up 8, 3-max 7, 4-max 6).';
+  String get rulesPokerTable => 'Стол гуляецца да пераможцы — хто збярэ ўсе фішкі. Блайнды растуць кожныя 6–8 раздач: удвух — 8, утрох — 7, учатырох — 6. Пераможца забірае ўвесь банк стаўкі, астатнія губляюць сваю стаўку.';
 
   @override
   String get gamesRules => 'Правілы';
@@ -1566,7 +1566,7 @@ class AppLocalizationsBe extends AppLocalizations {
   String get rulesDurakBeat => 'Калі ўсе карты біты — атакуючы кажа «Біта», карты ідуць у адбой. Інакш абаронца бярэ ўсё са стала.';
 
   @override
-  String get rulesDurakLoser => 'Прайграўшы — у каго ў канцы партыі засталіся карты, «дурак».';
+  String get rulesDurakLoser => 'Прайграўшы — у каго ў канцы партыі засталіся карты, «дурак». Пераможца адзін і забірае банк тых, хто застаўся. Калі хтосьці выйшаў з партыі, яго стаўка дзеліцца пароўну паміж тымі, хто застаўся. Напачатку ўсе ставяць аднолькавую стаўку.';
 
   @override
   String lobbyPlayersCount(int count, int maxPlayers) {

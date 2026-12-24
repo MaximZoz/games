@@ -53,20 +53,13 @@ import 'package:multigames_client/ui/widgets/user_profile_dialog.dart';
 import 'package:multigames_client/utils/user_error.dart';
 import 'package:multigames_game_kit/multigames_game_kit.dart';
 
-/// Итог стола покера совпадает с выплатой [pokerPlaceCredit]:
-/// 1-е место — победа, возврат ставки 2-му и 3-му на 5–6 игроков —
-/// нейтральная плашка, место без доли банка — поражение.
+/// Итог стола покера: один победитель забирает банк, остальные проиграли.
 GameOutcomeKind pokerOutcomeKind({
   required bool iWon,
   required int myPlace,
   required int playerCount,
 }) {
   if (iWon || myPlace == 1) return GameOutcomeKind.win;
-  final n = playerCount < 2 ? 2 : (playerCount > 6 ? 6 : playerCount);
-  if (myPlace > 1 &&
-      pokerPlaceCredit(stake: 1, playerCount: n, place: myPlace) > 0) {
-    return GameOutcomeKind.neutral;
-  }
   return GameOutcomeKind.lose;
 }
 

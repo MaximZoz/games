@@ -1470,7 +1470,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get pokerShowCards => 'Show cards';
 
   @override
-  String get rulesPokerTable => 'The table plays until one player holds all the chips. Blinds rise every 6–8 hands (heads-up 8, 3-max 7, 4-max 6).';
+  String get rulesPokerTable => 'Bordet spilles, indtil én spiller har alle jetoner. Blinds stiger hver 6.–8. hånd (heads-up 8, 3-max 7, 4-max 6). Vinderen tager hele indsats-potten; de andre mister deres indsats.';
 
   @override
   String get gamesRules => 'Regler';
@@ -1564,7 +1564,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get rulesDurakBeat => 'Når alle kort er slået, siger angriberen «Slået», og kortene går i bunken. Ellers tager forsvareren alt fra bordet.';
 
   @override
-  String get rulesDurakLoser => 'Taberen er den, der har kort tilbage til sidst — «narren».';
+  String get rulesDurakLoser => 'Taberen er den, der har kort tilbage til sidst — «narren». Der er én vinder, som tager den resterende pulje. Hvis nogen forlader partiet, deles indsatsen ligeligt mellem dem, der er tilbage. Ved start satser alle det samme.';
 
   @override
   String lobbyPlayersCount(int count, int maxPlayers) {

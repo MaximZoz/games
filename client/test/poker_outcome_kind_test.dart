@@ -14,30 +14,27 @@ void main() {
     );
   });
 
-  test('оплачиваемые места с возвратом ставки не считаются поражением', () {
+  test('любое место кроме первого — поражение', () {
     expect(
       pokerOutcomeKind(iWon: false, myPlace: 2, playerCount: 3),
-      GameOutcomeKind.neutral,
+      GameOutcomeKind.lose,
     );
     expect(
       pokerOutcomeKind(iWon: false, myPlace: 2, playerCount: 4),
-      GameOutcomeKind.neutral,
+      GameOutcomeKind.lose,
     );
     expect(
       pokerOutcomeKind(iWon: false, myPlace: 2, playerCount: 5),
-      GameOutcomeKind.neutral,
+      GameOutcomeKind.lose,
     );
     expect(
       pokerOutcomeKind(iWon: false, myPlace: 3, playerCount: 5),
-      GameOutcomeKind.neutral,
+      GameOutcomeKind.lose,
     );
     expect(
       pokerOutcomeKind(iWon: false, myPlace: 3, playerCount: 6),
-      GameOutcomeKind.neutral,
+      GameOutcomeKind.lose,
     );
-  });
-
-  test('место без доли банка — поражение', () {
     expect(
       pokerOutcomeKind(iWon: false, myPlace: 2, playerCount: 2),
       GameOutcomeKind.lose,
@@ -56,10 +53,6 @@ void main() {
     );
     expect(
       pokerOutcomeKind(iWon: false, myPlace: 4, playerCount: 6),
-      GameOutcomeKind.lose,
-    );
-    expect(
-      pokerOutcomeKind(iWon: false, myPlace: 0, playerCount: 4),
       GameOutcomeKind.lose,
     );
   });

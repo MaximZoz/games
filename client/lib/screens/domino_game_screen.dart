@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -219,9 +218,7 @@ class _DominoGameScreenState extends ConsumerState<DominoGameScreen> {
 
   int _netProfit(DominoGameView game) {
     if (!game.iWon || game.stakeBronze <= 0) return 0;
-    final winners = math.max(1, game.winnerUserIds.length);
-    return (game.stakeBronze * game.players.length) ~/ winners -
-        game.stakeBronze;
+    return game.stakeBronze * (game.players.length - 1);
   }
 
   String _playerName(DominoPlayerView player) {

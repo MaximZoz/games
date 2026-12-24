@@ -1415,32 +1415,76 @@ func (s *State) WinnerPlaceOrder() []int {
 }
 
 // PlaceShareNumerators — доли банка по местам (числители), знаменатель = N игроков.
-// 3: 2/3 + 1/3; 4: 2/4 + 1/4 + 1/4; 2: весь банк победителю.
+// Один победитель забирает весь банк.
 func PlaceShareNumerators(playerCount int) []int {
-	switch playerCount {
-	case 3:
-		return []int{2, 1}
-	case 4:
-		return []int{2, 1, 1}
-	default:
-		if playerCount < 2 {
-			return nil
-		}
-		return []int{playerCount}
+	if playerCount < 2 {
+		return nil
 	}
+	return []int{playerCount}
 }
 
 // CreditForPlace — начисление с банка за место (0 = первое). Проигравший — не сюда.
 func CreditForPlace(stakeBronze, playerCount, placeIndex0 int) int {
-	if stakeBronze <= 0 || playerCount < 2 || placeIndex0 < 0 {
+	if stakeBronze <= 0 || playerCount < 2 || placeIndex0 != 0 {
 		return 0
 	}
-	nums := PlaceShareNumerators(playerCount)
-	if placeIndex0 >= len(nums) {
+	return stakeBronze * playerCount
+}
+
+// RemainingSeatsAfterEliminations — места, которые ещё в партии.
+func RemainingSeatsAfterEliminations(playerCount int, eliminated []int) []int {
+	gone := map[int]bool{}
+	for _, idx := range eliminated {
+		gone[idx] = true
+	}
+	out := make([]int, 0, playerCount)
+	for i := 0; i < playerCount; i++ {
+		if !gone[i] {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
+// LeaveShareCredits делит ставку вышедшего между оставшимися местами.
+// Остаток от деления получает первое оставшееся место.
+func LeaveShareCredits(stake int, remainingSeats []int) map[int]int {
+	out := map[int]int{}
+	if stake <= 0 || len(remainingSeats) == 0 {
+		return out
+	}
+	share := stake / len(remainingSeats)
+	rem := stake % len(remainingSeats)
+	for i, seat := range remainingSeats {
+		credit := share
+		if i == 0 {
+			credit += rem
+		}
+		if credit > 0 {
+			out[seat] = credit
+		}
+	}
+	return out
+}
+
+// LeaveCreditsReceived — сколько место получило за всех вышедших по порядку.
+func LeaveCreditsReceived(stake, playerCount, mySeat int, eliminated []int) int {
+	if stake <= 0 || playerCount < 2 || mySeat < 0 || mySeat >= playerCount {
 		return 0
 	}
-	pot := stakeBronze * playerCount
-	return pot * nums[placeIndex0] / playerCount
+	credit := 0
+	gone := make([]int, 0, len(eliminated))
+	for _, leaver := range eliminated {
+		if leaver < 0 || leaver >= playerCount {
+			continue
+		}
+		gone = append(gone, leaver)
+		remaining := RemainingSeatsAfterEliminations(playerCount, gone)
+		if share, ok := LeaveShareCredits(stake, remaining)[mySeat]; ok {
+			credit += share
+		}
+	}
+	return credit
 }
 
 // ---- Клиентские подсказки (легальные ходы) ----

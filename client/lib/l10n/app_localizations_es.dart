@@ -1470,7 +1470,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pokerShowCards => 'Show cards';
 
   @override
-  String get rulesPokerTable => 'The table plays until one player holds all the chips. Blinds rise every 6–8 hands (heads-up 8, 3-max 7, 4-max 6).';
+  String get rulesPokerTable => 'La mesa se juega hasta que un jugador reúne todas las fichas. Las ciegas suben cada 6–8 manos (heads-up 8, 3-max 7, 4-max 6). El ganador se lleva todo el bote de la apuesta; los demás pierden su apuesta.';
 
   @override
   String get gamesRules => 'Reglas';
@@ -1564,7 +1564,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rulesDurakBeat => 'Cuando todas las cartas están cubiertas, el atacante dice «Bito» y van al descarte. Si no, el defensor se lleva todo de la mesa.';
 
   @override
-  String get rulesDurakLoser => 'Pierde quien se queda con cartas al final: el «tonto».';
+  String get rulesDurakLoser => 'Pierde quien se queda con cartas al final: el «tonto». Hay un solo ganador, que se lleva el bote restante. Si alguien abandona, su apuesta se reparte a partes iguales entre quienes siguen. Al empezar todos ponen la misma apuesta.';
 
   @override
   String lobbyPlayersCount(int count, int maxPlayers) {

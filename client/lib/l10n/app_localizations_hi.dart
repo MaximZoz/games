@@ -1470,7 +1470,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pokerShowCards => 'Show cards';
 
   @override
-  String get rulesPokerTable => 'The table plays until one player holds all the chips. Blinds rise every 6–8 hands (heads-up 8, 3-max 7, 4-max 6).';
+  String get rulesPokerTable => 'टेबल तब तक चलती है जब तक एक खिलाड़ी सारी चिप्स न ले ले। ब्लाइंड हर 6–8 हाथ में बढ़ते हैं (हेड्स-अप 8, 3-मैक्स 7, 4-मैक्स 6)। विजेता पूरी स्टेक पॉट लेता है; बाकी अपनी स्टेक हार जाते हैं।';
 
   @override
   String get gamesRules => 'नियम';
@@ -1564,7 +1564,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get rulesDurakBeat => 'जब सभी पत्ते कट जाएँ, आक्रमणकारी «बीटो» कहता है और पत्ते डिसकार्ड में जाते हैं। वरना रक्षक मेज़ से सब ले लेता है।';
 
   @override
-  String get rulesDurakLoser => 'हारने वाला वही है जिसके पास अंत में पत्ते रह जाएँ — «मूर्ख».';
+  String get rulesDurakLoser => 'हारने वाला वही है जिसके पास अंत में पत्ते रह जाएँ — «मूर्ख». विजेता एक होता है और बचा हुआ पॉट लेता है। अगर कोई खेल छोड़ता है, तो उसकी स्टेक बाकी खिलाड़ियों में बराबर बाँटी जाती है। शुरुआत में सभी समान स्टेक लगाते हैं।';
 
   @override
   String lobbyPlayersCount(int count, int maxPlayers) {

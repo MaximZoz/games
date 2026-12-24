@@ -1,8 +1,7 @@
 // Общий расчёт банка ставки (крестики-нолики / дурак / будущие игры).
 // Банк = stake × playerCount. Ничья — возврат ставки.
-// Победа в крестиках: банк делится между winnerCount победителями
-// (1 победитель → stake×N).
-// Дурак multi: доли по местам выхода (см. durakPlaceCredit).
+// Один победитель забирает банк проигравших (stake×N).
+// Дурак: если кто-то вышел mid-game, его ставка делится между оставшимися.
 //
 // Баланс единый: balance_bronze, 1 серебро = 100 бронзы, 1 золото = 100 серебра.
 
@@ -98,42 +97,87 @@ bool stakeShowFinishReward({
   return rewardChip != 0;
 }
 
-/// Числители долей банка дурака по местам (знаменатель = playerCount).
-/// 3: 2/3 + 1/3; 4: 2/4 + 1/4 + 1/4; 2: весь банк.
+/// Числители долей банка дурака: один победитель забирает весь банк.
 List<int> durakPlaceShareNumerators(int playerCount) {
-  switch (playerCount) {
-    case 3:
-      return const [2, 1];
-    case 4:
-      return const [2, 1, 1];
-    default:
-      if (playerCount < 2) return const [];
-      return [playerCount];
-  }
+  if (playerCount < 2) return const [];
+  return [playerCount];
 }
 
-/// Кредит с банка за место (place — 1-е, 2-е, …). Проигравший — 0.
-/// Если реальных мест меньше долей — остаток уходит 1-му месту.
+/// Кредит с банка за место. Победитель — весь банк оставшихся, остальные 0.
 int durakPlaceCredit({
   required int stake,
   required int playerCount,
   required int place,
   required int placesFilled,
 }) {
-  if (stake <= 0 || playerCount < 2 || place < 1) return 0;
-  final nums = List<int>.from(durakPlaceShareNumerators(playerCount));
-  if (nums.isEmpty || place > placesFilled) return 0;
-  if (placesFilled < nums.length) {
-    var extra = 0;
-    for (var i = placesFilled; i < nums.length; i++) {
-      extra += nums[i];
+  if (stake <= 0 || playerCount < 2 || place != 1) return 0;
+  return stake * playerCount;
+}
+
+/// Доли ставки вышедшего между оставшимися местами.
+/// Остаток от деления — первому оставшемуся.
+Map<int, int> durakLeaveShareCredits(int stake, List<int> remainingSeats) {
+  final out = <int, int>{};
+  if (stake <= 0 || remainingSeats.isEmpty) return out;
+  final share = stake ~/ remainingSeats.length;
+  var rem = stake % remainingSeats.length;
+  for (var i = 0; i < remainingSeats.length; i++) {
+    var credit = share;
+    if (i == 0) {
+      credit += rem;
+      rem = 0;
     }
-    nums.removeRange(placesFilled, nums.length);
-    nums[0] += extra;
+    if (credit > 0) out[remainingSeats[i]] = credit;
   }
-  if (place > nums.length) return 0;
-  final pot = stake * playerCount;
-  return pot * nums[place - 1] ~/ playerCount;
+  return out;
+}
+
+/// Сколько место уже получило за вышедших игроков.
+int durakLeaveCreditsReceived({
+  required int stake,
+  required int playerCount,
+  required int mySeat,
+  required List<int> eliminated,
+}) {
+  if (stake <= 0 || playerCount < 2 || mySeat < 0 || mySeat >= playerCount) {
+    return 0;
+  }
+  var credit = 0;
+  final gone = <int>{};
+  for (final leaver in eliminated) {
+    if (leaver < 0 || leaver >= playerCount) continue;
+    gone.add(leaver);
+    final remaining = [
+      for (var i = 0; i < playerCount; i++)
+        if (!gone.contains(i)) i,
+    ];
+    credit += durakLeaveShareCredits(stake, remaining)[mySeat] ?? 0;
+  }
+  return credit;
+}
+
+/// Банк, который забирает победитель после выплат за выход.
+int durakWinnerPot({
+  required int stake,
+  required int playerCount,
+  required List<int> eliminated,
+}) {
+  if (stake <= 0 || playerCount < 2) return 0;
+  var leavePaid = 0;
+  final gone = <int>{};
+  for (final leaver in eliminated) {
+    if (leaver < 0 || leaver >= playerCount) continue;
+    gone.add(leaver);
+    final remaining = [
+      for (var i = 0; i < playerCount; i++)
+        if (!gone.contains(i)) i,
+    ];
+    for (final share in durakLeaveShareCredits(stake, remaining).values) {
+      leavePaid += share;
+    }
+  }
+  final pot = stake * playerCount - leavePaid;
+  return pot < 0 ? 0 : pot;
 }
 
 int durakPlaceNetProfit({
@@ -151,10 +195,7 @@ int durakPlaceNetProfit({
   return (credit - stake).clamp(0, credit);
 }
 
-/// Кредит с банка покера за место (place — 1-е, 2-е, …).
-///
-/// 2: 1-й весь банк; 3: 2/3 + возврат ставки + 0; 4: 3/4 + возврат + 0+0;
-/// 5: 3/5 + возврат×2 + 0+0; 6: 4/6 + возврат×2 + 0×3.
+/// Кредит с банка покера за место: победитель забирает весь банк.
 int pokerPlaceCredit({
   required int stake,
   required int playerCount,
@@ -163,29 +204,7 @@ int pokerPlaceCredit({
   if (stake <= 0 || playerCount < 2 || place < 1 || place > playerCount) {
     return 0;
   }
-  final pot = stake * playerCount;
-  switch (playerCount) {
-    case 2:
-      return place == 1 ? pot : 0;
-    case 3:
-      if (place == 1) return pot * 2 ~/ 3;
-      if (place == 2) return stake;
-      return 0;
-    case 4:
-      if (place == 1) return pot * 3 ~/ 4;
-      if (place == 2) return stake;
-      return 0;
-    case 5:
-      if (place == 1) return pot * 3 ~/ 5;
-      if (place == 2 || place == 3) return stake;
-      return 0;
-    case 6:
-      if (place == 1) return pot * 4 ~/ 6;
-      if (place == 2 || place == 3) return stake;
-      return 0;
-    default:
-      return place == 1 ? pot : 0;
-  }
+  return place == 1 ? stake * playerCount : 0;
 }
 
 int pokerPlaceNetProfit({

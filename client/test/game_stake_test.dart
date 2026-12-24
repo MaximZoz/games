@@ -106,15 +106,46 @@ void main() {
       }
     });
 
-    test('доли 3/4/5/6 игроков', () {
-      expect(pokerPlaceCredit(stake: 10, playerCount: 3, place: 1), 20);
-      expect(pokerPlaceCredit(stake: 10, playerCount: 3, place: 2), 10);
-      expect(pokerPlaceCredit(stake: 10, playerCount: 4, place: 1), 30);
-      expect(pokerPlaceCredit(stake: 10, playerCount: 5, place: 1), 30);
-      expect(pokerPlaceCredit(stake: 10, playerCount: 6, place: 1), 40);
+    test('победитель забирает весь банк', () {
+      expect(pokerPlaceCredit(stake: 10, playerCount: 3, place: 1), 30);
+      expect(pokerPlaceCredit(stake: 10, playerCount: 3, place: 2), 0);
+      expect(pokerPlaceCredit(stake: 10, playerCount: 4, place: 1), 40);
+      expect(pokerPlaceCredit(stake: 10, playerCount: 5, place: 1), 50);
+      expect(pokerPlaceCredit(stake: 10, playerCount: 6, place: 1), 60);
       expect(
         pokerPlaceNetProfit(stake: 10, playerCount: 3, place: 2),
         0,
+      );
+    });
+  });
+
+  group('durak leave shares', () {
+    test('ставка вышедшего делится между оставшимися', () {
+      expect(
+        durakLeaveCreditsReceived(
+          stake: 10,
+          playerCount: 4,
+          mySeat: 0,
+          eliminated: const [3],
+        ),
+        4,
+      );
+      expect(
+        durakLeaveCreditsReceived(
+          stake: 10,
+          playerCount: 4,
+          mySeat: 3,
+          eliminated: const [3],
+        ),
+        0,
+      );
+      expect(
+        durakWinnerPot(
+          stake: 10,
+          playerCount: 4,
+          eliminated: const [3],
+        ),
+        30,
       );
     });
   });

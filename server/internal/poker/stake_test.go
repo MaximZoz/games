@@ -23,19 +23,15 @@ func TestPlaceCreditShares(t *testing.T) {
 	}{
 		{2, 10, 1, 20},
 		{2, 10, 2, 0},
-		{3, 10, 1, 20},
-		{3, 10, 2, 10},
+		{3, 10, 1, 30},
+		{3, 10, 2, 0},
 		{3, 10, 3, 0},
-		{4, 10, 1, 30},
-		{4, 10, 2, 10},
-		{4, 10, 3, 0},
-		{5, 10, 1, 30},
-		{5, 10, 2, 10},
-		{5, 10, 3, 10},
-		{5, 10, 4, 0},
-		{6, 10, 1, 40},
-		{6, 10, 2, 10},
-		{6, 10, 3, 10},
+		{4, 10, 1, 40},
+		{4, 10, 2, 0},
+		{5, 10, 1, 50},
+		{5, 10, 2, 0},
+		{6, 10, 1, 60},
+		{6, 10, 2, 0},
 		{6, 10, 6, 0},
 	}
 	for _, tc := range cases {
@@ -46,8 +42,8 @@ func TestPlaceCreditShares(t *testing.T) {
 }
 
 func TestPlaceNetProfit(t *testing.T) {
-	if PlaceNetProfit(10, 3, 1) != 10 {
-		t.Fatalf("1st net want 10")
+	if PlaceNetProfit(10, 3, 1) != 20 {
+		t.Fatalf("1st net want 20")
 	}
 	if PlaceNetProfit(10, 3, 2) != 0 {
 		t.Fatalf("2nd net want 0")

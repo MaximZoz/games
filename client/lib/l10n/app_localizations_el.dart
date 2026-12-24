@@ -1470,7 +1470,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get pokerShowCards => 'Show cards';
 
   @override
-  String get rulesPokerTable => 'The table plays until one player holds all the chips. Blinds rise every 6–8 hands (heads-up 8, 3-max 7, 4-max 6).';
+  String get rulesPokerTable => 'Το τραπέζι παίζεται μέχρι ένας παίκτης να μαζέψει όλα τα μάρκες. Τα blinds ανεβαίνουν κάθε 6–8 χέρια (heads-up 8, 3-max 7, 4-max 6). Ο νικητής παίρνει όλο το pot του στοιχήματος· οι υπόλοιποι χάνουν το στοίχημά τους.';
 
   @override
   String get gamesRules => 'Κανόνες';
@@ -1564,7 +1564,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get rulesDurakBeat => 'Όταν όλα τα φύλλα καλυφθούν, ο επιτιθέμενος λέει «Bito» και πάνε στην απόρριψη. Αλλιώς ο αμυνόμενος παίρνει όλα από το τραπέζι.';
 
   @override
-  String get rulesDurakLoser => 'Χάνει όποιος έχει φύλλα στο τέλος — ο «κάλπης».';
+  String get rulesDurakLoser => 'Χάνει όποιος έχει φύλλα στο τέλος — ο «κάλπης». Υπάρχει ένας νικητής που παίρνει το υπόλοιπο pot. Αν κάποιος φύγει, το στοίχημά του μοιράζεται εξίσου σε όσους μένουν. Στην αρχή όλοι βάζουν το ίδιο στοίχημα.';
 
   @override
   String lobbyPlayersCount(int count, int maxPlayers) {
