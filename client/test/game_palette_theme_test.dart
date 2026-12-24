@@ -19,8 +19,8 @@ void main() {
     expect(GamePalette.tableGlow, const Color(0xFFC7D2FE));
   });
 
-  test('сумерки и ночь делают стол и доску тёмными и читаемыми', () {
-    for (final palette in [AppPalettes.dusk, AppPalettes.night]) {
+  test('тёмные темы делают стол и доску тёмными и читаемыми', () {
+    for (final palette in [AppPalettes.dusk, AppPalettes.night, AppPalettes.neon]) {
       AppThemeBinding.apply(palette);
       expect(GamePalette.tableTop, palette.surfaceCard);
       expect(
@@ -54,6 +54,21 @@ void main() {
       expect(_lum(GamePalette.boardLight), lessThan(0.35));
       expect(_lum(GamePalette.boardDark), lessThan(0.2));
     }
+  });
+
+  test('неон даёт свои клетки, стол и подсветку хода', () {
+    AppThemeBinding.apply(AppPalettes.neon);
+    expect(GamePalette.boardLight, const Color(0xFF16343C));
+    expect(GamePalette.boardDark, const Color(0xFF0A1218));
+    expect(GamePalette.boardMarkLight, isNot(const Color(0xFFFCE588)));
+    expect(GamePalette.highlight, AppPalettes.neon.accentStart);
+    expect(GamePalette.pieceBackStart, AppPalettes.neon.accentStart);
+    expect(GamePalette.feltTop, isNot(const Color(0xFF5850BE)));
+    expect(GamePalette.pieceFace, const Color(0xFFFFFFFF));
+    AppThemeBinding.apply(AppPalettes.night);
+    expect(GamePalette.boardLight, const Color(0xFF4A5288));
+    expect(GamePalette.highlight, AppPalettes.light.accentStart);
+    expect(GamePalette.feltTop, const Color(0xFF5850BE));
   });
 
   testWidgets('поверхность стола в ночи берёт тёмную карточку темы',

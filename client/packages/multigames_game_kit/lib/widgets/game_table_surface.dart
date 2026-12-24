@@ -34,6 +34,11 @@ class GameTableSurface extends StatelessWidget {
             blurRadius: 18,
             offset: Offset(0, 8),
           ),
+          if (AppThemeBinding.current.id == AppThemeId.neon)
+            BoxShadow(
+              color: AppColors.accentStart.withValues(alpha: 0.28),
+              blurRadius: 16,
+            ),
         ],
       ),
       child: ClipRRect(

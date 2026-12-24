@@ -1592,7 +1592,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(radius),
-                      gradient: const RadialGradient(
+                      gradient: RadialGradient(
                         colors: [GamePalette.feltTop, GamePalette.feltBottom],
                         radius: 0.95,
                       ),

@@ -6,11 +6,11 @@ import 'package:multigames_client/games/nardy/nardy_repository.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_game_kit/multigames_game_kit.dart';
 
-const Color _kBoardBg = GamePalette.feltDeep;
-const Color _kBoardFrame = GamePalette.feltFrame;
-const Color _kPointLight = GamePalette.feltStripeLight;
-const Color _kPointDark = GamePalette.feltStripeDark;
-const Color _kHomeTint = GamePalette.pieceBackEnd;
+Color get _kBoardBg => GamePalette.feltDeep;
+Color get _kBoardFrame => GamePalette.feltFrame;
+Color get _kPointLight => GamePalette.feltStripeLight;
+Color get _kPointDark => GamePalette.feltStripeDark;
+Color get _kHomeTint => GamePalette.pieceBackEnd;
 
 /// Свои шашки — светлые, чужие — тёплые янтарные: на тёмной доске
 /// прежний почти чёрный цвет соперника сливался с пунктами.

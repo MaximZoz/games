@@ -2,12 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 /// Оформление приложения. Светлая — текущий вид, две тёмные отличаются фоном.
+/// «Неон» — платная киберпанк-палитра со своим акцентом.
 enum AppThemeId {
   light,
   dusk,
-  night;
+  night,
+  neon;
 
   String get storageKey => name;
+
+  /// Платная тема: без покупки на аккаунте её нельзя включить.
+  bool get isPaid => this == AppThemeId.neon;
 
   static AppThemeId fromStorage(String? raw) {
     switch (raw?.trim()) {
@@ -15,6 +20,8 @@ enum AppThemeId {
         return AppThemeId.dusk;
       case 'night':
         return AppThemeId.night;
+      case 'neon':
+        return AppThemeId.neon;
       default:
         return AppThemeId.light;
     }
@@ -23,7 +30,8 @@ enum AppThemeId {
 
 /// Набор цветов одного оформления.
 ///
-/// Акцент индиго общий: им рисуются крестики, рамки хода и рубашки фишек.
+/// У светлой, сумерек и ночи акцент индиго общий: им рисуются крестики,
+/// рамки хода и рубашки фишек. У «Неон» акцент свой — циан и маджента.
 /// Меняются фон, карточки, текст, рамка кнопок, стол и доска.
 class AppPalette {
   const AppPalette({
@@ -67,6 +75,9 @@ class AppPalette {
   Color get hairline => brightness == Brightness.dark
       ? textSecondary.withValues(alpha: 0.28)
       : const Color(0x14000000);
+
+  /// Тонкая сетка и линии сканирования — только у киберпанк-темы.
+  bool get scanlines => id == AppThemeId.neon;
 }
 
 /// Подписка на [Theme]: статические [AppColors] сами кадр не перестраивают.
@@ -115,7 +126,7 @@ class _AppThemeRebuildScopeState extends State<AppThemeRebuildScope> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// Три готовые палитры. Светлая повторяет прежние константы один в один.
+/// Готовые палитры. Светлая повторяет прежние константы один в один.
 class AppPalettes {
   AppPalettes._();
 
@@ -223,7 +234,37 @@ class AppPalettes {
     ],
   );
 
-  static const all = <AppPalette>[light, dusk, night];
+  /// Почти чёрный фон, неоновый циан и маджента. Не оттенок «Ночи».
+  static const neon = AppPalette(
+    id: AppThemeId.neon,
+    brightness: Brightness.dark,
+    surfaceUnified: Color(0xFF07080D),
+    surfaceCard: Color(0xFF1A2230),
+    textPrimary: Color(0xFFE7FBFF),
+    textSecondary: Color(0xFF9AD4DE),
+    accentStart: Color(0xFF00F0FF),
+    accentEnd: Color(0xFFFF2BD6),
+    accentSoft: Color(0xFF1A2A36),
+    danger: Color(0xFFFF4D6D),
+    navPill: Color(0x4000F0FF),
+    buttonBorder: Color(0xFF00E5FF),
+    onAccent: Color(0xFF07080D),
+    shimmerColors: [
+      Color(0xFF07080D),
+      Color(0xFF0C1A22),
+      Color(0xFF101018),
+      Color(0xFF1A1020),
+      Color(0xFF07080D),
+    ],
+    borderCycle: [
+      Color(0xFF00F0FF),
+      Color(0xFFFF2BD6),
+      Color(0xFF7A5CFF),
+      Color(0xFF00F0FF),
+    ],
+  );
+
+  static const all = <AppPalette>[light, dusk, night, neon];
 
   static AppPalette byId(AppThemeId id) {
     switch (id) {
@@ -233,6 +274,8 @@ class AppPalettes {
         return dusk;
       case AppThemeId.night:
         return night;
+      case AppThemeId.neon:
+        return neon;
     }
   }
 }
@@ -361,21 +404,21 @@ class AppGradients {
     );
   }
 
-  /// Рамка текстовых кнопок: индиго → фиолет → голубой.
-  ///
-  /// Акцент общий у всех тем, поэтому градиент остаётся константой светлой
-  /// палитры и не зависит от фона.
-  static const LinearGradient buttonBorder = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [
-      AppPalettes.lightAccentStart,
-      AppPalettes.lightAccentEnd,
-      Color(0xFF93C5FD),
-      AppPalettes.lightAccentStart,
-    ],
-    stops: [0.0, 0.38, 0.72, 1.0],
-  );
+  /// Рамка текстовых кнопок следует акценту текущей темы.
+  static LinearGradient get buttonBorder {
+    final palette = AppThemeBinding.current;
+    return LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        palette.accentStart,
+        palette.accentEnd,
+        palette.borderCycle[2],
+        palette.accentStart,
+      ],
+      stops: const [0.0, 0.38, 0.72, 1.0],
+    );
+  }
 }
 
 /// Радиусы и отступы.
@@ -477,6 +520,7 @@ TextTheme _textThemeNoUnderline(TextTheme base, Color color) {
 
 /// Тема Material. Светлая собирается так же, как раньше; тёмные задают
 /// `Brightness.dark`, чтобы системные контролы не остались чёрными.
+/// У «Неон» `onPrimary` тёмный: циан слишком светлый для белой подписи.
 ThemeData buildAppTheme(AppPalette palette) {
   AppThemeBinding.apply(palette);
   final baseText = palette.brightness == Brightness.dark
