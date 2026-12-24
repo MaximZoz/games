@@ -3,12 +3,12 @@ import 'package:multigames_client/shop/collection_widgets.dart';
 
 void main() {
   test('бонус за собранную коллекцию в бронзе/день', () {
-    expect(collectionSetBonusBronze('celebration'), 50);
-    expect(collectionSetBonusBronze('nature'), 50);
-    expect(collectionSetBonusBronze('cosmic'), 100);
-    expect(collectionSetBonusBronze('adventure'), 200);
-    expect(collectionSetBonusBronze('legends'), 500);
-    expect(collectionSetBonusBronze('jewels'), 5000);
+    expect(collectionSetBonusBronze('celebration'), 500);
+    expect(collectionSetBonusBronze('nature'), 500);
+    expect(collectionSetBonusBronze('cosmic'), 1000);
+    expect(collectionSetBonusBronze('adventure'), 2000);
+    expect(collectionSetBonusBronze('legends'), 5000);
+    expect(collectionSetBonusBronze('jewels'), 50000);
     expect(collectionSetBonusBronze('other'), 0);
   });
 
