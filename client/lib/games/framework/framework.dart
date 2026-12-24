@@ -6,6 +6,8 @@ library;
 export 'game_card_settings.dart';
 export 'game_chrome.dart';
 export 'game_descriptor.dart';
+export 'game_new_game_button.dart';
+export 'game_outcome_copy.dart';
 export 'game_registry.dart';
 export 'game_session_api.dart';
 export 'observation_card.dart';

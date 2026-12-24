@@ -2644,7 +2644,7 @@ class _SfxNotifyOnChangeState extends State<_SfxNotifyOnChange> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// Блок «Повторить» / «Другой соперник» и принятие реванша — общий для игр.
+/// Блок «Новая игра» / «Другой соперник» и принятие реванша — общий для игр.
 class GameRematchSection extends StatelessWidget {
   const GameRematchSection({
     super.key,
@@ -2813,7 +2813,7 @@ class GameRematchSection extends StatelessWidget {
       onPressed: isRematching ? null : onRematch,
       icon: Icons.replay_rounded,
       label:
-          isRematching ? context.l10n.commonCreating : context.l10n.gameRematch,
+          isRematching ? context.l10n.commonCreating : context.l10n.gameNewGame,
       loading: isRematching,
       expanded: true,
       padding: pad,

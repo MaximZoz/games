@@ -153,15 +153,15 @@ void main() {
     await _settle(tester, 60);
     expect(tester.takeException(), isNull);
     expect(guest.view.isOver, isTrue);
-    expect(find.text('Ещё раз'), findsOneWidget);
-    expect(find.text('Соперник сдался. Вы победили!'), findsOneWidget);
+    expect(find.text('Новая игра'), findsOneWidget);
+    expect(find.text('Вы победили!'), findsOneWidget);
 
     tables.host.restart();
     await _settle(tester, 40);
     expect(tester.takeException(), isNull);
     expect(guest.view.isOver, isFalse);
-    expect(find.text('Ещё раз'), findsNothing);
-    expect(find.text('Соперник сдался. Вы победили!'), findsNothing);
+    expect(find.text('Новая игра'), findsNothing);
+    expect(find.text('Вы победили!'), findsNothing);
     expect(guest.view.handNumber, 1);
     await _close(tester);
   });

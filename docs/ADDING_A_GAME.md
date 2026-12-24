@@ -9,7 +9,7 @@
 
 | Слой | Что |
 |------|-----|
-| Клиент UI | `GameLobbyWaitingLayout`, `LobbyMultiPlayersCard`, `handleGameScreenClose`, `GameRematchSection`, `GameStatusWithReward`, `GameCardShell`, `GameObservationCard` |
+| Клиент UI | `GameLobbyWaitingLayout`, `LobbyMultiPlayersCard`, `handleGameScreenClose`, `GameRematchSection`, `GameNewGameButton`, `sharedGameOutcomeText`, `GameStatusWithReward`, `GameCardShell`, `GameObservationCard` |
 | Клиент хром партии | `GameScreenScaffold` + `GameChrome` (шапка, таймер своего хода перед правилами, столбик «сдаться / ничья»), `GameOpponentPanel` (карточка соперника: профиль, чат, друзья, рамка-таймер его хода), `forgetGameSession` (выход в каталог) — `client/lib/games/framework/` |
 | Клиент UI-библиотека | пакет `client/packages/multigames_ui`: токены темы, адаптив, примитивы |
 | Клиент игровой кит | пакет `client/packages/multigames_game_kit`: `GamePalette`, `GameMotion`, `GameFlightController` / `GameFlightStage`, `GameHandStrip`, `scatterSlots`, `GameTableSurface` |
@@ -75,6 +75,11 @@
      `client/test/game_rules_template_test.dart`.
    - Выход крестиком в каталог — `forgetGameSession(ref, gameId: ...)`, иначе
      вкладка «Игры» вернёт на сыгранный стол.
+   - Итог партии — только `sharedGameOutcomeText` / `sharedGamePlaceText`:
+     «Вы победили!», «Вы проиграли», «Ничья». Свою подпись поражения
+     («Вы дурак», «Мат», «Три в ряд») экран не пишет. После офлайн-партии —
+     `GameNewGameButton` («Новая игра»), после онлайна — `GameRematchSection`.
+     Новую игру допиши в `client/test/game_outcome_usage_test.dart`.
    - Цвета стола и фишек — из `GamePalette`, длительности — из `GameMotion`;
      своих литералов цвета и «сукна» игра не заводит. Роли палитры:
      светлый стол `table*`, клетчатая доска `board*`, тёмное сукно `felt*`

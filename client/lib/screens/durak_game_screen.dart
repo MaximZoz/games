@@ -23,7 +23,9 @@ import 'package:multigames_client/games/durak/durak_repository.dart';
 import 'package:multigames_client/games/durak/durak_rules.dart';
 import 'package:multigames_client/games/durak/durak_fx_layout.dart';
 import 'package:multigames_client/games/durak/durak_table_layout.dart';
+import 'package:multigames_client/games/framework/game_new_game_button.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
+import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
 import 'package:multigames_client/games/game_balance_settle.dart';
 import 'package:multigames_client/games/offline_session_hold.dart';
@@ -7366,10 +7368,9 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
     Widget rematchBlock() {
       if (_isOffline) {
         return Center(
-          child: FramedButton(
-            onPressed: _isRematching ? null : _rematch,
-            icon: Icons.replay_rounded,
-            label: context.l10n.offlinePlayAgain,
+          child: GameNewGameButton(
+            onPressed: _rematch,
+            busy: _isRematching,
           ),
         );
       }
@@ -8563,21 +8564,6 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
     );
   }
 
-  /// Победа из‑за сдачи/таймаута соперника — только в 1×1.
-  ///
-  /// Втроём/вчетвером флаг forfeit/timeout мог остаться от раннего выбывшего;
-  /// «Соперник сдался» показываем, если игра изначально 1×1 либо конец —
-  /// сдача/таймаут последнего соперника (он же loser и в eliminated).
-  /// Если уже показали mid-finish победу/ничью — не переключаем текст.
-  bool _isDecisiveOpponentExitWin(DurakGameView view) {
-    if (_midFinishedHandled) return false;
-    if (view.myPlace != 1 || view.isDraw) return false;
-    if (!view.isForfeit && !view.isTimeout) return false;
-    if (view.playerIds.length <= 2) return true;
-    final loser = view.loserIndex;
-    return loser >= 0 && view.isEliminated(loser);
-  }
-
   bool _showRewardChip(DurakGameView view) {
     if (view.stakeBronze <= 0) return false;
     // Mid-game после выхода «в ноль» (в т.ч. пока наблюдаем чужой стол) или итог.
@@ -8647,16 +8633,6 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
     final credit = _rewardCredit(view);
     if (credit <= 0) return 0;
     return (credit - view.stakeBronze).clamp(0, credit);
-  }
-
-  /// Имя победителя (1-е место) или соперника в 1×1.
-  String _winnerName(DurakGameView view) {
-    final order = view.winnerPlaceOrder;
-    if (order.isNotEmpty) {
-      return _playerDisplayName(view, order.first);
-    }
-    // fallback 1×1
-    return _opponentName(view);
   }
 
   String _playerDisplayName(DurakGameView view, int idx) {
@@ -8848,7 +8824,11 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
         return l10n.gameDraw;
       }
       if (place <= 1) return l10n.gameYouWon;
-      return l10n.gameYouPlaced(place);
+      return sharedGamePlaceText(
+        l10n,
+        place: place,
+        playerCount: view.playerIds.length,
+      );
     }
     if (view.isOver && !ignoreOver) {
       if (view.isDraw) return l10n.gameDraw;
@@ -8859,33 +8839,15 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
         return l10n.gameDraw;
       }
       final place = view.myPlace;
-      final winnerName = _winnerName(view);
-      // 1-е место: «соперник сдался/время» только в реальном 1×1
-      // (изначально двое или сдался/вылетел последний соперник).
-      if (place == 1) {
-        if (_isDecisiveOpponentExitWin(view)) {
-          if (view.isForfeit) return l10n.gameYouWonOpponentForfeit;
-          if (view.isTimeout) return l10n.gameYouWonOpponentTimeout;
-        }
-        return l10n.gameYouWon;
-      }
-      // 2-е и дальше — всегда своё место. Не «Время вышло»: флаг timeout
-      // на партии может быть от другого игрока, выбывшего раньше.
+      if (place == 1) return l10n.gameYouWon;
       if (place > 1) {
-        return l10n.gameYouPlaced(place);
+        return sharedGamePlaceText(
+          l10n,
+          place: place,
+          playerCount: view.playerIds.length,
+        );
       }
-      // Нет места: время, сдача или дурак. Флаги партии учитываем только
-      // если выбыл именно я — чужой таймаут сюда не относим.
-      if (view.iAmEliminated && view.isTimeout) {
-        return l10n.lossReasonTimeout;
-      }
-      if (view.iAmEliminated && view.isForfeit) {
-        return l10n.lossReasonSurrender;
-      }
-      if (view.stakeBronze > 0 || view.iAmEliminated) {
-        return l10n.lossReasonFool;
-      }
-      return l10n.gameOpponentWon(winnerName);
+      return l10n.gameYouLost;
     }
     if (_showFirstLeadBanner(view)) {
       return _firstLeadTitle(view);
@@ -8933,18 +8895,6 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
     final fromMeta = meta?.displayName?.trim() ?? '';
     if (fromMeta.isNotEmpty) return l10n.gameTurnOf(fromMeta);
     return l10n.gamesOpponentTurn;
-  }
-
-  String _opponentName(DurakGameView view) {
-    if (view.myIndex < 0 || view.playerIds.length < 2) {
-      return context.l10n.gameOpponent;
-    }
-    // 1×1 — единственный соперник; multi — первый не-я из списка.
-    for (var i = 0; i < view.playerIds.length; i++) {
-      if (i == view.myIndex) continue;
-      return _playerDisplayName(view, i);
-    }
-    return context.l10n.gameOpponent;
   }
 
   List<PlayingCard> _apiCardsToPlaying(List<DurakApiCard> apis) {

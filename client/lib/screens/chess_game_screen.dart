@@ -19,7 +19,9 @@ import 'package:multigames_client/games/chess/chess_offline_session.dart';
 import 'package:multigames_client/games/chess/chess_provider.dart';
 import 'package:multigames_client/games/chess/chess_repository.dart';
 import 'package:multigames_client/games/chess/chess_rules.dart';
+import 'package:multigames_client/games/framework/game_new_game_button.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
+import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
 import 'package:multigames_client/games/game_turn_action.dart';
 import 'package:multigames_client/games/games_provider.dart';
@@ -377,25 +379,12 @@ class _ChessGameScreenState extends ConsumerState<ChessGameScreen> {
   String _statusText(ChessGameView game) {
     final l10n = context.l10n;
     if (game.isOver) {
-      if (game.isDraw) {
-        switch (game.drawReason) {
-          case ChessEngine.drawReasonStalemate:
-            return l10n.chessDrawStalemate;
-          case ChessEngine.drawReasonInsufficient:
-            return l10n.chessDrawInsufficient;
-          case ChessEngine.drawReasonRepetition:
-            return l10n.chessDrawRepetition;
-          case ChessEngine.drawReasonFiftyMove:
-            return l10n.chessDrawFiftyMove;
-          default:
-            return l10n.gameDraw;
-        }
-      }
-      if (game.myIndex < 0) return l10n.gameOverNeutral;
-      if (game.iWon) return l10n.gameYouWonShort;
-      if (game.isTimeout) return l10n.lossReasonTimeout;
-      if (game.isForfeit) return l10n.lossReasonSurrender;
-      return l10n.lossReasonCheckmate;
+      return sharedGameOutcomeText(
+        l10n,
+        isDraw: game.isDraw,
+        iWon: game.iWon,
+        spectator: game.myIndex < 0,
+      );
     }
     return game.isMyTurn ? l10n.gamesMyTurn : l10n.gamesOpponentTurn;
   }
@@ -1287,14 +1276,9 @@ class _ChessGameScreenState extends ConsumerState<ChessGameScreen> {
   Widget _buildFinishRow(ChessGameView game, String? me) {
     if (_isOffline) {
       return Center(
-        child: FilledButton.icon(
-          onPressed: _isRematching ? null : _rematch,
-          icon: const Icon(Icons.replay_rounded, size: 18),
-          label: Text(context.l10n.offlinePlayAgain),
-          style: FilledButton.styleFrom(
-            backgroundColor: AppColors.accentStart,
-            foregroundColor: Colors.white,
-          ),
+        child: GameNewGameButton(
+          onPressed: _rematch,
+          busy: _isRematching,
         ),
       );
     }

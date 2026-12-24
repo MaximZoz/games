@@ -61,8 +61,10 @@ void main() {
       ),
       isFalse,
     );
-    expect(t.gameYouWonShort, 'Вы выиграли');
+    expect(t.gameYouWon, 'Вы победили!');
     expect(t.gameYouLost, 'Вы проиграли');
+    expect(t.gameDraw, 'Ничья');
+    expect(t.gameNewGame, 'Новая игра');
     expect(t.gamesChess, 'Шахматы');
     expect(t.gamesChessModeRapid, 'Рапид');
     expect(t.gamesChessModeBlitz, 'Блиц');

@@ -19,7 +19,9 @@ import 'package:multigames_client/games/battleship/battleship_provider.dart';
 import 'package:multigames_client/games/battleship/battleship_repository.dart';
 import 'package:multigames_client/games/battleship/battleship_rules.dart';
 import 'package:multigames_client/games/battleship/battleship_utils.dart';
+import 'package:multigames_client/games/framework/game_new_game_button.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
+import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
 import 'package:multigames_client/games/game_stake.dart';
 import 'package:multigames_client/games/game_turn_action.dart';
@@ -40,13 +42,13 @@ import 'package:multigames_game_kit/multigames_game_kit.dart';
 /// Цвета клеток Морского боя.
 Color get _kWater => GamePalette.water;
 Color get _kPendingWater => GamePalette.waterSoft;
-Color get _kShip => GamePalette.highlight;
+Color get _kShip => GamePalette.pieceFace;
 const Color _kConflictShip = GamePalette.dangerSoft;
 const Color _kPreviewOk = GamePalette.go;
 const Color _kHit = GamePalette.danger;
 const Color _kMiss = GamePalette.pieceFace;
 Color get _kSelectedShip => GamePalette.sideDark;
-const Color _kSunkShip = GamePalette.pieceInk;
+Color get _kSunkShip => GamePalette.sideDark;
 Color get _kSunkFrame => GamePalette.sideDarkEdge;
 
 /// Мои потопленные — красным (в отличие от тёмных кораблей соперника).
@@ -321,10 +323,11 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
   String _statusText(BattleshipGameView game, String? me) {
     final l10n = context.l10n;
     if (game.isOver) {
-      if (game.isDraw) return l10n.gameDraw;
-      if (_isWinner(game, me)) return l10n.gamesBattleshipYouWon;
-      if (game.forfeit) return l10n.lossReasonSurrender;
-      return l10n.lossReasonShips;
+      return sharedGameOutcomeText(
+        l10n,
+        isDraw: game.isDraw,
+        iWon: _isWinner(game, me),
+      );
     }
     if (game.isSetup) {
       if (_iAmReady(game, me)) {
@@ -1390,11 +1393,9 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
                         const SizedBox(height: 10),
                         if (_isOffline)
                           Center(
-                            child: FilledButton.icon(
-                              onPressed: _isRematching ? null : _rematch,
-                              icon: const Icon(Icons.replay_rounded, size: 18),
-                              label: Text(context.l10n.offlinePlayAgain),
-                              style: AppButtonStyles.of(),
+                            child: GameNewGameButton(
+                              onPressed: _rematch,
+                              busy: _isRematching,
                             ),
                           )
                         else
@@ -1781,7 +1782,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
             if (sunkShip != null) {
               return _SunkShipCell(cell: cell, shipCells: sunkShip.toSet());
             }
-            return const _CellPaint(color: _kSunkShip);
+            return _CellPaint(color: _kSunkShip);
           case BattleshipAttackMark.hit:
             return const _CellPaint(color: _kHit, mark: _CellMark.hit);
           case BattleshipAttackMark.miss:
@@ -1869,9 +1870,10 @@ class _SunkShipCell extends StatelessWidget {
   _SunkShipCell({
     required this.cell,
     required this.shipCells,
-    this.fill = _kSunkShip,
+    Color? fill,
     Color? frame,
-  }) : frame = frame ?? _kSunkFrame;
+  })  : fill = fill ?? _kSunkShip,
+        frame = frame ?? _kSunkFrame;
   final int cell;
   final Set<int> shipCells;
   final Color fill;
