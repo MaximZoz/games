@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
+import 'package:multigames_client/core/gamepad/gamepad_confirm_dialog.dart';
 import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scroll_pager.dart';
@@ -13,6 +14,7 @@ import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/shop/theme_unlock.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/responsive.dart';
+import 'package:multigames_client/ui/widgets/coin_icon.dart';
 import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 String appThemeTitle(AppLocalizations l10n, AppThemeId id) {
@@ -88,6 +90,18 @@ class _ThemePickerSheetState extends ConsumerState<ThemePickerSheet> {
       );
       return;
     }
+    final l10n = context.l10n;
+    final catalog = ref.read(shopCatalogProvider).valueOrNull;
+    final shopItem = neonThemeShopItem(catalog);
+    final price = shopItem?.priceBronze ?? neonThemePriceBronze;
+    final ok = await showGamepadConfirmDialog(
+      context: context,
+      title: l10n.shopBuyTitle,
+      message:
+          '${l10n.settingsThemeNeon}\n\n${l10n.shopPrice(formatRewardBronze(price, l10n))}',
+      confirmLabel: l10n.shopBuy,
+    );
+    if (!ok || !mounted) return;
     setState(() => _buying = true);
     try {
       await ref.read(pendingPurchasesProvider.notifier).buyOrQueue(
@@ -156,7 +170,7 @@ class _ThemePickerSheetState extends ConsumerState<ThemePickerSheet> {
               if (locked) ...[
                 const SizedBox(height: 10),
                 Text(
-                  l10n.shopPrice('$price'),
+                  l10n.shopPrice(formatRewardBronze(price, l10n)),
                   style: TextStyle(
                     color: AppColors.textSecondary,
                     fontWeight: FontWeight.w600,

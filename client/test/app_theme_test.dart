@@ -214,6 +214,21 @@ void main() {
     expect(find.text('Неон'), findsOneWidget);
     expect(find.text('Закрыто — сначала купите тему'), findsOneWidget);
     expect(find.byKey(const ValueKey('theme-neon-buy')), findsOneWidget);
+    expect(find.text('Цена: 25000'), findsNothing);
+    expect(find.textContaining('2 золотых'), findsOneWidget);
+    expect(find.textContaining('50 серебряных'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('theme-neon-buy')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Купить?'), findsOneWidget);
+    expect(find.textContaining('2 золотых'), findsWidgets);
+    await tester.tap(find.text('Отмена'));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Купить?'), findsNothing);
+    expect(find.byKey(const ValueKey('theme-neon')), findsOneWidget);
 
     await tester.tap(find.text('Неон'));
     await tester.pump();
