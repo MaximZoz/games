@@ -52,7 +52,6 @@ lib/screens/admin_screen.dart	FilledButton	2
 lib/screens/admin_screen.dart	TextButton	2
 lib/screens/battleship_game_screen.dart	Colors.white	2
 lib/screens/battleship_game_screen.dart	FilledButton	1
-lib/screens/battleship_game_screen.dart	FilledButton.icon	1
 lib/screens/battleship_game_screen.dart	OutlinedButton.icon	1
 lib/screens/battleship_game_screen.dart	TextButton	1
 lib/screens/battleship_lobby_screen.dart	Colors.red	1
@@ -83,11 +82,7 @@ lib/screens/chats_screen.dart	Colors.red	3
 lib/screens/chats_screen.dart	Colors.white	3
 lib/screens/chats_screen.dart	OutlinedButton.icon	2
 lib/screens/chats_screen.dart	TextButton	1
-lib/screens/checkers_game_screen.dart	Colors.white	1
-lib/screens/checkers_game_screen.dart	FilledButton.icon	1
 lib/screens/checkers_lobby_screen.dart	Colors.red	1
-lib/screens/chess_game_screen.dart	Colors.white	1
-lib/screens/chess_game_screen.dart	FilledButton.icon	1
 lib/screens/chess_lobby_screen.dart	Colors.red	1
 lib/screens/coins_friend_screen.dart	Colors.black	1
 lib/screens/coins_friend_screen.dart	FilledButton.icon	1
@@ -97,7 +92,6 @@ lib/screens/coins_login_screen.dart	Color(0xFFE0F2FE)	1
 lib/screens/coins_login_screen.dart	Colors.black	2
 lib/screens/coins_login_screen.dart	Colors.white	2
 lib/screens/coins_login_screen.dart	FilledButton.icon	1
-lib/screens/domino_game_screen.dart	FilledButton.icon	1
 lib/screens/domino_lobby_screen.dart	Colors.redAccent	1
 lib/screens/durak_game_screen.dart	TextButton	1
 lib/screens/durak_lobby_screen.dart	Colors.red	1
@@ -126,10 +120,9 @@ lib/screens/inventory_screen.dart	FilledButton	1
 lib/screens/login_screen.dart	TextButton	2
 lib/screens/nardy_lobby_screen.dart	Colors.red	1
 lib/screens/poker_game_screen.dart	Colors.black	9
-lib/screens/poker_game_screen.dart	Colors.white	24
+lib/screens/poker_game_screen.dart	Colors.white	23
 lib/screens/poker_game_screen.dart	Colors.white38	2
 lib/screens/poker_game_screen.dart	FilledButton	3
-lib/screens/poker_game_screen.dart	FilledButton.icon	1
 lib/screens/poker_game_screen.dart	OutlinedButton	1
 lib/screens/poker_game_screen.dart	TextButton	1
 lib/screens/poker_lobby_screen.dart	Colors.red	1
@@ -148,7 +141,6 @@ lib/screens/shop_elixirs_screen.dart	Color(0xFF2E7D32)	1
 lib/screens/shop_emojis_screen.dart	Colors.black	2
 lib/screens/tictactoe_game_screen.dart	Colors.black	1
 lib/screens/tictactoe_game_screen.dart	Colors.white	1
-lib/screens/tictactoe_game_screen.dart	FilledButton.icon	1
 lib/screens/tictactoe_lobby_screen.dart	FilledButton	1
 lib/screens/uno_game_screen.dart	Colors.black	2
 lib/screens/uno_game_screen.dart	Colors.black87	1
@@ -156,7 +148,7 @@ lib/screens/uno_game_screen.dart	Colors.white	3
 lib/screens/uno_game_screen.dart	Colors.white24	1
 lib/screens/uno_game_screen.dart	Colors.white70	2
 lib/screens/uno_game_screen.dart	FilledButton	2
-lib/screens/uno_game_screen.dart	FilledButton.icon	5
+lib/screens/uno_game_screen.dart	FilledButton.icon	4
 lib/screens/uno_game_screen.dart	OutlinedButton.icon	2
 lib/screens/uno_game_screen.dart	TextButton	1
 lib/screens/uno_lobby_screen.dart	Colors.redAccent	1
@@ -247,7 +239,7 @@ lib/ui/durak/deck_pile.dart	Colors.white	2
 lib/ui/durak/playing_card_widget.dart	Color(0xFF1B1B24)	1
 lib/ui/durak/playing_card_widget.dart	Color(0xFFD84A4A)	1
 lib/ui/durak/playing_card_widget.dart	Colors.black	6
-lib/ui/durak/playing_card_widget.dart	Colors.white	4
+lib/ui/durak/playing_card_widget.dart	Colors.white	3
 lib/ui/uno/uno_card_widget.dart	Color(0xFF1565C0)	1
 lib/ui/uno/uno_card_widget.dart	Color(0xFF181B22)	1
 lib/ui/uno/uno_card_widget.dart	Color(0xFF2E7D32)	1

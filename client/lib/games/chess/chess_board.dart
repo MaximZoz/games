@@ -479,9 +479,15 @@ class ChessPieceGlyph extends StatelessWidget {
           fit: BoxFit.contain,
         );
         // Чёрные фигуры Cburnett залиты чёрным: на тёмной клетке им нужна
-        // светлая обводка, иначе фигура пропадает.
-        final outlineBlack = piece >= ChessEngine.blackPawn &&
-            AppThemeBinding.current.brightness == Brightness.dark;
+        // светлая обводка, иначе фигура пропадает. В «Неон» заливка —
+        // маджента из палитры, не цвет клетки.
+        final isBlack = piece >= ChessEngine.blackPawn;
+        final neon = AppThemeBinding.current.id == AppThemeId.neon;
+        final outlineBlack =
+            isBlack && AppThemeBinding.current.brightness == Brightness.dark;
+        final darkFill = neon && isBlack
+            ? ColorFilter.mode(GamePalette.chessDarkFill, BlendMode.srcATop)
+            : null;
         return Center(
           child: SizedBox(
             width: size,
@@ -505,6 +511,7 @@ class ChessPieceGlyph extends StatelessWidget {
                         width: size * 0.86,
                         height: size * 0.86,
                         fit: BoxFit.contain,
+                        colorFilter: darkFill,
                       ),
                     ],
                   )
