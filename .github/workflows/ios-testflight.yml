@@ -43,7 +43,7 @@ concurrency:
 
 jobs:
   release:
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.code_only) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[skip ipa]')) }}
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.code_only) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[skip ipa]')) && !(github.event_name == 'push' && github.ref_name == 'develop' && contains(github.event.head_commit.message, '[hold-deploy]')) }}
     # arm64-метка macos-26 сидит в переполненной очереди и через ~15 минут
     # отменяется: «not acquired by Runner». macos-26-intel — тот же образ
     # с Xcode 26 (iOS 26 SDK), но отдельный пул стандартных раннеров.
@@ -289,7 +289,7 @@ jobs:
 
   link:
     needs: [release]
-    if: ${{ always() && (needs.release.result == 'success' || needs.release.result == 'skipped') }}
+    if: ${{ always() && (needs.release.result == 'success' || needs.release.result == 'skipped') && !(github.event_name == 'push' && github.ref_name == 'develop' && contains(github.event.head_commit.message, '[hold-deploy]')) }}
     runs-on: ubuntu-latest
     defaults:
       run:
