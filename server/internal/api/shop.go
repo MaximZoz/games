@@ -102,7 +102,7 @@ func (h *ShopHandler) Buy(w http.ResponseWriter, r *http.Request) {
 		switch err {
 		case store.ErrShopItemUnknown, store.ErrShopItemInactive:
 			WriteErr(w, r, http.StatusBadRequest, err.Error())
-		case store.ErrShopAlreadyOwned, store.ErrShopOutOfStock:
+		case store.ErrShopAlreadyOwned, store.ErrShopOutOfStock, store.ErrSeasonalShopBuy:
 			WriteErr(w, r, http.StatusConflict, err.Error())
 		case store.ErrInsufficientFunds:
 			WriteErr(w, r, http.StatusPaymentRequired, "insufficient balance")
@@ -264,7 +264,7 @@ func (h *ShopHandler) Sell(w http.ResponseWriter, r *http.Request) {
 	balance, refund, err := store.SellCollection(r.Context(), h.Pool, userID, code)
 	if err != nil {
 		switch err {
-		case store.ErrEmojiNotOwned, store.ErrNotCollection, store.ErrCollectionNotSellable:
+		case store.ErrEmojiNotOwned, store.ErrNotCollection, store.ErrCollectionNotSellable, store.ErrSeasonalNotTradable:
 			WriteErr(w, r, http.StatusConflict, err.Error())
 		default:
 			WriteErr(w, r, http.StatusInternalServerError, "server error")
@@ -356,7 +356,7 @@ func (h *ShopHandler) Gift(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := store.GiftCollection(r.Context(), h.Pool, userID, toID, code); err != nil {
 		switch err {
-		case store.ErrEmojiNotOwned, store.ErrNotCollection, store.ErrGiftSelf, store.ErrGiftTargetOwned:
+		case store.ErrEmojiNotOwned, store.ErrNotCollection, store.ErrGiftSelf, store.ErrGiftTargetOwned, store.ErrSeasonalNotTradable:
 			WriteErr(w, r, http.StatusConflict, err.Error())
 		default:
 			if strings.Contains(err.Error(), "not found") {

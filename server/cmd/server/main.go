@@ -495,6 +495,7 @@ func main() {
 	coinsHandler := &api.CoinsHandler{Pool: pool, Hub: realtimeHub}
 	achievementsHandler := &api.AchievementsHandler{Pool: pool}
 	shopHandler := &api.ShopHandler{Pool: pool, Hub: realtimeHub, Push: pushSender}
+	seasonHandler := &api.SeasonHandler{Pool: pool, Hub: realtimeHub}
 	if rdb != nil {
 		go gamesBroadcaster.Start(ctx)
 	}
@@ -631,6 +632,10 @@ func main() {
 	mux.Handle("/api/inventory/collections", api.RequireAuth([]byte(jwtSecret), pool, http.HandlerFunc(shopHandler.CollectionsShowcase)))
 	mux.Handle("/api/inventory/collection-income", api.RequireAuth([]byte(jwtSecret), pool, http.HandlerFunc(shopHandler.CollectionIncome)))
 	mux.Handle("/api/inventory/claim-collection-income", api.RequireAuth([]byte(jwtSecret), pool, http.HandlerFunc(shopHandler.ClaimCollectionIncome)))
+	mux.Handle("/api/season", api.RequireAuth([]byte(jwtSecret), pool, http.HandlerFunc(seasonHandler.Get)))
+	mux.Handle("/api/season/claim-milestone", api.RequireAuth([]byte(jwtSecret), pool, http.HandlerFunc(seasonHandler.ClaimMilestone)))
+	mux.Handle("/api/season/claim-reward", api.RequireAuth([]byte(jwtSecret), pool, http.HandlerFunc(seasonHandler.ClaimReward)))
+	mux.Handle("/api/season/buy-reward", api.RequireAuth([]byte(jwtSecret), pool, http.HandlerFunc(seasonHandler.BuyReward)))
 
 	mux.Handle("/api/push/vapid-key", api.RequireAuth([]byte(jwtSecret), pool, http.HandlerFunc(webPushHandler.VapidPublicKey)))
 	mux.Handle("/api/push/subscribe", api.RequireAuth([]byte(jwtSecret), pool, http.HandlerFunc(webPushHandler.Subscribe)))

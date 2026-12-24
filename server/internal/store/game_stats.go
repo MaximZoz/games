@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -104,7 +105,13 @@ func RecordGameResult(ctx context.Context, pool *pgxpool.Pool, r GameResult) err
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
 	`, r.GameID, gameType, xUserID, oUserID, r.WinnerUserID,
 		r.Result, finishReason, r.GridSize, r.StakeBronze, r.DurationSec, r.AgainstBot, r.GameMode)
-	return err
+	if err != nil {
+		return err
+	}
+	r.GameType = gameType
+	r.FinishReason = finishReason
+	MaybeCreditSeasonWin(ctx, pool, r, time.Now().UTC())
+	return nil
 }
 
 // GetGameStats возвращает агрегированную статистику игрока (как по X, так и по O).

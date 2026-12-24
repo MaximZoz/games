@@ -238,6 +238,9 @@ func BuyShopItem(ctx context.Context, pool *pgxpool.Pool, userID uuid.UUID, code
 	if !active {
 		return nil, ErrShopItemInactive
 	}
+	if kind == "collection" && IsSeasonalCollectionPayload(payload) {
+		return nil, ErrSeasonalShopBuy
+	}
 
 	var owned bool
 	if err := tx.QueryRow(ctx, `
@@ -535,12 +538,13 @@ func SellCollection(ctx context.Context, pool *pgxpool.Pool, userID uuid.UUID, c
 	var acquiredAt time.Time
 	var shift int
 	var vintageAt *time.Time
+	var payload []byte
 	err = tx.QueryRow(ctx, `
-		SELECT s.kind, s.price_bronze, u.acquired_at, u.condition_shift, u.vintage_at
+		SELECT s.kind, s.price_bronze, u.acquired_at, u.condition_shift, u.vintage_at, s.payload
 		FROM user_inventory u
 		JOIN shop_items s ON s.code = u.item_code
 		WHERE u.user_id = $1 AND u.item_code = $2
-		FOR UPDATE OF u`, userID, code).Scan(&kind, &price, &acquiredAt, &shift, &vintageAt)
+		FOR UPDATE OF u`, userID, code).Scan(&kind, &price, &acquiredAt, &shift, &vintageAt, &payload)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return 0, 0, ErrEmojiNotOwned
@@ -549,6 +553,9 @@ func SellCollection(ctx context.Context, pool *pgxpool.Pool, userID uuid.UUID, c
 	}
 	if kind != "collection" {
 		return 0, 0, ErrNotCollection
+	}
+	if IsSeasonalCollectionPayload(payload) || IsSeasonalCollectionCode(code) {
+		return 0, 0, ErrSeasonalNotTradable
 	}
 	now := time.Now().UTC()
 	cond := CollectionConditionEffective(acquiredAt, now, shift, vintageAt)
@@ -586,12 +593,13 @@ func GiftCollection(ctx context.Context, pool *pgxpool.Pool, fromUser, toUser uu
 	defer tx.Rollback(ctx)
 
 	var kind string
+	var payload []byte
 	err = tx.QueryRow(ctx, `
-		SELECT s.kind
+		SELECT s.kind, s.payload
 		FROM user_inventory u
 		JOIN shop_items s ON s.code = u.item_code
 		WHERE u.user_id = $1 AND u.item_code = $2
-		FOR UPDATE OF u`, fromUser, code).Scan(&kind)
+		FOR UPDATE OF u`, fromUser, code).Scan(&kind, &payload)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return ErrEmojiNotOwned
@@ -600,6 +608,9 @@ func GiftCollection(ctx context.Context, pool *pgxpool.Pool, fromUser, toUser uu
 	}
 	if kind != "collection" {
 		return ErrNotCollection
+	}
+	if IsSeasonalCollectionPayload(payload) || IsSeasonalCollectionCode(code) {
+		return ErrSeasonalNotTradable
 	}
 
 	var targetOwned bool
@@ -689,6 +700,7 @@ type CollectionIncomeInfo struct {
 type collectionCatalogRow struct {
 	Code         string
 	Set          string
+	Season       string
 	WeeklyBronze int
 }
 
@@ -705,6 +717,18 @@ func CollectionSetBonusBronze(set string) int {
 		return 5000
 	case "jewels":
 		return 50000
+	case "seasonal":
+		return CollectionSeasonalBonusBronze
+	default:
+		return 0
+	}
+}
+
+// CollectionSeasonBonusBronze — дневной бонус за 3 награды одного большого сезона.
+func CollectionSeasonGroupBonusBronze(season string) int {
+	switch season {
+	case "winter", "spring", "summer", "autumn":
+		return CollectionSeasonBonusBronze
 	default:
 		return 0
 	}
@@ -716,6 +740,7 @@ func loadActiveCollectionCatalog(ctx context.Context, q interface {
 	rows, err := q.Query(ctx, `
 		SELECT code,
 		       COALESCE(payload->>'set', 'other'),
+		       COALESCE(payload->>'season', ''),
 		       COALESCE((payload->>'weekly_bronze')::int, 0)
 		FROM shop_items
 		WHERE kind = 'collection' AND active = TRUE`)
@@ -726,7 +751,7 @@ func loadActiveCollectionCatalog(ctx context.Context, q interface {
 	var out []collectionCatalogRow
 	for rows.Next() {
 		var r collectionCatalogRow
-		if err := rows.Scan(&r.Code, &r.Set, &r.WeeklyBronze); err != nil {
+		if err := rows.Scan(&r.Code, &r.Set, &r.Season, &r.WeeklyBronze); err != nil {
 			return nil, err
 		}
 		out = append(out, r)
@@ -801,6 +826,37 @@ func calcCollectionWeeklyIncome(catalog []collectionCatalogRow, owned map[string
 		if complete {
 			completedSets++
 			if bonus := CollectionSetBonusAged(CollectionSetBonusBronze(set), allVintage); bonus > 0 {
+				setBonus += bonus
+			}
+		}
+	}
+	bySeason := map[string][]collectionCatalogRow{}
+	for _, r := range catalog {
+		if r.Season == "" {
+			continue
+		}
+		bySeason[r.Season] = append(bySeason[r.Season], r)
+	}
+	for season, group := range bySeason {
+		if len(group) == 0 {
+			continue
+		}
+		complete := true
+		allVintage := true
+		for _, r := range group {
+			st, ok := owned[r.Code]
+			if !ok {
+				complete = false
+				allVintage = false
+				break
+			}
+			if CollectionConditionEffective(st.Acquired, now, st.Shift, st.Vintage) != CollectionCondVintage {
+				allVintage = false
+			}
+		}
+		if complete {
+			completedSets++
+			if bonus := CollectionSetBonusAged(CollectionSeasonGroupBonusBronze(season), allVintage); bonus > 0 {
 				setBonus += bonus
 			}
 		}
