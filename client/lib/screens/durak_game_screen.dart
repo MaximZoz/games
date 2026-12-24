@@ -8386,26 +8386,6 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
           clipBehavior: Clip.none,
           children: [
             Positioned.fill(
-              child: IgnorePointer(
-                child: TableGrain(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: RadialGradient(
-                        center: const Alignment(0, -0.08),
-                        radius: 1.2,
-                        colors: [
-                          GamePalette.tableGlow.withValues(alpha: 0.42),
-                          AppColors.accentSoft.withValues(alpha: 0.22),
-                          AppColors.surfaceUnified.withValues(alpha: 0.0),
-                        ],
-                        stops: const [0.0, 0.45, 1.0],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Positioned.fill(
               child: Listener(
                 behavior: HitTestBehavior.translucent,
                 onPointerDown: (_) => _tablePanAccum = Offset.zero,

@@ -88,6 +88,17 @@ void main() {
       );
       expect(game.openTrumpCard, isNotNull);
       expect(game.openTrumpCard!.suit, game.trump);
+      expect(game.trumpCard, game.openTrumpCard);
+    });
+
+    test('trump card stays the opening card after the deck is empty', () {
+      final game = DurakGame.startNew(playerCount: 2, seed: 42);
+      final opening = game.trumpCard;
+      game.deck.cards.clear();
+      game.bito.add(const PlayingCard(Rank.six, Suit.hearts));
+      expect(game.openTrumpCard, isNull);
+      expect(game.trumpCard, opening);
+      expect(game.trumpCard.suit, game.trump);
     });
 
     test('starting attacker has the lowest trump (if any)', () {

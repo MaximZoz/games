@@ -45,6 +45,7 @@ class DurakGame {
     required this.attackerIndex,
     required this.turn,
     this.mode = durakModePodkidnoi,
+    PlayingCard? trumpCard,
     List<TablePair>? table,
     List<PlayingCard>? bito,
     int? maxAttacks,
@@ -53,7 +54,11 @@ class DurakGame {
     List<int>? finishedIndices,
     this.loserIndex,
     this.firstRound = false,
-  })  : table = table ?? <TablePair>[],
+  })  : trumpCard = trumpCard ??
+            (deck.isNotEmpty
+                ? deck.cards.last
+                : PlayingCard(Rank.ace, trump)),
+        table = table ?? <TablePair>[],
         bito = bito ?? <PlayingCard>[],
         maxAttacks = maxAttacks ?? 6,
         throwerIndex = throwerIndex ?? attackerIndex,
@@ -74,7 +79,10 @@ class DurakGame {
         mode == durakModePerevodnoi ? durakModePerevodnoi : durakModePodkidnoi;
     final deck = Deck.standard(deckSize, seed: seed);
     // Козырь — последняя карта в колоде, она же открыта в основании.
-    final trump = deck.cards.last.suit;
+    // Карту запоминаем на всю партию: после добора колода пустеет, а козырь
+    // на столе должен остаться тем же.
+    final trumpCard = deck.cards.last;
+    final trump = trumpCard.suit;
 
     final hands = List.generate(playerCount, (_) => <PlayingCard>[]);
     for (var i = 0; i < handSize; i++) {
@@ -96,6 +104,7 @@ class DurakGame {
       hands: hands,
       deck: deck,
       trump: trump,
+      trumpCard: trumpCard,
       attackerIndex: starter,
       throwerIndex: starter,
       turn: DurakTurn.attacker,
@@ -107,6 +116,9 @@ class DurakGame {
   final List<List<PlayingCard>> hands;
   final Deck deck;
   final Suit trump;
+
+  /// Козырная карта, открытая при раздаче. Не меняется, когда колода пуста.
+  final PlayingCard trumpCard;
   final String mode;
   int attackerIndex;
   int throwerIndex;
