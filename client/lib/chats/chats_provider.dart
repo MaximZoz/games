@@ -224,9 +224,11 @@ final chatsListProvider = StreamProvider.autoDispose<List<ChatPreviewItem>>((ref
     if (hub.ready) {
       void onBtChanged() => scheduleBtReload();
       hub.chat.addListener(onBtChanged);
+      hub.groupChat.addListener(onBtChanged);
       hub.addListener(onBtChanged);
       ref.onDispose(() {
         hub.chat.removeListener(onBtChanged);
+        hub.groupChat.removeListener(onBtChanged);
         hub.removeListener(onBtChanged);
       });
     }

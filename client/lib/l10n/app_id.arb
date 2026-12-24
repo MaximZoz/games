@@ -1702,8 +1702,8 @@
   "btHostLeft": "Permainan ditutup: {name} keluar",
   "btOfflineHint": "Bersama teman di sekitar, Anda bisa bermain dan mengobrol lewat Bluetooth.",
   "gameNewGame": "Game baru",
-  "onlineOfferTitle": "Connection is back",
-  "onlineOfferBody": "Internet is available again. You can go online or stay offline.",
+  "onlineOfferTitle": "Mode offline",
+  "onlineOfferBody": "Mode offline aktif: tanpa internet hanya tersedia Bluetooth dan permainan melawan bot.",
   "onlineOfferGoOnline": "Go online",
   "onlineOfferStayOffline": "Stay offline",
   "onlineStayOfflineNoInternet": "There is still no internet. You stay offline.",
@@ -1722,5 +1722,6 @@
   "btLobbyNotifyTitle": "Bluetooth lobby",
   "btLobbyNotifyBody": "{name} opened {game}",
   "btInviteNotifyTitle": "Game invite",
-  "btInviteNotifyBody": "{name} invites you to a Bluetooth game"
+  "btInviteNotifyBody": "{name} invites you to a Bluetooth game",
+  "onlineGoOnlineNoServer": "Tidak ada koneksi ke server."
 }

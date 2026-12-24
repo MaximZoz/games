@@ -227,8 +227,18 @@ String? resolveGamesTabPath({
   if (effective == null && isRegisteredLobbyPath(currentPath)) {
     return null;
   }
+  if (isBluetoothLobbyPath(currentPath)) return null;
+  if (last.isNotEmpty && isBluetoothLobbyPath(last)) {
+    if (currentPath.split('?').first == last.split('?').first) return null;
+    return last;
+  }
   if (currentPath == '/games') return null;
   return '/games';
+}
+
+bool isBluetoothLobbyPath(String path) {
+  final clean = path.split('?').first;
+  return clean.startsWith('/games/') && clean.endsWith('/bluetooth');
 }
 
 /// Совместимая константа для legacy-кода. Новый код — [gamePathPrefixFor].

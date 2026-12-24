@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
+import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
 import 'package:multigames_client/games/domino/domino_engine.dart';
 import 'package:multigames_client/games/domino/domino_mode.dart';
@@ -458,6 +459,21 @@ class _DominoGameScreenState extends ConsumerState<DominoGameScreen> {
       if (game != null) _maybeSettle(game);
     });
     final game = asyncGame.valueOrNull;
+    final groupChatId = (game?.chatId ?? '').trim();
+    final showGroupChat = game != null &&
+        groupChatId.isNotEmpty &&
+        !game.isOver &&
+        (!_isOffline || groupChatId.startsWith('bt-group-'));
+    final groupUnread = !showGroupChat
+        ? 0
+        : ref.watch(chatsListProvider.select((async) {
+            final list = async.valueOrNull;
+            if (list == null) return 0;
+            for (final chat in list) {
+              if (chat.chatID == groupChatId) return chat.unreadCount;
+            }
+            return 0;
+          }));
     final narrow = isNarrow(context);
     final reward = game == null ? 0 : _netProfit(game);
     final showReward = game != null &&
@@ -504,6 +520,19 @@ class _DominoGameScreenState extends ConsumerState<DominoGameScreen> {
             onClose: () => unawaited(_onClose()),
             closeTooltip: context.l10n.commonClose,
             onShowRules: () => _showRules(game),
+            leadingExtra: game != null && showGroupChat
+                ? GameIconWithBadge(
+                    icon: Icons.chat_bubble_outline_rounded,
+                    tooltip: context.l10n.chatGroupTooltip,
+                    badge: groupUnread,
+                    opponentTurn: !game.isMyTurn && !game.isOver,
+                    onPressed: () {
+                      final id = groupChatId;
+                      if (id.isEmpty) return;
+                      context.push('/chats/$id');
+                    },
+                  )
+                : null,
             title: game == null
                 ? null
                 : Column(

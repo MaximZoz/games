@@ -3731,10 +3731,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get gameNewGame => 'Новая игра';
 
   @override
-  String get onlineOfferTitle => 'Связь появилась';
+  String get onlineOfferTitle => 'Офлайн режим';
 
   @override
-  String get onlineOfferBody => 'Интернет снова есть. Можно перейти в онлайн или остаться в офлайне.';
+  String get onlineOfferBody => 'Сейчас включён офлайн: без интернета доступны только Bluetooth и игры с ботами.';
 
   @override
   String get onlineOfferGoOnline => 'Перейти в онлайн';
@@ -3806,4 +3806,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String btInviteNotifyBody(String name) {
     return '$name приглашает в игру по Bluetooth';
   }
+
+  @override
+  String get onlineGoOnlineNoServer => 'Нет связи с сервером.';
 }

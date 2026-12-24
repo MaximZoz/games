@@ -3696,10 +3696,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get gameNewGame => 'Ván mới';
 
   @override
-  String get onlineOfferTitle => 'Connection is back';
+  String get onlineOfferTitle => 'Chế độ ngoại tuyến';
 
   @override
-  String get onlineOfferBody => 'Internet is available again. You can go online or stay offline.';
+  String get onlineOfferBody => 'Đang bật chế độ ngoại tuyến: khi không có mạng chỉ dùng được Bluetooth và chơi với máy.';
 
   @override
   String get onlineOfferGoOnline => 'Go online';
@@ -3771,4 +3771,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
   }
+
+  @override
+  String get onlineGoOnlineNoServer => 'Không kết nối được với máy chủ.';
 }

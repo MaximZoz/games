@@ -3697,10 +3697,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get gameNewGame => 'Neues Spiel';
 
   @override
-  String get onlineOfferTitle => 'Connection is back';
+  String get onlineOfferTitle => 'Offline-Modus';
 
   @override
-  String get onlineOfferBody => 'Internet is available again. You can go online or stay offline.';
+  String get onlineOfferBody => 'Der Offline-Modus ist aktiv: ohne Internet gibt es nur Bluetooth und Spiele gegen Bots.';
 
   @override
   String get onlineOfferGoOnline => 'Go online';
@@ -3772,4 +3772,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
   }
+
+  @override
+  String get onlineGoOnlineNoServer => 'Keine Verbindung zum Server.';
 }

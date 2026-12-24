@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
+import 'package:multigames_client/bluetooth/bt_group_chat.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/chats_repository.dart';
@@ -109,6 +110,38 @@ ChatPreviewItem btEntryToPreview({
 
 List<ChatPreviewItem> btHubChatPreviews(BtHub hub, String selfUserId) {
   return [
+    for (final group in hub.ready ? hub.groupChat.chats : const <BtGroupChat>[])
+      ChatPreviewItem(
+        chatID: group.chatId,
+        user: ChatUserItem(
+          id: group.chatId,
+          displayName: group.members.map((s) => s.name).join(', '),
+        ),
+        kind: 'group',
+        title: group.members.map((s) => s.name).join(', '),
+        members: [
+          for (final seat in group.members)
+            ChatUserItem(
+              id: seat.publicId,
+              displayName: seat.name,
+              avatarKind: seat.avatarKind,
+              avatarValue: seat.avatarValue,
+            ),
+        ],
+        lastMessage: group.last == null
+            ? null
+            : btChatMessageToItem(
+                message: group.last!,
+                chatID: group.chatId,
+                selfUserId: selfUserId,
+                peerDeviceId: group.gameId,
+              ),
+        unreadCount: group.unread,
+        createdAt: group.last?.at.toUtc().toIso8601String() ??
+            DateTime.fromMillisecondsSinceEpoch(0).toUtc().toIso8601String(),
+        updatedAt: group.last?.at.toUtc().toIso8601String() ??
+            DateTime.fromMillisecondsSinceEpoch(0).toUtc().toIso8601String(),
+      ),
     for (final entry in hub.chat.entries)
       btEntryToPreview(entry: entry, selfUserId: selfUserId),
   ];

@@ -3696,10 +3696,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gameNewGame => '新游戏';
 
   @override
-  String get onlineOfferTitle => 'Connection is back';
+  String get onlineOfferTitle => '离线模式';
 
   @override
-  String get onlineOfferBody => 'Internet is available again. You can go online or stay offline.';
+  String get onlineOfferBody => '当前为离线模式：没有网络时只能使用蓝牙和与机器人对局。';
 
   @override
   String get onlineOfferGoOnline => 'Go online';
@@ -3771,4 +3771,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
   }
+
+  @override
+  String get onlineGoOnlineNoServer => '无法连接服务器。';
 }

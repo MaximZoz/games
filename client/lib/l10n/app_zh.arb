@@ -1702,8 +1702,8 @@
   "btHostLeft": "游戏已关闭：{name} 已离开",
   "btOfflineHint": "和附近的朋友可以通过蓝牙一起玩游戏、聊天。",
   "gameNewGame": "新游戏",
-  "onlineOfferTitle": "Connection is back",
-  "onlineOfferBody": "Internet is available again. You can go online or stay offline.",
+  "onlineOfferTitle": "离线模式",
+  "onlineOfferBody": "当前为离线模式：没有网络时只能使用蓝牙和与机器人对局。",
   "onlineOfferGoOnline": "Go online",
   "onlineOfferStayOffline": "Stay offline",
   "onlineStayOfflineNoInternet": "There is still no internet. You stay offline.",
@@ -1722,5 +1722,6 @@
   "btLobbyNotifyTitle": "Bluetooth lobby",
   "btLobbyNotifyBody": "{name} opened {game}",
   "btInviteNotifyTitle": "Game invite",
-  "btInviteNotifyBody": "{name} invites you to a Bluetooth game"
+  "btInviteNotifyBody": "{name} invites you to a Bluetooth game",
+  "onlineGoOnlineNoServer": "无法连接服务器。"
 }

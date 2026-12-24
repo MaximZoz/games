@@ -3696,10 +3696,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get gameNewGame => 'เกมใหม่';
 
   @override
-  String get onlineOfferTitle => 'Connection is back';
+  String get onlineOfferTitle => 'โหมดออฟไลน์';
 
   @override
-  String get onlineOfferBody => 'Internet is available again. You can go online or stay offline.';
+  String get onlineOfferBody => 'เปิดโหมดออฟไลน์อยู่: หากไม่มีอินเทอร์เน็ต จะใช้ได้เฉพาะ Bluetooth และเกมกับบอท';
 
   @override
   String get onlineOfferGoOnline => 'Go online';
@@ -3771,4 +3771,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
   }
+
+  @override
+  String get onlineGoOnlineNoServer => 'ไม่มีการเชื่อมต่อกับเซิร์ฟเวอร์';
 }

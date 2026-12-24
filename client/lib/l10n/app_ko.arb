@@ -1702,8 +1702,8 @@
   "btHostLeft": "게임 종료: {name} 님이 나갔습니다",
   "btOfflineHint": "주변 친구들과 Bluetooth로 게임하고 채팅할 수 있습니다.",
   "gameNewGame": "새 게임",
-  "onlineOfferTitle": "Connection is back",
-  "onlineOfferBody": "Internet is available again. You can go online or stay offline.",
+  "onlineOfferTitle": "오프라인 모드",
+  "onlineOfferBody": "오프라인 모드입니다. 인터넷이 없으면 Bluetooth와 봇 대전만 사용할 수 있습니다.",
   "onlineOfferGoOnline": "Go online",
   "onlineOfferStayOffline": "Stay offline",
   "onlineStayOfflineNoInternet": "There is still no internet. You stay offline.",
@@ -1722,5 +1722,6 @@
   "btLobbyNotifyTitle": "Bluetooth lobby",
   "btLobbyNotifyBody": "{name} opened {game}",
   "btInviteNotifyTitle": "Game invite",
-  "btInviteNotifyBody": "{name} invites you to a Bluetooth game"
+  "btInviteNotifyBody": "{name} invites you to a Bluetooth game",
+  "onlineGoOnlineNoServer": "서버에 연결되어 있지 않습니다."
 }

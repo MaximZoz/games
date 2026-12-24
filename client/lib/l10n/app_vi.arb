@@ -1702,8 +1702,8 @@
   "btHostLeft": "Ván chơi đã đóng: {name} đã rời đi",
   "btOfflineHint": "Với bạn bè ở gần, bạn có thể chơi và trò chuyện qua Bluetooth.",
   "gameNewGame": "Ván mới",
-  "onlineOfferTitle": "Connection is back",
-  "onlineOfferBody": "Internet is available again. You can go online or stay offline.",
+  "onlineOfferTitle": "Chế độ ngoại tuyến",
+  "onlineOfferBody": "Đang bật chế độ ngoại tuyến: khi không có mạng chỉ dùng được Bluetooth và chơi với máy.",
   "onlineOfferGoOnline": "Go online",
   "onlineOfferStayOffline": "Stay offline",
   "onlineStayOfflineNoInternet": "There is still no internet. You stay offline.",
@@ -1722,5 +1722,6 @@
   "btLobbyNotifyTitle": "Bluetooth lobby",
   "btLobbyNotifyBody": "{name} opened {game}",
   "btInviteNotifyTitle": "Game invite",
-  "btInviteNotifyBody": "{name} invites you to a Bluetooth game"
+  "btInviteNotifyBody": "{name} invites you to a Bluetooth game",
+  "onlineGoOnlineNoServer": "Không kết nối được với máy chủ."
 }

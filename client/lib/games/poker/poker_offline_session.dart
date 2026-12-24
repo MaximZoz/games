@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:multigames_client/bluetooth/bt_games.dart';
+import 'package:multigames_client/bluetooth/bt_group_chat.dart';
 import 'package:multigames_client/bluetooth/bt_table.dart';
 import 'package:multigames_client/games/games_repository.dart' show GamesException;
 import 'package:multigames_client/games/poker/poker_offline_engine.dart';
@@ -287,7 +288,7 @@ class OfflinePokerSession extends ChangeNotifier with BtTableMixin {
       status: isOver ? PokerStatus.over : PokerStatus.active,
       street: g.street,
       lobbyId: '',
-      chatId: null,
+      chatId: isBtTable && _playerIds.length > 2 ? btLiveGroupChatId : null,
       playerIds: List.of(_playerIds),
       players: players,
       community: g.community.map(PokerApiCard.fromCard).toList(),

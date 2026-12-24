@@ -12,6 +12,7 @@ import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
+import 'package:multigames_client/chats/bt_offline_avatar.dart';
 import 'package:multigames_client/chats/chat_image_pick.dart';
 import 'package:multigames_client/chats/chat_image_widgets.dart';
 import 'package:multigames_client/chats/chat_room_gamepad.dart';
@@ -231,121 +232,6 @@ Widget _btSlidableActionIcon({
 String _btPeerTitle(String name, AppLocalizations l10n) {
   final trimmed = name.trim();
   return trimmed.isEmpty ? l10n.commonUser : trimmed;
-}
-
-/// Карточка соседа в той же шапке, что профиль в онлайн-чате:
-/// аватар слева, имя и статус, крестик справа. Серверных разделов нет.
-Future<void> _showBtPeerInfo({
-  required BuildContext context,
-  required BtChatEntry entry,
-}) {
-  final l10n = context.l10n;
-  final title = _btPeerTitle(entry.name, l10n);
-  final future = showDialog<void>(
-    context: context,
-    builder: (dialogContext) {
-      void close() {
-        final nav = Navigator.of(dialogContext);
-        if (nav.canPop()) nav.pop();
-      }
-
-      return GamepadScope(
-        exclusive: true,
-        onAction: (action) {
-          if (action == GamepadAction.cancel) {
-            close();
-            return true;
-          }
-          if (action == GamepadAction.confirm || action.isDirection) {
-            return handleGamepadUiAction(dialogContext, action);
-          }
-          return true;
-        },
-        child: GamepadNavGroup(
-          name: 'bt-peer-info',
-          exclusive: true,
-          child: Dialog(
-            insetPadding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 20),
-            backgroundColor: Colors.transparent,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: 420,
-                maxHeight: MediaQuery.sizeOf(dialogContext).height * 0.85,
-              ),
-              child: GradientCard(
-                animate: false,
-                margin: EdgeInsets.zero,
-                padding: const EdgeInsets.all(14),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _BtAvatar(
-                      entry: entry,
-                      radius: 22,
-                      showNearby: entry.nearby,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: Text(
-                              entry.nearby ? l10n.btNearby : l10n.btAway,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    GamepadFocusBlock(
-                      autofocus: true,
-                      radius: 18,
-                      onActivate: close,
-                      child: IconButton(
-                        key: const ValueKey('bt-peer-info-close'),
-                        tooltip: l10n.commonClose,
-                        visualDensity: VisualDensity.compact,
-                        padding: const EdgeInsets.all(6),
-                        constraints: const BoxConstraints(
-                          minWidth: 36,
-                          minHeight: 36,
-                        ),
-                        onPressed: close,
-                        icon: const Icon(Icons.close_rounded),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    },
-  );
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    focusFirstVisibleGamepadTarget();
-  });
-  return future;
 }
 
 String _two(int value) => value < 10 ? '0$value' : '$value';
@@ -793,8 +679,9 @@ class _BtChatListState extends ConsumerState<_BtChatList>
                         onClear: () => unawaited(_clearThread(liveEntries[i])),
                         onBlock: () => unawaited(_blockPeer(liveEntries[i])),
                         onAvatarTap: () => unawaited(
-                          _showBtPeerInfo(
+                          openBtEntryPhotos(
                             context: context,
+                            ref: ref,
                             entry: liveEntries[i],
                           ),
                         ),
@@ -1877,7 +1764,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
       leaving: _leaving,
       onBack: _goBack,
       onAvatarTap: () => unawaited(
-        _showBtPeerInfo(context: context, entry: entry),
+        openBtEntryPhotos(context: context, ref: ref, entry: entry),
       ),
       onMenu: () => unawaited(_showRoomMenu(entry)),
       notifyCount: notifyCount,

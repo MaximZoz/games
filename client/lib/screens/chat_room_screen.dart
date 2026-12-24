@@ -6,7 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:multigames_client/achievements/achievements_provider.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/auth/auth_repository.dart';
-import 'package:multigames_client/chats/bt_peer_info.dart';
+import 'package:multigames_client/chats/bt_offline_avatar.dart';
+import 'package:multigames_client/bluetooth/bt_group_chat.dart';
 import 'package:multigames_client/chats/chat_image_pick.dart';
 import 'package:multigames_client/chats/chat_image_widgets.dart';
 import 'package:multigames_client/chats/chat_room_gamepad.dart';
@@ -193,13 +194,15 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
   String? _peerLanguageHint;
 
   BtChatController? _btChatController;
+  BtGroupChatController? _btGroupController;
   VoidCallback? _btChatListener;
   String? _btOpenDeviceId;
   StateController<Widget?>? _mobileToolbarLeading;
 
   bool get _isBtRoom {
     final id = btChatDeviceId(widget.chatID);
-    return id != null && id.isNotEmpty;
+    if (id != null && id.isNotEmpty) return true;
+    return btIsGroupChatId(widget.chatID);
   }
 
   String get _autoTranslatePrefsKey => 'chat_auto_translate_${widget.chatID}';
@@ -271,7 +274,38 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
 
   void _attachBtChatListener() {
     _detachBtChatListener();
-    if (!_isBtRoom) return;
+    if (!_isBtRoom) {
+      if (!ref.read(btRadioOnProvider) && !ref.read(btAvailableProvider)) {
+        return;
+      }
+      final hub = ref.read(btHubProvider);
+      if (!hub.ready) return;
+      void onChanged() {
+        if (!mounted || _leavingToChats) return;
+        unawaited(_loadMessages(surfaceErrors: false));
+      }
+      _btChatController = hub.chat;
+      _btChatListener = onChanged;
+      hub.chat.addListener(onChanged);
+      return;
+    }
+    final groupId = btGroupChatKey(widget.chatID);
+    if (groupId != null) {
+      final group = ref.read(btHubProvider).groupChat;
+      _btGroupController = group;
+      _btOpenDeviceId = groupId;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        group.open(groupId);
+      });
+      void onChanged() {
+        if (!mounted || _leavingToChats) return;
+        unawaited(_loadMessages(surfaceErrors: false));
+      }
+      _btChatListener = onChanged;
+      group.addListener(onChanged);
+      return;
+    }
     final deviceId = btChatDeviceId(widget.chatID);
     if (deviceId == null) return;
     _btChatController = ref.read(btHubProvider).chat;
@@ -298,7 +332,15 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
     if (chat != null && device != null) {
       chat.close(device);
     }
+    final group = _btGroupController;
+    if (group != null && listener != null) {
+      group.removeListener(listener);
+    }
+    if (group != null && device != null) {
+      group.close(device);
+    }
     _btChatController = null;
+    _btGroupController = null;
     _btChatListener = null;
     _btOpenDeviceId = null;
   }
@@ -1375,6 +1417,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                             children: [
                               _messageActionTile(
                                 ctx,
+                                key: ValueKey('bt-msg-reply-${message.id}'),
                                 value: 'reply',
                                 label: context.l10n.commonReply,
                                 onSelect: close,
@@ -1383,6 +1426,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                               if (canEdit)
                                 _messageActionTile(
                                   ctx,
+                                  key: ValueKey('bt-msg-edit-${message.id}'),
                                   value: 'edit',
                                   label: context.l10n.commonEdit,
                                   onSelect: close,
@@ -1390,6 +1434,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                               if (mine)
                                 _messageActionTile(
                                   ctx,
+                                  key: ValueKey('bt-msg-delete-${message.id}'),
                                   value: 'delete',
                                   label: context.l10n.commonDelete,
                                   danger: true,
@@ -1425,6 +1470,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
 
   Widget _messageActionTile(
     BuildContext ctx, {
+    Key? key,
     required String value,
     required String label,
     required void Function([String? value]) onSelect,
@@ -1432,6 +1478,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
     bool autofocus = false,
   }) {
     return GamepadFocusBlock(
+      key: key,
       autofocus: autofocus,
       radius: AppRadius.input,
       onActivate: () => onSelect(value),
@@ -1497,7 +1544,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
     final highlighted = _highlightedMessageID == message.id || gamepadHit;
     return KeyedSubtree(
       key: _keyForMessage(message.id),
-      child: Dismissible(
+      child: KeyedSubtree(
+        key: ValueKey('bt-bubble-${message.id}'),
+        child: Dismissible(
         key: ValueKey('swipe_${message.id}'),
         direction: DismissDirection.endToStart,
         dismissThresholds: const {
@@ -1538,6 +1587,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
               child: child,
             ),
           ),
+        ),
         ),
       ),
     );
@@ -2409,16 +2459,30 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
       if (deviceId != null) {
         for (final entry in ref.read(btHubProvider).chat.entries) {
           if (entry.deviceId == deviceId) {
-            await showBtPeerInfoDialog(
+            await openBtEntryPhotos(
               context: context,
               ref: ref,
               entry: entry,
-              showMessage: false,
             );
             return;
           }
         }
       }
+    }
+    if (presence?.online == false &&
+        !user.isSupport &&
+        !isSupportDisplayName(user.displayName)) {
+      final hub = ref.read(btHubProvider);
+      await openOfflinePeerPhotos(
+        context: context,
+        ref: ref,
+        name: _peerTitle(user),
+        avatarKind: user.avatarKind,
+        avatarValue: user.avatarValue,
+        accountId: user.id,
+        deviceId: hub.ready ? hub.chat.deviceIdForAccount(user.id) : null,
+      );
+      return;
     }
     // В личке кнопка «написать» не нужна. В групповом — открыть личные сообщения.
     var isGroup = false;
@@ -3123,11 +3187,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
 
                 final timelineIndex = timeline.length - 1 - index;
                 final entry = timeline[timelineIndex];
-                final itemKey =
-                    entry.message?.id ?? 'h-${entry.headerLabel ?? index}';
                 if (entry.headerLabel != null) {
                   return Padding(
-                    key: ValueKey(itemKey),
+                    key: ValueKey('bt-date-${entry.headerLabel}'),
                     padding: const EdgeInsets.fromLTRB(0, 8, 0, 10),
                     child: Center(
                       child: Container(
@@ -3393,6 +3455,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                             ],
                             if (message.replyToMessageID != null) ...[
                               Material(
+                                key: ValueKey('bt-reply-quote-${message.id}'),
                                 color: Colors.transparent,
                                 child: InkWell(
                                   onTap: () => unawaited(
@@ -3459,6 +3522,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                       for (var i = 0; i < count; i++) ...[
                                         if (i > 0) const SizedBox(width: 4),
                                         ChatMessageImageThumb(
+                                          key: ValueKey(
+                                            'bt-photo-${message.id}-$i',
+                                          ),
                                           messageID: message.id,
                                           imageIndex: i,
                                           width: side,
@@ -3609,6 +3675,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                 if (_isBtRoom) _btRoomNotice(),
                 if (_composerAlert != null)
                   Padding(
+                    key: const ValueKey('bt-composer-alert'),
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
                     child: Text(
                       _composerAlert!,
@@ -3832,6 +3899,11 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                     if (_replyTo != null ||
                                         _editingMessage != null)
                                       Padding(
+                                        key: ValueKey(
+                                          _editingMessage != null
+                                              ? 'bt-edit-banner-${_editingMessage!.id}'
+                                              : 'bt-reply-banner-${_replyTo!.id}',
+                                        ),
                                         padding: const EdgeInsets.fromLTRB(
                                             12, 8, 4, 0),
                                         child: Row(
@@ -4182,8 +4254,11 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
 
   void _enterGamepadZone(ChatRoomGamepadZone zone) {
     setState(() => _gamepadZone = zone);
-    if (zone == ChatRoomGamepadZone.messages) {
+    if (zone == ChatRoomGamepadZone.toolbar ||
+        zone == ChatRoomGamepadZone.messages) {
       FocusManager.instance.primaryFocus?.unfocus();
+    }
+    if (zone == ChatRoomGamepadZone.messages) {
       if (_messages.isNotEmpty) {
         _gamepadMessageIndex =
             _gamepadMessageIndex.clamp(0, _messages.length - 1);
@@ -4193,7 +4268,11 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _gamepadZone != zone) return;
-      focusFirstVisibleGamepadTarget();
+      // Сначала кадр с новыми focusable, потом фокус: иначе шапка ещё не цель.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _gamepadZone != zone) return;
+        focusFirstVisibleGamepadTarget();
+      });
     });
   }
 
@@ -4418,10 +4497,12 @@ class _ChatEmojiPickerSheetState extends State<_ChatEmojiPickerSheet> {
 
   Widget _emojiTile(
     InventoryItem it, {
+    Key? key,
     required double emojiSize,
     required double qtySize,
   }) {
     return GamepadFocusBlock(
+      key: key,
       radius: 12,
       onActivate: () => widget.onPick(it),
       child: InkWell(
@@ -4502,6 +4583,7 @@ class _ChatEmojiPickerSheetState extends State<_ChatEmojiPickerSheet> {
         return false;
       },
       child: DraggableScrollableSheet(
+        key: const ValueKey('bt-emoji-sheet'),
         controller: _sheet,
         expand: false,
         snap: true,
@@ -4546,6 +4628,7 @@ class _ChatEmojiPickerSheetState extends State<_ChatEmojiPickerSheet> {
                       child: Padding(
                         padding: const EdgeInsets.all(24),
                         child: Text(
+                          key: const ValueKey('bt-emoji-empty'),
                           context.l10n.chatBuyEmojiHint,
                           textAlign: TextAlign.center,
                           style: TextStyle(
@@ -4563,6 +4646,7 @@ class _ChatEmojiPickerSheetState extends State<_ChatEmojiPickerSheet> {
                     child: Align(
                       alignment: Alignment.topCenter,
                       child: SizedBox(
+                        key: const ValueKey('bt-emoji-strip'),
                         height: 72,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
@@ -4574,6 +4658,7 @@ class _ChatEmojiPickerSheetState extends State<_ChatEmojiPickerSheet> {
                               width: 58,
                               child: _emojiTile(
                                 emojis[index],
+                                key: ValueKey('bt-emoji-tile-${emojis[index].code}'),
                                 emojiSize: 42,
                                 qtySize: 11,
                               ),

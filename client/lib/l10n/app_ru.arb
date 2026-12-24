@@ -2129,8 +2129,8 @@
   },
   "btOfflineHint": "Рядом с друзьями можно играть и переписываться по Bluetooth.",
   "gameNewGame": "Новая игра",
-  "onlineOfferTitle": "Связь появилась",
-  "onlineOfferBody": "Интернет снова есть. Можно перейти в онлайн или остаться в офлайне.",
+  "onlineOfferTitle": "Офлайн режим",
+  "onlineOfferBody": "Сейчас включён офлайн: без интернета доступны только Bluetooth и игры с ботами.",
   "onlineOfferGoOnline": "Перейти в онлайн",
   "onlineOfferStayOffline": "Остаться в офлайне",
   "onlineStayOfflineNoInternet": "Интернета всё ещё нет. Вы остаётесь в офлайне.",
@@ -2201,5 +2201,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "onlineGoOnlineNoServer": "Нет связи с сервером."
 }

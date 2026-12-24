@@ -1,0 +1,214 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:multigames_client/bluetooth/bt_chat.dart';
+import 'package:multigames_client/bluetooth/bt_providers.dart';
+import 'package:multigames_client/chats/chat_image_widgets.dart';
+import 'package:multigames_client/core/gamepad/gamepad_action.dart';
+import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
+import 'package:multigames_client/core/offline_disk_cache.dart';
+import 'package:multigames_client/profile/profile_gallery_widgets.dart';
+import 'package:multigames_client/profile/profile_photo_cache.dart';
+import 'package:multigames_client/profile/profile_photos.dart';
+import 'package:multigames_client/ui/app_theme.dart';
+import 'package:multigames_client/ui/avatar_memory_cache.dart';
+
+/// Открыть картинку офлайн-человека. Несколько фото листаются.
+Future<void> openOfflinePeerPhotos({
+  required BuildContext context,
+  required WidgetRef ref,
+  required String name,
+  required String avatarKind,
+  String? avatarValue,
+  String? accountId,
+  String? deviceId,
+}) async {
+  final letter = name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase();
+  final account = (accountId ?? '').trim();
+  if (account.isNotEmpty) {
+    var photoCount = 0;
+    try {
+      photoCount =
+          ref.read(profilePhotosProvider(account)).valueOrNull?.length ?? 0;
+    } catch (_) {}
+    if (photoCount <= 0) {
+      photoCount = await _cachedPhotoCount(ref, account);
+    }
+    if (isProfileFileAvatar(avatarKind, avatarValue) || photoCount > 0) {
+      if (!context.mounted) return;
+      await showProfilePhotosGallery(
+        context: context,
+        userId: account,
+        canManage: false,
+        avatarKind: avatarKind,
+        avatarValue: avatarValue,
+        letter: letter,
+        photoCount: photoCount,
+      );
+      return;
+    }
+  }
+
+  final images = <Uint8List>[];
+  final file = _avatarBytes(avatarKind, avatarValue);
+  if (file != null) images.add(file);
+  if (deviceId != null && deviceId.isNotEmpty) {
+    final hub = ref.read(btHubProvider);
+    if (hub.ready) {
+      for (final message in hub.chat.messages(deviceId)) {
+        for (final image in message.images) {
+          final bytes = _decode(image.base64);
+          if (bytes != null) images.add(bytes);
+        }
+      }
+    }
+  }
+  if (!context.mounted) return;
+  if (images.isEmpty) {
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => GamepadScope(
+        exclusive: true,
+        onAction: (action) {
+          if (action == GamepadAction.cancel ||
+              action == GamepadAction.confirm) {
+            Navigator.of(ctx).pop();
+          }
+          return true;
+        },
+        child: Dialog(
+          backgroundColor: AppColors.surfaceUnified,
+          insetPadding: const EdgeInsets.all(24),
+          child: GestureDetector(
+            onTap: () => Navigator.of(ctx).pop(),
+            child: SizedBox(
+              height: 240,
+              child: Center(
+                child: Text(
+                  letter,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 96,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return;
+  }
+  if (images.length == 1) {
+    await ChatImageFullscreenViewer.open(context, images.first);
+    return;
+  }
+  await Navigator.of(context, rootNavigator: true).push<void>(
+    PageRouteBuilder<void>(
+      opaque: true,
+      fullscreenDialog: true,
+      barrierColor: AppColors.surfaceUnified,
+      pageBuilder: (_, __, ___) => _OfflinePhotoPager(images: images),
+    ),
+  );
+}
+
+Future<void> openBtEntryPhotos({
+  required BuildContext context,
+  required WidgetRef ref,
+  required BtChatEntry entry,
+}) {
+  final hub = ref.read(btHubProvider);
+  final account = hub.ready ? hub.chat.accountIdFor(entry.deviceId) : null;
+  return openOfflinePeerPhotos(
+    context: context,
+    ref: ref,
+    name: entry.name,
+    avatarKind: entry.avatarKind,
+    avatarValue: entry.avatarValue,
+    accountId: account,
+    deviceId: entry.deviceId,
+  );
+}
+
+Uint8List? _avatarBytes(String kind, String? value) {
+  if (kind.trim().toLowerCase() != 'file') return null;
+  final image = AvatarMemoryCache.fromAvatarValue(value);
+  return image?.bytes;
+}
+
+Uint8List? _decode(String raw) {
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) return null;
+  try {
+    return Uint8List.fromList(base64Decode(trimmed));
+  } catch (_) {
+    return null;
+  }
+}
+
+Future<int> _cachedPhotoCount(WidgetRef ref, String userId) async {
+  try {
+    final cache = ref.read(profilePhotoBytesCacheProvider);
+    var count = 0;
+    for (final key in cache.keys) {
+      if (key.startsWith('$userId:') || key.contains(userId)) count++;
+    }
+    if (count > 0) return count;
+  } catch (_) {}
+  try {
+    await OfflineDiskCache.loadCapabilities(userId);
+  } catch (_) {}
+  return 0;
+}
+
+class _OfflinePhotoPager extends StatefulWidget {
+  const _OfflinePhotoPager({required this.images});
+
+  final List<Uint8List> images;
+
+  @override
+  State<_OfflinePhotoPager> createState() => _OfflinePhotoPagerState();
+}
+
+class _OfflinePhotoPagerState extends State<_OfflinePhotoPager> {
+  final _controller = PageController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GamepadScope(
+      exclusive: true,
+      onAction: (action) {
+        if (action == GamepadAction.cancel) {
+          Navigator.of(context).maybePop();
+          return true;
+        }
+        return true;
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.surfaceUnified,
+        body: GestureDetector(
+          onTap: () => Navigator.of(context).maybePop(),
+          child: PageView.builder(
+            controller: _controller,
+            itemCount: widget.images.length,
+            itemBuilder: (context, index) {
+              return Center(
+                child: Image.memory(widget.images[index], fit: BoxFit.contain),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}

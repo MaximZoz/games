@@ -131,8 +131,7 @@ void main() {
     expect(a.lobby.otherGames, {'b': 'chess'});
   });
 
-  test('стол на троих: ждём всех или начинаем раньше по кнопке хоста',
-      () async {
+  test('стол на троих: ждём всех, без кнопки хост не стартует', () async {
     final a = await join('a');
     final b = await join('b');
     a.open('durak', max: 3);
@@ -145,14 +144,8 @@ void main() {
     expect(a.starts, isEmpty, reason: 'стол ещё не полон');
 
     final host = a.lobby.isHost ? a : b;
-    final guest = identical(host, a) ? b : a;
-    expect(host.lobby.canStart, isTrue);
-    expect(guest.lobby.canStart, isFalse);
-    expect(await guest.lobby.start(), isFalse);
-
-    expect(await host.lobby.start(), isTrue);
-    await btWaitFor(() => guest.starts.isNotEmpty);
-    expect(host.starts.single.seats, hasLength(2));
+    expect(host.lobby.canStart, isFalse);
+    expect(await host.lobby.start(), isFalse);
   });
 
   test('трое собираются за одним столом и стартуют, когда он полон',

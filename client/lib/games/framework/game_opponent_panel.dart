@@ -6,8 +6,10 @@ import 'package:go_router/go_router.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_ids.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
+import 'package:multigames_client/chats/bt_offline_avatar.dart';
 import 'package:multigames_client/chats/bt_peer_info.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
+import 'package:multigames_client/core/presence_provider.dart';
 import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/friends/friends_provider.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
@@ -207,6 +209,7 @@ class GameOpponentPanel extends ConsumerWidget {
     final id = opponent.userId.trim();
     final bot = opponent.isBotLike;
     final btDevice = bot ? null : opponent.btDeviceId;
+    final peerOffline = !bot && btDevice != null;
     // Бот и сосед по Bluetooth серверу не известны: ни профиля, ни друзей.
     final local = bot || btDevice != null;
     final rawName = opponent.displayName?.trim() ?? '';
@@ -227,6 +230,7 @@ class GameOpponentPanel extends ConsumerWidget {
           gameId: gameId,
           displayName: name,
         ),
+        ref: ref,
       );
     }
 
@@ -333,6 +337,26 @@ class GameOpponentPanel extends ConsumerWidget {
         );
       },
       onInfoTap: openProfile,
+      onAvatarTap: bot
+          ? openProfile
+          : () {
+              final presence = ref.read(presenceMapProvider).valueOrNull;
+              final offline = peerOffline ||
+                  presence?[id]?.online == false;
+              if (!offline) {
+                openProfile();
+                return;
+              }
+              unawaited(openOfflinePeerPhotos(
+                context: context,
+                ref: ref,
+                name: resolvedName,
+                avatarKind: resolved.avatarKind,
+                avatarValue: resolved.avatarValue,
+                accountId: btAccount ?? (id.isEmpty ? null : id),
+                deviceId: btDevice,
+              ));
+            },
       onMessageTap: bot
           ? null
           : btDevice != null
@@ -368,6 +392,7 @@ class GameOpponentPanel extends ConsumerWidget {
     required String name,
     required bool bot,
     required VoidCallback onTap,
+    required WidgetRef ref,
   }) {
     final avatar = GameActorHighlight(
       key: const ValueKey('game-opponent-frame'),
@@ -377,14 +402,38 @@ class GameOpponentPanel extends ConsumerWidget {
       borderWidth: _frameWidth,
       radius: 999,
       onExpired: onTurnExpired,
-      child: GamePlayerAvatar(
-        displayName: name,
-        avatarKind: opponent.avatarKind,
-        avatarValue: opponent.avatarValue,
-        userId: opponent.userId,
-        frameCode: opponent.frameCode,
-        frameColor: opponent.frameColor,
-        compact: true,
+      child: GestureDetector(
+        onTap: bot
+            ? null
+            : () {
+                final bt = opponent.btDeviceId;
+                final presence =
+                    ref.read(presenceMapProvider).valueOrNull;
+                final offline = bt != null ||
+                    presence?[opponent.userId]?.online == false;
+                if (!offline) {
+                  onTap();
+                  return;
+                }
+                unawaited(openOfflinePeerPhotos(
+                  context: context,
+                  ref: ref,
+                  name: name,
+                  avatarKind: opponent.avatarKind,
+                  avatarValue: opponent.avatarValue,
+                  accountId: opponent.userId,
+                  deviceId: bt,
+                ));
+              },
+        child: GamePlayerAvatar(
+          displayName: name,
+          avatarKind: opponent.avatarKind,
+          avatarValue: opponent.avatarValue,
+          userId: opponent.userId,
+          frameCode: opponent.frameCode,
+          frameColor: opponent.frameColor,
+          compact: true,
+        ),
       ),
     );
     return Tooltip(

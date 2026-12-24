@@ -1702,8 +1702,8 @@
   "btHostLeft": "Partie fermée : {name} est parti",
   "btOfflineHint": "Avec des amis à proximité, vous pouvez jouer et discuter en Bluetooth.",
   "gameNewGame": "Nouvelle partie",
-  "onlineOfferTitle": "Connection is back",
-  "onlineOfferBody": "Internet is available again. You can go online or stay offline.",
+  "onlineOfferTitle": "Mode hors ligne",
+  "onlineOfferBody": "Le mode hors ligne est activé : sans internet, seuls le Bluetooth et les parties contre des bots sont disponibles.",
   "onlineOfferGoOnline": "Go online",
   "onlineOfferStayOffline": "Stay offline",
   "onlineStayOfflineNoInternet": "There is still no internet. You stay offline.",
@@ -1722,5 +1722,6 @@
   "btLobbyNotifyTitle": "Bluetooth lobby",
   "btLobbyNotifyBody": "{name} opened {game}",
   "btInviteNotifyTitle": "Game invite",
-  "btInviteNotifyBody": "{name} invites you to a Bluetooth game"
+  "btInviteNotifyBody": "{name} invites you to a Bluetooth game",
+  "onlineGoOnlineNoServer": "Pas de connexion au serveur."
 }

@@ -6776,13 +6776,13 @@ abstract class AppLocalizations {
   /// No description provided for @onlineOfferTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Связь появилась'**
+  /// **'Офлайн режим'**
   String get onlineOfferTitle;
 
   /// No description provided for @onlineOfferBody.
   ///
   /// In ru, this message translates to:
-  /// **'Интернет снова есть. Можно перейти в онлайн или остаться в офлайне.'**
+  /// **'Сейчас включён офлайн: без интернета доступны только Bluetooth и игры с ботами.'**
   String get onlineOfferBody;
 
   /// No description provided for @onlineOfferGoOnline.
@@ -6898,6 +6898,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{name} приглашает в игру по Bluetooth'**
   String btInviteNotifyBody(String name);
+
+  /// No description provided for @onlineGoOnlineNoServer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи с сервером.'**
+  String get onlineGoOnlineNoServer;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

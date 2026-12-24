@@ -231,6 +231,25 @@ void main() {
     expect(a.chat.entries.single.nearby, isTrue);
   });
 
+  test('фото уходит, даже если закрыть переписку', () async {
+    final a = phone('a');
+    final b = phone('b');
+    await a.start();
+    await b.start();
+    await meet(a, b);
+
+    a.chat.open('b');
+    const img = 'aGVsbG8=';
+    expect(
+      a.chat.send('b', '', imageBase64: img, imageMime: 'image/jpeg'),
+      isTrue,
+    );
+    a.chat.close('b');
+    await btWaitFor(() => b.chat.messages('a').any((m) => m.hasImage));
+    expect(b.chat.messages('a').single.imageBase64, img);
+    expect(a.chat.messages('b').single.state, isNot(BtChatState.waiting));
+  });
+
   test('картинка доходит по Bluetooth и переживает перезапуск', () async {
     final a = phone('a');
     final b = phone('b');

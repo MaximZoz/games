@@ -71,7 +71,8 @@ final btChatLocalNotifyProvider = Provider<void>((ref) {
   WidgetsBinding.instance.addObserver(lifecycle);
   ref.onDispose(() => WidgetsBinding.instance.removeObserver(lifecycle));
 
-  final chat = ref.read(btHubProvider).chat;
+  final hub = ref.read(btHubProvider);
+  final chat = hub.chat;
   final lastNotifiedMessageId = <String, String>{};
 
   void scan({required bool trayOnly}) {
@@ -118,12 +119,40 @@ final btChatLocalNotifyProvider = Provider<void>((ref) {
         ),
       );
     }
+
+    if (!hub.ready) return;
+    for (final group in hub.groupChat.chats) {
+      final last = group.last;
+      if (last == null || last.mine || group.unread <= 0) continue;
+      if (lastNotifiedMessageId[group.chatId] == last.id) continue;
+      final url = '/chats/${group.chatId}';
+      if (pathsMatch(path, url)) continue;
+      lastNotifiedMessageId[group.chatId] = last.id;
+      final tag = 'chat_${group.chatId}';
+      unawaited(
+        showLocalNotification(
+          title: l10n.settingsPushChat,
+          body: btChatNotifyBody(last, l10n),
+          tag: tag,
+          id: notificationIdForTag(tag),
+          payload: encodeNotificationPayload(
+            url: url,
+            tag: tag,
+            chatId: group.chatId,
+          ),
+        ),
+      );
+    }
   }
 
   void onChatChanged() => scan(trayOnly: true);
 
   chat.addListener(onChatChanged);
-  ref.onDispose(() => chat.removeListener(onChatChanged));
+  hub.groupChat.addListener(onChatChanged);
+  ref.onDispose(() {
+    chat.removeListener(onChatChanged);
+    hub.groupChat.removeListener(onChatChanged);
+  });
 
   lifecycle.onChange = (_) => scan(trayOnly: true);
 });

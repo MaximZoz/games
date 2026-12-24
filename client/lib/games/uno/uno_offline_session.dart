@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:multigames_client/bluetooth/bt_games.dart';
+import 'package:multigames_client/bluetooth/bt_group_chat.dart';
 import 'package:multigames_client/bluetooth/bt_table.dart';
 import 'package:multigames_client/games/games_repository.dart'
     show GamesException;
@@ -152,6 +153,7 @@ class OfflineUnoSession extends ChangeNotifier with BtTableMixin {
     return UnoGameView(
       id: gameId,
       lobbyId: '',
+      chatId: bt && game.players.length > 2 ? btLiveGroupChatId : null,
       players: [
         for (var i = 0; i < game.players.length; i++)
           UnoPlayerView(

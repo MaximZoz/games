@@ -5,6 +5,8 @@ import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_lobby.dart';
 import 'package:multigames_client/bluetooth/bt_nav.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
+import 'package:multigames_client/games/match_rules.dart';
+import 'package:multigames_client/ui/widgets/game_card_widgets.dart';
 import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scroll_pager.dart';
 import 'package:multigames_client/l10n/display_names.dart';
@@ -80,7 +82,7 @@ class OfflineBtLobbiesPage extends ConsumerWidget {
               isDesktop: isDesktop,
               joinKey: ValueKey('bt-lobby-section-join-${lobby.hostId}'),
               onJoin: () => _join(context, lobby),
-              onShowRules: () {},
+              onShowRules: () => _showRules(context, lobby),
             ),
           ),
         ),
@@ -109,6 +111,36 @@ class OfflineBtLobbiesPage extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: cards,
+    );
+  }
+
+  void _showRules(BuildContext context, BtNearbyLobby lobby) {
+    final settings = {
+      for (final entry in lobby.settings.entries)
+        entry.key.toString(): entry.value.toString(),
+    };
+    showGameRulesDialog(
+      context: context,
+      content: buildMatchRulesBody(
+        l10n: context.l10n,
+        isDurak: lobby.game == 'durak',
+        isBattleship: lobby.game == 'battleship',
+        isPoker: lobby.game == 'poker',
+        isUno: lobby.game == 'uno',
+        isDomino: lobby.game == 'domino',
+        isNardy: lobby.game == 'nardy',
+        isCheckers: lobby.game == 'checkers',
+        isChess: lobby.game == 'chess',
+        gameMode: settings['mode'] ?? settings['gameMode'] ?? '',
+        variant: settings['variant'] ?? '',
+        maxPlayers: lobby.maxPlayers,
+        deckSize: int.tryParse(settings['deck'] ?? '') ?? 36,
+        turnTimeSec: _turnTime(lobby.settings),
+        stakeBronze: 0,
+        gridSize: int.tryParse(settings['size'] ?? '') ?? 3,
+        swapRule: settings['swap'] == '1',
+        firstMoveRestriction: settings['first'] == '1',
+      ),
     );
   }
 

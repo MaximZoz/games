@@ -1702,8 +1702,8 @@
   "btHostLeft": "Гульня закрыта: {name} выйшаў",
   "btOfflineHint": "Побач з сябрамі можна гуляць і перапісвацца праз Bluetooth.",
   "gameNewGame": "Новая гульня",
-  "onlineOfferTitle": "Сувязь з’явілася",
-  "onlineOfferBody": "Інтэрнэт зноў ёсць. Можна перайсці ў анлайн або застацца ў афлайне.",
+  "onlineOfferTitle": "Афлайн-рэжым",
+  "onlineOfferBody": "Зараз уключаны афлайн: без інтэрнэту даступныя толькі Bluetooth і гульні з ботамі.",
   "onlineOfferGoOnline": "Перайсці ў анлайн",
   "onlineOfferStayOffline": "Застацца ў афлайне",
   "onlineStayOfflineNoInternet": "Інтэрнэту ўсё яшчэ няма. Вы застаяцеся ў афлайне.",
@@ -1722,5 +1722,6 @@
   "btLobbyNotifyTitle": "Лобі па Bluetooth",
   "btLobbyNotifyBody": "{name} адкрыў {game}",
   "btInviteNotifyTitle": "Запрашэнне ў гульню",
-  "btInviteNotifyBody": "{name} запрашае ў гульню па Bluetooth"
+  "btInviteNotifyBody": "{name} запрашае ў гульню па Bluetooth",
+  "onlineGoOnlineNoServer": "Няма сувязі з серверам."
 }

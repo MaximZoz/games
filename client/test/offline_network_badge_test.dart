@@ -21,6 +21,11 @@ class _Offline extends OfflineModeNotifier {
       serverReachable: serverReachable,
     );
   }
+
+  @override
+  Future<OnlineUnavailableReason?> tryGoOnline() async {
+    return state.onlineUnavailableReason;
+  }
 }
 
 Future<void> _pumpBadge(
@@ -106,7 +111,61 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.byType(GoOnlineDialog), findsOneWidget);
-    expect(find.byKey(goOnlineReasonKey), findsOneWidget);
+    expect(find.text('Связь появилась'), findsNothing);
+    expect(find.text('Интернет снова есть. Можно перейти в онлайн или остаться в офлайне.'), findsNothing);
+    expect(
+      find.text(
+        'Сейчас включён офлайн: без интернета доступны только Bluetooth и игры с ботами.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(goOnlineCloseKey), findsOneWidget);
+    expect(find.text('Перейти в онлайн'), findsOneWidget);
+    expect(offline.state.isOffline, isTrue);
+
+    await tester.tap(find.byKey(goOnlineAcceptKey));
+    await tester.pumpAndSettle();
+    expect(find.text('Нет подключения к интернету.'), findsOneWidget);
+    expect(offline.state.isOffline, isTrue);
+  });
+
+  testWidgets('интернет есть, сервер нет — диалог не пишет что связь появилась',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'app_locale': 'ru'});
+    final offline = _Offline(deviceOnline: true, serverReachable: false);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          offlineModeProvider.overrideWith((ref) => offline),
+        ],
+        child: MaterialApp(
+          locale: const Locale('ru'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => showGoOnlineDialog(context),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Связь появилась'), findsNothing);
+    expect(find.textContaining('Сервер всё ещё недоступен'), findsNothing);
+    expect(find.byKey(goOnlineCloseKey), findsOneWidget);
+    await tester.tap(find.byKey(goOnlineAcceptKey));
+    await tester.pumpAndSettle();
+    expect(find.text('Нет связи с сервером.'), findsOneWidget);
+    expect(offline.state.isOffline, isTrue);
+    expect(find.byType(GoOnlineDialog), findsOneWidget);
+    await tester.tap(find.byKey(goOnlineCloseKey));
+    await tester.pumpAndSettle();
+    expect(find.byType(GoOnlineDialog), findsNothing);
     expect(offline.state.isOffline, isTrue);
   });
 

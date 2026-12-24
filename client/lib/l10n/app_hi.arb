@@ -1702,8 +1702,8 @@
   "btHostLeft": "गेम बंद: {name} बाहर चले गए",
   "btOfflineHint": "आस-पास के दोस्तों के साथ Bluetooth से खेल और चैट कर सकते हैं।",
   "gameNewGame": "नया खेल",
-  "onlineOfferTitle": "Connection is back",
-  "onlineOfferBody": "Internet is available again. You can go online or stay offline.",
+  "onlineOfferTitle": "ऑफ़लाइन मोड",
+  "onlineOfferBody": "ऑफ़लाइन मोड चालू है: इंटरनेट के बिना केवल Bluetooth और बॉट के साथ खेल उपलब्ध हैं।",
   "onlineOfferGoOnline": "Go online",
   "onlineOfferStayOffline": "Stay offline",
   "onlineStayOfflineNoInternet": "There is still no internet. You stay offline.",
@@ -1722,5 +1722,6 @@
   "btLobbyNotifyTitle": "Bluetooth lobby",
   "btLobbyNotifyBody": "{name} opened {game}",
   "btInviteNotifyTitle": "Game invite",
-  "btInviteNotifyBody": "{name} invites you to a Bluetooth game"
+  "btInviteNotifyBody": "{name} invites you to a Bluetooth game",
+  "onlineGoOnlineNoServer": "सर्वर से कनेक्शन नहीं है।"
 }

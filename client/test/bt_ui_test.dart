@@ -402,16 +402,8 @@ void main() {
       expect(find.byKey(const ValueKey('bt-enable')), findsNothing);
       expect(find.byKey(const ValueKey('bt-switch')), findsOneWidget);
       await _pumpUntil(tester, () => a.phase == BtHubPhase.on);
-      expect(find.byKey(const ValueKey('bt-signal-dots')), findsOneWidget);
-      final buttonRect = tester.getRect(find.byKey(const ValueKey('bt-switch')));
-      final leadingDots =
-          tester.getRect(find.byKey(const ValueKey('bt-signal-dots')));
-      final trailingDots =
-          tester.getRect(find.byKey(const ValueKey('bt-signal-dots-end')));
-      expect(buttonRect.contains(leadingDots.center), isTrue);
-      expect(buttonRect.contains(trailingDots.center), isTrue);
-      expect(leadingDots.right, lessThan(buttonRect.center.dx));
-      expect(trailingDots.left, greaterThan(buttonRect.center.dx));
+      expect(find.byKey(const ValueKey('bt-signal-dots')), findsNothing);
+      expect(find.byKey(const ValueKey('bt-switch')), findsOneWidget);
       expect(find.text('Чаты'), findsNothing);
       expect(find.text('Ищем людей рядом…'), findsOneWidget);
 
@@ -618,7 +610,7 @@ void main() {
       await bench.close();
     });
 
-    testWidgets('тап по аватару открывает карточку соседа', (tester) async {
+    testWidgets('тап по аватару открывает картинку соседа', (tester) async {
       final bench = _Bench(tester);
       final a = bench.hub('a', name: 'Аня');
       final b = bench.hub('b', name: 'Борис')
@@ -646,26 +638,12 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('bt-room-avatar')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.byKey(const ValueKey('bt-peer-info-close')), findsOneWidget);
-      expect(find.text('Борис'), findsWidgets);
-      expect(find.text('На связи'), findsWidgets);
-      // Как шапка профиля в онлайн-чате: имя в одной строке с крестиком, слева.
-      final close =
-          tester.getRect(find.byKey(const ValueKey('bt-peer-info-close')));
-      var nameBesideClose = false;
-      for (final element in find.text('Борис').evaluate()) {
-        final rect = tester.getRect(find.byWidget(element.widget));
-        if ((rect.center.dy - close.center.dy).abs() < 28 &&
-            rect.left < close.left) {
-          nameBesideClose = true;
-        }
-      }
-      expect(nameBesideClose, isTrue);
-
-      await tester.tap(find.byKey(const ValueKey('bt-peer-info-close')));
+      expect(find.byKey(const ValueKey('bt-peer-info-close')), findsNothing);
+      expect(find.byType(Dialog), findsOneWidget);
+      await tester.tap(find.byType(Dialog));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byKey(const ValueKey('bt-peer-info-close')), findsNothing);
+      expect(find.byType(Dialog), findsNothing);
       expect(tester.takeException(), isNull);
       await bench.close();
     });
@@ -684,9 +662,10 @@ void main() {
       final bId = b.mesh.identity.deviceId;
 
       a.chat.block(bId);
-      await tester.pump();
-      await tester.pump();
-      await tester.pump();
+      await _pumpUntil(
+        tester,
+        () => find.byKey(const ValueKey('bt-blocked-open')).evaluate().isNotEmpty,
+      );
       expect(find.byKey(ValueKey('bt-chat-$bId')), findsNothing);
       expect(find.byKey(const ValueKey('bt-blocked-open')), findsOneWidget);
 
@@ -768,6 +747,7 @@ void main() {
       await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 400));
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('bt-test-shell-toolbar')),
@@ -780,6 +760,7 @@ void main() {
       // Кадр зоны, затем кадр шапки в оболочке — фокус только после неё.
       await tester.pump();
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
 
       final back = GamepadFocusBlock.maybeOf(
         tester.element(find.byKey(const ValueKey('bt-room-back'))),
@@ -914,7 +895,11 @@ void main() {
       await tester.pump();
       expect(scroll.offset, greaterThan(80));
 
-      final mine = a.chat.messages(bId).firstWhere((m) => m.mine);
+      final mine = a.chat.messages(bId).lastWhere(
+        (m) =>
+            m.mine &&
+            find.byKey(ValueKey('bt-bubble-${m.id}')).evaluate().isNotEmpty,
+      );
       expect(find.byKey(ValueKey('bt-bubble-${mine.id}')), findsOneWidget);
       await tester.longPress(find.byKey(ValueKey('bt-bubble-${mine.id}')));
       await tester.pump();
@@ -1023,9 +1008,12 @@ void main() {
       // Фокус геймпада после закрытия диалога может оставить шум.
       tester.takeException();
 
+      await tester.pump(const Duration(milliseconds: 700));
       await tester.tap(find.byKey(ValueKey('bt-chat-$bId')));
-      await tester.pump();
-      await tester.pump();
+      await _pumpUntil(
+        tester,
+        () => find.byKey(const ValueKey('bt-room-menu')).evaluate().isNotEmpty,
+      );
       await tester.tap(find.byKey(const ValueKey('bt-room-menu')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 150));
@@ -1900,17 +1888,10 @@ void main() {
       await bench.pump(a, start: '/games/checkers/bluetooth?mode=giveaway');
       await _pumpUntil(tester, () => a.lobby.active);
 
-      expect(find.byKey(const ValueKey('bt-lobby-status')), findsOneWidget);
-      expect(
-        tester.widget<Text>(find.byKey(const ValueKey('bt-lobby-count'))).data,
-        contains('1'),
-      );
-      expect(
-        find.byKey(ValueKey('bt-lobby-member-${a.mesh.identity.deviceId}')),
-        findsOneWidget,
-      );
-      // На двоих стол собирается сам — кнопки «Начать» нет.
+      expect(find.byKey(const ValueKey('bt-lobby-loading')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bt-lobby-copy-link')), findsNothing);
       expect(find.byKey(const ValueKey('bt-lobby-start')), findsNothing);
+      expect(find.text('Пригласить рядом'), findsNothing);
 
       final starts = <String>[];
       final sub = b.lobby.starts.listen((start) async {
@@ -1954,12 +1935,12 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('bt-enable')));
       await _pumpUntil(tester, () => a.lobby.active);
-      expect(find.byKey(const ValueKey('bt-lobby-status')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bt-lobby-loading')), findsOneWidget);
 
-      // Ушли назад — место в лобби свободно.
+      // Ушли назад — открывается каталог «Игры», место в лобби свободно.
       await tester.tap(find.byKey(const ValueKey('bt-lobby-back')));
       await _pumpUntil(tester, () => !a.lobby.active);
-      expect(bench.location, '/games?tab=lobbies');
+      expect(bench.location, '/games');
       expect(tester.takeException(), isNull);
       await bench.close();
     });
@@ -2029,7 +2010,7 @@ void main() {
 
       // Та же карточка, что открывается с аватара: чат с тем же возвратом,
       // а «в друзья» уже отправлена и смотрит очередь.
-      await tester.tap(find.byTooltip('Информация о пользователе').first);
+      await tester.tap(find.byTooltip('Информация о пользователе').last);
       await tester.pump();
       await tester.pump();
       final dialogFriend = find.byKey(const ValueKey('bt-peer-add-friend'));
@@ -2086,7 +2067,7 @@ void main() {
       );
       await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
 
-      await tester.tap(find.byTooltip('Информация о пользователе').first);
+      await tester.tap(find.byTooltip('Информация о пользователе').last);
       await tester.pump();
       await tester.pump();
       expect(find.byKey(const ValueKey('bt-peer-add-friend')), findsNothing);
@@ -2129,7 +2110,7 @@ void main() {
       );
       await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
 
-      await tester.tap(find.byTooltip('Информация о пользователе').first);
+      await tester.tap(find.byTooltip('Информация о пользователе').last);
       await tester.pump();
       await tester.pump();
       final sent = find.byKey(const ValueKey('bt-peer-add-friend'));
@@ -2174,7 +2155,7 @@ void main() {
       );
       await _pumpUntil(tester, () => a.peers.isNotEmpty && b.peers.isNotEmpty);
 
-      await tester.tap(find.byTooltip('Информация о пользователе').first);
+      await tester.tap(find.byTooltip('Информация о пользователе').last);
       await tester.pump();
       await tester.pump();
       final accept = find.byKey(const ValueKey('bt-peer-add-friend'));

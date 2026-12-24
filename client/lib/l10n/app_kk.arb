@@ -1702,8 +1702,8 @@
   "btHostLeft": "Ойын жабылды: {name} шықты",
   "btOfflineHint": "Жаныңыздағы достармен Bluetooth арқылы ойнап, хат алмасуға болады.",
   "gameNewGame": "Жаңа ойын",
-  "onlineOfferTitle": "Connection is back",
-  "onlineOfferBody": "Internet is available again. You can go online or stay offline.",
+  "onlineOfferTitle": "Офлайн режимі",
+  "onlineOfferBody": "Қазір офлайн қосулы: интернетсіз тек Bluetooth және боттармен ойындар қолжетімді.",
   "onlineOfferGoOnline": "Go online",
   "onlineOfferStayOffline": "Stay offline",
   "onlineStayOfflineNoInternet": "There is still no internet. You stay offline.",
@@ -1722,5 +1722,6 @@
   "btLobbyNotifyTitle": "Bluetooth lobby",
   "btLobbyNotifyBody": "{name} opened {game}",
   "btInviteNotifyTitle": "Game invite",
-  "btInviteNotifyBody": "{name} invites you to a Bluetooth game"
+  "btInviteNotifyBody": "{name} invites you to a Bluetooth game",
+  "onlineGoOnlineNoServer": "Сервермен байланыс жоқ."
 }
