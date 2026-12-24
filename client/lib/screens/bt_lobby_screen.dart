@@ -15,10 +15,12 @@ import 'package:multigames_client/core/api_config.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
 import 'package:multigames_client/games/framework/game_registry.dart';
+import 'package:multigames_client/games/games_repository.dart';
 import 'package:multigames_client/games/offline_session_hold.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/responsive.dart';
+import 'package:multigames_client/ui/widgets/game_lobby_widgets.dart';
 import 'package:multigames_client/ui/widgets/game_screen_widgets.dart';
 import 'package:multigames_client/ui/widgets/game_type_icon.dart';
 import 'package:multigames_client/ui/widgets/ui_kit.dart';
@@ -184,7 +186,7 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
     return GamepadScope(
       onAction: (action) {
         if (action == GamepadAction.cancel) {
-          context.go('/games');
+          context.go('/games?tab=lobbies');
           return true;
         }
         return false;
@@ -192,71 +194,76 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
       child: Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              children: [
-                Row(
-                  children: [
-                    FramedIconButton(
-                      key: const ValueKey('bt-lobby-back'),
-                      icon: Icons.arrow_back_rounded,
-                      tooltip: l10n.commonBack,
-                      onPressed: () => context.go('/games'),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    GameTypeIcon(
-                      gameType: widget.game,
-                      size: 26,
-                      color: AppColors.accentStart,
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            gameName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            l10n.btLobbyTitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                if (!on)
-                  const BtStatusPanel()
-                else
-                  _LobbyBody(
-                    hub: hub,
-                    opening: _opening,
-                    linkCopied: _linkCopied,
-                    onCopyLink: _copyLink,
-                    gameNameOf: (game) =>
-                        gameRegistry.find(game)?.localizedName(l10n) ?? game,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+                0,
+              ),
+              child: Row(
+                children: [
+                  FramedIconButton(
+                    key: const ValueKey('bt-lobby-back'),
+                    icon: Icons.arrow_back_rounded,
+                    tooltip: l10n.commonBack,
+                    onPressed: () => context.go('/games?tab=lobbies'),
                   ),
-              ],
+                  const SizedBox(width: AppSpacing.sm),
+                  GameTypeIcon(
+                    gameType: widget.game,
+                    size: 26,
+                    color: AppColors.accentStart,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          gameName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          l10n.btLobbyTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
+            Expanded(
+              child: !on
+                  ? const Padding(
+                      padding: EdgeInsets.all(AppSpacing.md),
+                      child: BtStatusPanel(),
+                    )
+                  : _LobbyBody(
+                      hub: hub,
+                      opening: _opening,
+                      linkCopied: _linkCopied,
+                      onCopyLink: _copyLink,
+                      gameNameOf: (game) =>
+                          gameRegistry.find(game)?.localizedName(l10n) ?? game,
+                    ),
+            ),
+          ],
         ),
       ),
     ),
@@ -295,56 +302,105 @@ class _LobbyBody extends StatelessWidget {
     ];
     final narrow = isNarrow(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceCard,
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            border: Border.all(color: AppColors.buttonBorder, width: 2),
+    final players = [
+      for (final member in members)
+        LobbyPlayer(
+          id: member.publicId,
+          displayName: member.name,
+          avatarKind: member.avatarKind,
+          avatarValue: member.avatarValue,
+        ),
+    ];
+    return GameLobbyWaitingLayout(
+      maxPlayers: lobby.maxPlayers,
+      stakeBronze: 0,
+      stakeLabel: '',
+      searchBanner: Row(
+        children: [
+          SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AppColors.accentStart,
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.accentStart,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      l10n.btLobbySearching,
-                      key: const ValueKey('bt-lobby-status'),
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                ],
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              l10n.btLobbySearching,
+              key: const ValueKey('bt-lobby-status'),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
               ),
-              const SizedBox(height: AppSpacing.sm),
+            ),
+          ),
+        ],
+      ),
+      multiPlayersCard: LobbyMultiPlayersCard(
+        players: players,
+        maxPlayers: lobby.maxPlayers,
+        playersCount: members.length,
+        currentUserId: members
+            .where((m) => m.deviceId == me)
+            .map((m) => m.publicId)
+            .firstOrNull,
+      ),
+      shareLinkCard: LobbyShareLinkCard(
+        key: const ValueKey('bt-lobby-copy-link'),
+        title: linkCopied ? l10n.lobbyLinkCopied : l10n.lobbyCopyLink,
+        hint: l10n.btLobbyHint,
+        copied: linkCopied,
+        onTap: onCopyLink,
+      ),
+      friendsCount: nearby.length,
+      friendsCardBuilder: (expand) {
+        return ListView(
+          shrinkWrap: !expand,
+          children: [
+            Text(
+              l10n.btLobbyPlayers(members.length, lobby.maxPlayers),
+              key: const ValueKey('bt-lobby-count'),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            for (final member in members)
+              _MemberRow(seat: member, isMe: member.deviceId == me),
+            if (multi && lobby.isHost) ...[
+              const SizedBox(height: AppSpacing.md),
+              FramedButton(
+                key: const ValueKey('bt-lobby-start'),
+                icon: Icons.play_arrow_rounded,
+                label: l10n.btLobbyStart,
+                expanded: true,
+                loading: opening,
+                onPressed: lobby.canStart && !opening
+                    ? () => unawaited(lobby.start())
+                    : null,
+              ),
+            ],
+            if (waitingHost) ...[
+              const SizedBox(height: AppSpacing.md),
               Text(
-                l10n.btLobbyHint,
+                l10n.btLobbyWaitHost(members.first.name),
+                key: const ValueKey('bt-lobby-wait-host'),
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13,
-                  height: 1.35,
                   color: AppColors.textSecondary,
                 ),
               ),
+            ],
+            if (lobby.isHost && nearby.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.md),
               Text(
-                l10n.btLobbyPlayers(members.length, lobby.maxPlayers),
-                key: const ValueKey('bt-lobby-count'),
+                l10n.btLobbyInviteNearby,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -352,116 +408,69 @@ class _LobbyBody extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              for (final member in members)
-                _MemberRow(seat: member, isMe: member.deviceId == me),
-              if (multi && lobby.isHost) ...[
-                const SizedBox(height: AppSpacing.md),
-                FramedButton(
-                  key: const ValueKey('bt-lobby-start'),
-                  icon: Icons.play_arrow_rounded,
-                  label: l10n.btLobbyStart,
-                  expanded: true,
-                  loading: opening,
-                  onPressed: lobby.canStart && !opening
-                      ? () => unawaited(lobby.start())
-                      : null,
-                ),
-              ],
-              if (waitingHost) ...[
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  l10n.btLobbyWaitHost(members.first.name),
-                  key: const ValueKey('bt-lobby-wait-host'),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
+              for (final peer in nearby)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: FramedButton(
+                    key: ValueKey('bt-lobby-invite-${peer.deviceId}'),
+                    icon: Icons.person_add_alt_1_rounded,
+                    label: narrow
+                        ? l10n.btLobbyInviteShort
+                        : l10n.btLobbyInvite(peer.name),
+                    expanded: true,
+                    onPressed: () => unawaited(lobby.invite(peer.deviceId)),
                   ),
                 ),
-              ],
-              const SizedBox(height: AppSpacing.md),
-              FramedButton(
-                key: const ValueKey('bt-lobby-copy-link'),
-                icon: Icons.link_rounded,
-                label: linkCopied ? l10n.lobbyLinkCopied : l10n.lobbyCopyLink,
-                expanded: true,
-                onPressed: onCopyLink,
-              ),
             ],
-          ),
-        ),
-        if (lobby.isHost && nearby.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            l10n.btLobbyInviteNearby,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          for (final peer in nearby)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: FramedButton(
-                key: ValueKey('bt-lobby-invite-${peer.deviceId}'),
-                icon: Icons.person_add_alt_1_rounded,
-                label: narrow
-                    ? l10n.btLobbyInviteShort
-                    : l10n.btLobbyInvite(peer.name),
-                expanded: true,
-                onPressed: () => unawaited(lobby.invite(peer.deviceId)),
-              ),
-            ),
-        ],
-        for (final lobbyInfo in mismatched.values)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.sm),
-            child: ContentCard(
-              title: l10n.btLobbySettingsDiffer(lobbyInfo.hostName),
-              subtitle: gameNameOf(lobbyInfo.game),
-              trailing: [
-                FramedButton(
-                  key: ValueKey('bt-lobby-join-${lobbyInfo.hostId}'),
-                  label: l10n.btLobbyJoin,
-                  onPressed: () => lobby.joinHost(lobbyInfo.hostId),
-                ),
-              ],
-              child: Text(
-                l10n.btLobbySettingsDifferHint,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ),
-          ),
-        for (final entry in others.entries)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.sm),
-            child: Row(
-              children: [
-                GameTypeIcon(
-                  gameType: entry.value,
-                  size: 18,
-                  color: AppColors.textSecondary,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
+            for (final lobbyInfo in mismatched.values)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: ContentCard(
+                  title: l10n.btLobbySettingsDiffer(lobbyInfo.hostName),
+                  subtitle: gameNameOf(lobbyInfo.game),
+                  trailing: [
+                    FramedButton(
+                      key: ValueKey('bt-lobby-join-${lobbyInfo.hostId}'),
+                      label: l10n.btLobbyJoin,
+                      onPressed: () => lobby.joinHost(lobbyInfo.hostId),
+                    ),
+                  ],
                   child: Text(
-                    '${l10n.btLobbyOtherGame(hub.mesh.peer(entry.key)?.name ?? '')}'
-                    ' · ${gameNameOf(entry.value)}',
+                    l10n.btLobbySettingsDifferHint,
                     style: TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
                     ),
                   ),
                 ),
-              ],
-            ),
-          ),
-      ],
+              ),
+            for (final entry in others.entries)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: Row(
+                  children: [
+                    GameTypeIcon(
+                      gameType: entry.value,
+                      size: 18,
+                      color: AppColors.textSecondary,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        '${l10n.btLobbyOtherGame(hub.mesh.peer(entry.key)?.name ?? '')}'
+                        ' · ${gameNameOf(entry.value)}',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

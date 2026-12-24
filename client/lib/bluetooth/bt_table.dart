@@ -63,6 +63,12 @@ const String btActForfeit = 'bt_forfeit';
 const String btActRestart = 'bt_restart';
 const String btActDrawOffer = 'bt_draw_offer';
 const String btActDrawAccept = 'bt_draw_accept';
+const String btActRematchOffer = 'bt_rematch_offer';
+const String btActRematchAccept = 'bt_rematch_accept';
+const String btActRematchDecline = 'bt_rematch_decline';
+const String btActRematchCancel = 'bt_rematch_cancel';
+
+enum BtRematchActResult { ignored, handled, restart }
 
 /// С чем создаётся стол: кто играет и на каком месте сидим мы.
 @immutable
@@ -150,6 +156,124 @@ mixin BtTableMixin on ChangeNotifier implements BtTable {
   /// Место, предложившее ничью; -1 — предложения нет. Как на сервере,
   /// любой ход снимает предложение — это делает сама партия.
   int btDrawOffer = -1;
+
+  /// Место, предложившее реванш; -1 — предложения нет.
+  int btRematchOfferSeat = -1;
+
+  /// Соперник отклонил реванш.
+  bool btRematchDeclined = false;
+
+  /// Мы сами отклонили входящий реванш.
+  bool btRematchDeclinedByMe = false;
+
+  bool get btRematchWaiting =>
+      btRematchOfferSeat >= 0 && btRematchOfferSeat == btMySeat;
+
+  bool get btRematchIncoming =>
+      btRematchOfferSeat >= 0 && btRematchOfferSeat != btMySeat;
+
+  /// Наше место за Bluetooth-столом.
+  int btLocalSeat = 0;
+
+  int get btMySeat => btLocalSeat;
+
+  Map<String, dynamic> btAttachRematch(Map<String, dynamic> view) {
+    view['bt_rematch_offer'] = btRematchOfferSeat;
+    view['bt_rematch_declined'] = btRematchDeclined;
+    return view;
+  }
+
+  void btReadRematch(Map<String, dynamic> view) {
+    final offer = view['bt_rematch_offer'];
+    btRematchOfferSeat = offer is int ? offer : -1;
+    btRematchDeclined = view['bt_rematch_declined'] == true;
+  }
+
+  void btClearRematch() {
+    btRematchOfferSeat = -1;
+    btRematchDeclined = false;
+    btRematchDeclinedByMe = false;
+  }
+
+  /// Хост: разобрать служебное действие реванша.
+  BtRematchActResult btHandleRematchAct(int seat, String type) {
+    switch (type) {
+      case btActRematchOffer:
+        btRematchDeclined = false;
+        btRematchDeclinedByMe = false;
+        btRematchOfferSeat = seat;
+        notifyListeners();
+        return BtRematchActResult.handled;
+      case btActRematchAccept:
+        if (btRematchOfferSeat < 0 || btRematchOfferSeat == seat) {
+          throw GamesException(400, 'no rematch offer');
+        }
+        btClearRematch();
+        return BtRematchActResult.restart;
+      case btActRematchDecline:
+        btRematchOfferSeat = -1;
+        btRematchDeclined = true;
+        notifyListeners();
+        return BtRematchActResult.handled;
+      case btActRematchCancel:
+        if (btRematchOfferSeat == seat) {
+          btRematchOfferSeat = -1;
+          notifyListeners();
+        }
+        return BtRematchActResult.handled;
+      default:
+        return BtRematchActResult.ignored;
+    }
+  }
+
+  Future<void> btOfferRematch() async {
+    btRematchDeclined = false;
+    btRematchDeclinedByMe = false;
+    if (isBtGuest) {
+      btRematchOfferSeat = btMySeat;
+      notifyListeners();
+      await btSend({'type': btActRematchOffer});
+      return;
+    }
+    btRematchOfferSeat = btMySeat;
+    notifyListeners();
+  }
+
+  Future<void> btAcceptRematch({required Future<void> Function() restartNow}) async {
+    if (isBtGuest) {
+      await btSend({'type': btActRematchAccept});
+      return;
+    }
+    if (btRematchOfferSeat < 0 || btRematchOfferSeat == btMySeat) {
+      throw GamesException(400, 'no rematch offer');
+    }
+    btClearRematch();
+    await restartNow();
+  }
+
+  Future<void> btDeclineRematch() async {
+    if (isBtGuest) {
+      btRematchDeclinedByMe = true;
+      btRematchOfferSeat = -1;
+      notifyListeners();
+      await btSend({'type': btActRematchDecline});
+      return;
+    }
+    btRematchOfferSeat = -1;
+    btRematchDeclined = true;
+    notifyListeners();
+  }
+
+  Future<void> btCancelRematch() async {
+    if (isBtGuest) {
+      btRematchOfferSeat = -1;
+      notifyListeners();
+      await btSend({'type': btActRematchCancel});
+      return;
+    }
+    btRematchOfferSeat = -1;
+    notifyListeners();
+  }
 
   /// Место [seat] предлагает ничью. true — соперник уже предложил её сам,
   /// и партию пора закончить ничьей.
@@ -288,7 +412,12 @@ class BtTableHost {
       if (host.authId.isNotEmpty) host.authId: host.publicId,
       if (guest.authId.isNotEmpty) guest.publicId: guest.authId,
     });
-    return view as Map<String, dynamic>;
+    final mapped = view as Map<String, dynamic>;
+    final table = _table;
+    if (table is BtTableMixin) {
+      table.btAttachRematch(mapped);
+    }
+    return mapped;
   }
 
   void start() {
@@ -558,7 +687,11 @@ class BtTableGuest implements BtGuestPort {
         final view = Map<String, dynamic>.from(raw);
         if (!_first.isCompleted) _first.complete(view);
         try {
-          _table?.btShow(view);
+          final table = _table;
+          if (table is BtTableMixin) {
+            table.btReadRematch(view);
+          }
+          table?.btShow(view);
         } catch (error) {
           debugPrint('bt table: bad view: $error');
         }

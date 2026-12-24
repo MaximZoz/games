@@ -15,7 +15,7 @@ import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/core/ui_feedback.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
-import 'package:multigames_client/games/framework/game_new_game_button.dart';
+import 'package:multigames_client/games/framework/offline_game_finish_bar.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
 import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
@@ -2257,7 +2257,25 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
     if (game.isOver) {
       return _constrainActions(
         _isOffline
-            ? GameNewGameButton(onPressed: _restartOffline)
+            ? Builder(
+                builder: (context) {
+                  final session =
+                      OfflineUnoRegistry.instance.get(widget.gameId);
+                  if (session == null) return const SizedBox.shrink();
+                  return OfflineGameFinishBar(
+                    session: session,
+                    gameType: 'uno',
+                    onBotNewGame: _restartOffline,
+                    onOtherOpponent: () {
+                      if (session.isBtTable) {
+                        context.go('/games?tab=lobbies');
+                        return;
+                      }
+                      _restartOffline();
+                    },
+                  );
+                },
+              )
             : GameRematchSection(
                 rematchLobbyId: _rematchLobbyId,
                 rematchDeclined: _rematchDeclined,

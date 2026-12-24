@@ -17,7 +17,7 @@ import 'package:multigames_client/core/haptics.dart';
 import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
-import 'package:multigames_client/games/framework/game_new_game_button.dart';
+import 'package:multigames_client/games/framework/offline_game_finish_bar.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
 import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
@@ -1504,11 +1504,23 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
           const SizedBox(height: 16),
         ],
         if (_isOffline)
-          Center(
-            child: GameNewGameButton(
-              onPressed: _rematch,
-              busy: _isRematching,
-            ),
+          Builder(
+            builder: (context) {
+              final session = OfflinePokerRegistry.instance.get(widget.gameId);
+              if (session == null) return const SizedBox.shrink();
+              return OfflineGameFinishBar(
+                session: session,
+                gameType: 'poker',
+                onBotNewGame: _rematch,
+                onOtherOpponent: () {
+                  if (session.isBtTable) {
+                    context.go('/games');
+                    return;
+                  }
+                  _rematch();
+                },
+              );
+            },
           )
         else
           GameRematchSection(

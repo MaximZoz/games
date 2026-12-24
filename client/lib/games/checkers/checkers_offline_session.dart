@@ -72,7 +72,8 @@ class OfflineCheckersSession extends ChangeNotifier with BtTableMixin {
       gameMode: CheckersEngine.normalizeMode(setup.settings['mode']),
     )
       ..btSeats = setup.seats
-      ..btGuest = setup.guest;
+      ..btGuest = setup.guest
+      ..btLocalSeat = setup.mySeat;
     final first = setup.firstView;
     if (first != null) session.btShow(first);
     OfflineCheckersRegistry.instance.put(session);
@@ -91,6 +92,7 @@ class OfflineCheckersSession extends ChangeNotifier with BtTableMixin {
       unawaited(btSend({'type': btActRestart}).catchError((_) {}));
       return;
     }
+    btClearRematch();
     _startFresh();
     notifyListeners();
   }
@@ -254,6 +256,14 @@ class OfflineCheckersSession extends ChangeNotifier with BtTableMixin {
         _acceptDraw(seat);
       case btActRestart:
         restart();
+      case btActRematchOffer:
+      case btActRematchAccept:
+      case btActRematchDecline:
+      case btActRematchCancel:
+        final rematch = btHandleRematchAct(seat, '${action['type']}');
+        if (rematch == BtRematchActResult.restart) {
+          restart();
+        }
       default:
         throw GamesException(400, 'unknown action');
     }

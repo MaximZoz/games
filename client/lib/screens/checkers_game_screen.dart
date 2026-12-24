@@ -19,7 +19,7 @@ import 'package:multigames_client/games/checkers/checkers_provider.dart';
 import 'package:multigames_client/games/checkers/checkers_repository.dart';
 import 'package:multigames_client/games/checkers/checkers_rules.dart';
 import 'package:multigames_client/games/board_move_sfx.dart';
-import 'package:multigames_client/games/framework/game_new_game_button.dart';
+import 'package:multigames_client/games/framework/offline_game_finish_bar.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
 import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
@@ -1062,11 +1062,19 @@ class _CheckersGameScreenState extends ConsumerState<CheckersGameScreen> {
 
   Widget _buildFinishRow(CheckersGameView game, String? me) {
     if (_isOffline) {
-      return Center(
-        child: GameNewGameButton(
-          onPressed: _rematch,
-          busy: _isRematching,
-        ),
+      final session = OfflineCheckersRegistry.instance.get(widget.gameId);
+      if (session == null) return const SizedBox.shrink();
+      return OfflineGameFinishBar(
+        session: session,
+        gameType: 'checkers',
+        onBotNewGame: _rematch,
+        onOtherOpponent: () {
+          if (session.isBtTable) {
+            context.go('/games?tab=lobbies');
+            return;
+          }
+          _rematch();
+        },
       );
     }
     return GameRematchSection(

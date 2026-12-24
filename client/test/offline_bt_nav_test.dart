@@ -191,4 +191,22 @@ void main() {
     expect(tester.takeException(), isNull);
     await _close(tester);
   });
+
+  testWidgets('в офлайне на «Играх» есть вкладки «Игры» и «Лобби»',
+      (tester) async {
+    await _pumpOfflineApp(tester, size: const Size(390, 844), bluetooth: true);
+    await _tap(tester, _tab(_mobileNav, Icons.sports_esports));
+    expect(find.byType(GamesScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('games-lobby-pill')), findsOneWidget);
+    expect(find.text('Игры'), findsWidgets);
+    expect(find.text('Лобби'), findsWidgets);
+    expect(find.byKey(const ValueKey('bt-lobby-section-title')), findsNothing);
+
+    await tester.tap(find.text('Лобби').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byType(GamesScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await _close(tester);
+  });
 }

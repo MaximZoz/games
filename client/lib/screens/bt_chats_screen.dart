@@ -38,6 +38,7 @@ import 'package:multigames_client/ui/keyboard_inset.dart';
 import 'package:multigames_client/ui/mobile_toolbar_provider.dart';
 import 'package:multigames_client/ui/responsive.dart';
 import 'package:multigames_client/ui/widgets/framed_avatar.dart';
+import 'package:multigames_client/ui/widgets/presence_avatar_badge.dart';
 import 'package:multigames_client/ui/widgets/message_status_ticks.dart';
 import 'package:multigames_client/ui/widgets/swipe_back.dart';
 import 'package:multigames_client/ui/widgets/ui_kit.dart';
@@ -1123,28 +1124,11 @@ class _BtAvatar extends StatelessWidget {
       frameColor: entry.frameColor,
       child: avatar,
     );
-    if (showNearby && entry.nearby) {
-      return Stack(
-        clipBehavior: Clip.none,
-        children: [
-          avatar,
-          Positioned(
-            right: -1,
-            bottom: -1,
-            child: Container(
-              width: radius * 0.4,
-              height: radius * 0.4,
-              decoration: BoxDecoration(
-                color: const Color(0xFF4CAF50),
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.surfaceCard, width: 1),
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-    return avatar;
+    return wrapPresenceAvatar(
+      avatar: avatar,
+      radius: radius,
+      nearbyBluetooth: showNearby && entry.nearby,
+    );
   }
 
   Widget _letterAvatar() {

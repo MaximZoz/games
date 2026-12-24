@@ -38,6 +38,7 @@ import 'package:multigames_client/ui/mobile_toolbar_provider.dart';
 import 'package:multigames_client/ui/keyboard_inset.dart';
 import 'package:multigames_client/ui/responsive.dart';
 import 'package:multigames_client/ui/widgets/framed_avatar.dart';
+import 'package:multigames_client/ui/widgets/presence_avatar_badge.dart';
 import 'package:multigames_client/ui/widgets/message_status_ticks.dart';
 import 'package:multigames_client/ui/widgets/screen_load_error.dart';
 import 'package:multigames_client/ui/widgets/ui_kit.dart';
@@ -3076,49 +3077,12 @@ class _AvatarDot extends StatelessWidget {
       frameColor: user.frameColor,
       child: avatar,
     );
-    if (isOnline == true || nearbyBluetooth) {
-      return Stack(
-        clipBehavior: Clip.none,
-        children: [
-          avatar,
-          if (isOnline == true)
-            Positioned(
-              right: -1,
-              bottom: -1,
-              child: Container(
-                width: radius * 0.4,
-                height: radius * 0.4,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF4CAF50),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.surfaceCard, width: 1),
-                ),
-              ),
-            ),
-          if (nearbyBluetooth)
-            Positioned(
-              left: -1,
-              bottom: -1,
-              child: Container(
-                key: const ValueKey('bt-nearby-badge'),
-                width: radius * 0.46,
-                height: radius * 0.46,
-                decoration: BoxDecoration(
-                  color: AppColors.accentStart,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.surfaceCard, width: 1),
-                ),
-                child: Icon(
-                  Icons.bluetooth_rounded,
-                  size: radius * 0.32,
-                  color: AppColors.buttonFill,
-                ),
-              ),
-            ),
-        ],
-      );
-    }
-    return avatar;
+    return wrapPresenceAvatar(
+      avatar: avatar,
+      radius: radius,
+      online: isOnline == true,
+      nearbyBluetooth: nearbyBluetooth,
+    );
   }
 
   Widget _buildLetterAvatar() {

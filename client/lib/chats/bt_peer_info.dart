@@ -13,6 +13,7 @@ import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/avatar_memory_cache.dart';
 import 'package:multigames_client/ui/widgets/framed_avatar.dart';
+import 'package:multigames_client/ui/widgets/presence_avatar_badge.dart';
 import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 const List<IconData> _btPresetAvatarIcons = [
@@ -78,28 +79,11 @@ class BtPeerAvatar extends StatelessWidget {
       frameColor: entry.frameColor,
       child: avatar,
     );
-    if (showNearby && entry.linked) {
-      return Stack(
-        clipBehavior: Clip.none,
-        children: [
-          avatar,
-          Positioned(
-            right: -1,
-            bottom: -1,
-            child: Container(
-              width: radius * 0.4,
-              height: radius * 0.4,
-              decoration: BoxDecoration(
-                color: const Color(0xFF4CAF50),
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.surfaceCard, width: 1),
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-    return avatar;
+    return wrapPresenceAvatar(
+      avatar: avatar,
+      radius: radius,
+      nearbyBluetooth: showNearby && entry.linked,
+    );
   }
 
   Widget _letterAvatar() {

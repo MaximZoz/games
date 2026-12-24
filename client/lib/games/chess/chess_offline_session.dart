@@ -36,6 +36,7 @@ class OfflineChessSession extends ChangeNotifier with BtTableMixin {
     if (bluetooth != null) {
       btSeats = bluetooth.seats;
       btGuest = bluetooth.guest;
+      btLocalSeat = bluetooth.mySeat;
     }
     _startFresh();
   }
@@ -131,6 +132,7 @@ class OfflineChessSession extends ChangeNotifier with BtTableMixin {
       unawaited(btSend({'type': btActRestart}).catchError((_) {}));
       return;
     }
+    btClearRematch();
     _startFresh();
     notifyListeners();
   }
@@ -424,6 +426,14 @@ class OfflineChessSession extends ChangeNotifier with BtTableMixin {
         _acceptDraw(seat);
       case btActRestart:
         restart();
+      case btActRematchOffer:
+      case btActRematchAccept:
+      case btActRematchDecline:
+      case btActRematchCancel:
+        final rematch = btHandleRematchAct(seat, '${action['type']}');
+        if (rematch == BtRematchActResult.restart) {
+          restart();
+        }
       default:
         throw GamesException(400, 'unknown action');
     }

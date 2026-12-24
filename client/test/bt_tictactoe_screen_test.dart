@@ -183,6 +183,11 @@ void main() {
     await tester.ensureVisible(again);
     await tester.tap(again);
     await _settle(tester, 10);
+    expect(tables.host.btRematchIncoming, isTrue);
+    await tables.host.btAcceptRematch(
+      restartNow: () async => tables.host.restart(),
+    );
+    await _settle(tester, 10);
 
     expect(tables.host.view.status, 'active');
     expect(tables.host.view.filledCellCount, 0);

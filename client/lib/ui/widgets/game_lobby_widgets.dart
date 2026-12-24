@@ -1182,7 +1182,7 @@ class LobbyFriendPresenceAvatar extends StatelessWidget {
             width: 8,
             height: 8,
             decoration: BoxDecoration(
-              color: const Color(0xFF4CAF50),
+              color: AppColors.success,
               shape: BoxShape.circle,
               border: Border.all(color: AppColors.surfaceCard, width: 1),
             ),

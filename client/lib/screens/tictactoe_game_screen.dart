@@ -13,7 +13,7 @@ import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/core/realtime_events_provider.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
 import 'package:multigames_client/games/durak/durak_provider.dart';
-import 'package:multigames_client/games/framework/game_new_game_button.dart';
+import 'package:multigames_client/games/framework/offline_game_finish_bar.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
 import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
@@ -846,11 +846,26 @@ class _TicTacToeGameScreenState extends ConsumerState<TicTacToeGameScreen>
                     if (isOver) ...[
                       SizedBox(height: verticalSpacing * 0.8),
                       if (OfflineTttRegistry.instance.isOffline(widget.gameId))
-                        Center(
-                          child: GameNewGameButton(
-                            onPressed: () => _rematch(context),
-                            busy: _isRematching,
-                          ),
+                        Builder(
+                          builder: (context) {
+                            final session =
+                                OfflineTttRegistry.instance.get(widget.gameId);
+                            if (session == null) {
+                              return const SizedBox.shrink();
+                            }
+                            return OfflineGameFinishBar(
+                              session: session,
+                              gameType: 'tictactoe',
+                              onBotNewGame: () => _rematch(context),
+                              onOtherOpponent: () {
+                                if (session.isBtTable) {
+                                  context.go('/games?tab=lobbies');
+                                  return;
+                                }
+                                _rematch(context);
+                              },
+                            );
+                          },
                         )
                       else
                         GameRematchSection(

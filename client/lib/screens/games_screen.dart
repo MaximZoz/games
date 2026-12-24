@@ -67,7 +67,8 @@ import 'package:multigames_client/ui/widgets/user_profile_dialog.dart';
 import 'package:multigames_client/l10n/display_names.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/widgets/game_type_icon.dart';
-import 'package:multigames_client/widgets/bt_games_lobby_section.dart';
+import 'package:multigames_client/ui/widgets/open_lobby_card.dart';
+import 'package:multigames_client/widgets/offline_bt_lobbies_page.dart';
 
 part 'game_hub_cards.dart';
 
@@ -104,14 +105,13 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
   String? _lobbiesTabStamp;
 
   void _scheduleLobbiesTabFromRoute() {
-    if (ref.read(isOfflineProvider)) return;
     final uri = GoRouterState.of(context).uri;
     if (!uriWantsGamesLobbiesTab(uri)) return;
     final stamp = uri.toString();
     if (_lobbiesTabStamp == stamp) return;
     _lobbiesTabStamp = stamp;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || ref.read(isOfflineProvider)) return;
+      if (!mounted) return;
       if (_selectedTab != _GamesTab.lobbies) {
         _onTabChanged(_GamesTab.lobbies);
         return;
@@ -287,7 +287,7 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
       return true;
     }
     if (gamesHubScrollSwitchesTab(action)) {
-      if (ref.read(isOfflineProvider) || _hubTabs.length <= 1) return true;
+      if (_hubTabs.length <= 1) return true;
       final next = gamesHubTabIndexAfterScroll(
         index: _hubTabs.index,
         length: _hubTabs.length,
@@ -311,13 +311,15 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
   void _applySelectedTab(_GamesTab tab) {
     setState(() => _selectedTab = tab);
     if (tab == _GamesTab.lobbies) {
-      unawaited(ref.read(openLobbiesProvider.notifier).reloadQuiet());
-      unawaited(
-        ref.read(gameInvitesProvider.notifier).hydrateFromServer(
-              ref.read(gamesRepositoryProvider),
-            ),
-      );
-      _startLobbyPoll();
+      if (!ref.read(isOfflineProvider)) {
+        unawaited(ref.read(openLobbiesProvider.notifier).reloadQuiet());
+        unawaited(
+          ref.read(gameInvitesProvider.notifier).hydrateFromServer(
+                ref.read(gamesRepositoryProvider),
+              ),
+        );
+        _startLobbyPoll();
+      }
     } else {
       _stopLobbyPoll();
       ref.read(authStateProvider.notifier).refresh();
@@ -402,13 +404,6 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
     final contentPadding =
         phoneLandscape ? 12.0 : (isMedium ? 20.0 : (isDesktop ? 32.0 : 24.0));
     final isOffline = ref.watch(isOfflineProvider);
-    if (isOffline && _selectedTab != _GamesTab.games) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        _hubTabs.index = 0;
-        setState(() => _selectedTab = _GamesTab.games);
-      });
-    }
     // Уже есть активная партия/лобби при открытии списка — сразу туда.
     final activeSession = activeAsync.valueOrNull;
     if (!isOffline &&
@@ -458,8 +453,7 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (!isOffline)
-              Padding(
+            Padding(
                 padding: EdgeInsets.fromLTRB(
                   contentPadding,
                   phoneLandscape ? 4 : 8,
@@ -479,40 +473,7 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
                 ),
               ),
             Expanded(
-              child: isOffline
-                  ? AppOpaqueSurface(
-                      child: RepaintBoundary(
-                        key: const ValueKey('games-tab-content'),
-                        child: _GamesPageContent(
-                          isDesktop: isDesktop,
-                          isCreating: _isCreating,
-                          isFinding: _isFinding,
-                          isOffline: isOffline,
-                          turnTimeSec: _selectedTurnTimeSec,
-                          onTurnTimeChanged: (v) {
-                            setState(() => _selectedTurnTimeSec = v);
-                            _persistSettings();
-                          },
-                          variant: _selectedVariant,
-                          playersControlActive: _playersControlActive,
-                          onPlayersChipTap: _onPlayersChipTap,
-                          onModeChipTap: _onModeChipTap,
-                          stakeBronze: 0,
-                          stakeOptionsList: availableStakes,
-                          onStakeChanged: (v) {
-                            setState(() => _selectedStakeBronze = v);
-                            _persistSettings();
-                          },
-                          onCreateGame: () => _createGame(context, 'invite'),
-                          onFindGame: () =>
-                              _createGame(context, 'matchmake'),
-                          onPlayOffline: playOffline,
-                          onPlayBluetooth: playBluetooth,
-                          contentPadding: contentPadding,
-                        ),
-                      ),
-                    )
-                  : TabBarView(
+              child: TabBarView(
                       controller: _hubTabs,
                       physics: const PageScrollPhysics(),
                       children: [
@@ -533,7 +494,7 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
                               playersControlActive: _playersControlActive,
                               onPlayersChipTap: _onPlayersChipTap,
                               onModeChipTap: _onModeChipTap,
-                              stakeBronze: _selectedStakeBronze,
+                              stakeBronze: isOffline ? 0 : _selectedStakeBronze,
                               stakeOptionsList: availableStakes,
                               onStakeChanged: (v) {
                                 setState(() => _selectedStakeBronze = v);
@@ -552,25 +513,30 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
                         AppOpaqueSurface(
                           child: RepaintBoundary(
                             key: const ValueKey('lobbies-tab-content'),
-                            child: _LobbiesPageContent(
-                              lobbiesAsync: lobbiesAsync,
-                              invites: invites,
-                              isDesktop: isDesktop,
-                              onJoinLobby: _joinLobby,
-                              onShowLobbyRules: _showLobbyRulesInfo,
-                              onRefresh: () => unawaited(
-                                ref
-                                    .read(openLobbiesProvider.notifier)
-                                    .reloadQuiet(),
-                              ),
-                              onAcceptInvite: _acceptInvite,
-                              onDeclineInvite: _declineInvite,
-                              onShowCreatorInfo: _showCreatorInfo,
-                              onShowInviteRules: _showInviteRules,
-                              contentPadding: contentPadding,
-                              activeAsync: activeAsync,
-                              observation: observation,
-                            ),
+                            child: isOffline
+                                ? OfflineBtLobbiesPage(
+                                    isDesktop: isDesktop,
+                                    contentPadding: contentPadding,
+                                  )
+                                : _LobbiesPageContent(
+                                    lobbiesAsync: lobbiesAsync,
+                                    invites: invites,
+                                    isDesktop: isDesktop,
+                                    onJoinLobby: _joinLobby,
+                                    onShowLobbyRules: _showLobbyRulesInfo,
+                                    onRefresh: () => unawaited(
+                                      ref
+                                          .read(openLobbiesProvider.notifier)
+                                          .reloadQuiet(),
+                                    ),
+                                    onAcceptInvite: _acceptInvite,
+                                    onDeclineInvite: _declineInvite,
+                                    onShowCreatorInfo: _showCreatorInfo,
+                                    onShowInviteRules: _showInviteRules,
+                                    contentPadding: contentPadding,
+                                    activeAsync: activeAsync,
+                                    observation: observation,
+                                  ),
                           ),
                         ),
                       ],
@@ -1853,7 +1819,6 @@ class _GamesPageContent extends ConsumerWidget {
                 isDesktop || phoneLandscape ? 24 : 16,
               ),
               children: [
-                const BtGamesLobbySection(),
                 gameCards(
                   (constraints.maxWidth - contentPadding * 2)
                       .clamp(0.0, 2000.0),
@@ -1994,165 +1959,24 @@ class _LobbiesPageContent extends ConsumerWidget {
                     final modeText = lobby.modeLabel(context.l10n);
                     return Padding(
                     padding: EdgeInsets.symmetric(vertical: isDesktop ? 8 : 6),
-                    child: GradientCard(
-                      animate: false,
-                      padding: EdgeInsets.all(isDesktop ? 20 : 16),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          GameTypeIcon(
-                            gameType: lobby.gameType,
-                            size: isDesktop ? 36 : 32,
-                            color: AppColors.accentStart,
-                          ),
-                          SizedBox(width: isDesktop ? 16 : 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  localizedGameTypeName(
-                                    lobby.gameType,
-                                    context.l10n,
-                                  ),
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
-                                    fontSize: isDesktop ? 16 : 14,
-                                  ),
-                                ),
-                                Text(
-                                  lobby.creatorName.trim().isNotEmpty
-                                      ? lobby.creatorName
-                                      : context.l10n.commonPlayer,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w500,
-                                    color: AppColors.textSecondary,
-                                    fontSize: isDesktop ? 13 : 12,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Wrap(
-                                  spacing: 12,
-                                  runSpacing: 4,
-                                  children: [
-                                    if (lobby.stakeBronze > 0)
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            formatStakeAmount(
-                                                lobby.stakeBronze),
-                                            style: TextStyle(
-                                              fontSize: isDesktop ? 14 : 13,
-                                              color: AppColors.textSecondary,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 4),
-                                          CoinIcon(
-                                            coinType: stakeCoinType(
-                                                lobby.stakeBronze),
-                                            size: 14,
-                                            showBorder: true,
-                                          ),
-                                        ],
-                                      ),
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          Icons.timer_outlined,
-                                          size: 14,
-                                          color: AppColors.textSecondary,
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          formatTurnTime(lobby.turnTimeSec),
-                                          style: TextStyle(
-                                            fontSize: isDesktop ? 14 : 13,
-                                            color: AppColors.textSecondary,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    if (modeText.isNotEmpty)
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            lobby.isBattleship
-                                                ? Icons.grid_on_rounded
-                                                : lobby.isDurak ||
-                                                        lobby.isNardy ||
-                                                        lobby.isCheckers
-                                                    ? Icons.swap_horiz_rounded
-                                                    : Icons.extension_rounded,
-                                            size: 14,
-                                            color: AppColors.textSecondary,
-                                          ),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                            lobby.isDurak
-                                                ? '$modeText · ${durakDeckLabel(lobby.deckSize, context.l10n)}'
-                                                : modeText,
-                                            style: TextStyle(
-                                              fontSize: isDesktop ? 14 : 13,
-                                              color: AppColors.textSecondary,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          Icons.person_outline_rounded,
-                                          size: 14,
-                                          color: AppColors.textSecondary,
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          '${lobby.maxPlayers}',
-                                          style: TextStyle(
-                                            fontSize: isDesktop ? 14 : 13,
-                                            color: AppColors.textSecondary,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                          IconButton(
-                            onPressed: () => onShowLobbyRules(context, lobby),
-                            icon: const Icon(Icons.rule_rounded, size: 20),
-                            tooltip: context.l10n.gamesRulesTitle,
-                            style: IconButton.styleFrom(
-                              visualDensity: VisualDensity.compact,
-                              minimumSize: const Size(32, 32),
-                              padding: const EdgeInsets.all(4),
-                            ),
-                          ),
-                          IconButton.filled(
-                            onPressed: () => onJoinLobby(
-                              context,
-                              lobby.id,
-                              gameType: lobby.gameType,
-                              mode: lobby.mode.trim().isEmpty
-                                  ? 'matchmake'
-                                  : lobby.mode,
-                            ),
-                            icon: const Icon(Icons.login_rounded),
-                            tooltip: context.l10n.gamesJoin,
-                            style: IconButton.styleFrom(
-                              backgroundColor: AppColors.accentStart,
-                              foregroundColor: Colors.white,
-                            ),
-                          ),
-                        ],
+                    child: OpenLobbyCard(
+                      gameType: lobby.gameType,
+                      creatorName: lobby.creatorName,
+                      turnTimeSec: lobby.turnTimeSec,
+                      maxPlayers: lobby.maxPlayers,
+                      stakeBronze: lobby.stakeBronze,
+                      modeText: lobby.isDurak && modeText.isNotEmpty
+                          ? '$modeText · ${durakDeckLabel(lobby.deckSize, context.l10n)}'
+                          : modeText,
+                      isDesktop: isDesktop,
+                      onShowRules: () => onShowLobbyRules(context, lobby),
+                      onJoin: () => onJoinLobby(
+                        context,
+                        lobby.id,
+                        gameType: lobby.gameType,
+                        mode: lobby.mode.trim().isEmpty
+                            ? 'matchmake'
+                            : lobby.mode,
                       ),
                     ),
                   );

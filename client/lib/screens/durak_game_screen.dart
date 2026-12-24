@@ -23,7 +23,7 @@ import 'package:multigames_client/games/durak/durak_repository.dart';
 import 'package:multigames_client/games/durak/durak_rules.dart';
 import 'package:multigames_client/games/durak/durak_fx_layout.dart';
 import 'package:multigames_client/games/durak/durak_table_layout.dart';
-import 'package:multigames_client/games/framework/game_new_game_button.dart';
+import 'package:multigames_client/games/framework/offline_game_finish_bar.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
 import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
@@ -7360,11 +7360,19 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
 
     Widget rematchBlock() {
       if (_isOffline) {
-        return Center(
-          child: GameNewGameButton(
-            onPressed: _rematch,
-            busy: _isRematching,
-          ),
+        final session = OfflineDurakRegistry.instance.get(widget.gameId);
+        if (session == null) return const SizedBox.shrink();
+        return OfflineGameFinishBar(
+          session: session,
+          gameType: 'durak',
+          onBotNewGame: _rematch,
+          onOtherOpponent: () {
+            if (session.isBtTable) {
+              context.go('/games');
+              return;
+            }
+            _rematch();
+          },
         );
       }
       return GameRematchSection(

@@ -12,7 +12,7 @@ import 'package:multigames_client/games/domino/domino_provider.dart';
 import 'package:multigames_client/games/domino/domino_repository.dart';
 import 'package:multigames_client/games/domino/domino_rules.dart';
 import 'package:multigames_client/games/domino/domino_table.dart';
-import 'package:multigames_client/games/framework/game_new_game_button.dart';
+import 'package:multigames_client/games/framework/offline_game_finish_bar.dart';
 import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
 import 'package:multigames_client/games/framework/game_session_exit.dart';
@@ -604,9 +604,23 @@ class _DominoGameScreenState extends ConsumerState<DominoGameScreen> {
       if (_isOffline) {
         return Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: GameNewGameButton(
-            onPressed: () {
-              OfflineDominoRegistry.instance.get(widget.gameId)?.restart();
+          child: Builder(
+            builder: (context) {
+              final session =
+                  OfflineDominoRegistry.instance.get(widget.gameId);
+              if (session == null) return const SizedBox.shrink();
+              return OfflineGameFinishBar(
+                session: session,
+                gameType: 'domino',
+                onBotNewGame: () => session.restart(),
+                onOtherOpponent: () {
+                  if (session.isBtTable) {
+                    context.go('/games');
+                    return;
+                  }
+                  session.restart();
+                },
+              );
             },
           ),
         );

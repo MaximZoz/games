@@ -19,7 +19,7 @@ import 'package:multigames_client/games/battleship/battleship_provider.dart';
 import 'package:multigames_client/games/battleship/battleship_repository.dart';
 import 'package:multigames_client/games/battleship/battleship_rules.dart';
 import 'package:multigames_client/games/battleship/battleship_utils.dart';
-import 'package:multigames_client/games/framework/game_new_game_button.dart';
+import 'package:multigames_client/games/framework/offline_game_finish_bar.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
 import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
@@ -1392,11 +1392,26 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
                       if (isOver) ...[
                         const SizedBox(height: 10),
                         if (_isOffline)
-                          Center(
-                            child: GameNewGameButton(
-                              onPressed: _rematch,
-                              busy: _isRematching,
-                            ),
+                          Builder(
+                            builder: (context) {
+                              final session = OfflineBattleshipRegistry.instance
+                                  .get(widget.gameId);
+                              if (session == null) {
+                                return const SizedBox.shrink();
+                              }
+                              return OfflineGameFinishBar(
+                                session: session,
+                                gameType: 'battleship',
+                                onBotNewGame: _rematch,
+                                onOtherOpponent: () {
+                                  if (session.isBtTable) {
+                                    context.go('/games?tab=lobbies');
+                                    return;
+                                  }
+                                  _rematch();
+                                },
+                              );
+                            },
                           )
                         else
                           GameRematchSection(
