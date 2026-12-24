@@ -67,6 +67,7 @@ class _UnoLobbyScreenState extends ConsumerState<UnoLobbyScreen> {
       if (mounted) setState(() => _startingSearch = false);
     }
   }
+
   bool _linkCopied = false;
   Timer? _copyTimer;
 
@@ -224,58 +225,61 @@ class _UnoLobbyScreenState extends ConsumerState<UnoLobbyScreen> {
     return SwipeBackScope(
       enabled: !_leaving,
       onBack: guest ? () => exitLobbyGuest(context) : _confirmLeave,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
+      child: wrapLobbyGamepad(
+        onCancel: guest ? () => exitLobbyGuest(context) : _confirmLeave,
+        child: Scaffold(
           backgroundColor: Colors.transparent,
-          leading: IconButton(
-            tooltip: context.l10n.commonBack,
-            onPressed: _leaving
-                ? null
-                : guest
-                    ? () => exitLobbyGuest(context)
-                    : _confirmLeave,
-            icon: const Icon(Icons.arrow_back_rounded),
-          ),
-          titleSpacing: 8,
-          title: GameLobbyAppBarTitle(
-            gameType: LobbyGameKind.uno,
-            title: lobbyAppBarTitle(
-              status: lobby?.status,
-              initialMode: widget.initialMode,
-              lobbyMode: lobby?.mode,
-              fromInviteLink: guest && lobby.mode != 'matchmake',
-              isLobbyMember: lobby != null && !guest,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            leading: IconButton(
+              tooltip: context.l10n.commonBack,
+              onPressed: _leaving
+                  ? null
+                  : guest
+                      ? () => exitLobbyGuest(context)
+                      : _confirmLeave,
+              icon: const Icon(Icons.arrow_back_rounded),
             ),
-          ),
-          centerTitle: false,
-          actions: [
-            if (lobby != null && !guest)
-              LobbySearchAction(
-                searching: matchmaking,
-                busy: _startingSearch,
-                onStart: _startSearch,
+            titleSpacing: 8,
+            title: GameLobbyAppBarTitle(
+              gameType: LobbyGameKind.uno,
+              title: lobbyAppBarTitle(
+                status: lobby?.status,
+                initialMode: widget.initialMode,
+                lobbyMode: lobby?.mode,
+                fromInviteLink: guest && lobby.mode != 'matchmake',
+                isLobbyMember: lobby != null && !guest,
               ),
-            if (lobby != null)
-              IconButton(
-                tooltip: context.l10n.gamesRulesTitle,
-                onPressed: () => _showRules(lobby),
-                icon: const Icon(Icons.rule_rounded),
-              ),
-          ],
-        ),
-        body: GradientBackground(
-          child: lobbyAsync.when(
-            skipLoadingOnReload: true,
-            skipLoadingOnRefresh: true,
-            data: (value) => _buildBody(value, friendsAsync),
-            loading: () => Center(
-              child: CircularProgressIndicator(color: AppColors.accentStart),
             ),
-            error: (error, _) => Center(
-              child: Text(
-                formatUserError(error, fallback: context.l10n.lobbyGone),
-                style: const TextStyle(color: Colors.redAccent),
+            centerTitle: false,
+            actions: [
+              if (lobby != null && !guest)
+                LobbySearchAction(
+                  searching: matchmaking,
+                  busy: _startingSearch,
+                  onStart: _startSearch,
+                ),
+              if (lobby != null)
+                IconButton(
+                  tooltip: context.l10n.gamesRulesTitle,
+                  onPressed: () => _showRules(lobby),
+                  icon: const Icon(Icons.rule_rounded),
+                ),
+            ],
+          ),
+          body: GradientBackground(
+            child: lobbyAsync.when(
+              skipLoadingOnReload: true,
+              skipLoadingOnRefresh: true,
+              data: (value) => _buildBody(value, friendsAsync),
+              loading: () => Center(
+                child: CircularProgressIndicator(color: AppColors.accentStart),
+              ),
+              error: (error, _) => Center(
+                child: Text(
+                  formatUserError(error, fallback: context.l10n.lobbyGone),
+                  style: const TextStyle(color: Colors.redAccent),
+                ),
               ),
             ),
           ),
@@ -425,9 +429,8 @@ class _UnoLobbyScreenState extends ConsumerState<UnoLobbyScreen> {
     if (!mounted) return;
     final returnPath = Uri(
       path: '/games/uno/lobby/${lobby.id}',
-      queryParameters: widget.initialMode == null
-          ? null
-          : {'mode': widget.initialMode!},
+      queryParameters:
+          widget.initialMode == null ? null : {'mode': widget.initialMode!},
     ).toString();
     final route = Uri(
       path: '/chats/$chatId',

@@ -6,8 +6,10 @@ import 'package:go_router/go_router.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
 import 'package:multigames_client/core/gamepad/gamepad_grid.dart';
+import 'package:multigames_client/core/gamepad/gamepad_glyph.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
 import 'package:multigames_client/core/gamepad/gamepad_service.dart';
+import 'package:multigames_client/games/framework/game_gamepad.dart';
 import 'package:multigames_client/core/realtime_events_provider.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
 import 'package:multigames_client/games/board_move_sfx.dart';
@@ -343,34 +345,74 @@ class _ChessGameScreenState extends ConsumerState<ChessGameScreen> {
       ChessEngine.whiteBishop: l10n.chessPieceBishop,
       ChessEngine.whiteKnight: l10n.chessPieceKnight,
     };
+    final pieces = options.keys.toList(growable: false);
+    var cursor = 0;
     return showDialog<int>(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surfaceCard,
-        title: Text(l10n.chessPromotionTitle),
-        content: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final entry in options.entries)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: InkWell(
-                  onTap: () => Navigator.of(context).pop(entry.key),
-                  borderRadius: BorderRadius.circular(8),
-                  child: Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: _kPromoBg,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: ChessPieceGlyph(piece: entry.key + seat * 6),
-                  ),
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (ctx, setSheet) {
+            return GamepadScope(
+              exclusive: true,
+              onAction: (action) {
+                if (action.isDirection) {
+                  setSheet(() {
+                    cursor = cycleIndex(cursor, pieces.length, action);
+                  });
+                  return true;
+                }
+                if (action == GamepadAction.confirm) {
+                  Navigator.of(dialogContext).pop(pieces[cursor]);
+                  return true;
+                }
+                if (action == GamepadAction.cancel) {
+                  Navigator.of(dialogContext).pop();
+                  return true;
+                }
+                return true;
+              },
+              child: AlertDialog(
+                backgroundColor: AppColors.surfaceCard,
+                title: Text(l10n.chessPromotionTitle),
+                content: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < pieces.length; i++)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: GamepadHinted(
+                          action: GamepadAction.confirm,
+                          child: InkWell(
+                            onTap: () =>
+                                Navigator.of(dialogContext).pop(pieces[i]),
+                            borderRadius: BorderRadius.circular(8),
+                            child: Container(
+                              width: 56,
+                              height: 56,
+                              decoration: BoxDecoration(
+                                color: _kPromoBg,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: i == cursor
+                                      ? AppColors.accentStart
+                                      : Colors.transparent,
+                                  width: 2,
+                                ),
+                              ),
+                              child: ChessPieceGlyph(
+                                piece: pieces[i] + seat * 6,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-          ],
-        ),
-      ),
+            );
+          },
+        );
+      },
     );
   }
 
@@ -747,58 +789,76 @@ class _ChessGameScreenState extends ConsumerState<ChessGameScreen> {
     // _isReviewing — шапка и доска должны видеть один и тот же «мой ход».
     final live = game == null ? null : _liveGame(game);
 
-    return SwipeBackScope.gameBoard(
-      onBack: _onClosePressed,
-      child: GameScreenScaffold(
-        chrome: GameChrome(
-          onClose: _busy ? null : () => unawaited(_onClosePressed()),
-          title: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ChessGameIcon(
-                size: narrow ? 20 : 22,
-                color: AppColors.accentStart,
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  context.l10n.gamesChess,
-                  overflow: TextOverflow.ellipsis,
+    return GamepadScope(
+      onAction: (action) {
+        if (gamepadShouldersPassToShell(action)) return false;
+        final current = live;
+        if (current != null &&
+            _onGamepad(current, action, flip: _resolvedFlip(current))) {
+          return true;
+        }
+        if (action == GamepadAction.cancel) {
+          unawaited(_onClosePressed());
+          return true;
+        }
+        if (current != null && current.isOver) {
+          scheduleFocusGameFinishActions();
+        }
+        return false;
+      },
+      child: SwipeBackScope.gameBoard(
+        onBack: _onClosePressed,
+        child: GameScreenScaffold(
+          chrome: GameChrome(
+            onClose: _busy ? null : () => unawaited(_onClosePressed()),
+            title: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ChessGameIcon(
+                  size: narrow ? 20 : 22,
+                  color: AppColors.accentStart,
                 ),
-              ),
-            ],
-          ),
-          centerTitle: true,
-          onShowRules: () => showGameRulesDialog(
-            context: context,
-            content: rulesTextLines(chessRuleLines(
-              gameMode: game?.gameMode ?? ChessEngine.modeClassic,
-              turnTimeSec: game?.turnTimeSec ?? 0,
-              stakeBronze: game?.stakeBronze ?? 0,
-              offline: _isOffline,
-              l10n: context.l10n,
-            )),
-            closeLabel: context.l10n.commonClose,
-          ),
-          turn: live == null || live.isOver
-              ? const GameTurnClock.idle()
-              : GameTurnClock(
-                  isMyTurn: live.isMyTurn && !_isReviewing,
-                  deadline: live.turnTimeSec > 0 ? live.turnDeadline : 0,
-                  turnTimeSec: live.turnTimeSec,
-                  onExpired: _onTurnExpired,
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    context.l10n.gamesChess,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-          onSurrender: game == null || game.isOver
-              ? null
-              : () => unawaited(_confirmSurrender()),
-          draw: showDraw
-              ? GameDrawOffer(
-                  onPressed: () => unawaited(_confirmDraw()),
-                  flags: draw,
-                )
-              : null,
+              ],
+            ),
+            centerTitle: true,
+            onShowRules: () => showGameRulesDialog(
+              context: context,
+              content: rulesTextLines(chessRuleLines(
+                gameMode: game?.gameMode ?? ChessEngine.modeClassic,
+                turnTimeSec: game?.turnTimeSec ?? 0,
+                stakeBronze: game?.stakeBronze ?? 0,
+                offline: _isOffline,
+                l10n: context.l10n,
+              )),
+              closeLabel: context.l10n.commonClose,
+            ),
+            turn: live == null || live.isOver
+                ? const GameTurnClock.idle()
+                : GameTurnClock(
+                    isMyTurn: live.isMyTurn && !_isReviewing,
+                    deadline: live.turnTimeSec > 0 ? live.turnDeadline : 0,
+                    turnTimeSec: live.turnTimeSec,
+                    onExpired: _onTurnExpired,
+                  ),
+            onSurrender: game == null || game.isOver
+                ? null
+                : () => unawaited(_confirmSurrender()),
+            draw: showDraw
+                ? GameDrawOffer(
+                    onPressed: () => unawaited(_confirmDraw()),
+                    flags: draw,
+                  )
+                : null,
+          ),
+          body: SafeArea(child: body),
         ),
-        body: SafeArea(child: body),
       ),
     );
   }
@@ -1025,6 +1085,7 @@ class _ChessGameScreenState extends ConsumerState<ChessGameScreen> {
               endInset: clockRowInset,
             ),
             Expanded(child: Center(child: board)),
+            const GameBoardGamepadHints(),
             _bottomChrome(
               material: mine
                   ? _materialLine(
@@ -1223,19 +1284,16 @@ class _ChessGameScreenState extends ConsumerState<ChessGameScreen> {
   Widget _buildBoard(ChessGameView live, ChessGameView display) {
     final flip = _resolvedFlip(live);
     final interactive = !_isReviewing;
-    return GamepadScope(
-      onAction: (action) => _onGamepad(live, action, flip: flip),
-      child: ChessBoard(
-        game: display,
-        selected: interactive ? _selected : null,
-        cursor: interactive && GamepadService.instance.isRecentlyActive
-            ? _cursor
-            : null,
-        flip: flip,
-        onSquareTap: interactive
-            ? (r, c) => unawaited(_onSquareTap(live, r, c))
-            : (_, __) {},
-      ),
+    return ChessBoard(
+      game: display,
+      selected: interactive ? _selected : null,
+      cursor: interactive && GamepadService.instance.isRecentlyActive
+          ? _cursor
+          : null,
+      flip: flip,
+      onSquareTap: interactive
+          ? (r, c) => unawaited(_onSquareTap(live, r, c))
+          : (_, __) {},
     );
   }
 
@@ -1244,6 +1302,7 @@ class _ChessGameScreenState extends ConsumerState<ChessGameScreen> {
     GamepadAction action, {
     required bool flip,
   }) {
+    if (gamepadShouldersPassToShell(action)) return false;
     if (game.isOver || _isReviewing) return false;
     if (action.isDirection) {
       final cursor = GamepadGridCursor(

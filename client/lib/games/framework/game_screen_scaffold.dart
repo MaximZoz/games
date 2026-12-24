@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:multigames_client/games/framework/game_gamepad.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/responsive.dart';
@@ -128,12 +129,14 @@ class GameChromeScope extends InheritedWidget {
   final double railHeight;
 
   static double railHeightOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<GameChromeScope>()
+      context
+          .dependOnInheritedWidgetOfExactType<GameChromeScope>()
           ?.railHeight ??
       0;
 
   static double railInsetOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<GameChromeScope>()
+      context
+          .dependOnInheritedWidgetOfExactType<GameChromeScope>()
           ?.railInset ??
       0;
 
@@ -236,14 +239,19 @@ class GameScreenScaffold extends StatelessWidget {
         actions: [
           ...chrome.actions,
           GameMyTurnTimer(turn: chrome.turn),
-          IconButton(
-            key: const ValueKey('game-chrome-rules'),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-            iconSize: 22,
-            icon: const Icon(Icons.rule_rounded),
-            tooltip: l10n.gamesRulesTitle,
-            onPressed: chrome.onShowRules,
+          gamepadFocusTarget(
+            radius: 22,
+            includeInEdgeFocus: false,
+            onActivate: chrome.onShowRules,
+            child: IconButton(
+              key: const ValueKey('game-chrome-rules'),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              iconSize: 22,
+              icon: const Icon(Icons.rule_rounded),
+              tooltip: l10n.gamesRulesTitle,
+              onPressed: chrome.onShowRules,
+            ),
           ),
         ],
       ),

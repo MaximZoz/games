@@ -15,6 +15,7 @@ import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/core/ui_feedback.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
+import 'package:multigames_client/games/framework/game_gamepad.dart';
 import 'package:multigames_client/games/framework/offline_game_finish_bar.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
 import 'package:multigames_client/games/framework/game_outcome_copy.dart';
@@ -737,10 +738,11 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
         return StatefulBuilder(
           builder: (ctx, setSheet) {
             return GamepadScope(
+              exclusive: true,
               onAction: (action) {
                 if (action == GamepadAction.shoulderL ||
                     action == GamepadAction.shoulderR) {
-                  return false;
+                  return true;
                 }
                 if (action.isDirection) {
                   setSheet(() {
@@ -760,62 +762,63 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
                 return true;
               },
               child: AlertDialog(
-          title: Text(dialogContext.l10n.unoChooseColor),
-          content: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(dialogContext).height * 0.85,
-            ),
-            child: SizedBox(
-              width: compact ? 230 : 300,
-              child: Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                alignment: WrapAlignment.center,
-                children: [
-                  for (var i = 0; i < colors.length; i++)
-                    Semantics(
-                      label: _colorName(colors[i]),
-                      button: true,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(18),
-                        onTap: () => Navigator.of(dialogContext).pop(colors[i]),
-                        child: Container(
-                          width: compact ? 88 : 112,
-                          height: compact ? 58 : 70,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: _colorValue(colors[i]),
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(
-                              color: i == _gamepadColorIndex
-                                  ? Colors.white
-                                  : Colors.white70,
-                              width: i == _gamepadColorIndex ? 4 : 2,
+                title: Text(dialogContext.l10n.unoChooseColor),
+                content: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.sizeOf(dialogContext).height * 0.85,
+                  ),
+                  child: SizedBox(
+                    width: compact ? 230 : 300,
+                    child: Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        for (var i = 0; i < colors.length; i++)
+                          Semantics(
+                            label: _colorName(colors[i]),
+                            button: true,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(18),
+                              onTap: () =>
+                                  Navigator.of(dialogContext).pop(colors[i]),
+                              child: Container(
+                                width: compact ? 88 : 112,
+                                height: compact ? 58 : 70,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: _colorValue(colors[i]),
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(
+                                    color: i == _gamepadColorIndex
+                                        ? Colors.white
+                                        : Colors.white70,
+                                    width: i == _gamepadColorIndex ? 4 : 2,
+                                  ),
+                                ),
+                                child: Text(
+                                  _colorName(colors[i]),
+                                  style: TextStyle(
+                                    color: colors[i] == UnoColor.yellow
+                                        ? Colors.black
+                                        : Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
-                          child: Text(
-                            _colorName(colors[i]),
-                            style: TextStyle(
-                              color: colors[i] == UnoColor.yellow
-                                  ? Colors.black
-                                  : Colors.white,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                      ),
+                      ],
                     ),
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(dialogContext).pop(),
+                    child: Text(dialogContext.l10n.commonCancel),
+                  ),
                 ],
               ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(dialogContext.l10n.commonCancel),
-            ),
-          ],
-        ),
             );
           },
         );
@@ -1587,87 +1590,93 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
     final swipeBottomExclude = MediaQuery.sizeOf(context).height * 0.42;
     return GamepadScope(
       onAction: (action) {
+        if (gamepadShouldersPassToShell(action)) return false;
         final current = ref.read(unoGameProvider(widget.gameId)).valueOrNull;
         if (current == null) return false;
-        return _onGamepad(current, action);
+        if (_onGamepad(current, action)) return true;
+        if (action == GamepadAction.cancel) {
+          unawaited(_onClose());
+          return true;
+        }
+        return false;
       },
       child: SwipeBackScope.gameBoard(
-      onBack: _onClose,
-      bottomInset: swipeBottomExclude,
-      child: GameScreenScaffold(
-        chrome: GameChrome(
-          onClose: _onClose,
-          closeTooltip: context.l10n.commonBack,
-          leadingExtra: game != null && showGroupChat
-              ? GameIconWithBadge(
-                  icon: Icons.chat_bubble_outline_rounded,
-                  tooltip: context.l10n.chatGroupTooltip,
-                  badge: groupUnread,
-                  opponentTurn: !game.isMyTurn && !game.isOver,
-                  onPressed: () => _openGroupChat(game),
-                )
-              : null,
-          title: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const UnoGameIcon(size: 23),
-              const SizedBox(width: 8),
-              Text(context.l10n.gamesUno),
-            ],
-          ),
-          centerTitle: true,
-          onShowRules: () => _showRules(game),
-          turn: game == null || game.isOver || game.isBetweenRounds
-              ? const GameTurnClock.idle()
-              : GameTurnClock(
-                  isMyTurn: game.isMyTurn,
-                  deadline: _showTimer(game) ? game.turnDeadline : 0,
-                  turnTimeSec: game.turnTimeSec,
-                  onExpired: _onTurnTimeExpired,
-                ),
-          onSurrender: game != null && !game.isOver && !game.iAmEliminated
-              ? () => unawaited(_confirmSurrender())
-              : null,
-        ),
-        body: SafeArea(
-          top: false,
-          child: gameAsync.when(
-            skipLoadingOnReload: true,
-            skipLoadingOnRefresh: true,
-            data: (value) {
-              _observeView(value);
-              return _buildGame(value);
-            },
-            loading: () => Center(
-              child: CircularProgressIndicator(
-                color: AppColors.accentStart,
-              ),
+        onBack: _onClose,
+        bottomInset: swipeBottomExclude,
+        child: GameScreenScaffold(
+          chrome: GameChrome(
+            onClose: _onClose,
+            closeTooltip: context.l10n.commonBack,
+            leadingExtra: game != null && showGroupChat
+                ? GameIconWithBadge(
+                    icon: Icons.chat_bubble_outline_rounded,
+                    tooltip: context.l10n.chatGroupTooltip,
+                    badge: groupUnread,
+                    opponentTurn: !game.isMyTurn && !game.isOver,
+                    onPressed: () => _openGroupChat(game),
+                  )
+                : null,
+            title: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const UnoGameIcon(size: 23),
+                const SizedBox(width: 8),
+                Text(context.l10n.gamesUno),
+              ],
             ),
-            error: (error, _) => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      formatUserError(error),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: GamePalette.danger),
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: () =>
-                          ref.invalidate(unoGameProvider(widget.gameId)),
-                      child: Text(context.l10n.commonRetry),
-                    ),
-                  ],
+            centerTitle: true,
+            onShowRules: () => _showRules(game),
+            turn: game == null || game.isOver || game.isBetweenRounds
+                ? const GameTurnClock.idle()
+                : GameTurnClock(
+                    isMyTurn: game.isMyTurn,
+                    deadline: _showTimer(game) ? game.turnDeadline : 0,
+                    turnTimeSec: game.turnTimeSec,
+                    onExpired: _onTurnTimeExpired,
+                  ),
+            onSurrender: game != null && !game.isOver && !game.iAmEliminated
+                ? () => unawaited(_confirmSurrender())
+                : null,
+          ),
+          body: SafeArea(
+            top: false,
+            child: gameAsync.when(
+              skipLoadingOnReload: true,
+              skipLoadingOnRefresh: true,
+              data: (value) {
+                _observeView(value);
+                return _buildGame(value);
+              },
+              loading: () => Center(
+                child: CircularProgressIndicator(
+                  color: AppColors.accentStart,
+                ),
+              ),
+              error: (error, _) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        formatUserError(error),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: GamePalette.danger),
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton(
+                        onPressed: () =>
+                            ref.invalidate(unoGameProvider(widget.gameId)),
+                        child: Text(context.l10n.commonRetry),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
       ),
-    ),
     );
   }
 
@@ -1681,6 +1690,13 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
       return false;
     }
     if (game.isOver) return false;
+    if (action == GamepadAction.cancel) {
+      if (_gamepadHandIndex != 0) {
+        setState(() => _gamepadHandIndex = 0);
+        return true;
+      }
+      return false;
+    }
     final hand = _gamepadHand(game);
     if (hand.isNotEmpty) {
       _gamepadHandIndex = _gamepadHandIndex.clamp(0, hand.length - 1);
@@ -2109,9 +2125,8 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
         active: !game.isOver && !player.forfeited && index == game.currentIndex,
         displayCount: _opponentDisplayCount(player, index),
         vertical: vertical,
-        onProfileTap: player.isBot
-            ? null
-            : () => _openOpponentProfile(player, index),
+        onProfileTap:
+            player.isBot ? null : () => _openOpponentProfile(player, index),
       ),
     );
   }
@@ -2728,13 +2743,12 @@ class _UnoRoundScoreOverlay extends StatelessWidget {
           ? Colors.transparent
           : Colors.black.withValues(alpha: 0.55),
       child: Align(
-        alignment:
-            anchorBottom ? Alignment.bottomCenter : Alignment.center,
+        alignment: anchorBottom ? Alignment.bottomCenter : Alignment.center,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: narrow ? 340 : 420,
-            maxHeight: MediaQuery.sizeOf(context).height *
-                (anchorBottom ? 0.6 : 0.85),
+            maxHeight:
+                MediaQuery.sizeOf(context).height * (anchorBottom ? 0.6 : 0.85),
           ),
           child: Container(
             margin: const EdgeInsets.symmetric(horizontal: 20),

@@ -38,6 +38,7 @@
 library;
 
 export 'game_descriptor.dart' show GameSessionCapabilities, GameDescriptor;
+export 'game_gamepad.dart';
 export 'game_new_game_button.dart';
 export 'game_opponent_panel.dart';
 export 'game_outcome_copy.dart';

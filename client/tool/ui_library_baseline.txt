@@ -2,7 +2,6 @@
 # Новый Colors.*, Color(0x…) или Material-кнопка даёт warning и роняет сборку.
 # Цвет клади в AppColors или GamePalette, кнопку — в AppButton.
 # Строка: путь, токен, число вхождений.
-lib/chats/bt_peer_info.dart	Color(0xFF4CAF50)	1
 lib/chats/chat_image_widgets.dart	Colors.black	4
 lib/chats/chat_image_widgets.dart	Colors.white	1
 lib/core/gamepad/gamepad_buy_button.dart	FilledButton	1
@@ -56,7 +55,6 @@ lib/screens/battleship_game_screen.dart	OutlinedButton.icon	1
 lib/screens/battleship_game_screen.dart	TextButton	1
 lib/screens/battleship_lobby_screen.dart	Colors.red	1
 lib/screens/bt_chats_screen.dart	Color(0xFF1E88E5)	1
-lib/screens/bt_chats_screen.dart	Color(0xFF4CAF50)	1
 lib/screens/bt_chats_screen.dart	Color(0xFF8B5CF6)	1
 lib/screens/bt_chats_screen.dart	Color(0xFFD32F2F)	1
 lib/screens/bt_chats_screen.dart	Color(0xFFE9E4F8)	1
@@ -75,7 +73,6 @@ lib/screens/chat_room_screen.dart	Colors.red	4
 lib/screens/chat_room_screen.dart	Colors.white	4
 lib/screens/chat_room_screen.dart	FilledButton	1
 lib/screens/chats_screen.dart	Color(0xFF1E88E5)	1
-lib/screens/chats_screen.dart	Color(0xFF4CAF50)	1
 lib/screens/chats_screen.dart	Color(0xFFD32F2F)	1
 lib/screens/chats_screen.dart	Colors.black	1
 lib/screens/chats_screen.dart	Colors.red	3
@@ -113,7 +110,6 @@ lib/screens/game_stats_screen.dart	Color(0xFFFFEBEE)	1
 lib/screens/game_stats_screen.dart	Color(0xFFFFF8E1)	1
 lib/screens/game_stats_screen.dart	Colors.white	3
 lib/screens/games_screen.dart	Colors.red	1
-lib/screens/games_screen.dart	Colors.white	1
 lib/screens/inventory_screen.dart	Colors.black	2
 lib/screens/inventory_screen.dart	Colors.white	1
 lib/screens/inventory_screen.dart	FilledButton	1
@@ -311,12 +307,10 @@ lib/ui/widgets/framed_avatar.dart	Color(0xFFFFF1A8)	1
 lib/ui/widgets/framed_button.dart	Colors.red	2
 lib/ui/widgets/game_card_widgets.dart	Colors.white	2
 lib/ui/widgets/game_card_widgets.dart	TextButton	1
-lib/ui/widgets/game_lobby_widgets.dart	Color(0xFF4CAF50)	1
 lib/ui/widgets/game_lobby_widgets.dart	Colors.red	1
 lib/ui/widgets/game_lobby_widgets.dart	Colors.redAccent	1
 lib/ui/widgets/game_lobby_widgets.dart	Colors.white	1
-lib/ui/widgets/game_lobby_widgets.dart	FilledButton	2
-lib/ui/widgets/game_lobby_widgets.dart	TextButton	1
+lib/ui/widgets/game_lobby_widgets.dart	FilledButton	1
 lib/ui/widgets/game_screen_widgets.dart	Color(0x33E53935)	1
 lib/ui/widgets/game_screen_widgets.dart	Color(0xFF10B981)	1
 lib/ui/widgets/game_screen_widgets.dart	Color(0xFFE53935)	3

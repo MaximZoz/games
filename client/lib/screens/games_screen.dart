@@ -31,6 +31,7 @@ import 'package:multigames_client/games/game_navigation.dart';
 import 'package:multigames_client/games/lobby_opening.dart';
 import 'package:multigames_client/games/offline_session_hold.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
+import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
 import 'package:multigames_client/core/gamepad/gamepad_dispatcher.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scroll_dismiss.dart';
@@ -139,8 +140,7 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
         ref.read(authStateProvider.notifier).refresh();
         _hydrateFromSavedSettings();
         if (ref.read(btSupportedProvider) &&
-            (ref.read(isOfflineProvider) ||
-                ref.read(btHubProvider).wanted)) {
+            (ref.read(isOfflineProvider) || ref.read(btHubProvider).wanted)) {
           unawaited(ref.read(btHubProvider).enable());
         }
       }
@@ -442,18 +442,17 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
       context.go(uri.toString());
     }
 
-    final playBluetooth =
-        btPlayAction(context, ref, 'tictactoe', offlineQuery);
+    final playBluetooth = btPlayAction(context, ref, 'tictactoe', offlineQuery);
 
     return GamepadScope(
       onAction: _onGamepad,
       child: Scaffold(
-      backgroundColor: Colors.transparent,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
                 padding: EdgeInsets.fromLTRB(
                   contentPadding,
                   phoneLandscape ? 4 : 8,
@@ -472,80 +471,78 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
                   ),
                 ),
               ),
-            Expanded(
-              child: TabBarView(
-                      controller: _hubTabs,
-                      physics: const PageScrollPhysics(),
-                      children: [
-                        AppOpaqueSurface(
-                          child: RepaintBoundary(
-                            key: const ValueKey('games-tab-content'),
-                            child: _GamesPageContent(
-                              isDesktop: isDesktop,
-                              isCreating: _isCreating,
-                              isFinding: _isFinding,
-                              isOffline: isOffline,
-                              turnTimeSec: _selectedTurnTimeSec,
-                              onTurnTimeChanged: (v) {
-                                setState(() => _selectedTurnTimeSec = v);
-                                _persistSettings();
-                              },
-                              variant: _selectedVariant,
-                              playersControlActive: _playersControlActive,
-                              onPlayersChipTap: _onPlayersChipTap,
-                              onModeChipTap: _onModeChipTap,
-                              stakeBronze: isOffline ? 0 : _selectedStakeBronze,
-                              stakeOptionsList: availableStakes,
-                              onStakeChanged: (v) {
-                                setState(() => _selectedStakeBronze = v);
-                                _persistSettings();
-                              },
-                              onCreateGame: () =>
-                                  _createGame(context, 'invite'),
-                              onFindGame: () =>
-                                  _createGame(context, 'matchmake'),
-                              onPlayOffline: playOffline,
+              Expanded(
+                child: TabBarView(
+                  controller: _hubTabs,
+                  physics: const PageScrollPhysics(),
+                  children: [
+                    AppOpaqueSurface(
+                      child: RepaintBoundary(
+                        key: const ValueKey('games-tab-content'),
+                        child: _GamesPageContent(
+                          isDesktop: isDesktop,
+                          isCreating: _isCreating,
+                          isFinding: _isFinding,
+                          isOffline: isOffline,
+                          turnTimeSec: _selectedTurnTimeSec,
+                          onTurnTimeChanged: (v) {
+                            setState(() => _selectedTurnTimeSec = v);
+                            _persistSettings();
+                          },
+                          variant: _selectedVariant,
+                          playersControlActive: _playersControlActive,
+                          onPlayersChipTap: _onPlayersChipTap,
+                          onModeChipTap: _onModeChipTap,
+                          stakeBronze: isOffline ? 0 : _selectedStakeBronze,
+                          stakeOptionsList: availableStakes,
+                          onStakeChanged: (v) {
+                            setState(() => _selectedStakeBronze = v);
+                            _persistSettings();
+                          },
+                          onCreateGame: () => _createGame(context, 'invite'),
+                          onFindGame: () => _createGame(context, 'matchmake'),
+                          onPlayOffline: playOffline,
                           onPlayBluetooth: playBluetooth,
-                              contentPadding: contentPadding,
-                            ),
-                          ),
+                          contentPadding: contentPadding,
                         ),
-                        AppOpaqueSurface(
-                          child: RepaintBoundary(
-                            key: const ValueKey('lobbies-tab-content'),
-                            child: isOffline
-                                ? OfflineBtLobbiesPage(
-                                    isDesktop: isDesktop,
-                                    contentPadding: contentPadding,
-                                  )
-                                : _LobbiesPageContent(
-                                    lobbiesAsync: lobbiesAsync,
-                                    invites: invites,
-                                    isDesktop: isDesktop,
-                                    onJoinLobby: _joinLobby,
-                                    onShowLobbyRules: _showLobbyRulesInfo,
-                                    onRefresh: () => unawaited(
-                                      ref
-                                          .read(openLobbiesProvider.notifier)
-                                          .reloadQuiet(),
-                                    ),
-                                    onAcceptInvite: _acceptInvite,
-                                    onDeclineInvite: _declineInvite,
-                                    onShowCreatorInfo: _showCreatorInfo,
-                                    onShowInviteRules: _showInviteRules,
-                                    contentPadding: contentPadding,
-                                    activeAsync: activeAsync,
-                                    observation: observation,
-                                  ),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-            ),
-          ],
+                    AppOpaqueSurface(
+                      child: RepaintBoundary(
+                        key: const ValueKey('lobbies-tab-content'),
+                        child: isOffline
+                            ? OfflineBtLobbiesPage(
+                                isDesktop: isDesktop,
+                                contentPadding: contentPadding,
+                              )
+                            : _LobbiesPageContent(
+                                lobbiesAsync: lobbiesAsync,
+                                invites: invites,
+                                isDesktop: isDesktop,
+                                onJoinLobby: _joinLobby,
+                                onShowLobbyRules: _showLobbyRulesInfo,
+                                onRefresh: () => unawaited(
+                                  ref
+                                      .read(openLobbiesProvider.notifier)
+                                      .reloadQuiet(),
+                                ),
+                                onAcceptInvite: _acceptInvite,
+                                onDeclineInvite: _declineInvite,
+                                onShowCreatorInfo: _showCreatorInfo,
+                                onShowInviteRules: _showInviteRules,
+                                contentPadding: contentPadding,
+                                activeAsync: activeAsync,
+                                observation: observation,
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
     );
   }
 
@@ -1106,54 +1103,56 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
         return wrapGamepadScrollDismissDialog(
           dialogContext: ctx,
           child: Dialog(
-          insetPadding: EdgeInsets.symmetric(
-            horizontal: isDesktop ? 80 : 14,
-            vertical: isDesktop ? 40 : 20,
-          ),
-          backgroundColor: Colors.transparent,
-            child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: isDesktop ? 380 : double.infinity,
-              maxHeight: maxHeight,
+            insetPadding: EdgeInsets.symmetric(
+              horizontal: isDesktop ? 80 : 14,
+              vertical: isDesktop ? 40 : 20,
             ),
-            child: GradientCard(
-              animate: false,
-              margin: EdgeInsets.zero,
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          context.l10n.gamesRulesTitle,
-                          style:
-                              Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.textPrimary,
-                                  ),
+            backgroundColor: Colors.transparent,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: isDesktop ? 380 : double.infinity,
+                maxHeight: maxHeight,
+              ),
+              child: GradientCard(
+                animate: false,
+                margin: EdgeInsets.zero,
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            context.l10n.gamesRulesTitle,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textPrimary,
+                                ),
+                          ),
                         ),
-                      ),
-                      IconButton(
-                        tooltip: context.l10n.commonClose,
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: () => Navigator.of(ctx).pop(),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Flexible(
-                    child: SingleChildScrollView(
-                      child: body,
+                        IconButton(
+                          tooltip: context.l10n.commonClose,
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () => Navigator.of(ctx).pop(),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: body,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
         );
       },
     );
@@ -1546,8 +1545,7 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
     if (gameType == 'chess') {
       try {
         ref.read(openLobbiesProvider.notifier).removeLocal(lobbyId);
-        final res =
-            await ref.read(chessRepositoryProvider).joinLobby(lobbyId);
+        final res = await ref.read(chessRepositoryProvider).joinLobby(lobbyId);
         if (!context.mounted) return;
         ref.invalidate(openLobbiesProvider);
         final gameId = res.gameId?.trim() ?? '';
@@ -1937,106 +1935,115 @@ class _LobbiesPageContent extends ConsumerWidget {
             isDesktop || isPhoneLandscape(context) ? 24 : 16,
           ),
           children: [
-        if (obs != null) ...[
-          GameObservationCard(
-            observation: obs,
-            active: activeAsync.valueOrNull,
-          ),
-          const SizedBox(height: 16),
-        ],
-        _invitesSection(context),
-        lobbiesAsync.when(
-          skipLoadingOnReload: true,
-          skipLoadingOnRefresh: true,
-          data: (lobbies) {
-            // Пустое лобби — без заглушки («Лобби» / refresh).
-            if (lobbies.isEmpty) {
-              return const SizedBox.shrink();
-            }
-            final lobbyCards = lobbies
-                .map(
+            if (obs != null) ...[
+              GameObservationCard(
+                observation: obs,
+                active: activeAsync.valueOrNull,
+              ),
+              const SizedBox(height: 16),
+            ],
+            _invitesSection(context),
+            lobbiesAsync.when(
+              skipLoadingOnReload: true,
+              skipLoadingOnRefresh: true,
+              data: (lobbies) {
+                // Пустое лобби — без заглушки («Лобби» / refresh).
+                if (lobbies.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+                final lobbyCards = lobbies.map(
                   (lobby) {
                     final modeText = lobby.modeLabel(context.l10n);
                     return Padding(
-                    padding: EdgeInsets.symmetric(vertical: isDesktop ? 8 : 6),
-                    child: OpenLobbyCard(
-                      gameType: lobby.gameType,
-                      creatorName: lobby.creatorName,
-                      turnTimeSec: lobby.turnTimeSec,
-                      maxPlayers: lobby.maxPlayers,
-                      stakeBronze: lobby.stakeBronze,
-                      modeText: lobby.isDurak && modeText.isNotEmpty
-                          ? '$modeText · ${durakDeckLabel(lobby.deckSize, context.l10n)}'
-                          : modeText,
-                      isDesktop: isDesktop,
-                      onShowRules: () => onShowLobbyRules(context, lobby),
-                      onJoin: () => onJoinLobby(
-                        context,
-                        lobby.id,
-                        gameType: lobby.gameType,
-                        mode: lobby.mode.trim().isEmpty
-                            ? 'matchmake'
-                            : lobby.mode,
+                      padding:
+                          EdgeInsets.symmetric(vertical: isDesktop ? 8 : 6),
+                      child: GamepadFocusBlock(
+                        onActivate: () => onJoinLobby(
+                          context,
+                          lobby.id,
+                          gameType: lobby.gameType,
+                          mode: lobby.mode.trim().isEmpty
+                              ? 'matchmake'
+                              : lobby.mode,
+                        ),
+                        child: OpenLobbyCard(
+                          gameType: lobby.gameType,
+                          creatorName: lobby.creatorName,
+                          turnTimeSec: lobby.turnTimeSec,
+                          maxPlayers: lobby.maxPlayers,
+                          stakeBronze: lobby.stakeBronze,
+                          modeText: lobby.isDurak && modeText.isNotEmpty
+                              ? '$modeText · ${durakDeckLabel(lobby.deckSize, context.l10n)}'
+                              : modeText,
+                          isDesktop: isDesktop,
+                          onShowRules: () => onShowLobbyRules(context, lobby),
+                          onJoin: () => onJoinLobby(
+                            context,
+                            lobby.id,
+                            gameType: lobby.gameType,
+                            mode: lobby.mode.trim().isEmpty
+                                ? 'matchmake'
+                                : lobby.mode,
+                          ),
+                        ),
                       ),
-                    ),
-                  );
+                    );
                   },
-                )
-                .toList();
-            if (isDesktop) {
-              return LayoutBuilder(
-                builder: (context, constraints) {
-                  final width = constraints.maxWidth;
-                  const minCardWidth = 360.0;
-                  const gap = 16.0;
-                  final crossAxisCount =
-                      (width / (minCardWidth + gap)).floor().clamp(1, 4);
-                  final itemWidth =
-                      (width - gap * (crossAxisCount - 1)) / crossAxisCount;
-                  return Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: width),
-                      child: Wrap(
-                        spacing: gap,
-                        runSpacing: gap,
-                        alignment: WrapAlignment.center,
-                        children: [
-                          for (var i = 0; i < lobbyCards.length; i++)
-                            SizedBox(
-                              width: itemWidth,
-                              child: lobbyCards[i],
-                            ),
-                        ],
-                      ),
-                    ),
+                ).toList();
+                if (isDesktop) {
+                  return LayoutBuilder(
+                    builder: (context, constraints) {
+                      final width = constraints.maxWidth;
+                      const minCardWidth = 360.0;
+                      const gap = 16.0;
+                      final crossAxisCount =
+                          (width / (minCardWidth + gap)).floor().clamp(1, 4);
+                      final itemWidth =
+                          (width - gap * (crossAxisCount - 1)) / crossAxisCount;
+                      return Align(
+                        alignment: Alignment.topCenter,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: width),
+                          child: Wrap(
+                            spacing: gap,
+                            runSpacing: gap,
+                            alignment: WrapAlignment.center,
+                            children: [
+                              for (var i = 0; i < lobbyCards.length; i++)
+                                SizedBox(
+                                  width: itemWidth,
+                                  child: lobbyCards[i],
+                                ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
                   );
-                },
-              );
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: lobbyCards,
-            );
-          },
-          loading: () => Padding(
-            padding: EdgeInsets.all(isDesktop ? 32 : 24),
-            child: Center(
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: AppColors.accentStart,
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: lobbyCards,
+                );
+              },
+              loading: () => Padding(
+                padding: EdgeInsets.all(isDesktop ? 32 : 24),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.accentStart,
+                  ),
+                ),
+              ),
+              error: (err, _) => Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  '${context.l10n.gamesLobbyLoadFailed} ${formatUserError(err, fallback: context.l10n.commonTryRefresh)}',
+                  style: const TextStyle(color: Colors.red),
+                ),
               ),
             ),
-          ),
-          error: (err, _) => Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              '${context.l10n.gamesLobbyLoadFailed} ${formatUserError(err, fallback: context.l10n.commonTryRefresh)}',
-              style: const TextStyle(color: Colors.red),
-            ),
-          ),
-        ),
-      ],
+          ],
         );
       },
     );

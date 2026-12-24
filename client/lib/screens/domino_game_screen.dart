@@ -12,6 +12,9 @@ import 'package:multigames_client/games/domino/domino_provider.dart';
 import 'package:multigames_client/games/domino/domino_repository.dart';
 import 'package:multigames_client/games/domino/domino_rules.dart';
 import 'package:multigames_client/games/domino/domino_table.dart';
+import 'package:multigames_client/core/gamepad/gamepad_action.dart';
+import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
+import 'package:multigames_client/games/framework/game_gamepad.dart';
 import 'package:multigames_client/games/framework/offline_game_finish_bar.dart';
 import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
@@ -53,6 +56,7 @@ class _DominoGameScreenState extends ConsumerState<DominoGameScreen> {
   String? _rematchLobbyId;
   Timer? _rematchPollTimer;
   int _expiredDeadline = -1;
+  final GlobalKey<DominoTableState> _tableKey = GlobalKey<DominoTableState>();
 
   bool get _isOffline =>
       OfflineDominoRegistry.instance.isOffline(widget.gameId);
@@ -481,64 +485,76 @@ class _DominoGameScreenState extends ConsumerState<DominoGameScreen> {
     // Как в дураке и Уно: непрозрачные 48px у левого края съедали тап
     // по крайней левой кости. Узкая прозрачная полоса, низ с рукой вырезан.
     final swipeBottomExclude = MediaQuery.sizeOf(context).height * 0.42;
-    return SwipeBackScope.gameBoard(
-      onBack: _onClose,
-      bottomInset: swipeBottomExclude,
-      child: GameScreenScaffold(
-        chrome: GameChrome(
-          onClose: () => unawaited(_onClose()),
-          closeTooltip: context.l10n.commonClose,
-          onShowRules: () => _showRules(game),
-          title: game == null
-              ? null
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (game.isOver)
-                      Text(context.l10n.gamesDomino)
-                    else
-                      GameStatusWithReward(
-                        statusText: _status(game),
-                        showReward: showReward,
-                        rewardBronze: chip,
-                        rewardKey: _rewardKey,
-                        fontSize: narrow ? 15 : 17,
+    return GamepadScope(
+      onAction: (action) {
+        if (gamepadShouldersPassToShell(action)) return false;
+        final table = _tableKey.currentState;
+        if (table != null && table.handleGamepad(action)) return true;
+        if (action == GamepadAction.cancel) {
+          unawaited(_onClose());
+          return true;
+        }
+        return false;
+      },
+      child: SwipeBackScope.gameBoard(
+        onBack: _onClose,
+        bottomInset: swipeBottomExclude,
+        child: GameScreenScaffold(
+          chrome: GameChrome(
+            onClose: () => unawaited(_onClose()),
+            closeTooltip: context.l10n.commonClose,
+            onShowRules: () => _showRules(game),
+            title: game == null
+                ? null
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (game.isOver)
+                        Text(context.l10n.gamesDomino)
+                      else
+                        GameStatusWithReward(
+                          statusText: _status(game),
+                          showReward: showReward,
+                          rewardBronze: chip,
+                          rewardKey: _rewardKey,
+                          fontSize: narrow ? 15 : 17,
+                        ),
+                      Text(
+                        '${dominoModeLabel(game.mode, context.l10n)} · ${context.l10n.unoRoundProgress(game.round, game.targetScore)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12),
                       ),
-                    Text(
-                      '${dominoModeLabel(game.mode, context.l10n)} · ${context.l10n.unoRoundProgress(game.round, game.targetScore)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                  ],
-                ),
-          turn: game == null || !game.isPlaying
-              ? const GameTurnClock.idle()
-              : GameTurnClock(
-                  isMyTurn: game.isMyTurn,
-                  deadline: game.turnDeadline,
-                  turnTimeSec: game.turnTimeSec,
-                  onExpired: _onTurnExpired,
-                ),
-          onSurrender: game != null && !game.isOver && !game.iForfeited
-              ? () => unawaited(_confirmSurrender())
-              : null,
-        ),
-        body: asyncGame.when(
-          skipLoadingOnReload: true,
-          data: (value) => _body(
-            value,
-            showReward: showReward,
-            rewardBronze: chip,
-            narrow: narrow,
+                    ],
+                  ),
+            turn: game == null || !game.isPlaying
+                ? const GameTurnClock.idle()
+                : GameTurnClock(
+                    isMyTurn: game.isMyTurn,
+                    deadline: game.turnDeadline,
+                    turnTimeSec: game.turnTimeSec,
+                    onExpired: _onTurnExpired,
+                  ),
+            onSurrender: game != null && !game.isOver && !game.iForfeited
+                ? () => unawaited(_confirmSurrender())
+                : null,
           ),
-          loading: () => Center(
-            child: CircularProgressIndicator(color: AppColors.accentStart),
-          ),
-          error: (error, _) => Center(
-            child: Text(
-              formatUserError(error),
-              style: const TextStyle(color: GamePalette.danger),
+          body: asyncGame.when(
+            skipLoadingOnReload: true,
+            data: (value) => _body(
+              value,
+              showReward: showReward,
+              rewardBronze: chip,
+              narrow: narrow,
+            ),
+            loading: () => Center(
+              child: CircularProgressIndicator(color: AppColors.accentStart),
+            ),
+            error: (error, _) => Center(
+              child: Text(
+                formatUserError(error),
+                style: const TextStyle(color: GamePalette.danger),
+              ),
             ),
           ),
         ),
@@ -579,6 +595,7 @@ class _DominoGameScreenState extends ConsumerState<DominoGameScreen> {
               Expanded(
                 key: const ValueKey('domino-table'),
                 child: DominoTable(
+                  key: _tableKey,
                   view: game,
                   busy: _busy,
                   onPlay: (move) => unawaited(
@@ -606,8 +623,7 @@ class _DominoGameScreenState extends ConsumerState<DominoGameScreen> {
           padding: const EdgeInsets.only(top: 8),
           child: Builder(
             builder: (context) {
-              final session =
-                  OfflineDominoRegistry.instance.get(widget.gameId);
+              final session = OfflineDominoRegistry.instance.get(widget.gameId);
               if (session == null) return const SizedBox.shrink();
               return OfflineGameFinishBar(
                 session: session,

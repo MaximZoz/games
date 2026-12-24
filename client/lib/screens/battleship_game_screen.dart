@@ -19,6 +19,7 @@ import 'package:multigames_client/games/battleship/battleship_provider.dart';
 import 'package:multigames_client/games/battleship/battleship_repository.dart';
 import 'package:multigames_client/games/battleship/battleship_rules.dart';
 import 'package:multigames_client/games/battleship/battleship_utils.dart';
+import 'package:multigames_client/games/framework/game_gamepad.dart';
 import 'package:multigames_client/games/framework/offline_game_finish_bar.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
 import 'package:multigames_client/games/framework/game_outcome_copy.dart';
@@ -269,7 +270,19 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
 
   bool _onGamepad(GamepadAction action) {
     final game = ref.read(battleshipGameProvider(widget.gameId)).valueOrNull;
-    if (game == null || game.isOver) return false;
+    if (gamepadShouldersPassToShell(action)) return false;
+    if (game == null) return false;
+    if (game.isOver) {
+      if (action == GamepadAction.cancel) {
+        unawaited(_onClosePressed());
+        return true;
+      }
+      return false;
+    }
+    if (action == GamepadAction.cancel) {
+      unawaited(_onClosePressed());
+      return true;
+    }
     var me = ref.read(authStateProvider).valueOrNull?.id;
     if (_isOffline && (me == null || me.isEmpty)) {
       me = OfflineBattleshipRegistry.instance.get(widget.gameId)?.humanUserId;
@@ -311,6 +324,12 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
         unawaited(_confirmPlace());
         return true;
       }
+    }
+    if (action == GamepadAction.actionX) {
+      final myTurn = game.isTurnOf(me);
+      final showMyBoard = _fxShowMineBoard ?? (!game.isOver && !myTurn);
+      setState(() => _fxShowMineBoard = !showMyBoard);
+      return true;
     }
     return false;
   }
@@ -1385,6 +1404,25 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
                             if (!game.isSetup) ...[
                               const SizedBox(height: 6),
                               _fleetLine(game, me, myTurn, isOver),
+                              if (!game.isOver)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 6),
+                                  child: GamepadHinted(
+                                    action: GamepadAction.actionX,
+                                    child: AppButton(
+                                      onPressed: () {
+                                        final showMyBoard = _fxShowMineBoard ??
+                                            (!game.isOver && !myTurn);
+                                        setState(() =>
+                                            _fxShowMineBoard = !showMyBoard);
+                                      },
+                                      label: (_fxShowMineBoard ??
+                                              (!game.isOver && !myTurn))
+                                          ? context.l10n.gameOpponent
+                                          : context.l10n.gameYou,
+                                    ),
+                                  ),
+                                ),
                             ],
                           ],
                         ),

@@ -2,6 +2,7 @@ import AuthenticationServices
 import FirebaseCore
 import FirebaseMessaging
 import Flutter
+import GameController
 import UIKit
 import UserNotifications
 
@@ -309,6 +310,7 @@ func registerZozuLivePlugins(on controller: FlutterViewController) {
   ZozuSystemAuth.register(messenger: messenger)
   ZozuSessionStore.register(messenger: messenger)
   ZozuPush.register(messenger: messenger)
+  ZozuGamepad.register(messenger: messenger)
 }
 
 /// Живой FlutterViewController из storyboard. Плагины вешаем в awakeFromNib,
@@ -577,5 +579,171 @@ final class ZozuSystemAuth: NSObject, ASWebAuthenticationPresentationContextProv
     pending = nil
     session = nil
     callback?(value)
+  }
+}
+
+/// Нативный мост геймпада: Xbox, DualShock/DualSense, Switch, MFi, Backbone, Kishi.
+final class ZozuGamepad: NSObject {
+  static let shared = ZozuGamepad()
+  private var channel: FlutterMethodChannel?
+  private var observers: [NSObjectProtocol] = []
+  private var timer: Timer?
+  private weak var activeController: GCController?
+
+  static func register(messenger: FlutterBinaryMessenger) {
+    shared.attach(messenger: messenger)
+  }
+
+  private func attach(messenger: FlutterBinaryMessenger) {
+    if channel != nil { return }
+    let channel = FlutterMethodChannel(name: "zozu/gamepad", binaryMessenger: messenger)
+    self.channel = channel
+    channel.setMethodCallHandler { [weak self] call, result in
+      if call.method == "listDevices" {
+        result(self?.listDevices() ?? [])
+      } else {
+        result(FlutterMethodNotImplemented)
+      }
+    }
+    let center = NotificationCenter.default
+    observers.append(center.addObserver(
+      forName: .GCControllerDidConnect,
+      object: nil,
+      queue: .main
+    ) { [weak self] _ in
+      self?.publishDevices()
+      self?.bindControllers()
+    })
+    observers.append(center.addObserver(
+      forName: .GCControllerDidDisconnect,
+      object: nil,
+      queue: .main
+    ) { [weak self] note in
+      if let gone = note.object as? GCController, self?.activeController == gone {
+        self?.activeController = nil
+      }
+      self?.pressed.removeAll()
+      self?.publishDevices()
+    })
+    bindControllers()
+    timer = Timer.scheduledTimer(withTimeInterval: 0.016, repeats: true) { [weak self] _ in
+      self?.poll()
+    }
+  }
+
+  private func deviceId(_ controller: GCController, index: Int) -> String {
+    "ios-\(index)-\(controller.vendorName ?? "Gamepad")"
+  }
+
+  private func listDevices() -> [[String: Any]] {
+    GCController.controllers().enumerated().map { index, controller in
+      [
+        "id": deviceId(controller, index: index),
+        "name": controller.vendorName ?? "Gamepad",
+        "index": index,
+      ]
+    }
+  }
+
+  private func publishDevices() {
+    channel?.invokeMethod("devices", arguments: listDevices())
+  }
+
+  private func currentController() -> GCController? {
+    if let active = activeController, GCController.controllers().contains(active) {
+      return active
+    }
+    return GCController.controllers().last
+  }
+
+  private func bindControllers() {
+    for controller in GCController.controllers() {
+      controller.handlerQueue = .main
+    }
+  }
+
+  private func poll() {
+    let controllers = GCController.controllers()
+    for controller in controllers {
+      if let pad = controller.extendedGamepad {
+        let moving = abs(pad.leftThumbstick.xAxis.value) > 0.2
+          || abs(pad.leftThumbstick.yAxis.value) > 0.2
+          || abs(pad.rightThumbstick.xAxis.value) > 0.2
+          || abs(pad.rightThumbstick.yAxis.value) > 0.2
+          || pad.buttonA.isPressed || pad.buttonB.isPressed
+          || pad.buttonX.isPressed || pad.buttonY.isPressed
+        if moving { activeController = controller }
+      } else if let pad = controller.microGamepad {
+        if abs(pad.dpad.xAxis.value) > 0.2 || abs(pad.dpad.yAxis.value) > 0.2
+            || pad.buttonA.isPressed || pad.buttonX.isPressed {
+          activeController = controller
+        }
+      }
+    }
+    guard let controller = currentController() else { return }
+    let name = controller.vendorName ?? "Gamepad"
+    let index = controllers.firstIndex(of: controller) ?? 0
+    let id = deviceId(controller, index: index)
+    if let pad = controller.extendedGamepad {
+      channel?.invokeMethod("motion", arguments: [
+        "id": id,
+        "name": name,
+        "lx": pad.leftThumbstick.xAxis.value,
+        "ly": -pad.leftThumbstick.yAxis.value,
+        "rx": pad.rightThumbstick.xAxis.value,
+        "ry": -pad.rightThumbstick.yAxis.value,
+        "hx": pad.dpad.xAxis.value,
+        "hy": -pad.dpad.yAxis.value,
+        "lt": pad.leftTrigger.value,
+        "rt": pad.rightTrigger.value,
+      ])
+      emit(pad.buttonA.isPressed, 96, name)
+      emit(pad.buttonB.isPressed, 97, name)
+      emit(pad.buttonX.isPressed, 99, name)
+      emit(pad.buttonY.isPressed, 100, name)
+      emit(pad.leftShoulder.isPressed, 102, name)
+      emit(pad.rightShoulder.isPressed, 103, name)
+      emit(pad.leftTrigger.isPressed, 104, name)
+      emit(pad.rightTrigger.isPressed, 105, name)
+      emit(pad.buttonMenu.isPressed, 108, name)
+      if let options = pad.buttonOptions {
+        emit(options.isPressed, 109, name)
+      }
+    } else if let pad = controller.microGamepad {
+      channel?.invokeMethod("motion", arguments: [
+        "id": id,
+        "name": name,
+        "lx": pad.dpad.xAxis.value,
+        "ly": -pad.dpad.yAxis.value,
+        "rx": 0,
+        "ry": 0,
+        "hx": pad.dpad.xAxis.value,
+        "hy": -pad.dpad.yAxis.value,
+        "lt": 0,
+        "rt": 0,
+      ])
+      emit(pad.buttonA.isPressed, 96, name)
+      emit(pad.buttonX.isPressed, 99, name)
+    }
+  }
+
+  private var pressed = Set<Int>()
+
+  private func emit(_ down: Bool, _ keyCode: Int, _ name: String) {
+    if down {
+      if pressed.insert(keyCode).inserted {
+        channel?.invokeMethod("key", arguments: [
+          "keyCode": keyCode,
+          "down": true,
+          "name": name,
+        ])
+      }
+    } else if pressed.remove(keyCode) != nil {
+      channel?.invokeMethod("key", arguments: [
+        "keyCode": keyCode,
+        "down": false,
+        "name": name,
+      ])
+    }
   }
 }

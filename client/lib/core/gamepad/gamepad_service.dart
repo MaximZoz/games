@@ -30,6 +30,8 @@ class GamepadService {
   Stream<GamepadActionEvent> get events => _events.stream;
 
   DateTime? lastActiveAt;
+  String? lastActiveDeviceName;
+  String? lastActiveDeviceId;
   bool _running = false;
   bool _keyHandlerAttached = false;
   Timer? _nativePoll;
@@ -69,7 +71,8 @@ class GamepadService {
     _nativePoll = null;
     if (debugPollNative &&
         !kIsWeb &&
-        defaultTargetPlatform == TargetPlatform.android) {
+        (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS)) {
       _androidBridge ??= AndroidGamepadBridge(
         onEvent: _emit,
         onDevices: (next) {
@@ -120,6 +123,8 @@ class GamepadService {
     stop();
     devices.value = const [];
     lastActiveAt = null;
+    lastActiveDeviceName = null;
+    lastActiveDeviceId = null;
     activityTick.value = 0;
     _lastEmitted = null;
     _lastEmittedAt = null;
@@ -128,6 +133,12 @@ class GamepadService {
   }
 
   void _emit(GamepadActionEvent event) {
+    if (event.deviceName.trim().isNotEmpty) {
+      lastActiveDeviceName = event.deviceName;
+    }
+    if (event.deviceId.trim().isNotEmpty) {
+      lastActiveDeviceId = event.deviceId;
+    }
     markActive();
     final now = DateTime.now();
     final lastAt = _lastEmittedAt;
@@ -146,8 +157,8 @@ class GamepadService {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) return false;
     final action = gamepadActionFromKey(event.logicalKey);
     if (action == null) return false;
-    final shoulder = action == GamepadAction.shoulderL ||
-        action == GamepadAction.shoulderR;
+    final shoulder =
+        action == GamepadAction.shoulderL || action == GamepadAction.shoulderR;
     // Клавиатура геймпада: стрелки только по символам, не по каретке.
     if (GamepadKeyboardController.instance.visible &&
         (action.isDirection || isGamepadTextArrowKey(event.logicalKey))) {
@@ -164,8 +175,8 @@ class GamepadService {
       }
       return true;
     }
-    final trigger = action == GamepadAction.triggerL ||
-        action == GamepadAction.triggerR;
+    final trigger =
+        action == GamepadAction.triggerL || action == GamepadAction.triggerR;
     // Плечи и LT/RT доходят даже если фокус застрял в поле (поиск, чат).
     if (!shoulder && !trigger && isEditableTextFocused()) {
       if (action == GamepadAction.cancel && event is KeyDownEvent) {
@@ -218,7 +229,9 @@ class GamepadService {
       if (current.isEmpty) return;
       final onlyKey = current.every((d) => d.id == keyPadId);
       if (onlyKey && isRecentlyActive) return;
-      if (onlyKey || current.any((d) => d.id.startsWith('android-'))) {
+      if (onlyKey ||
+          current.any(
+              (d) => d.id.startsWith('android-') || d.id.startsWith('ios-'))) {
         devices.value = const [];
       }
     } finally {

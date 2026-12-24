@@ -40,6 +40,7 @@ class DurakLobbyScreen extends ConsumerStatefulWidget {
 class _DurakLobbyScreenState extends ConsumerState<DurakLobbyScreen> {
   /// Приглашение отправлено — кнопка «Отмена».
   final Set<String> _invited = {};
+
   /// Друг отказался — «Отправлено» disabled.
   final Set<String> _declined = {};
   final Set<String> _inviting = {};
@@ -65,6 +66,7 @@ class _DurakLobbyScreenState extends ConsumerState<DurakLobbyScreen> {
       if (mounted) setState(() => _startingSearch = false);
     }
   }
+
   bool _linkCopied = false;
   Timer? _linkTimer;
 
@@ -256,69 +258,72 @@ class _DurakLobbyScreenState extends ConsumerState<DurakLobbyScreen> {
     return SwipeBackScope(
       enabled: !_leaving,
       onBack: guest ? () => exitLobbyGuest(context) : _confirmLeave,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
+      child: wrapLobbyGamepad(
+        onCancel: guest ? () => exitLobbyGuest(context) : _confirmLeave,
+        child: Scaffold(
           backgroundColor: Colors.transparent,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: _leaving
-                ? null
-                : guest
-                    ? () => exitLobbyGuest(context)
-                    : _confirmLeave,
-          ),
-          titleSpacing: 8,
-          title: GameLobbyAppBarTitle(
-            gameType: LobbyGameKind.durak,
-            title: lobbyAppBarTitle(
-              status: lobby?.status,
-              initialMode: widget.initialMode,
-              lobbyMode: lobby?.mode,
-              fromInviteLink: guest && lobby.mode != 'matchmake',
-              isLobbyMember: lobby != null && !guest,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_rounded),
+              onPressed: _leaving
+                  ? null
+                  : guest
+                      ? () => exitLobbyGuest(context)
+                      : _confirmLeave,
             ),
-          ),
-          centerTitle: false,
-          actions: [
-            if (lobby != null && !guest)
-              LobbySearchAction(
-                searching: isMatchmake,
-                busy: _startingSearch,
-                onStart: _startSearch,
+            titleSpacing: 8,
+            title: GameLobbyAppBarTitle(
+              gameType: LobbyGameKind.durak,
+              title: lobbyAppBarTitle(
+                status: lobby?.status,
+                initialMode: widget.initialMode,
+                lobbyMode: lobby?.mode,
+                fromInviteLink: guest && lobby.mode != 'matchmake',
+                isLobbyMember: lobby != null && !guest,
               ),
-            if (lobby != null)
-              IconButton(
-                tooltip: context.l10n.gamesRulesTitle,
-                icon: const Icon(Icons.rule_rounded),
-                onPressed: () => showGameRulesDialog(
-                  context: context,
-                  content: rulesTextLines(durakRuleLines(
-                    mode: lobby.gameMode,
-                    players: lobby.maxPlayers,
-                    deckSize: lobby.deckSize,
-                    turnTimeSec: lobby.turnTimeSec,
-                    stakeBronze: lobby.stakeBronze,
-                  )),
-                  closeLabel: context.l10n.commonClose,
+            ),
+            centerTitle: false,
+            actions: [
+              if (lobby != null && !guest)
+                LobbySearchAction(
+                  searching: isMatchmake,
+                  busy: _startingSearch,
+                  onStart: _startSearch,
                 ),
-              ),
-          ],
-        ),
-        body: GradientBackground(
-          child: SafeArea(
-            child: lobbyAsync.when(
-              skipLoadingOnReload: true,
-              skipLoadingOnRefresh: true,
-              data: (lobby) => _buildBody(lobby, friendsAsync),
-              loading: () => Center(
-                child: CircularProgressIndicator(
-                    strokeWidth: 2, color: AppColors.accentStart),
-              ),
-              error: (e, _) => Center(
-                child: Text(
-                  formatUserError(e, fallback: context.l10n.lobbyGone),
-                  style: const TextStyle(color: Colors.red),
+              if (lobby != null)
+                IconButton(
+                  tooltip: context.l10n.gamesRulesTitle,
+                  icon: const Icon(Icons.rule_rounded),
+                  onPressed: () => showGameRulesDialog(
+                    context: context,
+                    content: rulesTextLines(durakRuleLines(
+                      mode: lobby.gameMode,
+                      players: lobby.maxPlayers,
+                      deckSize: lobby.deckSize,
+                      turnTimeSec: lobby.turnTimeSec,
+                      stakeBronze: lobby.stakeBronze,
+                    )),
+                    closeLabel: context.l10n.commonClose,
+                  ),
+                ),
+            ],
+          ),
+          body: GradientBackground(
+            child: SafeArea(
+              child: lobbyAsync.when(
+                skipLoadingOnReload: true,
+                skipLoadingOnRefresh: true,
+                data: (lobby) => _buildBody(lobby, friendsAsync),
+                loading: () => Center(
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: AppColors.accentStart),
+                ),
+                error: (e, _) => Center(
+                  child: Text(
+                    formatUserError(e, fallback: context.l10n.lobbyGone),
+                    style: const TextStyle(color: Colors.red),
+                  ),
                 ),
               ),
             ),
@@ -469,16 +474,16 @@ class _DurakLobbyScreenState extends ConsumerState<DurakLobbyScreen> {
     if (!mounted) return;
     final returnPath = Uri(
       path: '/games/durak/lobby/${lobby.id}',
-      queryParameters: widget.initialMode == null
-          ? null
-          : {'mode': widget.initialMode!},
+      queryParameters:
+          widget.initialMode == null ? null : {'mode': widget.initialMode!},
     ).toString();
     final route = Uri(
       path: '/chats/$chatId',
       queryParameters: {
         'from': 'games',
         'game': returnPath,
-        'name': context.l10n.lobbyNamed(durakModeLabel(fresh.gameMode, context.l10n)),
+        'name': context.l10n
+            .lobbyNamed(durakModeLabel(fresh.gameMode, context.l10n)),
       },
     ).toString();
     context.push(route);

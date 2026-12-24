@@ -242,80 +242,83 @@ class _NardyLobbyScreenState extends ConsumerState<NardyLobbyScreen> {
     return SwipeBackScope(
       enabled: !_leaving,
       onBack: guest ? () => exitLobbyGuest(context) : _confirmLeave,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
+      child: wrapLobbyGamepad(
+        onCancel: guest ? () => exitLobbyGuest(context) : _confirmLeave,
+        child: Scaffold(
           backgroundColor: Colors.transparent,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: _leaving
-                ? null
-                : guest
-                    ? () => exitLobbyGuest(context)
-                    : _confirmLeave,
-          ),
-          titleSpacing: 8,
-          title: GameLobbyAppBarTitle(
-            gameType: LobbyGameKind.nardy,
-            title: lobbyAppBarTitle(
-              status: lobby?.status,
-              initialMode: widget.initialMode,
-              lobbyMode: lobby?.mode,
-              fromInviteLink: guest && lobby.mode != 'matchmake',
-              isLobbyMember: lobby != null && !guest,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_rounded),
+              onPressed: _leaving
+                  ? null
+                  : guest
+                      ? () => exitLobbyGuest(context)
+                      : _confirmLeave,
             ),
+            titleSpacing: 8,
+            title: GameLobbyAppBarTitle(
+              gameType: LobbyGameKind.nardy,
+              title: lobbyAppBarTitle(
+                status: lobby?.status,
+                initialMode: widget.initialMode,
+                lobbyMode: lobby?.mode,
+                fromInviteLink: guest && lobby.mode != 'matchmake',
+                isLobbyMember: lobby != null && !guest,
+              ),
+            ),
+            centerTitle: false,
+            actions: [
+              if (lobby != null && !guest)
+                LobbySearchAction(
+                  searching: isMatchmake,
+                  busy: _startingSearch,
+                  onStart: _startSearch,
+                ),
+              if (lobby != null)
+                IconButton(
+                  tooltip: context.l10n.gamesRulesTitle,
+                  icon: const Icon(Icons.rule_rounded),
+                  onPressed: () => showGameRulesDialog(
+                    context: context,
+                    content: rulesTextLines(nardyRuleLines(
+                      gameMode: lobby.gameMode,
+                      turnTimeSec: lobby.turnTimeSec,
+                      stakeBronze: lobby.stakeBronze,
+                      l10n: context.l10n,
+                    )),
+                    closeLabel: context.l10n.commonClose,
+                  ),
+                ),
+            ],
           ),
-          centerTitle: false,
-          actions: [
-            if (lobby != null && !guest)
-              LobbySearchAction(
-                searching: isMatchmake,
-                busy: _startingSearch,
-                onStart: _startSearch,
-              ),
-            if (lobby != null)
-              IconButton(
-                tooltip: context.l10n.gamesRulesTitle,
-                icon: const Icon(Icons.rule_rounded),
-                onPressed: () => showGameRulesDialog(
-                  context: context,
-                  content: rulesTextLines(nardyRuleLines(
-                    gameMode: lobby.gameMode,
-                    turnTimeSec: lobby.turnTimeSec,
-                    stakeBronze: lobby.stakeBronze,
-                    l10n: context.l10n,
-                  )),
-                  closeLabel: context.l10n.commonClose,
+          body: GradientBackground(
+            child: SafeArea(
+              child: lobbyAsync.when(
+                skipLoadingOnReload: true,
+                skipLoadingOnRefresh: true,
+                data: (lobby) {
+                  if ((lobby.gameId ?? '').isNotEmpty) {
+                    return Center(
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.accentStart,
+                      ),
+                    );
+                  }
+                  return _buildBody(lobby, friendsAsync, isMatchmake);
+                },
+                loading: () => Center(
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.accentStart,
+                  ),
                 ),
-              ),
-          ],
-        ),
-        body: GradientBackground(
-          child: SafeArea(
-            child: lobbyAsync.when(
-              skipLoadingOnReload: true,
-              skipLoadingOnRefresh: true,
-              data: (lobby) {
-                if ((lobby.gameId ?? '').isNotEmpty) {
-                  return Center(
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.accentStart,
-                    ),
-                  );
-                }
-                return _buildBody(lobby, friendsAsync, isMatchmake);
-              },
-              loading: () => Center(
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.accentStart,
-                ),
-              ),
-              error: (e, _) => Center(
-                child: Text(
-                  formatUserError(e, fallback: context.l10n.lobbyGone),
-                  style: const TextStyle(color: Colors.red),
+                error: (e, _) => Center(
+                  child: Text(
+                    formatUserError(e, fallback: context.l10n.lobbyGone),
+                    style: const TextStyle(color: Colors.red),
+                  ),
                 ),
               ),
             ),

@@ -68,7 +68,8 @@ class _DominoLobbyScreenState extends ConsumerState<DominoLobbyScreen> {
       ref.invalidate(openLobbiesProvider);
     } on GamesException catch (error) {
       if (!mounted) return;
-      showAppSnackBar(context, message: error.message, kind: AppSnackKind.error);
+      showAppSnackBar(context,
+          message: error.message, kind: AppSnackKind.error);
     } finally {
       if (mounted) setState(() => _startingSearch = false);
     }
@@ -105,7 +106,8 @@ class _DominoLobbyScreenState extends ConsumerState<DominoLobbyScreen> {
       setJoining: (joining) {
         if (mounted) setState(() => _joining = joining);
       },
-      invalidateLobby: () => ref.invalidate(dominoLobbyProvider(widget.lobbyId)),
+      invalidateLobby: () =>
+          ref.invalidate(dominoLobbyProvider(widget.lobbyId)),
       join: () async {
         final result =
             await ref.read(dominoRepositoryProvider).joinLobby(widget.lobbyId);
@@ -146,7 +148,8 @@ class _DominoLobbyScreenState extends ConsumerState<DominoLobbyScreen> {
       ref.invalidate(dominoLobbyProvider(widget.lobbyId));
     } on GamesException catch (error) {
       if (!mounted) return;
-      showAppSnackBar(context, message: error.message, kind: AppSnackKind.error);
+      showAppSnackBar(context,
+          message: error.message, kind: AppSnackKind.error);
     } finally {
       if (mounted) setState(() => _inviting.remove(userId));
     }
@@ -164,7 +167,8 @@ class _DominoLobbyScreenState extends ConsumerState<DominoLobbyScreen> {
       ref.invalidate(dominoLobbyProvider(widget.lobbyId));
     } on GamesException catch (error) {
       if (!mounted) return;
-      showAppSnackBar(context, message: error.message, kind: AppSnackKind.error);
+      showAppSnackBar(context,
+          message: error.message, kind: AppSnackKind.error);
     } finally {
       if (mounted) setState(() => _cancelling.remove(userId));
     }
@@ -213,58 +217,61 @@ class _DominoLobbyScreenState extends ConsumerState<DominoLobbyScreen> {
     return SwipeBackScope(
       enabled: !_leaving,
       onBack: guest ? () => exitLobbyGuest(context) : _confirmLeave,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
+      child: wrapLobbyGamepad(
+        onCancel: guest ? () => exitLobbyGuest(context) : _confirmLeave,
+        child: Scaffold(
           backgroundColor: Colors.transparent,
-          leading: IconButton(
-            tooltip: context.l10n.commonBack,
-            onPressed: _leaving
-                ? null
-                : guest
-                    ? () => exitLobbyGuest(context)
-                    : _confirmLeave,
-            icon: const Icon(Icons.arrow_back_rounded),
-          ),
-          titleSpacing: 8,
-          title: GameLobbyAppBarTitle(
-            gameType: 'domino',
-            title: lobbyAppBarTitle(
-              status: lobby?.status,
-              initialMode: widget.initialMode,
-              lobbyMode: lobby?.mode,
-              fromInviteLink: guest && lobby.mode != 'matchmake',
-              isLobbyMember: lobby != null && !guest,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            leading: IconButton(
+              tooltip: context.l10n.commonBack,
+              onPressed: _leaving
+                  ? null
+                  : guest
+                      ? () => exitLobbyGuest(context)
+                      : _confirmLeave,
+              icon: const Icon(Icons.arrow_back_rounded),
             ),
-          ),
-          centerTitle: false,
-          actions: [
-            if (lobby != null && !guest)
-              LobbySearchAction(
-                searching: matchmaking,
-                busy: _startingSearch,
-                onStart: _startSearch,
+            titleSpacing: 8,
+            title: GameLobbyAppBarTitle(
+              gameType: 'domino',
+              title: lobbyAppBarTitle(
+                status: lobby?.status,
+                initialMode: widget.initialMode,
+                lobbyMode: lobby?.mode,
+                fromInviteLink: guest && lobby.mode != 'matchmake',
+                isLobbyMember: lobby != null && !guest,
               ),
-            if (lobby != null)
-              IconButton(
-                tooltip: context.l10n.gamesRulesTitle,
-                onPressed: () => _showRules(lobby),
-                icon: const Icon(Icons.rule_rounded),
-              ),
-          ],
-        ),
-        body: GradientBackground(
-          child: lobbyAsync.when(
-            skipLoadingOnReload: true,
-            skipLoadingOnRefresh: true,
-            data: (value) => _buildBody(value, friendsAsync),
-            loading: () => Center(
-              child: CircularProgressIndicator(color: AppColors.accentStart),
             ),
-            error: (error, _) => Center(
-              child: Text(
-                formatUserError(error, fallback: context.l10n.lobbyGone),
-                style: const TextStyle(color: Colors.redAccent),
+            centerTitle: false,
+            actions: [
+              if (lobby != null && !guest)
+                LobbySearchAction(
+                  searching: matchmaking,
+                  busy: _startingSearch,
+                  onStart: _startSearch,
+                ),
+              if (lobby != null)
+                IconButton(
+                  tooltip: context.l10n.gamesRulesTitle,
+                  onPressed: () => _showRules(lobby),
+                  icon: const Icon(Icons.rule_rounded),
+                ),
+            ],
+          ),
+          body: GradientBackground(
+            child: lobbyAsync.when(
+              skipLoadingOnReload: true,
+              skipLoadingOnRefresh: true,
+              data: (value) => _buildBody(value, friendsAsync),
+              loading: () => Center(
+                child: CircularProgressIndicator(color: AppColors.accentStart),
+              ),
+              error: (error, _) => Center(
+                child: Text(
+                  formatUserError(error, fallback: context.l10n.lobbyGone),
+                  style: const TextStyle(color: Colors.redAccent),
+                ),
               ),
             ),
           ),
@@ -397,9 +404,8 @@ class _DominoLobbyScreenState extends ConsumerState<DominoLobbyScreen> {
     if (!mounted) return;
     final returnPath = Uri(
       path: '/games/domino/lobby/${lobby.id}',
-      queryParameters: widget.initialMode == null
-          ? null
-          : {'mode': widget.initialMode},
+      queryParameters:
+          widget.initialMode == null ? null : {'mode': widget.initialMode},
     ).toString();
     context.push(Uri(
       path: '/chats/$chatId',

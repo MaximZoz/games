@@ -39,7 +39,8 @@ class CheckersLobbyScreen extends ConsumerStatefulWidget {
   final String? initialMode;
 
   @override
-  ConsumerState<CheckersLobbyScreen> createState() => _CheckersLobbyScreenState();
+  ConsumerState<CheckersLobbyScreen> createState() =>
+      _CheckersLobbyScreenState();
 }
 
 class _CheckersLobbyScreenState extends ConsumerState<CheckersLobbyScreen> {
@@ -117,7 +118,8 @@ class _CheckersLobbyScreenState extends ConsumerState<CheckersLobbyScreen> {
         await repo.inviteFriend(widget.lobbyId, friendId);
       } on GamesException catch (e) {
         if (e.statusCode != 404) rethrow;
-        final lobby = ref.read(checkersLobbyProvider(widget.lobbyId)).valueOrNull;
+        final lobby =
+            ref.read(checkersLobbyProvider(widget.lobbyId)).valueOrNull;
         final created = await repo.createLobby(
           mode: 'invite',
           gameMode: lobby?.gameMode ?? CheckersEngine.modeRussian,
@@ -245,90 +247,93 @@ class _CheckersLobbyScreenState extends ConsumerState<CheckersLobbyScreen> {
     return SwipeBackScope(
       enabled: !_leaving,
       onBack: guest ? () => exitLobbyGuest(context) : _confirmLeave,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
+      child: wrapLobbyGamepad(
+        onCancel: guest ? () => exitLobbyGuest(context) : _confirmLeave,
+        child: Scaffold(
           backgroundColor: Colors.transparent,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: _leaving
-                ? null
-                : guest
-                    ? () => exitLobbyGuest(context)
-                    : _confirmLeave,
-          ),
-          title: guest
-              ? GameLobbyAppBarTitle(
-                  gameType: 'checkers',
-                  title: context.l10n.lobbyEnterGame,
-                )
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CheckersGameIcon(
-                      size: narrow ? 20 : 22,
-                      color: AppColors.accentStart,
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        context.l10n.gamesCheckers,
-                        overflow: TextOverflow.ellipsis,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_rounded),
+              onPressed: _leaving
+                  ? null
+                  : guest
+                      ? () => exitLobbyGuest(context)
+                      : _confirmLeave,
+            ),
+            title: guest
+                ? GameLobbyAppBarTitle(
+                    gameType: 'checkers',
+                    title: context.l10n.lobbyEnterGame,
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CheckersGameIcon(
+                        size: narrow ? 20 : 22,
+                        color: AppColors.accentStart,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          context.l10n.gamesCheckers,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+            centerTitle: false,
+            actions: [
+              if (lobby != null && !guest)
+                LobbySearchAction(
+                  searching: isMatchmake,
+                  busy: _startingSearch,
+                  onStart: _startSearch,
                 ),
-          centerTitle: false,
-          actions: [
-            if (lobby != null && !guest)
-              LobbySearchAction(
-                searching: isMatchmake,
-                busy: _startingSearch,
-                onStart: _startSearch,
-              ),
-            if (lobby != null)
-              IconButton(
-                tooltip: context.l10n.gamesRulesTitle,
-                icon: const Icon(Icons.rule_rounded),
-                onPressed: () => showGameRulesDialog(
-                  context: context,
-                  content: rulesTextLines(checkersRuleLines(
-                    gameMode: lobby.gameMode,
-                    turnTimeSec: lobby.turnTimeSec,
-                    stakeBronze: lobby.stakeBronze,
-                    l10n: context.l10n,
-                  )),
-                  closeLabel: context.l10n.commonClose,
+              if (lobby != null)
+                IconButton(
+                  tooltip: context.l10n.gamesRulesTitle,
+                  icon: const Icon(Icons.rule_rounded),
+                  onPressed: () => showGameRulesDialog(
+                    context: context,
+                    content: rulesTextLines(checkersRuleLines(
+                      gameMode: lobby.gameMode,
+                      turnTimeSec: lobby.turnTimeSec,
+                      stakeBronze: lobby.stakeBronze,
+                      l10n: context.l10n,
+                    )),
+                    closeLabel: context.l10n.commonClose,
+                  ),
                 ),
-              ),
-          ],
-        ),
-        body: GradientBackground(
-          child: SafeArea(
-            child: lobbyAsync.when(
-              skipLoadingOnReload: true,
-              skipLoadingOnRefresh: true,
-              data: (lobby) {
-                if ((lobby.gameId ?? '').isNotEmpty) {
-                  return Center(
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.accentStart,
-                    ),
-                  );
-                }
-                return _buildBody(lobby, friendsAsync, isMatchmake);
-              },
-              loading: () => Center(
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.accentStart,
+            ],
+          ),
+          body: GradientBackground(
+            child: SafeArea(
+              child: lobbyAsync.when(
+                skipLoadingOnReload: true,
+                skipLoadingOnRefresh: true,
+                data: (lobby) {
+                  if ((lobby.gameId ?? '').isNotEmpty) {
+                    return Center(
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.accentStart,
+                      ),
+                    );
+                  }
+                  return _buildBody(lobby, friendsAsync, isMatchmake);
+                },
+                loading: () => Center(
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.accentStart,
+                  ),
                 ),
-              ),
-              error: (e, _) => Center(
-                child: Text(
-                  formatUserError(e, fallback: context.l10n.lobbyGone),
-                  style: const TextStyle(color: Colors.red),
+                error: (e, _) => Center(
+                  child: Text(
+                    formatUserError(e, fallback: context.l10n.lobbyGone),
+                    style: const TextStyle(color: Colors.red),
+                  ),
                 ),
               ),
             ),
@@ -404,7 +409,8 @@ class _CheckersLobbyScreenState extends ConsumerState<CheckersLobbyScreen> {
         expand: expand,
         onInvite: _invite,
         onCancel: _cancelInvite,
-        profileReturnPath: '/games/checkers/lobby/${widget.lobbyId}?mode=invite',
+        profileReturnPath:
+            '/games/checkers/lobby/${widget.lobbyId}?mode=invite',
       ),
     );
   }

@@ -1,6 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:multigames_client/core/gamepad/gamepad_action.dart';
+import 'package:multigames_client/core/gamepad/gamepad_grid.dart';
+import 'package:multigames_client/core/gamepad/gamepad_glyph.dart';
+import 'package:multigames_client/core/gamepad/gamepad_service.dart';
 import 'package:multigames_client/games/domino/domino_chain_layout.dart';
 import 'package:multigames_client/games/domino/domino_engine.dart';
 import 'package:multigames_client/games/domino/domino_repository.dart';
@@ -54,10 +58,10 @@ class DominoTable extends StatefulWidget {
   final bool busy;
 
   @override
-  State<DominoTable> createState() => _DominoTableState();
+  State<DominoTable> createState() => DominoTableState();
 }
 
-class _DominoTableState extends State<DominoTable>
+class DominoTableState extends State<DominoTable>
     with TickerProviderStateMixin {
   late final GameFlightController _flights = GameFlightController(vsync: this);
   late final AnimationController _relayout = AnimationController(
@@ -97,6 +101,8 @@ class _DominoTableState extends State<DominoTable>
   Size _seatTile = const Size(17, 32);
 
   int? _choosing;
+  int _cursor = 0;
+  int _endCursor = 0;
 
   @override
   void initState() {
@@ -504,6 +510,77 @@ class _DominoTableState extends State<DominoTable>
     widget.onPlayPair?.call();
   }
 
+  /// Геймпад: курсор по руке, A кладёт кость, B снимает выбор.
+  bool handleGamepad(GamepadAction action) {
+    final view = widget.view;
+    if (view.isOver) return false;
+    final hand = view.me?.hand ?? const <int>[];
+    if (_choosing != null) {
+      final ends = [
+        for (final move in view.legal)
+          if (move.tile == _choosing) move.end,
+      ];
+      if (action == GamepadAction.left || action == GamepadAction.right) {
+        if (ends.length > 1) {
+          setState(
+              () => _endCursor = cycleIndex(_endCursor, ends.length, action));
+        }
+        return true;
+      }
+      if (action == GamepadAction.confirm) {
+        if (ends.isEmpty) return true;
+        _tapEnd(ends[_endCursor.clamp(0, ends.length - 1)]);
+        return true;
+      }
+      if (action == GamepadAction.cancel) {
+        setState(() => _choosing = null);
+        return true;
+      }
+      return true;
+    }
+    final slots = hand.length + (view.canDraw ? 1 : 0);
+    if (action.isDirection && slots > 0) {
+      setState(() => _cursor = cycleIndex(_cursor, slots, action));
+      return true;
+    }
+    if (action == GamepadAction.confirm) {
+      if (!view.isMyTurn) return true;
+      if (view.canDraw && _cursor >= hand.length) {
+        widget.onDraw?.call();
+        return true;
+      }
+      if (hand.isEmpty) return true;
+      final id = hand[_cursor.clamp(0, hand.length - 1)];
+      _tapHand(id);
+      return true;
+    }
+    if (action == GamepadAction.cancel) {
+      return false;
+    }
+    if (action == GamepadAction.actionY) {
+      if (view.canDraw) {
+        widget.onDraw?.call();
+        return true;
+      }
+      if (view.canPass) {
+        widget.onPass?.call();
+        return true;
+      }
+      return true;
+    }
+    if (action == GamepadAction.actionX && view.canPair) {
+      _tapPair();
+      return true;
+    }
+    return false;
+  }
+
+  int? get gamepadCursorTile {
+    final hand = widget.view.me?.hand ?? const <int>[];
+    if (hand.isEmpty || _cursor >= hand.length) return null;
+    return hand[_cursor.clamp(0, hand.length - 1)];
+  }
+
   // ---- Вёрстка ----------------------------------------------------------
 
   List<DominoPlayerView> _others(DominoGameView view) {
@@ -899,25 +976,34 @@ class _DominoTableState extends State<DominoTable>
     final l10n = context.l10n;
     Widget action = const SizedBox.shrink(key: ValueKey('domino-no-action'));
     if (view.canPair && view.isMyTurn && widget.onPlayPair != null) {
-      action = AppButton(
-        key: const ValueKey('domino-pair'),
-        onPressed: widget.busy ? null : _tapPair,
-        label: l10n.dominoPlayPair,
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+      action = GamepadHinted(
+        action: GamepadAction.actionX,
+        child: AppButton(
+          key: const ValueKey('domino-pair'),
+          onPressed: widget.busy ? null : _tapPair,
+          label: l10n.dominoPlayPair,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        ),
       );
     } else if (view.canDraw && widget.onDraw != null) {
-      action = FilledButton.icon(
-        key: const ValueKey('domino-draw'),
-        onPressed: widget.busy ? null : widget.onDraw,
-        icon: const Icon(Icons.style_rounded),
-        label: Text(l10n.durakActionTake),
+      action = GamepadHinted(
+        action: GamepadAction.actionY,
+        child: FilledButton.icon(
+          key: const ValueKey('domino-draw'),
+          onPressed: widget.busy ? null : widget.onDraw,
+          icon: const Icon(Icons.style_rounded),
+          label: Text(l10n.durakActionTake),
+        ),
       );
     } else if (view.canPass && widget.onPass != null) {
-      action = FilledButton.tonalIcon(
-        key: const ValueKey('domino-pass'),
-        onPressed: widget.busy ? null : widget.onPass,
-        icon: const Icon(Icons.skip_next_rounded),
-        label: Text(l10n.durakActionPass),
+      action = GamepadHinted(
+        action: GamepadAction.actionY,
+        child: FilledButton.tonalIcon(
+          key: const ValueKey('domino-pass'),
+          onPressed: widget.busy ? null : widget.onPass,
+          icon: const Icon(Icons.skip_next_rounded),
+          label: Text(l10n.durakActionPass),
+        ),
       );
     }
     return AnimatedSwitcher(
@@ -939,11 +1025,14 @@ class _DominoTableState extends State<DominoTable>
     Widget side(String end, IconData icon, String label) {
       return Expanded(
         child: Center(
-          child: FilledButton.icon(
-            key: ValueKey('domino-end-$end'),
-            onPressed: widget.busy ? null : () => _tapEnd(end),
-            icon: Icon(icon),
-            label: Text(label),
+          child: GamepadHinted(
+            action: GamepadAction.confirm,
+            child: FilledButton.icon(
+              key: ValueKey('domino-end-$end'),
+              onPressed: widget.busy ? null : () => _tapEnd(end),
+              icon: Icon(icon),
+              label: Text(label),
+            ),
           ),
         ),
       );
@@ -991,7 +1080,8 @@ class _DominoTableState extends State<DominoTable>
 
   Widget _handTile(DominoGameView view, int id) {
     final legal = view.legal.any((move) => move.tile == id);
-    final selected = _choosing == id;
+    final selected = _choosing == id ||
+        (GamepadService.instance.isRecentlyActive && gamepadCursorTile == id);
     final playable = view.isMyTurn && legal;
     final radius = BorderRadius.circular(9);
     return GestureDetector(

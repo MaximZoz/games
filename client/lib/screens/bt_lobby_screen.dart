@@ -14,6 +14,7 @@ import 'package:multigames_client/bluetooth/bt_table.dart';
 import 'package:multigames_client/core/api_config.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
+import 'package:multigames_client/games/framework/game_gamepad.dart';
 import 'package:multigames_client/games/framework/game_registry.dart';
 import 'package:multigames_client/games/games_repository.dart';
 import 'package:multigames_client/games/offline_session_hold.dart';
@@ -192,81 +193,82 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
         return false;
       },
       child: Scaffold(
-      backgroundColor: Colors.transparent,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.md,
-                AppSpacing.md,
-                0,
-              ),
-              child: Row(
-                children: [
-                  FramedIconButton(
-                    key: const ValueKey('bt-lobby-back'),
-                    icon: Icons.arrow_back_rounded,
-                    tooltip: l10n.commonBack,
-                    onPressed: () => context.go('/games?tab=lobbies'),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  GameTypeIcon(
-                    gameType: widget.game,
-                    size: 26,
-                    color: AppColors.accentStart,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          gameName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        Text(
-                          l10n.btLobbyTitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  0,
+                ),
+                child: Row(
+                  children: [
+                    FramedIconButton(
+                      key: const ValueKey('bt-lobby-back'),
+                      icon: Icons.arrow_back_rounded,
+                      tooltip: l10n.commonBack,
+                      onPressed: () => context.go('/games?tab=lobbies'),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: !on
-                  ? const Padding(
-                      padding: EdgeInsets.all(AppSpacing.md),
-                      child: BtStatusPanel(),
-                    )
-                  : _LobbyBody(
-                      hub: hub,
-                      opening: _opening,
-                      linkCopied: _linkCopied,
-                      onCopyLink: _copyLink,
-                      gameNameOf: (game) =>
-                          gameRegistry.find(game)?.localizedName(l10n) ?? game,
+                    const SizedBox(width: AppSpacing.sm),
+                    GameTypeIcon(
+                      gameType: widget.game,
+                      size: 26,
+                      color: AppColors.accentStart,
                     ),
-            ),
-          ],
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            gameName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            l10n.btLobbyTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: !on
+                    ? const Padding(
+                        padding: EdgeInsets.all(AppSpacing.md),
+                        child: BtStatusPanel(),
+                      )
+                    : _LobbyBody(
+                        hub: hub,
+                        opening: _opening,
+                        linkCopied: _linkCopied,
+                        onCopyLink: _copyLink,
+                        gameNameOf: (game) =>
+                            gameRegistry.find(game)?.localizedName(l10n) ??
+                            game,
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
     );
   }
 }
@@ -374,15 +376,21 @@ class _LobbyBody extends StatelessWidget {
               _MemberRow(seat: member, isMe: member.deviceId == me),
             if (multi && lobby.isHost) ...[
               const SizedBox(height: AppSpacing.md),
-              FramedButton(
-                key: const ValueKey('bt-lobby-start'),
-                icon: Icons.play_arrow_rounded,
-                label: l10n.btLobbyStart,
-                expanded: true,
-                loading: opening,
-                onPressed: lobby.canStart && !opening
+              gamepadFocusTarget(
+                autofocus: true,
+                onActivate: lobby.canStart && !opening
                     ? () => unawaited(lobby.start())
                     : null,
+                child: FramedButton(
+                  key: const ValueKey('bt-lobby-start'),
+                  icon: Icons.play_arrow_rounded,
+                  label: l10n.btLobbyStart,
+                  expanded: true,
+                  loading: opening,
+                  onPressed: lobby.canStart && !opening
+                      ? () => unawaited(lobby.start())
+                      : null,
+                ),
               ),
             ],
             if (waitingHost) ...[
@@ -411,14 +419,17 @@ class _LobbyBody extends StatelessWidget {
               for (final peer in nearby)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: FramedButton(
-                    key: ValueKey('bt-lobby-invite-${peer.deviceId}'),
-                    icon: Icons.person_add_alt_1_rounded,
-                    label: narrow
-                        ? l10n.btLobbyInviteShort
-                        : l10n.btLobbyInvite(peer.name),
-                    expanded: true,
-                    onPressed: () => unawaited(lobby.invite(peer.deviceId)),
+                  child: gamepadFocusTarget(
+                    onActivate: () => unawaited(lobby.invite(peer.deviceId)),
+                    child: FramedButton(
+                      key: ValueKey('bt-lobby-invite-${peer.deviceId}'),
+                      icon: Icons.person_add_alt_1_rounded,
+                      label: narrow
+                          ? l10n.btLobbyInviteShort
+                          : l10n.btLobbyInvite(peer.name),
+                      expanded: true,
+                      onPressed: () => unawaited(lobby.invite(peer.deviceId)),
+                    ),
                   ),
                 ),
             ],
@@ -429,10 +440,13 @@ class _LobbyBody extends StatelessWidget {
                   title: l10n.btLobbySettingsDiffer(lobbyInfo.hostName),
                   subtitle: gameNameOf(lobbyInfo.game),
                   trailing: [
-                    FramedButton(
-                      key: ValueKey('bt-lobby-join-${lobbyInfo.hostId}'),
-                      label: l10n.btLobbyJoin,
-                      onPressed: () => lobby.joinHost(lobbyInfo.hostId),
+                    gamepadFocusTarget(
+                      onActivate: () => lobby.joinHost(lobbyInfo.hostId),
+                      child: FramedButton(
+                        key: ValueKey('bt-lobby-join-${lobbyInfo.hostId}'),
+                        label: l10n.btLobbyJoin,
+                        onPressed: () => lobby.joinHost(lobbyInfo.hostId),
+                      ),
                     ),
                   ],
                   child: Text(

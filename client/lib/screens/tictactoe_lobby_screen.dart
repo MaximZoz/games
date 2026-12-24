@@ -80,6 +80,7 @@ bool tictactoeLobbyShowsWaitingLayout({
 class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
   /// Приглашение отправлено — кнопка «Отмена».
   final Set<String> _invitedFriendIds = {};
+
   /// Друг отказался — кнопка «Отправлено» disabled.
   final Set<String> _declinedFriendIds = {};
   final Set<String> _invitingFriendIds = {};
@@ -219,8 +220,10 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
         lobbyNow != null && _isGuestInvite(lobbyNow, currentUser?.id);
 
     final page = SwipeBackScope(
-        enabled: !_isLeaving,
-        onBack: () => _confirmLeaveLobby(context),
+      enabled: !_isLeaving,
+      onBack: () => _confirmLeaveLobby(context),
+      child: wrapLobbyGamepad(
+        onCancel: () => _confirmLeaveLobby(context),
         child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
@@ -247,12 +250,12 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
                     status: lobby?.status,
                     initialMode: widget.initialMode,
                     lobbyMode: lobby?.mode,
-                    fromInviteLink: widget.fromMessageId?.trim().isNotEmpty ==
-                            true ||
-                        (lobby != null &&
-                            currentUser != null &&
-                            lobby.creatorId != currentUser.id &&
-                            lobby.mode != 'matchmake'),
+                    fromInviteLink:
+                        widget.fromMessageId?.trim().isNotEmpty == true ||
+                            (lobby != null &&
+                                currentUser != null &&
+                                lobby.creatorId != currentUser.id &&
+                                lobby.mode != 'matchmake'),
                     isLobbyMember: member,
                   ),
                 );
@@ -332,8 +335,8 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
               }
               final showMultiLobby = lobby.maxPlayers > 2;
               // Уже вступили (реванш / повторный заход) — не показываем «Войти в игру».
-              final showInviteAccept = !isLobbyMember &&
-                  (isInviteMode || isMatchmakeMode);
+              final showInviteAccept =
+                  !isLobbyMember && (isInviteMode || isMatchmakeMode);
               final lobbyMemberIds = <String>{
                 ...lobby.playerIds,
                 ...lobby.players.map((p) => p.id),
@@ -370,9 +373,8 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
                   friendsCount: friendCount,
                   padding: EdgeInsets.all(pad),
                   maxWidth: isDesktop ? 480 : 480,
-                  multiPlayersCard: showMultiLobby
-                      ? _buildMultiLobbyCard(lobby)
-                      : null,
+                  multiPlayersCard:
+                      showMultiLobby ? _buildMultiLobbyCard(lobby) : null,
                   shareLinkCard: _buildShareInviteLinkCard(context),
                   friendsCardBuilder: (expand) => LobbyFriendsInviteCard(
                     pendingInvites: lobby.invited,
@@ -511,7 +513,8 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
             },
           ),
         ),
-      );
+      ),
+    );
 
     if (lobbyNow == null || guestInvite) return page;
     return LobbyGameNavigationWatcher(
@@ -611,8 +614,8 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
     final currentUserId = ref.watch(authStateProvider).valueOrNull?.id;
     final players = lobby.players;
     final chatId = (lobby.chatId ?? '').trim();
-    final isMember = currentUserId != null &&
-        players.any((p) => p.id == currentUserId);
+    final isMember =
+        currentUserId != null && players.any((p) => p.id == currentUserId);
     final canOpen = chatId.isNotEmpty && isMember;
     final unread = !canOpen
         ? 0
@@ -679,9 +682,8 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
     if (!context.mounted) return;
     final returnPath = Uri(
       path: '/games/tictactoe/lobby/${lobby.id}',
-      queryParameters: widget.initialMode == null
-          ? null
-          : {'mode': widget.initialMode!},
+      queryParameters:
+          widget.initialMode == null ? null : {'mode': widget.initialMode!},
     ).toString();
     final route = Uri(
       path: '/chats/$chatId',
@@ -934,8 +936,8 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
         }
         return;
       }
-      final gone = e is GamesException &&
-          (e.statusCode == 404 || e.statusCode == 409);
+      final gone =
+          e is GamesException && (e.statusCode == 404 || e.statusCode == 409);
       showAppSnackBar(
         context,
         message: gone
@@ -1030,8 +1032,8 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
       if (!mounted) return;
       setState(() => _cancellingFriendIds.remove(friendUserId));
       // Лобби уже нет — приглашение всё равно снимаем локально.
-      final gone = e is GamesException &&
-          (e.statusCode == 404 || e.statusCode == 400);
+      final gone =
+          e is GamesException && (e.statusCode == 404 || e.statusCode == 400);
       if (gone) {
         setState(() => _invitedFriendIds.remove(friendUserId));
       }
@@ -1103,9 +1105,9 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
         gender: user.gender,
         about: user.about,
         messageFrom: 'games',
-        messageReturnPath: '/games/tictactoe/lobby/${widget.lobbyId}?mode=invite',
+        messageReturnPath:
+            '/games/tictactoe/lobby/${widget.lobbyId}?mode=invite',
       ),
     );
   }
-
 }
