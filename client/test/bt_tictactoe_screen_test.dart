@@ -178,7 +178,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(guest.view.status, 'x_won');
 
-    final again = find.text('Ещё раз');
+    final again = find.text('Новая игра');
     expect(again, findsOneWidget);
     await tester.ensureVisible(again);
     await tester.tap(again);

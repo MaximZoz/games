@@ -459,7 +459,7 @@
   "unoDrawnHint": "Zahrajte líznutou kartu nebo si ji ponechte",
   "unoPlayHint": "Zahrajte kartu nebo lízněte",
   "unoDrawHint": "Můžete líznout kartu z balíčku",
-  "unoPendingDraw": "+{count} karet",
+  "unoPendingDraw": "{count, plural, one{+{count} card} other{+{count} cards}}",
   "unoYouWon": "Vyhráli jste zápas!",
   "unoYouLost": "Zápas skončil",
   "unoYouLostTimeout": "Prohráli jste na čas",
@@ -618,7 +618,7 @@
   "gameWaitingOpponent": "Čekání na soupeře",
   "gameRematchOffer": "Soupeř nabízí odvetu",
   "gameRematchDeclined": "Soupeř odvetu odmítl",
-  "gameRematch": "Odveta",
+  "gameRematch": "Nová hra",
   "gameOtherOpponent": "Jiný soupeř",
   "gameSwapSidesAction": "Vyměnit strany",
   "gameWriteMessage": "Napsat zprávu",
@@ -730,7 +730,7 @@
   "coinGold": "Zlato",
   "coinDiamond": "Diamant",
   "balanceZeroBronze": "0 bronzových",
-  "balanceBronzes": "{count} bronzových",
+  "balanceBronzes": "{count, plural, one{{count} bronzová} few{{count} bronzové} many{{count} bronzové} other{{count} bronzových}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -738,7 +738,7 @@
       }
     }
   },
-  "balanceSilvers": "{count} stříbrných",
+  "balanceSilvers": "{count, plural, one{{count} stříbrná} few{{count} stříbrné} many{{count} stříbrné} other{{count} stříbrných}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -746,7 +746,7 @@
       }
     }
   },
-  "balanceGolds": "{count} zlatých",
+  "balanceGolds": "{count, plural, one{{count} zlatá} few{{count} zlaté} many{{count} zlaté} other{{count} zlatých}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -754,7 +754,7 @@
       }
     }
   },
-  "balanceDiamonds": "{count} diamantů",
+  "balanceDiamonds": "{count, plural, one{{count} diamant} few{{count} diamanty} many{{count} diamantu} other{{count} diamantů}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -912,7 +912,7 @@
     }
   },
   "userInfoTitle": "Informace o uživateli",
-  "profileAgeYears": "{age} let",
+  "profileAgeYears": "{age, plural, one{{age} rok} few{{age} roky} many{{age} roku} other{{age} let}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1312,7 +1312,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "{count} emoji · po {price}",
+  "shopEmojiGroupMeta": "{count, plural, one{{count} emoji · {price} each} other{{count} emojis · {price} each}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1326,7 +1326,7 @@
   "chatsExpandPanel": "Rozbalit panel",
   "chatsCollapsePanel": "Sbalit panel",
   "chatReplySourceMissing": "Původní zpráva nenalezena",
-  "shopStakeTitleSilver": "Sázka {n} stříbra",
+  "shopStakeTitleSilver": "{n, plural, one{Stake {n} silver} other{Stake {n} silver}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1334,7 +1334,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "Sázka {n} zlata",
+  "shopStakeTitleGold": "{n, plural, one{Stake {n} gold} other{Stake {n} gold}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "Odemkne sázku {n} stříbra",
+  "shopStakeDescSilver": "{n, plural, one{Right to stake {n} silver in games} other{Right to stake {n} silver in games}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1350,7 +1350,7 @@
       }
     }
   },
-  "shopStakeDescGold": "Odemkne sázku {n} zlata",
+  "shopStakeDescGold": "{n, plural, one{Right to stake {n} gold in games} other{Right to stake {n} gold in games}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1493,7 +1493,7 @@
   "serverReachableAgain": "Spojení se serverem je obnoveno.",
   "offlineOnlineOnlyHint": "Dostupné v režimu online",
   "offlineModePopupTitle": "Režim offline",
-  "offlinePlayAgain": "Znovu",
+  "offlinePlayAgain": "Nová hra",
   "rulesAlternateStarts": "Kdo táhne první se střídá od partie k partii.",
   "settingsModeOffline": "Offline",
   "settingsModeOnline": "Online",
@@ -1505,8 +1505,8 @@
   "supportTitle": "Podpora",
   "supportUnavailable": "Podpora není dostupná",
   "supportOpenFailed": "Nepodařilo se otevřít chat s podporou",
-  "coinsGrantedTitle": "Bylo vám připsáno {amount} mincí",
-  "coinsDeductedTitle": "Bylo odečteno {amount} mincí",
+  "coinsGrantedTitle": "{amount, plural, one{You've been credited {amount} coin} other{You've been credited {amount} coins}}",
+  "coinsDeductedTitle": "{amount, plural, one{Deducted {amount} coin} other{Deducted {amount} coins}}",
   "coinsCreditCardTitle": "Byly vám připsány mince",
   "coinsClaim": "Vyzvednout",
   "durakActionPass": "Pas",
@@ -1591,7 +1591,7 @@
   "adminCoinsAmountHint": "Částka (záporná = odečet)",
   "adminReasonOptional": "Důvod (volitelné)",
   "adminGrantSent": "Karta odeslána do chatu podpory",
-  "adminCoinsDebited": "Odečteno {amount} bronzu",
+  "adminCoinsDebited": "{amount, plural, one{Debited {amount} bronze} other{Debited {amount} bronze}}",
   "adminGrantVerb": "Připsat",
   "adminNewPasswordHint": "Nové heslo (min. 6)",
   "adminPasswordReset": "Heslo obnoveno",
@@ -1698,5 +1698,6 @@
   "btPlayerWaiting": "Spojení s {name} se ztratilo. Čekáme…",
   "btPlayerBack": "{name} je zpět",
   "btHostLeft": "Hra ukončena: {name} odchází",
-  "btOfflineHint": "S kamarády poblíž můžete hrát a psát si přes Bluetooth."
+  "btOfflineHint": "S kamarády poblíž můžete hrát a psát si přes Bluetooth.",
+  "gameNewGame": "Nová hra"
 }

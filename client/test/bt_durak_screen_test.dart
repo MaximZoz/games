@@ -179,14 +179,14 @@ void main() {
     await _settle(tester, 60);
     expect(tester.takeException(), isNull);
     expect(guest.view.isOver, isTrue);
-    expect(find.text('Ещё раз'), findsOneWidget);
-    expect(find.text('Соперник сдался. Вы победили!'), findsOneWidget);
+    expect(find.text('Новая игра'), findsOneWidget);
+    expect(find.text('Вы победили!'), findsOneWidget);
 
     tables.host.restart();
     await _settle(tester, 90);
     expect(tester.takeException(), isNull);
     expect(guest.view.isOver, isFalse);
-    expect(find.text('Ещё раз'), findsNothing);
+    expect(find.text('Новая игра'), findsNothing);
     // В веере — карты новой раздачи, а не прошлой партии.
     expect(_fan(tester), _hand(guest));
     final rail = tester.widget<GameActionsOverlay>(
@@ -198,11 +198,11 @@ void main() {
     await play(tester);
     await tables.host.forfeit();
     await _settle(tester, 2);
-    expect(find.text('Ещё раз'), findsNothing);
+    expect(find.text('Новая игра'), findsNothing);
     await _settle(tester, 30);
     expect(tester.takeException(), isNull);
-    expect(find.text('Ещё раз'), findsOneWidget);
-    expect(find.text('Соперник сдался. Вы победили!'), findsOneWidget);
+    expect(find.text('Новая игра'), findsOneWidget);
+    expect(find.text('Вы победили!'), findsOneWidget);
     await _close(tester);
   });
 }

@@ -459,7 +459,7 @@
   "unoDrawnHint": "ลงไพ่ที่จั่วหรือเก็บไว้",
   "unoPlayHint": "ลงไพ่หรือจั่วจากกอง",
   "unoDrawHint": "จั่วไพ่จากกองได้",
-  "unoPendingDraw": "+{count} ใบ",
+  "unoPendingDraw": "{count, plural, one{+{count} ใบ} other{+{count} ใบ}}",
   "unoYouWon": "คุณชนะเกม!",
   "unoYouLost": "เกมจบแล้ว",
   "unoYouLostTimeout": "คุณแพ้เพราะหมดเวลา",
@@ -618,7 +618,7 @@
   "gameWaitingOpponent": "รอคู่แข่ง",
   "gameRematchOffer": "คู่แข่งขอเล่นอีกครั้ง",
   "gameRematchDeclined": "คู่แข่งปฏิเสธการเล่นอีกครั้ง",
-  "gameRematch": "เล่นอีกครั้ง",
+  "gameRematch": "เกมใหม่",
   "gameOtherOpponent": "คู่แข่งอื่น",
   "gameSwapSidesAction": "สลับฝ่าย",
   "gameWriteMessage": "เขียนข้อความ",
@@ -730,7 +730,7 @@
   "coinGold": "ทอง",
   "coinDiamond": "เพชร",
   "balanceZeroBronze": "0 บรอนซ์",
-  "balanceBronzes": "{count} บรอนซ์",
+  "balanceBronzes": "{count, plural, one{{count} บรอนซ์} other{{count} บรอนซ์}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -738,7 +738,7 @@
       }
     }
   },
-  "balanceSilvers": "{count} เงิน",
+  "balanceSilvers": "{count, plural, one{{count} เงิน} other{{count} เงิน}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -746,7 +746,7 @@
       }
     }
   },
-  "balanceGolds": "{count} ทอง",
+  "balanceGolds": "{count, plural, one{{count} ทอง} other{{count} ทอง}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -754,7 +754,7 @@
       }
     }
   },
-  "balanceDiamonds": "{count} เพชร",
+  "balanceDiamonds": "{count, plural, one{{count} เพชร} other{{count} เพชร}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -912,7 +912,7 @@
     }
   },
   "userInfoTitle": "ข้อมูลผู้ใช้",
-  "profileAgeYears": "{age} ปี",
+  "profileAgeYears": "{age, plural, other{{age} ปี}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1312,7 +1312,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "{count} อีโมจิ · {price}",
+  "shopEmojiGroupMeta": "{count, plural, one{{count} อีโมจิ · {price}} other{{count} อีโมจิ · {price}}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1326,7 +1326,7 @@
   "chatsExpandPanel": "ขยายแผง",
   "chatsCollapsePanel": "ย่อแผง",
   "chatReplySourceMissing": "ไม่พบข้อความต้นฉบับ",
-  "shopStakeTitleSilver": "เดิมพัน {n} เงิน",
+  "shopStakeTitleSilver": "{n, plural, one{เดิมพัน {n} เงิน} other{เดิมพัน {n} เงิน}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1334,7 +1334,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "เดิมพัน {n} ทอง",
+  "shopStakeTitleGold": "{n, plural, one{เดิมพัน {n} ทอง} other{เดิมพัน {n} ทอง}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "ปลดล็อกเดิมพัน {n} เงิน",
+  "shopStakeDescSilver": "{n, plural, one{ปลดล็อกเดิมพัน {n} เงิน} other{ปลดล็อกเดิมพัน {n} เงิน}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1350,7 +1350,7 @@
       }
     }
   },
-  "shopStakeDescGold": "ปลดล็อกเดิมพัน {n} ทอง",
+  "shopStakeDescGold": "{n, plural, one{ปลดล็อกเดิมพัน {n} ทอง} other{ปลดล็อกเดิมพัน {n} ทอง}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1493,7 +1493,7 @@
   "serverReachableAgain": "เชื่อมต่อกับเซิร์ฟเวอร์ได้อีกครั้งแล้ว",
   "offlineOnlineOnlyHint": "ใช้ได้ในโหมดออนไลน์",
   "offlineModePopupTitle": "โหมดออฟไลน์",
-  "offlinePlayAgain": "อีกครั้ง",
+  "offlinePlayAgain": "เกมใหม่",
   "rulesAlternateStarts": "ผู้เริ่มก่อนจะสลับกันในแต่ละเกม",
   "settingsModeOffline": "ออฟไลน์",
   "settingsModeOnline": "ออนไลน์",
@@ -1505,8 +1505,8 @@
   "supportTitle": "ฝ่ายสนับสนุน",
   "supportUnavailable": "ฝ่ายสนับสนุนไม่พร้อมใช้งาน",
   "supportOpenFailed": "ไม่สามารถเปิดแชทฝ่ายสนับสนุนได้",
-  "coinsGrantedTitle": "คุณได้รับ {amount} เหรียญ",
-  "coinsDeductedTitle": "หัก {amount} เหรียญแล้ว",
+  "coinsGrantedTitle": "{amount, plural, one{คุณได้รับ {amount} เหรียญ} other{คุณได้รับ {amount} เหรียญ}}",
+  "coinsDeductedTitle": "{amount, plural, one{หัก {amount} เหรียญแล้ว} other{หัก {amount} เหรียญแล้ว}}",
   "coinsCreditCardTitle": "คุณได้รับเหรียญ",
   "coinsClaim": "รับ",
   "durakActionPass": "ผ่าน",
@@ -1591,7 +1591,7 @@
   "adminCoinsAmountHint": "จำนวน (ค่าลบ = หัก)",
   "adminReasonOptional": "เหตุผล (ไม่บังคับ)",
   "adminGrantSent": "ส่งการ์ดไปแชทซัพพอร์ตแล้ว",
-  "adminCoinsDebited": "หักทองแดง {amount}",
+  "adminCoinsDebited": "{amount, plural, one{หักทองแดง {amount}} other{หักทองแดง {amount}}}",
   "adminGrantVerb": "ให้",
   "adminNewPasswordHint": "รหัสผ่านใหม่ (อย่างน้อย 6)",
   "adminPasswordReset": "รีเซ็ตรหัสผ่านแล้ว",
@@ -1698,5 +1698,6 @@
   "btPlayerWaiting": "การเชื่อมต่อกับ {name} ขาดหาย กำลังรอ…",
   "btPlayerBack": "{name} กลับมาเชื่อมต่อแล้ว",
   "btHostLeft": "ปิดเกมแล้ว: {name} ออกไป",
-  "btOfflineHint": "เล่นและแชตกับเพื่อนที่อยู่ใกล้ ๆ ผ่าน Bluetooth ได้"
+  "btOfflineHint": "เล่นและแชตกับเพื่อนที่อยู่ใกล้ ๆ ผ่าน Bluetooth ได้",
+  "gameNewGame": "เกมใหม่"
 }

@@ -126,12 +126,21 @@ class GamePalette {
       _neon ? const Color(0xFF1A2830) : const Color(0xFF34306B);
 
   /// Две стороны партии: светлые и тёмные фишки.
+  /// На «Неон» тёмная сторона не чёрная и не цвет клетки — иначе фигура
+  /// пропадает на доске. Новая игра берёт эти цвета, а не фон темы.
   static const Color sideLight = Color(0xFFF6F1FF);
   static const Color sideLightEdge = Color(0xFF9C8FD6);
   static Color get sideDark {
     if (_neon) return const Color(0xFFFF2BD6);
     return _dark ? const Color(0xFF6D66D8) : const Color(0xFF3730A3);
   }
+
+  /// Заливка тёмной шахматной фигуры. В «Неон» — маджента, не чёрный.
+  static Color get chessDarkFill =>
+      _neon ? sideDark : const Color(0xFF000000);
+
+  /// Светлая фигура и лицо карты: всегда светлые, не цвет стола.
+  static Color get cardFace => pieceFace;
 
   static Color get sideDarkEdge {
     if (_neon) return const Color(0xFFFF9AEE);

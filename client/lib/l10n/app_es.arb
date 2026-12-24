@@ -459,7 +459,7 @@
   "unoDrawnHint": "Juega la carta robada o consérvala",
   "unoPlayHint": "Juega una carta o roba del mazo",
   "unoDrawHint": "Puedes robar una carta del mazo",
-  "unoPendingDraw": "+{count} cartas",
+  "unoPendingDraw": "{count, plural, one{+{count} cartas} other{+{count} cartas}}",
   "unoYouWon": "¡Ganaste la partida!",
   "unoYouLost": "Partida terminada",
   "unoYouLostTimeout": "Has perdido por tiempo",
@@ -618,7 +618,7 @@
   "gameWaitingOpponent": "Esperando al rival",
   "gameRematchOffer": "El rival propone una revancha",
   "gameRematchDeclined": "El rival rechazó la revancha",
-  "gameRematch": "Revancha",
+  "gameRematch": "Nueva partida",
   "gameOtherOpponent": "Otro rival",
   "gameSwapSidesAction": "Cambiar de lado",
   "gameWriteMessage": "Escribir un mensaje",
@@ -730,7 +730,7 @@
   "coinGold": "Oro",
   "coinDiamond": "Diamante",
   "balanceZeroBronze": "0 de bronce",
-  "balanceBronzes": "{count} de bronce",
+  "balanceBronzes": "{count, plural, one{{count} de bronce} other{{count} de bronce}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -738,7 +738,7 @@
       }
     }
   },
-  "balanceSilvers": "{count} de plata",
+  "balanceSilvers": "{count, plural, one{{count} de plata} other{{count} de plata}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -746,7 +746,7 @@
       }
     }
   },
-  "balanceGolds": "{count} de oro",
+  "balanceGolds": "{count, plural, one{{count} de oro} other{{count} de oro}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -754,7 +754,7 @@
       }
     }
   },
-  "balanceDiamonds": "{count} diamantes",
+  "balanceDiamonds": "{count, plural, one{{count} diamantes} other{{count} diamantes}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -912,7 +912,7 @@
     }
   },
   "userInfoTitle": "Información del usuario",
-  "profileAgeYears": "{age} años",
+  "profileAgeYears": "{age, plural, one{{age} año} other{{age} años}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1312,7 +1312,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "{count} emojis · a {price}",
+  "shopEmojiGroupMeta": "{count, plural, one{{count} emojis · a {price}} other{{count} emojis · a {price}}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1326,7 +1326,7 @@
   "chatsExpandPanel": "Expandir panel",
   "chatsCollapsePanel": "Contraer panel",
   "chatReplySourceMissing": "Mensaje original no encontrado",
-  "shopStakeTitleSilver": "Apuesta {n} plata",
+  "shopStakeTitleSilver": "{n, plural, one{Apuesta {n} plata} other{Apuesta {n} plata}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1334,7 +1334,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "Apuesta {n} oro",
+  "shopStakeTitleGold": "{n, plural, one{Apuesta {n} oro} other{Apuesta {n} oro}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "Desbloquea apostar {n} de plata",
+  "shopStakeDescSilver": "{n, plural, one{Desbloquea apostar {n} de plata} other{Desbloquea apostar {n} de plata}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1350,7 +1350,7 @@
       }
     }
   },
-  "shopStakeDescGold": "Desbloquea apostar {n} de oro",
+  "shopStakeDescGold": "{n, plural, one{Desbloquea apostar {n} de oro} other{Desbloquea apostar {n} de oro}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1493,7 +1493,7 @@
   "serverReachableAgain": "Conexión con el servidor restablecida.",
   "offlineOnlineOnlyHint": "Disponible en modo en línea",
   "offlineModePopupTitle": "Modo sin conexión",
-  "offlinePlayAgain": "Otra vez",
+  "offlinePlayAgain": "Nueva partida",
   "rulesAlternateStarts": "Quién mueve primero alterna de partida a partida.",
   "settingsModeOffline": "Sin conexión",
   "settingsModeOnline": "En línea",
@@ -1505,8 +1505,8 @@
   "supportTitle": "Soporte",
   "supportUnavailable": "El soporte no está disponible",
   "supportOpenFailed": "No se pudo abrir el chat de soporte",
-  "coinsGrantedTitle": "Se te han acreditado {amount} monedas",
-  "coinsDeductedTitle": "Se dedujeron {amount} monedas",
+  "coinsGrantedTitle": "{amount, plural, one{Se te han acreditado {amount} monedas} other{Se te han acreditado {amount} monedas}}",
+  "coinsDeductedTitle": "{amount, plural, one{Se dedujeron {amount} monedas} other{Se dedujeron {amount} monedas}}",
   "coinsCreditCardTitle": "Se te han acreditado monedas",
   "coinsClaim": "Reclamar",
   "durakActionPass": "Pasar",
@@ -1591,7 +1591,7 @@
   "adminCoinsAmountHint": "Cantidad (negativo = descuento)",
   "adminReasonOptional": "Motivo (opcional)",
   "adminGrantSent": "Tarjeta enviada al chat de soporte",
-  "adminCoinsDebited": "Descontadas {amount} de bronce",
+  "adminCoinsDebited": "{amount, plural, one{Descontadas {amount} de bronce} other{Descontadas {amount} de bronce}}",
   "adminGrantVerb": "Añadir",
   "adminNewPasswordHint": "Nueva contraseña (mín. 6)",
   "adminPasswordReset": "Contraseña restablecida",
@@ -1698,5 +1698,6 @@
   "btPlayerWaiting": "Se perdió la conexión con {name}. Esperando…",
   "btPlayerBack": "{name} ha vuelto",
   "btHostLeft": "Partida cerrada: {name} salió",
-  "btOfflineHint": "Con amigos cerca puedes jugar y chatear por Bluetooth."
+  "btOfflineHint": "Con amigos cerca puedes jugar y chatear por Bluetooth.",
+  "gameNewGame": "Nueva partida"
 }

@@ -17,7 +17,9 @@ import 'package:multigames_client/core/haptics.dart';
 import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
+import 'package:multigames_client/games/framework/game_new_game_button.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
+import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
 import 'package:multigames_client/games/game_balance_settle.dart';
 import 'package:multigames_client/games/offline_session_hold.dart';
@@ -365,17 +367,18 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
     final iWon = game.iWon;
     // Весь стол окончен — как в дураке / крестиках.
     if (game.isOver) {
-      if (iWon || place == 1) {
-        if (game.players.length <= 2) {
-          if (game.isForfeit) return l10n.gameYouWonOpponentForfeit;
-          if (game.isTimeout) return l10n.gameYouWonOpponentTimeout;
-        }
-        return l10n.gameYouWon;
+      if (game.players.length > 2 && place > 1) {
+        return sharedGamePlaceText(
+          l10n,
+          place: place,
+          playerCount: game.players.length,
+        );
       }
-      if (place > 1) return l10n.gameYouPlaced(place);
-      if (game.isTimeout) return l10n.lossReasonTimeout;
-      if (game.isForfeit) return l10n.lossReasonSurrender;
-      return l10n.lossReasonChips;
+      return sharedGameOutcomeText(
+        l10n,
+        isDraw: false,
+        iWon: iWon || place == 1,
+      );
     }
     if (game.iAmEliminated) {
       if (place > 1) return l10n.gameYouPlaced(place);
@@ -1509,15 +1512,9 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
         ],
         if (_isOffline)
           Center(
-            child: FilledButton.icon(
-              onPressed: _isRematching ? null : _rematch,
-              icon: const Icon(Icons.replay_rounded, size: 18),
-              label: Text(context.l10n.offlinePlayAgain),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.accentStart,
-                foregroundColor: Colors.white,
-                minimumSize: const Size(0, 44),
-              ),
+            child: GameNewGameButton(
+              onPressed: _rematch,
+              busy: _isRematching,
             ),
           )
         else

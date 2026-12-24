@@ -11,7 +11,9 @@ import 'package:multigames_client/core/gamepad/gamepad_service.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/core/realtime_events_provider.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
+import 'package:multigames_client/games/framework/game_new_game_button.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
+import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
 import 'package:multigames_client/games/game_turn_action.dart';
 import 'package:multigames_client/games/games_provider.dart';
@@ -404,17 +406,12 @@ class _NardyGameScreenState extends ConsumerState<NardyGameScreen> {
   String _statusText(NardyGameView game) {
     final l10n = context.l10n;
     if (game.isOver) {
-      if (game.isDraw) return l10n.gameDraw;
-      if (game.myIndex < 0) return l10n.gameOverNeutral;
-      if (game.iWon) {
-        if (game.isForfeit) return l10n.gameYouWonOpponentForfeit;
-        if (game.isTimeout) return l10n.gameYouWonOpponentTimeout;
-        return game.isMars ? l10n.nardyYouWonMars : l10n.gameYouWon;
-      }
-      if (game.isTimeout) return l10n.lossReasonTimeout;
-      if (game.isForfeit) return l10n.lossReasonSurrender;
-      if (game.isMars) return l10n.nardyYouLostMars;
-      return l10n.lossReasonNardy;
+      return sharedGameOutcomeText(
+        l10n,
+        isDraw: game.isDraw,
+        iWon: game.iWon,
+        spectator: game.myIndex < 0,
+      );
     }
     if (game.isMyTurn) {
       if (game.needsRoll) return l10n.nardyYourRoll;
@@ -1244,10 +1241,9 @@ class _NardyGameScreenState extends ConsumerState<NardyGameScreen> {
   Widget _buildFinishRow(NardyGameView game, String? me) {
     if (_isOffline) {
       return Center(
-        child: FramedButton(
-          onPressed: _isRematching ? null : _rematch,
-          icon: Icons.replay_rounded,
-          label: context.l10n.offlinePlayAgain,
+        child: GameNewGameButton(
+          onPressed: _rematch,
+          busy: _isRematching,
         ),
       );
     }

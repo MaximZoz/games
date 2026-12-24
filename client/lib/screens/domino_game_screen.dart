@@ -13,6 +13,8 @@ import 'package:multigames_client/games/domino/domino_provider.dart';
 import 'package:multigames_client/games/domino/domino_repository.dart';
 import 'package:multigames_client/games/domino/domino_rules.dart';
 import 'package:multigames_client/games/domino/domino_table.dart';
+import 'package:multigames_client/games/framework/game_new_game_button.dart';
+import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
 import 'package:multigames_client/games/framework/game_session_exit.dart';
 import 'package:multigames_client/games/game_balance_settle.dart';
@@ -232,17 +234,18 @@ class _DominoGameScreenState extends ConsumerState<DominoGameScreen> {
   String _status(DominoGameView game) {
     final l10n = context.l10n;
     if (game.isOver) {
-      if (game.isDraw) return l10n.gameDraw;
-      if (game.iWon) return l10n.gameYouWonShort;
-      if (game.iForfeited) return l10n.lossReasonSurrender;
-      if (game.isTimeout) return l10n.lossReasonTimeout;
-      if (game.isPenalty && game.iAmGoat) return l10n.dominoYouGoat;
       if (game.isPenalty &&
+          !game.iWon &&
+          !game.iAmGoat &&
           game.goatSeat >= 0 &&
           game.goatSeat < game.players.length) {
         return l10n.dominoGoatNamed(_playerName(game.players[game.goatSeat]));
       }
-      return l10n.lossReasonOpponentOut;
+      return sharedGameOutcomeText(
+        l10n,
+        isDraw: game.isDraw,
+        iWon: game.iWon,
+      );
     }
     if (game.isRoundEnd && game.roundKind == dominoRoundFish) {
       return l10n.dominoFish;
@@ -604,12 +607,10 @@ class _DominoGameScreenState extends ConsumerState<DominoGameScreen> {
       if (_isOffline) {
         return Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: FilledButton.icon(
+          child: GameNewGameButton(
             onPressed: () {
               OfflineDominoRegistry.instance.get(widget.gameId)?.restart();
             },
-            icon: const Icon(Icons.refresh_rounded),
-            label: Text(context.l10n.offlinePlayAgain),
           ),
         );
       }

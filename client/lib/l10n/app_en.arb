@@ -91,7 +91,7 @@
   "offlineGameHint": "No stakes or rewards · offline only",
   "offlineBotWon": "Bot won",
   "offlineBotThinking": "Bot is thinking…",
-  "offlinePlayAgain": "Play again",
+  "offlinePlayAgain": "New game",
   "offlineBotName": "Bot {n}",
   "@offlineBotName": {
     "placeholders": {
@@ -529,7 +529,7 @@
   "unoDrawnHint": "Play the drawn card or keep it",
   "unoPlayHint": "Play a card or draw from the deck",
   "unoDrawHint": "You can draw a card from the deck",
-  "unoPendingDraw": "+{count} cards",
+  "unoPendingDraw": "{count, plural, one{+{count} card} other{+{count} cards}}",
   "unoYouWon": "You won the match!",
   "unoYouLost": "Match over",
   "unoYouLostTimeout": "You lost on time",
@@ -687,7 +687,7 @@
   "gameWaitingOpponent": "Waiting for opponent",
   "gameRematchOffer": "Opponent offers a rematch",
   "gameRematchDeclined": "Opponent declined the rematch",
-  "gameRematch": "Rematch",
+  "gameRematch": "New game",
   "gameOtherOpponent": "Other opponent",
   "gameSwapSidesAction": "Swap sides",
   "gameWriteMessage": "Write a message",
@@ -800,7 +800,7 @@
   "coinGold": "Gold",
   "coinDiamond": "Diamond",
   "balanceZeroBronze": "0 bronze",
-  "balanceBronzes": "{count} bronze",
+  "balanceBronzes": "{count, plural, one{{count} bronze} other{{count} bronze}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -808,7 +808,7 @@
       }
     }
   },
-  "balanceSilvers": "{count} silver",
+  "balanceSilvers": "{count, plural, one{{count} silver} other{{count} silver}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -816,7 +816,7 @@
       }
     }
   },
-  "balanceGolds": "{count} gold",
+  "balanceGolds": "{count, plural, one{{count} gold} other{{count} gold}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -824,7 +824,7 @@
       }
     }
   },
-  "balanceDiamonds": "{count} diamonds",
+  "balanceDiamonds": "{count, plural, one{{count} diamond} other{{count} diamonds}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -982,7 +982,7 @@
     }
   },
   "userInfoTitle": "User info",
-  "profileAgeYears": "{age} years",
+  "profileAgeYears": "{age, plural, one{{age} year} other{{age} years}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1387,7 +1387,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "{count} emojis · {price} each",
+  "shopEmojiGroupMeta": "{count, plural, one{{count} emoji · {price} each} other{{count} emojis · {price} each}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1401,7 +1401,7 @@
   "chatsExpandPanel": "Expand panel",
   "chatsCollapsePanel": "Collapse panel",
   "chatReplySourceMissing": "Original message not found",
-  "shopStakeTitleSilver": "Stake {n} silver",
+  "shopStakeTitleSilver": "{n, plural, one{Stake {n} silver} other{Stake {n} silver}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1409,7 +1409,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "Stake {n} gold",
+  "shopStakeTitleGold": "{n, plural, one{Stake {n} gold} other{Stake {n} gold}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1417,7 +1417,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "Unlock betting {n} silver in games",
+  "shopStakeDescSilver": "{n, plural, one{Right to stake {n} silver in games} other{Right to stake {n} silver in games}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1425,7 +1425,7 @@
       }
     }
   },
-  "shopStakeDescGold": "Unlock betting {n} gold in games",
+  "shopStakeDescGold": "{n, plural, one{Right to stake {n} gold in games} other{Right to stake {n} gold in games}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1532,8 +1532,8 @@
   "supportTitle": "Support",
   "supportUnavailable": "Support is unavailable",
   "supportOpenFailed": "Could not open support chat",
-  "coinsGrantedTitle": "You've been credited {amount} coins",
-  "coinsDeductedTitle": "{amount} coins were deducted",
+  "coinsGrantedTitle": "{amount, plural, one{You've been credited {amount} coin} other{You've been credited {amount} coins}}",
+  "coinsDeductedTitle": "{amount, plural, one{Deducted {amount} coin} other{Deducted {amount} coins}}",
   "coinsCreditCardTitle": "You've been credited coins",
   "coinsClaim": "Claim",
   "durakActionPass": "Pass",
@@ -1618,7 +1618,7 @@
   "adminCoinsAmountHint": "Amount (negative = deduct)",
   "adminReasonOptional": "Reason (optional)",
   "adminGrantSent": "Card sent to the support chat",
-  "adminCoinsDebited": "Deducted {amount} bronze",
+  "adminCoinsDebited": "{amount, plural, one{Debited {amount} bronze} other{Debited {amount} bronze}}",
   "adminGrantVerb": "Grant",
   "adminNewPasswordHint": "New password (min. 6)",
   "adminPasswordReset": "Password reset",
@@ -1725,5 +1725,6 @@
   "btPlayerWaiting": "Connection to {name} is lost. Waiting…",
   "btPlayerBack": "{name} is back",
   "btHostLeft": "Game closed: {name} left",
-  "btOfflineHint": "With friends nearby you can play and chat over Bluetooth."
+  "btOfflineHint": "With friends nearby you can play and chat over Bluetooth.",
+  "gameNewGame": "New game"
 }

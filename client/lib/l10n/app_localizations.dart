@@ -614,7 +614,7 @@ abstract class AppLocalizations {
   /// No description provided for @offlinePlayAgain.
   ///
   /// In ru, this message translates to:
-  /// **'Ещё раз'**
+  /// **'Новая игра'**
   String get offlinePlayAgain;
 
   /// No description provided for @offlineBotName.
@@ -2552,7 +2552,7 @@ abstract class AppLocalizations {
   /// No description provided for @unoPendingDraw.
   ///
   /// In ru, this message translates to:
-  /// **'+{count} карт'**
+  /// **'{count, plural, one{+{count} карта} few{+{count} карты} many{+{count} карт} other{+{count} карт}}'**
   String unoPendingDraw(int count);
 
   /// No description provided for @unoYouWon.
@@ -3374,7 +3374,7 @@ abstract class AppLocalizations {
   /// No description provided for @gameRematch.
   ///
   /// In ru, this message translates to:
-  /// **'Повторить'**
+  /// **'Новая игра'**
   String get gameRematch;
 
   /// No description provided for @gameOtherOpponent.
@@ -4052,25 +4052,25 @@ abstract class AppLocalizations {
   /// No description provided for @balanceBronzes.
   ///
   /// In ru, this message translates to:
-  /// **'{count} бронзовых'**
+  /// **'{count, plural, one{{count} бронзовая} few{{count} бронзовые} many{{count} бронзовых} other{{count} бронзовых}}'**
   String balanceBronzes(int count);
 
   /// No description provided for @balanceSilvers.
   ///
   /// In ru, this message translates to:
-  /// **'{count} серебряных'**
+  /// **'{count, plural, one{{count} серебряная} few{{count} серебряные} many{{count} серебряных} other{{count} серебряных}}'**
   String balanceSilvers(int count);
 
   /// No description provided for @balanceGolds.
   ///
   /// In ru, this message translates to:
-  /// **'{count} золотых'**
+  /// **'{count, plural, one{{count} золотая} few{{count} золотые} many{{count} золотых} other{{count} золотых}}'**
   String balanceGolds(int count);
 
   /// No description provided for @balanceDiamonds.
   ///
   /// In ru, this message translates to:
-  /// **'{count} бриллиантов'**
+  /// **'{count, plural, one{{count} бриллиант} few{{count} бриллианта} many{{count} бриллиантов} other{{count} бриллиантов}}'**
   String balanceDiamonds(int count);
 
   /// No description provided for @balancePerDay.
@@ -4400,7 +4400,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileAgeYears.
   ///
   /// In ru, this message translates to:
-  /// **'{age} лет'**
+  /// **'{age, plural, one{{age} год} few{{age} года} many{{age} лет} other{{age} лет}}'**
   String profileAgeYears(int age);
 
   /// No description provided for @shopBuy.
@@ -5330,7 +5330,7 @@ abstract class AppLocalizations {
   /// No description provided for @shopEmojiGroupMeta.
   ///
   /// In ru, this message translates to:
-  /// **'{count} смайликов · по {price}'**
+  /// **'{count, plural, one{{count} смайлик · по {price}} few{{count} смайлика · по {price}} many{{count} смайликов · по {price}} other{{count} смайликов · по {price}}}'**
   String shopEmojiGroupMeta(int count, String price);
 
   /// No description provided for @chatsExpandPanel.
@@ -5354,25 +5354,25 @@ abstract class AppLocalizations {
   /// No description provided for @shopStakeTitleSilver.
   ///
   /// In ru, this message translates to:
-  /// **'Ставка {n} серебра'**
+  /// **'{n, plural, one{Ставка {n} серебро} few{Ставка {n} серебра} many{Ставка {n} серебра} other{Ставка {n} серебра}}'**
   String shopStakeTitleSilver(int n);
 
   /// No description provided for @shopStakeTitleGold.
   ///
   /// In ru, this message translates to:
-  /// **'Ставка {n} золота'**
+  /// **'{n, plural, one{Ставка {n} золото} few{Ставка {n} золота} many{Ставка {n} золота} other{Ставка {n} золота}}'**
   String shopStakeTitleGold(int n);
 
   /// No description provided for @shopStakeDescSilver.
   ///
   /// In ru, this message translates to:
-  /// **'Право ставить {n} серебра в играх'**
+  /// **'{n, plural, one{Право ставить {n} серебро в играх} few{Право ставить {n} серебра в играх} many{Право ставить {n} серебра в играх} other{Право ставить {n} серебра в играх}}'**
   String shopStakeDescSilver(int n);
 
   /// No description provided for @shopStakeDescGold.
   ///
   /// In ru, this message translates to:
-  /// **'Право ставить {n} золота в играх'**
+  /// **'{n, plural, one{Право ставить {n} золото в играх} few{Право ставить {n} золота в играх} many{Право ставить {n} золота в играх} other{Право ставить {n} золота в играх}}'**
   String shopStakeDescGold(int n);
 
   /// No description provided for @chatReplySelf.
@@ -5762,13 +5762,13 @@ abstract class AppLocalizations {
   /// No description provided for @coinsGrantedTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Вам начислено {amount} монет'**
+  /// **'{amount, plural, one{Вам начислена {amount} монета} few{Вам начислено {amount} монеты} many{Вам начислено {amount} монет} other{Вам начислено {amount} монет}}'**
   String coinsGrantedTitle(int amount);
 
   /// No description provided for @coinsDeductedTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Списано {amount} монет'**
+  /// **'{amount, plural, one{Списана {amount} монета} few{Списано {amount} монеты} many{Списано {amount} монет} other{Списано {amount} монет}}'**
   String coinsDeductedTitle(int amount);
 
   /// No description provided for @coinsCreditCardTitle.
@@ -6110,7 +6110,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminCoinsDebited.
   ///
   /// In ru, this message translates to:
-  /// **'Списано {amount} бронзовых'**
+  /// **'{amount, plural, one{Списана {amount} бронзовая} few{Списано {amount} бронзовые} many{Списано {amount} бронзовых} other{Списано {amount} бронзовых}}'**
   String adminCoinsDebited(int amount);
 
   /// No description provided for @adminGrantVerb.
@@ -6754,6 +6754,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Рядом с друзьями можно играть и переписываться по Bluetooth.'**
   String get btOfflineHint;
+
+  /// No description provided for @gameNewGame.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая игра'**
+  String get gameNewGame;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

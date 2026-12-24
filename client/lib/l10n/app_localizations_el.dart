@@ -244,7 +244,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get offlineBotThinking => 'Το bot σκέφτεται…';
 
   @override
-  String get offlinePlayAgain => 'Ξανά';
+  String get offlinePlayAgain => 'Νέο παιχνίδι';
 
   @override
   String offlineBotName(int n) {
@@ -1260,7 +1260,13 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String unoPendingDraw(int count) {
-    return '+$count κάρτες';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count κάρτες',
+      one: '+$count κάρτες',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1708,7 +1714,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get gameRematchDeclined => 'Ο αντίπαλος απέρριψε το ρεβάνς';
 
   @override
-  String get gameRematch => 'Ρεβάνς';
+  String get gameRematch => 'Νέο παιχνίδι';
 
   @override
   String get gameOtherOpponent => 'Άλλος αντίπαλος';
@@ -2050,22 +2056,46 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String balanceBronzes(int count) {
-    return '$count χάλκινα';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count χάλκινα',
+      one: '$count χάλκινα',
+    );
+    return '$_temp0';
   }
 
   @override
   String balanceSilvers(int count) {
-    return '$count ασημένια';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ασημένια',
+      one: '$count ασημένια',
+    );
+    return '$_temp0';
   }
 
   @override
   String balanceGolds(int count) {
-    return '$count χρυσά';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count χρυσά',
+      one: '$count χρυσά',
+    );
+    return '$_temp0';
   }
 
   @override
   String balanceDiamonds(int count) {
-    return '$count διαμάντια';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count διαμάντια',
+      one: '$count διαμάντια',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2256,7 +2286,13 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String profileAgeYears(int age) {
-    return '$age ετών';
+    String _temp0 = intl.Intl.pluralLogic(
+      age,
+      locale: localeName,
+      other: '$age έτη',
+      one: '$age έτος',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2789,7 +2825,13 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String shopEmojiGroupMeta(int count, String price) {
-    return '$count emoji · $price';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count emoji · $price',
+      one: '$count emoji · $price',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2803,22 +2845,46 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String shopStakeTitleSilver(int n) {
-    return 'Ποντάρισμα $n ασήμι';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Ποντάρισμα $n ασήμι',
+      one: 'Ποντάρισμα $n ασήμι',
+    );
+    return '$_temp0';
   }
 
   @override
   String shopStakeTitleGold(int n) {
-    return 'Ποντάρισμα $n χρυσό';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Ποντάρισμα $n χρυσό',
+      one: 'Ποντάρισμα $n χρυσό',
+    );
+    return '$_temp0';
   }
 
   @override
   String shopStakeDescSilver(int n) {
-    return 'Ξεκλειδώνει ποντάρισμα $n ασήμι';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Ξεκλειδώνει ποντάρισμα $n ασήμι',
+      one: 'Ξεκλειδώνει ποντάρισμα $n ασήμι',
+    );
+    return '$_temp0';
   }
 
   @override
   String shopStakeDescGold(int n) {
-    return 'Ξεκλειδώνει ποντάρισμα $n χρυσό';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Ξεκλειδώνει ποντάρισμα $n χρυσό',
+      one: 'Ξεκλειδώνει ποντάρισμα $n χρυσό',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3033,12 +3099,24 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String coinsGrantedTitle(int amount) {
-    return 'Σας πιστώθηκαν $amount νομίσματα';
+    String _temp0 = intl.Intl.pluralLogic(
+      amount,
+      locale: localeName,
+      other: 'Σας πιστώθηκαν $amount νομίσματα',
+      one: 'Σας πιστώθηκαν $amount νομίσματα',
+    );
+    return '$_temp0';
   }
 
   @override
   String coinsDeductedTitle(int amount) {
-    return 'Αφαιρέθηκαν $amount νομίσματα';
+    String _temp0 = intl.Intl.pluralLogic(
+      amount,
+      locale: localeName,
+      other: 'Αφαιρέθηκαν $amount νομίσματα',
+      one: 'Αφαιρέθηκαν $amount νομίσματα',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3223,7 +3301,13 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String adminCoinsDebited(int amount) {
-    return 'Αφαιρέθηκαν $amount χαλκός';
+    String _temp0 = intl.Intl.pluralLogic(
+      amount,
+      locale: localeName,
+      other: 'Αφαιρέθηκαν $amount χαλκός',
+      one: 'Αφαιρέθηκαν $amount χαλκός',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3602,4 +3686,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get btOfflineHint => 'Με φίλους κοντά μπορείτε να παίζετε και να συνομιλείτε μέσω Bluetooth.';
+
+  @override
+  String get gameNewGame => 'Νέο παιχνίδι';
 }

@@ -14,16 +14,17 @@ void main() {
   });
 
   test('formatRewardBronze без округления вверх', () {
-    expect(formatRewardBronze(1), '1 бронзовых');
+    expect(formatRewardBronze(1), '1 бронзовая');
+    expect(formatRewardBronze(2), '2 бронзовые');
     expect(formatRewardBronze(99), '99 бронзовых');
-    expect(formatRewardBronze(100), '1 серебряных');
-    expect(formatRewardBronze(101), '1 серебряных 1 бронзовых');
-    expect(formatRewardBronze(133), '1 серебряных 33 бронзовых');
-    expect(formatRewardBronze(150), '1 серебряных 50 бронзовых');
-    expect(formatRewardBronze(63), '63 бронзовых');
+    expect(formatRewardBronze(100), '1 серебряная');
+    expect(formatRewardBronze(101), '1 серебряная 1 бронзовая');
+    expect(formatRewardBronze(133), '1 серебряная 33 бронзовые');
+    expect(formatRewardBronze(150), '1 серебряная 50 бронзовых');
+    expect(formatRewardBronze(63), '63 бронзовые');
     expect(formatRewardBronze(9999), '99 серебряных 99 бронзовых');
-    expect(formatRewardBronze(10000), '1 золотых');
-    expect(formatRewardBronze(10001), '1 золотых 1 бронзовых');
+    expect(formatRewardBronze(10000), '1 золотая');
+    expect(formatRewardBronze(10001), '1 золотая 1 бронзовая');
   });
 
   test('formatRewardBronzeAbbr', () {

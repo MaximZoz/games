@@ -459,7 +459,7 @@
   "unoDrawnHint": "שחקו בקלף שנמשך או שמרו אותו",
   "unoPlayHint": "שחקו קלף או שלפו מהחפיסה",
   "unoDrawHint": "אפשר לשלוף קלף מהחפיסה",
-  "unoPendingDraw": "+{count} קלפים",
+  "unoPendingDraw": "{count, plural, one{+{count} קלפים} other{+{count} קלפים}}",
   "unoYouWon": "ניצחת במשחק!",
   "unoYouLost": "המשחק הסתיים",
   "unoYouLostTimeout": "הפסדת בגלל הזמן",
@@ -618,7 +618,7 @@
   "gameWaitingOpponent": "ממתין ליריב",
   "gameRematchOffer": "היריב מציע משחק חוזר",
   "gameRematchDeclined": "היריב דחה משחק חוזר",
-  "gameRematch": "משחק חוזר",
+  "gameRematch": "משחק חדש",
   "gameOtherOpponent": "יריב אחר",
   "gameSwapSidesAction": "החלפת צד",
   "gameWriteMessage": "כתבו הודעה",
@@ -730,7 +730,7 @@
   "coinGold": "זהב",
   "coinDiamond": "יהלום",
   "balanceZeroBronze": "0 ברונזה",
-  "balanceBronzes": "{count} ברונזה",
+  "balanceBronzes": "{count, plural, one{{count} ברונזה} other{{count} ברונזה}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -738,7 +738,7 @@
       }
     }
   },
-  "balanceSilvers": "{count} כסף",
+  "balanceSilvers": "{count, plural, one{{count} כסף} other{{count} כסף}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -746,7 +746,7 @@
       }
     }
   },
-  "balanceGolds": "{count} זהב",
+  "balanceGolds": "{count, plural, one{{count} זהב} other{{count} זהב}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -754,7 +754,7 @@
       }
     }
   },
-  "balanceDiamonds": "{count} יהלומים",
+  "balanceDiamonds": "{count, plural, one{{count} יהלומים} other{{count} יהלומים}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -912,7 +912,7 @@
     }
   },
   "userInfoTitle": "מידע על המשתמש",
-  "profileAgeYears": "{age} שנים",
+  "profileAgeYears": "{age, plural, one{שנה אחת} two{שנתיים} many{{age} שנים} other{{age} שנים}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1312,7 +1312,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "{count} אימוג'ים · {price}",
+  "shopEmojiGroupMeta": "{count, plural, one{{count} אימוג'ים · {price}} other{{count} אימוג'ים · {price}}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1326,7 +1326,7 @@
   "chatsExpandPanel": "הרחב לוח",
   "chatsCollapsePanel": "כווץ לוח",
   "chatReplySourceMissing": "ההודעה המקורית לא נמצאה",
-  "shopStakeTitleSilver": "הימור {n} כסף",
+  "shopStakeTitleSilver": "{n, plural, one{הימור {n} כסף} other{הימור {n} כסף}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1334,7 +1334,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "הימור {n} זהב",
+  "shopStakeTitleGold": "{n, plural, one{הימור {n} זהב} other{הימור {n} זהב}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "פותח הימור של {n} כסף",
+  "shopStakeDescSilver": "{n, plural, one{פותח הימור של {n} כסף} other{פותח הימור של {n} כסף}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1350,7 +1350,7 @@
       }
     }
   },
-  "shopStakeDescGold": "פותח הימור של {n} זהב",
+  "shopStakeDescGold": "{n, plural, one{פותח הימור של {n} זהב} other{פותח הימור של {n} זהב}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1493,7 +1493,7 @@
   "serverReachableAgain": "החיבור לשרת שוחזר.",
   "offlineOnlineOnlyHint": "זמין במצב אונליין",
   "offlineModePopupTitle": "מצב אופליין",
-  "offlinePlayAgain": "שוב",
+  "offlinePlayAgain": "משחק חדש",
   "rulesAlternateStarts": "מי מתחיל מתחלף ממשחק למשחק.",
   "settingsModeOffline": "אופליין",
   "settingsModeOnline": "אונליין",
@@ -1505,8 +1505,8 @@
   "supportTitle": "תמיכה",
   "supportUnavailable": "התמיכה אינה זמינה",
   "supportOpenFailed": "לא ניתן לפתוח את צ'אט התמיכה",
-  "coinsGrantedTitle": "זוכו לכם {amount} מטבעות",
-  "coinsDeductedTitle": "נוכו {amount} מטבעות",
+  "coinsGrantedTitle": "{amount, plural, one{זוכו לכם {amount} מטבעות} other{זוכו לכם {amount} מטבעות}}",
+  "coinsDeductedTitle": "{amount, plural, one{נוכו {amount} מטבעות} other{נוכו {amount} מטבעות}}",
   "coinsCreditCardTitle": "זוכו לכם מטבעות",
   "coinsClaim": "לקבל",
   "durakActionPass": "פס",
@@ -1591,7 +1591,7 @@
   "adminCoinsAmountHint": "כמות (שלילי = חיסור)",
   "adminReasonOptional": "סיבה (לא חובה)",
   "adminGrantSent": "הכרטיס נשלח לצ'אט התמיכה",
-  "adminCoinsDebited": "הופחתו {amount} ברונזה",
+  "adminCoinsDebited": "{amount, plural, one{הופחתו {amount} ברונזה} other{הופחתו {amount} ברונזה}}",
   "adminGrantVerb": "הענק",
   "adminNewPasswordHint": "סיסמה חדשה (לפחות 6)",
   "adminPasswordReset": "הסיסמה אופסה",
@@ -1698,5 +1698,6 @@
   "btPlayerWaiting": "הקשר עם {name} אבד. ממתינים…",
   "btPlayerBack": "{name} חזר לקשר",
   "btHostLeft": "המשחק נסגר: {name} יצא",
-  "btOfflineHint": "עם חברים בקרבת מקום אפשר לשחק ולהתכתב דרך Bluetooth."
+  "btOfflineHint": "עם חברים בקרבת מקום אפשר לשחק ולהתכתב דרך Bluetooth.",
+  "gameNewGame": "משחק חדש"
 }

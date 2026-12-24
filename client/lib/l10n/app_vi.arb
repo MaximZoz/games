@@ -459,7 +459,7 @@
   "unoDrawnHint": "Đánh lá vừa rút hoặc giữ lại",
   "unoPlayHint": "Đánh một lá hoặc rút từ bộ",
   "unoDrawHint": "Bạn có thể rút một lá từ bộ",
-  "unoPendingDraw": "+{count} lá",
+  "unoPendingDraw": "{count, plural, one{+{count} lá} other{+{count} lá}}",
   "unoYouWon": "Bạn đã thắng trận!",
   "unoYouLost": "Trận đấu kết thúc",
   "unoYouLostTimeout": "Bạn thua vì hết giờ",
@@ -618,7 +618,7 @@
   "gameWaitingOpponent": "Đang chờ đối thủ",
   "gameRematchOffer": "Đối thủ đề nghị tái đấu",
   "gameRematchDeclined": "Đối thủ từ chối tái đấu",
-  "gameRematch": "Tái đấu",
+  "gameRematch": "Ván mới",
   "gameOtherOpponent": "Đối thủ khác",
   "gameSwapSidesAction": "Đổi bên",
   "gameWriteMessage": "Viết tin nhắn",
@@ -730,7 +730,7 @@
   "coinGold": "Vàng",
   "coinDiamond": "Kim cương",
   "balanceZeroBronze": "0 đồng",
-  "balanceBronzes": "{count} đồng",
+  "balanceBronzes": "{count, plural, one{{count} đồng} other{{count} đồng}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -738,7 +738,7 @@
       }
     }
   },
-  "balanceSilvers": "{count} bạc",
+  "balanceSilvers": "{count, plural, one{{count} bạc} other{{count} bạc}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -746,7 +746,7 @@
       }
     }
   },
-  "balanceGolds": "{count} vàng",
+  "balanceGolds": "{count, plural, one{{count} vàng} other{{count} vàng}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -754,7 +754,7 @@
       }
     }
   },
-  "balanceDiamonds": "{count} kim cương",
+  "balanceDiamonds": "{count, plural, one{{count} kim cương} other{{count} kim cương}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -912,7 +912,7 @@
     }
   },
   "userInfoTitle": "Thông tin người dùng",
-  "profileAgeYears": "{age} tuổi",
+  "profileAgeYears": "{age, plural, other{{age} tuổi}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1312,7 +1312,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "{count} emoji · {price}",
+  "shopEmojiGroupMeta": "{count, plural, one{{count} emoji · {price}} other{{count} emoji · {price}}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1326,7 +1326,7 @@
   "chatsExpandPanel": "Mở rộng bảng",
   "chatsCollapsePanel": "Thu gọn bảng",
   "chatReplySourceMissing": "Không tìm thấy tin nhắn gốc",
-  "shopStakeTitleSilver": "Cược {n} bạc",
+  "shopStakeTitleSilver": "{n, plural, one{Cược {n} bạc} other{Cược {n} bạc}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1334,7 +1334,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "Cược {n} vàng",
+  "shopStakeTitleGold": "{n, plural, one{Cược {n} vàng} other{Cược {n} vàng}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "Mở khóa cược {n} bạc",
+  "shopStakeDescSilver": "{n, plural, one{Mở khóa cược {n} bạc} other{Mở khóa cược {n} bạc}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1350,7 +1350,7 @@
       }
     }
   },
-  "shopStakeDescGold": "Mở khóa cược {n} vàng",
+  "shopStakeDescGold": "{n, plural, one{Mở khóa cược {n} vàng} other{Mở khóa cược {n} vàng}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1493,7 +1493,7 @@
   "serverReachableAgain": "Đã khôi phục kết nối tới máy chủ.",
   "offlineOnlineOnlyHint": "Dùng được ở chế độ trực tuyến",
   "offlineModePopupTitle": "Chế độ ngoại tuyến",
-  "offlinePlayAgain": "Chơi lại",
+  "offlinePlayAgain": "Ván mới",
   "rulesAlternateStarts": "Người đi trước luân phiên theo từng ván.",
   "settingsModeOffline": "Ngoại tuyến",
   "settingsModeOnline": "Trực tuyến",
@@ -1505,8 +1505,8 @@
   "supportTitle": "Hỗ trợ",
   "supportUnavailable": "Hỗ trợ không khả dụng",
   "supportOpenFailed": "Không thể mở chat hỗ trợ",
-  "coinsGrantedTitle": "Bạn đã được cộng {amount} xu",
-  "coinsDeductedTitle": "Đã trừ {amount} xu",
+  "coinsGrantedTitle": "{amount, plural, one{Bạn đã được cộng {amount} xu} other{Bạn đã được cộng {amount} xu}}",
+  "coinsDeductedTitle": "{amount, plural, one{Đã trừ {amount} xu} other{Đã trừ {amount} xu}}",
   "coinsCreditCardTitle": "Bạn đã được cộng xu",
   "coinsClaim": "Nhận",
   "durakActionPass": "Bỏ",
@@ -1591,7 +1591,7 @@
   "adminCoinsAmountHint": "Số lượng (âm = trừ)",
   "adminReasonOptional": "Lý do (không bắt buộc)",
   "adminGrantSent": "Đã gửi thẻ vào chat hỗ trợ",
-  "adminCoinsDebited": "Đã trừ {amount} đồng",
+  "adminCoinsDebited": "{amount, plural, one{Đã trừ {amount} đồng} other{Đã trừ {amount} đồng}}",
   "adminGrantVerb": "Cấp",
   "adminNewPasswordHint": "Mật khẩu mới (tối thiểu 6)",
   "adminPasswordReset": "Đã đặt lại mật khẩu",
@@ -1698,5 +1698,6 @@
   "btPlayerWaiting": "Mất kết nối với {name}. Đang chờ…",
   "btPlayerBack": "{name} đã kết nối lại",
   "btHostLeft": "Ván chơi đã đóng: {name} đã rời đi",
-  "btOfflineHint": "Với bạn bè ở gần, bạn có thể chơi và trò chuyện qua Bluetooth."
+  "btOfflineHint": "Với bạn bè ở gần, bạn có thể chơi và trò chuyện qua Bluetooth.",
+  "gameNewGame": "Ván mới"
 }

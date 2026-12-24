@@ -91,7 +91,7 @@
   "offlineGameHint": "Без ставок и наград · только офлайн",
   "offlineBotWon": "Бот победил",
   "offlineBotThinking": "Ход бота…",
-  "offlinePlayAgain": "Ещё раз",
+  "offlinePlayAgain": "Новая игра",
   "offlineBotName": "Бот {n}",
   "@offlineBotName": {
     "placeholders": {
@@ -481,7 +481,6 @@
   "rulesCheckersDrawCorners": "Ничья, если позиция повторилась трижды или 25 ходов каждой стороны не добавили шашку в целевой угол.",
   "rulesChessPlayers": "Игроки: 2.",
   "rulesChessMode": "Режим: {mode}.",
-
   "@rulesChessMode": {
     "placeholders": {
       "mode": {
@@ -588,7 +587,7 @@
   "unoDrawnHint": "Сыграйте взятую карту или оставьте её",
   "unoPlayHint": "Сыграйте карту или возьмите из колоды",
   "unoDrawHint": "Можно взять карту из колоды",
-  "unoPendingDraw": "+{count} карт",
+  "unoPendingDraw": "{count, plural, one{+{count} карта} few{+{count} карты} many{+{count} карт} other{+{count} карт}}",
   "@unoPendingDraw": {
     "placeholders": {
       "count": {
@@ -867,7 +866,7 @@
   "gameWaitingOpponent": "Ожидание соперника",
   "gameRematchOffer": "Соперник предлагает реванш",
   "gameRematchDeclined": "Соперник отклонил предложение поиграть",
-  "gameRematch": "Повторить",
+  "gameRematch": "Новая игра",
   "gameOtherOpponent": "Другой соперник",
   "gameSwapSidesAction": "Сменить стороны",
   "gameWriteMessage": "Написать сообщение",
@@ -987,7 +986,7 @@
   "coinGold": "Золото",
   "coinDiamond": "Бриллиант",
   "balanceZeroBronze": "0 бронзовых",
-  "balanceBronzes": "{count} бронзовых",
+  "balanceBronzes": "{count, plural, one{{count} бронзовая} few{{count} бронзовые} many{{count} бронзовых} other{{count} бронзовых}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -995,7 +994,7 @@
       }
     }
   },
-  "balanceSilvers": "{count} серебряных",
+  "balanceSilvers": "{count, plural, one{{count} серебряная} few{{count} серебряные} many{{count} серебряных} other{{count} серебряных}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -1003,7 +1002,7 @@
       }
     }
   },
-  "balanceGolds": "{count} золотых",
+  "balanceGolds": "{count, plural, one{{count} золотая} few{{count} золотые} many{{count} золотых} other{{count} золотых}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -1011,7 +1010,7 @@
       }
     }
   },
-  "balanceDiamonds": "{count} бриллиантов",
+  "balanceDiamonds": "{count, plural, one{{count} бриллиант} few{{count} бриллианта} many{{count} бриллиантов} other{{count} бриллиантов}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -1169,7 +1168,7 @@
     }
   },
   "userInfoTitle": "Информация о пользователе",
-  "profileAgeYears": "{age} лет",
+  "profileAgeYears": "{age, plural, one{{age} год} few{{age} года} many{{age} лет} other{{age} лет}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1574,7 +1573,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "{count} смайликов · по {price}",
+  "shopEmojiGroupMeta": "{count, plural, one{{count} смайлик · по {price}} few{{count} смайлика · по {price}} many{{count} смайликов · по {price}} other{{count} смайликов · по {price}}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1588,7 +1587,7 @@
   "chatsExpandPanel": "Развернуть панель",
   "chatsCollapsePanel": "Свернуть панель",
   "chatReplySourceMissing": "Исходное сообщение не найдено",
-  "shopStakeTitleSilver": "Ставка {n} серебра",
+  "shopStakeTitleSilver": "{n, plural, one{Ставка {n} серебро} few{Ставка {n} серебра} many{Ставка {n} серебра} other{Ставка {n} серебра}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1596,7 +1595,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "Ставка {n} золота",
+  "shopStakeTitleGold": "{n, plural, one{Ставка {n} золото} few{Ставка {n} золота} many{Ставка {n} золота} other{Ставка {n} золота}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1604,7 +1603,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "Право ставить {n} серебра в играх",
+  "shopStakeDescSilver": "{n, plural, one{Право ставить {n} серебро в играх} few{Право ставить {n} серебра в играх} many{Право ставить {n} серебра в играх} other{Право ставить {n} серебра в играх}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1612,7 +1611,7 @@
       }
     }
   },
-  "shopStakeDescGold": "Право ставить {n} золота в играх",
+  "shopStakeDescGold": "{n, plural, one{Право ставить {n} золото в играх} few{Право ставить {n} золота в играх} many{Право ставить {n} золота в играх} other{Право ставить {n} золота в играх}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1750,8 +1749,8 @@
   "supportTitle": "Поддержка",
   "supportUnavailable": "Поддержка недоступна",
   "supportOpenFailed": "Не удалось открыть чат с поддержкой",
-  "coinsGrantedTitle": "Вам начислено {amount} монет",
-  "coinsDeductedTitle": "Списано {amount} монет",
+  "coinsGrantedTitle": "{amount, plural, one{Вам начислена {amount} монета} few{Вам начислено {amount} монеты} many{Вам начислено {amount} монет} other{Вам начислено {amount} монет}}",
+  "coinsDeductedTitle": "{amount, plural, one{Списана {amount} монета} few{Списано {amount} монеты} many{Списано {amount} монет} other{Списано {amount} монет}}",
   "@coinsGrantedTitle": {
     "placeholders": {
       "amount": {
@@ -1864,7 +1863,7 @@
   "adminCoinsAmountHint": "Количество (отрицательное = списание)",
   "adminReasonOptional": "Причина (необязательно)",
   "adminGrantSent": "Карточка отправлена в чат поддержки",
-  "adminCoinsDebited": "Списано {amount} бронзовых",
+  "adminCoinsDebited": "{amount, plural, one{Списана {amount} бронзовая} few{Списано {amount} бронзовые} many{Списано {amount} бронзовых} other{Списано {amount} бронзовых}}",
   "@adminCoinsDebited": {
     "placeholders": {
       "amount": {
@@ -1904,7 +1903,16 @@
   "elixirAdjAdventure": "Приключенческий",
   "elixirAdjJewels": "Драгоценный",
   "elixirName": "{adjective} эликсир {effect}",
-  "@elixirName": {"placeholders": {"adjective": {"type": "String"}, "effect": {"type": "String"}}},
+  "@elixirName": {
+    "placeholders": {
+      "adjective": {
+        "type": "String"
+      },
+      "effect": {
+        "type": "String"
+      }
+    }
+  },
   "elixirHelpRejuvenate": "Делает коллекцию на шаг новее. Не новее, чем новое.",
   "elixirHelpAge": "Делает коллекцию на шаг старше. Не старше, чем ветхое.",
   "elixirHelpAccelerate": "Только для ветхой. До винтажа остаётся 3 месяца, один раз.",
@@ -1913,25 +1921,67 @@
   "elixirUseAccelerate": "Ускорить",
   "elixirUse": "Использовать",
   "collectionLeftDays": "{count, plural, one{{count} день} few{{count} дня} many{{count} дней} other{{count} дней}}",
-  "@collectionLeftDays": {"placeholders": {"count": {"type": "int"}}},
+  "@collectionLeftDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "collectionLeftHours": "{count, plural, one{{count} час} few{{count} часа} many{{count} часов} other{{count} часов}}",
-  "@collectionLeftHours": {"placeholders": {"count": {"type": "int"}}},
+  "@collectionLeftHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "collectionLeftMinutes": "{count, plural, one{{count} минута} few{{count} минуты} many{{count} минут} other{{count} минут}}",
-  "@collectionLeftMinutes": {"placeholders": {"count": {"type": "int"}}},
+  "@collectionLeftMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "elixirSetOnly": "Только набор «{set}».",
-  "@elixirSetOnly": {"placeholders": {"set": {"type": "String"}}},
+  "@elixirSetOnly": {
+    "placeholders": {
+      "set": {
+        "type": "String"
+      }
+    }
+  },
   "elixirPickCollection": "Выберите коллекцию",
   "elixirNoTarget": "Нет коллекции этого набора, на которую эликсир подействует",
   "elixirApplied": "Эликсир применён",
   "elixirConfirmTitle": "Применить эликсир?",
   "elixirConfirmBody": "{elixir}\n{collection}",
-  "@elixirConfirmBody": {"placeholders": {"elixir": {"type": "String"}, "collection": {"type": "String"}}},
+  "@elixirConfirmBody": {
+    "placeholders": {
+      "elixir": {
+        "type": "String"
+      },
+      "collection": {
+        "type": "String"
+      }
+    }
+  },
   "inventoryNoElixirs": "Нет эликсиров — купите в магазине",
   "elixirNotApplicable": "Сейчас этот эликсир на коллекцию не подействует",
   "elixirWrongSet": "Эликсир от другого набора",
   "elixirNotOwned": "Эликсира нет",
   "collectionUntil": "До {state} {left}",
-  "@collectionUntil": {"placeholders": {"state": {"type": "String"}, "left": {"type": "String"}}},
+  "@collectionUntil": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
   "collectionLeftSoon": "меньше минуты",
   "collectionCondGenNew": "нового",
   "collectionCondGenWorn": "потрепанного",
@@ -1946,8 +1996,12 @@
   "statsDurakChip": "{players} · {deck}",
   "@statsDurakChip": {
     "placeholders": {
-      "players": {"type": "int"},
-      "deck": {"type": "String"}
+      "players": {
+        "type": "int"
+      },
+      "deck": {
+        "type": "String"
+      }
     }
   },
   "statsSelectGame": "Игра",
@@ -2071,5 +2125,6 @@
       }
     }
   },
-  "btOfflineHint": "Рядом с друзьями можно играть и переписываться по Bluetooth."
+  "btOfflineHint": "Рядом с друзьями можно играть и переписываться по Bluetooth.",
+  "gameNewGame": "Новая игра"
 }

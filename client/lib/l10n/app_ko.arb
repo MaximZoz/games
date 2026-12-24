@@ -459,7 +459,7 @@
   "unoDrawnHint": "뽑은 카드를 내거나 보관하세요",
   "unoPlayHint": "카드를 내거나 덱에서 뽑으세요",
   "unoDrawHint": "덱에서 카드를 뽑을 수 있습니다",
-  "unoPendingDraw": "+{count}장",
+  "unoPendingDraw": "{count, plural, one{+{count}장} other{+{count}장}}",
   "unoYouWon": "매치에서 승리했습니다!",
   "unoYouLost": "매치 종료",
   "unoYouLostTimeout": "시간 초과로 패배했습니다",
@@ -618,7 +618,7 @@
   "gameWaitingOpponent": "상대를 기다리는 중",
   "gameRematchOffer": "상대가 재경기를 제안합니다",
   "gameRematchDeclined": "상대가 재경기를 거절했습니다",
-  "gameRematch": "재경기",
+  "gameRematch": "새 게임",
   "gameOtherOpponent": "다른 상대",
   "gameSwapSidesAction": "진영 교체",
   "gameWriteMessage": "메시지 작성",
@@ -730,7 +730,7 @@
   "coinGold": "골드",
   "coinDiamond": "다이아몬드",
   "balanceZeroBronze": "브론즈 0",
-  "balanceBronzes": "브론즈 {count}",
+  "balanceBronzes": "{count, plural, one{브론즈 {count}} other{브론즈 {count}}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -738,7 +738,7 @@
       }
     }
   },
-  "balanceSilvers": "실버 {count}",
+  "balanceSilvers": "{count, plural, one{실버 {count}} other{실버 {count}}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -746,7 +746,7 @@
       }
     }
   },
-  "balanceGolds": "골드 {count}",
+  "balanceGolds": "{count, plural, one{골드 {count}} other{골드 {count}}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -754,7 +754,7 @@
       }
     }
   },
-  "balanceDiamonds": "다이아몬드 {count}",
+  "balanceDiamonds": "{count, plural, one{다이아몬드 {count}} other{다이아몬드 {count}}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -912,7 +912,7 @@
     }
   },
   "userInfoTitle": "사용자 정보",
-  "profileAgeYears": "{age}세",
+  "profileAgeYears": "{age, plural, other{{age}세}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1312,7 +1312,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "이모지 {count}개 · {price}",
+  "shopEmojiGroupMeta": "{count, plural, one{이모지 {count}개 · {price}} other{이모지 {count}개 · {price}}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1326,7 +1326,7 @@
   "chatsExpandPanel": "패널 펼치기",
   "chatsCollapsePanel": "패널 접기",
   "chatReplySourceMissing": "원본 메시지를 찾을 수 없습니다",
-  "shopStakeTitleSilver": "판돈 {n} 실버",
+  "shopStakeTitleSilver": "{n, plural, one{판돈 {n} 실버} other{판돈 {n} 실버}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1334,7 +1334,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "판돈 {n} 골드",
+  "shopStakeTitleGold": "{n, plural, one{판돈 {n} 골드} other{판돈 {n} 골드}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "{n} 실버 판돈 잠금 해제",
+  "shopStakeDescSilver": "{n, plural, one{{n} 실버 판돈 잠금 해제} other{{n} 실버 판돈 잠금 해제}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1350,7 +1350,7 @@
       }
     }
   },
-  "shopStakeDescGold": "{n} 골드 판돈 잠금 해제",
+  "shopStakeDescGold": "{n, plural, one{{n} 골드 판돈 잠금 해제} other{{n} 골드 판돈 잠금 해제}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1493,7 +1493,7 @@
   "serverReachableAgain": "서버 연결이 복구되었습니다.",
   "offlineOnlineOnlyHint": "온라인 모드에서 사용 가능",
   "offlineModePopupTitle": "오프라인 모드",
-  "offlinePlayAgain": "다시",
+  "offlinePlayAgain": "새 게임",
   "rulesAlternateStarts": "선공은 대국마다 번갈아 바뀝니다.",
   "settingsModeOffline": "오프라인",
   "settingsModeOnline": "온라인",
@@ -1505,8 +1505,8 @@
   "supportTitle": "고객지원",
   "supportUnavailable": "고객지원을 사용할 수 없습니다",
   "supportOpenFailed": "고객지원 채팅을 열 수 없습니다",
-  "coinsGrantedTitle": "{amount}코인이 지급되었습니다",
-  "coinsDeductedTitle": "{amount}코인이 차감되었습니다",
+  "coinsGrantedTitle": "{amount, plural, one{{amount}코인이 지급되었습니다} other{{amount}코인이 지급되었습니다}}",
+  "coinsDeductedTitle": "{amount, plural, one{{amount}코인이 차감되었습니다} other{{amount}코인이 차감되었습니다}}",
   "coinsCreditCardTitle": "코인이 지급되었습니다",
   "coinsClaim": "받기",
   "durakActionPass": "패스",
@@ -1591,7 +1591,7 @@
   "adminCoinsAmountHint": "수량(음수 = 차감)",
   "adminReasonOptional": "사유(선택)",
   "adminGrantSent": "카드를 지원 채팅으로 보냈습니다",
-  "adminCoinsDebited": "브론즈 {amount}을 차감했습니다",
+  "adminCoinsDebited": "{amount, plural, one{브론즈 {amount}을 차감했습니다} other{브론즈 {amount}을 차감했습니다}}",
   "adminGrantVerb": "지급",
   "adminNewPasswordHint": "새 비밀번호(최소 6자)",
   "adminPasswordReset": "비밀번호를 재설정했습니다",
@@ -1698,5 +1698,6 @@
   "btPlayerWaiting": "{name} 님과의 연결이 끊겼습니다. 기다리는 중…",
   "btPlayerBack": "{name} 님이 다시 연결되었습니다",
   "btHostLeft": "게임 종료: {name} 님이 나갔습니다",
-  "btOfflineHint": "주변 친구들과 Bluetooth로 게임하고 채팅할 수 있습니다."
+  "btOfflineHint": "주변 친구들과 Bluetooth로 게임하고 채팅할 수 있습니다.",
+  "gameNewGame": "새 게임"
 }

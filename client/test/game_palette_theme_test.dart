@@ -65,6 +65,22 @@ void main() {
     expect(GamePalette.pieceBackStart, AppPalettes.neon.accentStart);
     expect(GamePalette.feltTop, isNot(const Color(0xFF5850BE)));
     expect(GamePalette.pieceFace, const Color(0xFFFFFFFF));
+    expect(GamePalette.cardFace, GamePalette.pieceFace);
+    expect(GamePalette.chessDarkFill, GamePalette.sideDark);
+    expect(GamePalette.chessDarkFill, isNot(GamePalette.boardDark));
+    expect(GamePalette.chessDarkFill, isNot(GamePalette.boardLight));
+    expect(
+      _contrast(GamePalette.pieceFace, GamePalette.boardDark),
+      greaterThan(7),
+    );
+    expect(
+      _contrast(GamePalette.chessDarkFill, GamePalette.boardDark),
+      greaterThan(3),
+    );
+    expect(
+      _contrast(GamePalette.sideLight, GamePalette.boardDark),
+      greaterThan(7),
+    );
     AppThemeBinding.apply(AppPalettes.night);
     expect(GamePalette.boardLight, const Color(0xFF4A5288));
     expect(GamePalette.highlight, AppPalettes.light.accentStart);

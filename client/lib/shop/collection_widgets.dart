@@ -59,15 +59,15 @@ int collectionSetBonusBronze(String set) {
   switch (set) {
     case 'celebration':
     case 'nature':
-      return 50;
-    case 'cosmic':
-      return 100;
-    case 'adventure':
-      return 200;
-    case 'legends':
       return 500;
-    case 'jewels':
+    case 'cosmic':
+      return 1000;
+    case 'adventure':
+      return 2000;
+    case 'legends':
       return 5000;
+    case 'jewels':
+      return 50000;
     default:
       return 0;
   }

@@ -459,7 +459,7 @@
   "unoDrawnHint": "Speel de getrokken kaart of houd hem",
   "unoPlayHint": "Speel een kaart of trek van de stapel",
   "unoDrawHint": "Je kunt een kaart van de stapel trekken",
-  "unoPendingDraw": "+{count} kaarten",
+  "unoPendingDraw": "{count, plural, one{+{count} kaarten} other{+{count} kaarten}}",
   "unoYouWon": "Je hebt de wedstrijd gewonnen!",
   "unoYouLost": "Wedstrijd afgelopen",
   "unoYouLostTimeout": "U hebt op tijd verloren",
@@ -618,7 +618,7 @@
   "gameWaitingOpponent": "Wachten op tegenstander",
   "gameRematchOffer": "Tegenstander biedt een herkansing aan",
   "gameRematchDeclined": "Tegenstander heeft de herkansing geweigerd",
-  "gameRematch": "Opnieuw",
+  "gameRematch": "Nieuw spel",
   "gameOtherOpponent": "Andere tegenstander",
   "gameSwapSidesAction": "Van kant wisselen",
   "gameWriteMessage": "Schrijf een bericht",
@@ -730,7 +730,7 @@
   "coinGold": "Goud",
   "coinDiamond": "Diamant",
   "balanceZeroBronze": "0 brons",
-  "balanceBronzes": "{count} brons",
+  "balanceBronzes": "{count, plural, one{{count} brons} other{{count} brons}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -738,7 +738,7 @@
       }
     }
   },
-  "balanceSilvers": "{count} zilver",
+  "balanceSilvers": "{count, plural, one{{count} zilver} other{{count} zilver}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -746,7 +746,7 @@
       }
     }
   },
-  "balanceGolds": "{count} goud",
+  "balanceGolds": "{count, plural, one{{count} goud} other{{count} goud}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -754,7 +754,7 @@
       }
     }
   },
-  "balanceDiamonds": "{count} diamanten",
+  "balanceDiamonds": "{count, plural, one{{count} diamanten} other{{count} diamanten}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -912,7 +912,7 @@
     }
   },
   "userInfoTitle": "Gebruikersinfo",
-  "profileAgeYears": "{age} jaar",
+  "profileAgeYears": "{age, plural, one{{age} jaar} other{{age} jaar}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1312,7 +1312,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "{count} emoji's · {price}",
+  "shopEmojiGroupMeta": "{count, plural, one{{count} emoji's · {price}} other{{count} emoji's · {price}}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1326,7 +1326,7 @@
   "chatsExpandPanel": "Paneel uitklappen",
   "chatsCollapsePanel": "Paneel inklappen",
   "chatReplySourceMissing": "Oorspronkelijk bericht niet gevonden",
-  "shopStakeTitleSilver": "Inzet {n} zilver",
+  "shopStakeTitleSilver": "{n, plural, one{Inzet {n} zilver} other{Inzet {n} zilver}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1334,7 +1334,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "Inzet {n} goud",
+  "shopStakeTitleGold": "{n, plural, one{Inzet {n} goud} other{Inzet {n} goud}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "Ontgrendel inzet van {n} zilver",
+  "shopStakeDescSilver": "{n, plural, one{Ontgrendel inzet van {n} zilver} other{Ontgrendel inzet van {n} zilver}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1350,7 +1350,7 @@
       }
     }
   },
-  "shopStakeDescGold": "Ontgrendel inzet van {n} goud",
+  "shopStakeDescGold": "{n, plural, one{Ontgrendel inzet van {n} goud} other{Ontgrendel inzet van {n} goud}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1493,7 +1493,7 @@
   "serverReachableAgain": "Verbinding met de server hersteld.",
   "offlineOnlineOnlyHint": "Beschikbaar in de onlinemodus",
   "offlineModePopupTitle": "Offlinemodus",
-  "offlinePlayAgain": "Opnieuw",
+  "offlinePlayAgain": "Nieuw spel",
   "rulesAlternateStarts": "Wie eerst zet wisselt van partij tot partij.",
   "settingsModeOffline": "Offline",
   "settingsModeOnline": "Online",
@@ -1505,8 +1505,8 @@
   "supportTitle": "Support",
   "supportUnavailable": "Support is niet beschikbaar",
   "supportOpenFailed": "Supportchat kon niet worden geopend",
-  "coinsGrantedTitle": "Je hebt {amount} munten ontvangen",
-  "coinsDeductedTitle": "{amount} munten zijn afgetrokken",
+  "coinsGrantedTitle": "{amount, plural, one{Je hebt {amount} munten ontvangen} other{Je hebt {amount} munten ontvangen}}",
+  "coinsDeductedTitle": "{amount, plural, one{{amount} munten zijn afgetrokken} other{{amount} munten zijn afgetrokken}}",
   "coinsCreditCardTitle": "Je hebt munten ontvangen",
   "coinsClaim": "Ophalen",
   "durakActionPass": "Passen",
@@ -1591,7 +1591,7 @@
   "adminCoinsAmountHint": "Aantal (negatief = afschrijven)",
   "adminReasonOptional": "Reden (optioneel)",
   "adminGrantSent": "Kaart naar supportchat gestuurd",
-  "adminCoinsDebited": "{amount} brons afgeschreven",
+  "adminCoinsDebited": "{amount, plural, one{{amount} brons afgeschreven} other{{amount} brons afgeschreven}}",
   "adminGrantVerb": "Toekennen",
   "adminNewPasswordHint": "Nieuw wachtwoord (min. 6)",
   "adminPasswordReset": "Wachtwoord gereset",
@@ -1698,5 +1698,6 @@
   "btPlayerWaiting": "Verbinding met {name} verbroken. We wachten…",
   "btPlayerBack": "{name} is terug",
   "btHostLeft": "Spel gesloten: {name} is vertrokken",
-  "btOfflineHint": "Met vrienden in de buurt kun je via Bluetooth spelen en chatten."
+  "btOfflineHint": "Met vrienden in de buurt kun je via Bluetooth spelen en chatten.",
+  "gameNewGame": "Nieuw spel"
 }

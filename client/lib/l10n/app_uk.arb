@@ -459,7 +459,7 @@
   "unoDrawnHint": "Зіграйте взяту карту або залиште її",
   "unoPlayHint": "Зіграйте карту або візьміть із колоди",
   "unoDrawHint": "Можна взяти карту з колоди",
-  "unoPendingDraw": "+{count} карт",
+  "unoPendingDraw": "{count, plural, one{+{count} карта} few{+{count} карти} many{+{count} карт} other{+{count} карт}}",
   "unoYouWon": "Ви виграли матч!",
   "unoYouLost": "Матч завершено",
   "unoYouLostTimeout": "Ви програли за часом",
@@ -618,7 +618,7 @@
   "gameWaitingOpponent": "Очікування суперника",
   "gameRematchOffer": "Суперник пропонує реванш",
   "gameRematchDeclined": "Суперник відхилив реванш",
-  "gameRematch": "Реванш",
+  "gameRematch": "Нова гра",
   "gameOtherOpponent": "Інший суперник",
   "gameSwapSidesAction": "Змінити сторони",
   "gameWriteMessage": "Написати повідомлення",
@@ -730,7 +730,7 @@
   "coinGold": "Золото",
   "coinDiamond": "Діамант",
   "balanceZeroBronze": "0 бронзових",
-  "balanceBronzes": "{count} бронзових",
+  "balanceBronzes": "{count, plural, one{{count} бронзова} few{{count} бронзові} many{{count} бронзових} other{{count} бронзових}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -738,7 +738,7 @@
       }
     }
   },
-  "balanceSilvers": "{count} срібних",
+  "balanceSilvers": "{count, plural, one{{count} срібна} few{{count} срібні} many{{count} срібних} other{{count} срібних}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -746,7 +746,7 @@
       }
     }
   },
-  "balanceGolds": "{count} золотих",
+  "balanceGolds": "{count, plural, one{{count} золота} few{{count} золоті} many{{count} золотих} other{{count} золотих}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -754,7 +754,7 @@
       }
     }
   },
-  "balanceDiamonds": "{count} діамантів",
+  "balanceDiamonds": "{count, plural, one{{count} діамант} few{{count} діаманти} many{{count} діамантів} other{{count} діамантів}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -912,7 +912,7 @@
     }
   },
   "userInfoTitle": "Інформація про користувача",
-  "profileAgeYears": "{age} років",
+  "profileAgeYears": "{age, plural, one{{age} рік} few{{age} роки} many{{age} років} other{{age} років}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1312,7 +1312,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "{count} смайликів · по {price}",
+  "shopEmojiGroupMeta": "{count, plural, one{{count} смайлик · по {price}} few{{count} смайлики · по {price}} many{{count} смайликів · по {price}} other{{count} смайликів · по {price}}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1326,7 +1326,7 @@
   "chatsExpandPanel": "Розгорнути панель",
   "chatsCollapsePanel": "Згорнути панель",
   "chatReplySourceMissing": "Вихідне повідомлення не знайдено",
-  "shopStakeTitleSilver": "Ставка {n} срібла",
+  "shopStakeTitleSilver": "{n, plural, one{Stake {n} silver} other{Stake {n} silver}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1334,7 +1334,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "Ставка {n} золота",
+  "shopStakeTitleGold": "{n, plural, one{Stake {n} gold} other{Stake {n} gold}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "Право ставити {n} срібла в іграх",
+  "shopStakeDescSilver": "{n, plural, one{Right to stake {n} silver in games} other{Right to stake {n} silver in games}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1350,7 +1350,7 @@
       }
     }
   },
-  "shopStakeDescGold": "Право ставити {n} золота в іграх",
+  "shopStakeDescGold": "{n, plural, one{Right to stake {n} gold in games} other{Right to stake {n} gold in games}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1493,7 +1493,7 @@
   "serverReachableAgain": "Зв’язок із сервером відновлено.",
   "offlineOnlineOnlyHint": "Доступно в режимі онлайн",
   "offlineModePopupTitle": "Офлайн режим",
-  "offlinePlayAgain": "Ще раз",
+  "offlinePlayAgain": "Нова гра",
   "rulesAlternateStarts": "Хто ходить першим чергується від партії до партії.",
   "settingsModeOffline": "Офлайн",
   "settingsModeOnline": "Онлайн",
@@ -1505,8 +1505,8 @@
   "supportTitle": "Підтримка",
   "supportUnavailable": "Підтримка недоступна",
   "supportOpenFailed": "Не вдалося відкрити чат із підтримкою",
-  "coinsGrantedTitle": "Вам нараховано {amount} монет",
-  "coinsDeductedTitle": "Списано {amount} монет",
+  "coinsGrantedTitle": "{amount, plural, one{Вам нараховано {amount} монету} few{Вам нараховано {amount} монети} many{Вам нараховано {amount} монет} other{Вам нараховано {amount} монет}}",
+  "coinsDeductedTitle": "{amount, plural, one{Списано {amount} монету} few{Списано {amount} монети} many{Списано {amount} монет} other{Списано {amount} монет}}",
   "coinsCreditCardTitle": "Вам нараховано монети",
   "coinsClaim": "Забрати",
   "durakActionPass": "Пас",
@@ -1591,7 +1591,7 @@
   "adminCoinsAmountHint": "Кількість (від’ємне = списання)",
   "adminReasonOptional": "Причина (необов’язково)",
   "adminGrantSent": "Картку надіслано в чат підтримки",
-  "adminCoinsDebited": "Списано {amount} бронзових",
+  "adminCoinsDebited": "{amount, plural, one{Debited {amount} bronze} other{Debited {amount} bronze}}",
   "adminGrantVerb": "Нарахувати",
   "adminNewPasswordHint": "Новий пароль (мін. 6)",
   "adminPasswordReset": "Пароль скинуто",
@@ -1698,5 +1698,6 @@
   "btPlayerWaiting": "Зв’язок із {name} зник. Чекаємо…",
   "btPlayerBack": "{name} знову на зв’язку",
   "btHostLeft": "Гру закрито: {name} вийшов",
-  "btOfflineHint": "Поруч із друзями можна грати й листуватися через Bluetooth."
+  "btOfflineHint": "Поруч із друзями можна грати й листуватися через Bluetooth.",
+  "gameNewGame": "Нова гра"
 }

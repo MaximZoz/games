@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:multigames_client/games/durak/card.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/cards/suit_asset_cache.dart';
+import 'package:multigames_game_kit/theme/game_palette.dart';
 
 /// Отрисовка одной игральной карты.
 ///
@@ -82,7 +83,7 @@ class _PlayingCardWidgetState extends State<PlayingCardWidget> {
     final hint = widget.dropTarget || widget.highlighted;
 
     final decoration = BoxDecoration(
-      color: Colors.white,
+      color: GamePalette.cardFace,
       borderRadius: BorderRadius.circular(radius),
       boxShadow: [
         if (hint)

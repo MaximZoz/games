@@ -244,7 +244,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get offlineBotThinking => 'Bot đang nghĩ…';
 
   @override
-  String get offlinePlayAgain => 'Chơi lại';
+  String get offlinePlayAgain => 'Ván mới';
 
   @override
   String offlineBotName(int n) {
@@ -1260,7 +1260,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String unoPendingDraw(int count) {
-    return '+$count lá';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count lá',
+      one: '+$count lá',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1708,7 +1714,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get gameRematchDeclined => 'Đối thủ từ chối tái đấu';
 
   @override
-  String get gameRematch => 'Tái đấu';
+  String get gameRematch => 'Ván mới';
 
   @override
   String get gameOtherOpponent => 'Đối thủ khác';
@@ -2050,22 +2056,46 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String balanceBronzes(int count) {
-    return '$count đồng';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count đồng',
+      one: '$count đồng',
+    );
+    return '$_temp0';
   }
 
   @override
   String balanceSilvers(int count) {
-    return '$count bạc';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bạc',
+      one: '$count bạc',
+    );
+    return '$_temp0';
   }
 
   @override
   String balanceGolds(int count) {
-    return '$count vàng';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vàng',
+      one: '$count vàng',
+    );
+    return '$_temp0';
   }
 
   @override
   String balanceDiamonds(int count) {
-    return '$count kim cương';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kim cương',
+      one: '$count kim cương',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2256,7 +2286,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String profileAgeYears(int age) {
-    return '$age tuổi';
+    String _temp0 = intl.Intl.pluralLogic(
+      age,
+      locale: localeName,
+      other: '$age tuổi',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2789,7 +2824,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String shopEmojiGroupMeta(int count, String price) {
-    return '$count emoji · $price';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count emoji · $price',
+      one: '$count emoji · $price',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2803,22 +2844,46 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String shopStakeTitleSilver(int n) {
-    return 'Cược $n bạc';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Cược $n bạc',
+      one: 'Cược $n bạc',
+    );
+    return '$_temp0';
   }
 
   @override
   String shopStakeTitleGold(int n) {
-    return 'Cược $n vàng';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Cược $n vàng',
+      one: 'Cược $n vàng',
+    );
+    return '$_temp0';
   }
 
   @override
   String shopStakeDescSilver(int n) {
-    return 'Mở khóa cược $n bạc';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Mở khóa cược $n bạc',
+      one: 'Mở khóa cược $n bạc',
+    );
+    return '$_temp0';
   }
 
   @override
   String shopStakeDescGold(int n) {
-    return 'Mở khóa cược $n vàng';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Mở khóa cược $n vàng',
+      one: 'Mở khóa cược $n vàng',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3033,12 +3098,24 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String coinsGrantedTitle(int amount) {
-    return 'Bạn đã được cộng $amount xu';
+    String _temp0 = intl.Intl.pluralLogic(
+      amount,
+      locale: localeName,
+      other: 'Bạn đã được cộng $amount xu',
+      one: 'Bạn đã được cộng $amount xu',
+    );
+    return '$_temp0';
   }
 
   @override
   String coinsDeductedTitle(int amount) {
-    return 'Đã trừ $amount xu';
+    String _temp0 = intl.Intl.pluralLogic(
+      amount,
+      locale: localeName,
+      other: 'Đã trừ $amount xu',
+      one: 'Đã trừ $amount xu',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3223,7 +3300,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String adminCoinsDebited(int amount) {
-    return 'Đã trừ $amount đồng';
+    String _temp0 = intl.Intl.pluralLogic(
+      amount,
+      locale: localeName,
+      other: 'Đã trừ $amount đồng',
+      one: 'Đã trừ $amount đồng',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3602,4 +3685,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get btOfflineHint => 'Với bạn bè ở gần, bạn có thể chơi và trò chuyện qua Bluetooth.';
+
+  @override
+  String get gameNewGame => 'Ván mới';
 }

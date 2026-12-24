@@ -459,7 +459,7 @@
   "unoDrawnHint": "Mainkan kartu yang diambil atau simpan",
   "unoPlayHint": "Mainkan kartu atau ambil dari dek",
   "unoDrawHint": "Anda bisa mengambil kartu dari dek",
-  "unoPendingDraw": "+{count} kartu",
+  "unoPendingDraw": "{count, plural, one{+{count} kartu} other{+{count} kartu}}",
   "unoYouWon": "Anda memenangkan pertandingan!",
   "unoYouLost": "Pertandingan selesai",
   "unoYouLostTimeout": "Anda kalah karena waktu habis",
@@ -618,7 +618,7 @@
   "gameWaitingOpponent": "Menunggu lawan",
   "gameRematchOffer": "Lawan menawarkan main lagi",
   "gameRematchDeclined": "Lawan menolak main lagi",
-  "gameRematch": "Main lagi",
+  "gameRematch": "Game baru",
   "gameOtherOpponent": "Lawan lain",
   "gameSwapSidesAction": "Tukar sisi",
   "gameWriteMessage": "Tulis pesan",
@@ -730,7 +730,7 @@
   "coinGold": "Emas",
   "coinDiamond": "Berlian",
   "balanceZeroBronze": "0 perunggu",
-  "balanceBronzes": "{count} perunggu",
+  "balanceBronzes": "{count, plural, one{{count} perunggu} other{{count} perunggu}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -738,7 +738,7 @@
       }
     }
   },
-  "balanceSilvers": "{count} perak",
+  "balanceSilvers": "{count, plural, one{{count} perak} other{{count} perak}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -746,7 +746,7 @@
       }
     }
   },
-  "balanceGolds": "{count} emas",
+  "balanceGolds": "{count, plural, one{{count} emas} other{{count} emas}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -754,7 +754,7 @@
       }
     }
   },
-  "balanceDiamonds": "{count} berlian",
+  "balanceDiamonds": "{count, plural, one{{count} berlian} other{{count} berlian}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -912,7 +912,7 @@
     }
   },
   "userInfoTitle": "Info pengguna",
-  "profileAgeYears": "{age} tahun",
+  "profileAgeYears": "{age, plural, other{{age} tahun}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1312,7 +1312,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "{count} emoji · {price}",
+  "shopEmojiGroupMeta": "{count, plural, one{{count} emoji · {price}} other{{count} emoji · {price}}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1326,7 +1326,7 @@
   "chatsExpandPanel": "Perluas panel",
   "chatsCollapsePanel": "Ciutkan panel",
   "chatReplySourceMissing": "Pesan asli tidak ditemukan",
-  "shopStakeTitleSilver": "Taruhan {n} perak",
+  "shopStakeTitleSilver": "{n, plural, one{Taruhan {n} perak} other{Taruhan {n} perak}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1334,7 +1334,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "Taruhan {n} emas",
+  "shopStakeTitleGold": "{n, plural, one{Taruhan {n} emas} other{Taruhan {n} emas}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "Buka taruhan {n} perak",
+  "shopStakeDescSilver": "{n, plural, one{Buka taruhan {n} perak} other{Buka taruhan {n} perak}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1350,7 +1350,7 @@
       }
     }
   },
-  "shopStakeDescGold": "Buka taruhan {n} emas",
+  "shopStakeDescGold": "{n, plural, one{Buka taruhan {n} emas} other{Buka taruhan {n} emas}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1493,7 +1493,7 @@
   "serverReachableAgain": "Koneksi ke server pulih.",
   "offlineOnlineOnlyHint": "Tersedia dalam mode online",
   "offlineModePopupTitle": "Mode offline",
-  "offlinePlayAgain": "Main lagi",
+  "offlinePlayAgain": "Game baru",
   "rulesAlternateStarts": "Siapa yang jalan duluan bergantian tiap partai.",
   "settingsModeOffline": "Offline",
   "settingsModeOnline": "Online",
@@ -1505,8 +1505,8 @@
   "supportTitle": "Dukungan",
   "supportUnavailable": "Dukungan tidak tersedia",
   "supportOpenFailed": "Tidak dapat membuka chat dukungan",
-  "coinsGrantedTitle": "Anda menerima {amount} koin",
-  "coinsDeductedTitle": "{amount} koin dipotong",
+  "coinsGrantedTitle": "{amount, plural, one{Anda menerima {amount} koin} other{Anda menerima {amount} koin}}",
+  "coinsDeductedTitle": "{amount, plural, one{{amount} koin dipotong} other{{amount} koin dipotong}}",
   "coinsCreditCardTitle": "Anda menerima koin",
   "coinsClaim": "Ambil",
   "durakActionPass": "Pass",
@@ -1591,7 +1591,7 @@
   "adminCoinsAmountHint": "Jumlah (negatif = potong)",
   "adminReasonOptional": "Alasan (opsional)",
   "adminGrantSent": "Kartu dikirim ke chat dukungan",
-  "adminCoinsDebited": "{amount} perunggu dipotong",
+  "adminCoinsDebited": "{amount, plural, one{{amount} perunggu dipotong} other{{amount} perunggu dipotong}}",
   "adminGrantVerb": "Beri",
   "adminNewPasswordHint": "Kata sandi baru (min. 6)",
   "adminPasswordReset": "Kata sandi diatur ulang",
@@ -1698,5 +1698,6 @@
   "btPlayerWaiting": "Koneksi dengan {name} terputus. Menunggu…",
   "btPlayerBack": "{name} terhubung kembali",
   "btHostLeft": "Permainan ditutup: {name} keluar",
-  "btOfflineHint": "Bersama teman di sekitar, Anda bisa bermain dan mengobrol lewat Bluetooth."
+  "btOfflineHint": "Bersama teman di sekitar, Anda bisa bermain dan mengobrol lewat Bluetooth.",
+  "gameNewGame": "Game baru"
 }

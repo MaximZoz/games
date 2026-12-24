@@ -13,7 +13,9 @@ import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/core/realtime_events_provider.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
 import 'package:multigames_client/games/durak/durak_provider.dart';
+import 'package:multigames_client/games/framework/game_new_game_button.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
+import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
 import 'package:multigames_client/games/game_balance_settle.dart';
 import 'package:multigames_client/games/game_eliminate.dart';
@@ -649,33 +651,19 @@ class _TicTacToeGameScreenState extends ConsumerState<TicTacToeGameScreen>
             String? statusMark;
             if (isOver) {
               if (game.status.endsWith('_won')) {
-                final iWon = iWonEarly;
-                if (isMultiGame) {
-                  statusText = iWon
-                      ? context.l10n.gameYouWon
-                      : game.forfeit
-                          ? context.l10n.lossReasonSurrender
-                          : game.timeout
-                              ? context.l10n.lossReasonTimeout
-                              : context.l10n.lossReasonLine;
-                } else {
-                  statusText = iWon
-                      ? (game.forfeit
-                          ? context.l10n.gameYouWonOpponentForfeit
-                          : game.timeout
-                              ? context.l10n.gameYouWonOpponentTimeout
-                              : context.l10n.gameYouWon)
-                      : (game.forfeit
-                          ? context.l10n.lossReasonSurrender
-                          : game.timeout
-                              ? context.l10n.lossReasonTimeout
-                              : context.l10n.lossReasonLine);
-                }
+                statusText = sharedGameOutcomeText(
+                  context.l10n,
+                  isDraw: false,
+                  iWon: iWonEarly,
+                );
               } else if (game.status == 'draw') {
                 // В multi значка/режима ничьей нет — нейтральный итог.
-                statusText = isMultiGame
-                    ? context.l10n.gameOverNeutral
-                    : context.l10n.gameDraw;
+                statusText = sharedGameOutcomeText(
+                  context.l10n,
+                  isDraw: true,
+                  iWon: false,
+                  spectator: isMultiGame,
+                );
               }
             } else if (eliminatedNow) {
               statusText = context.l10n.gameYouEliminated;
@@ -859,12 +847,9 @@ class _TicTacToeGameScreenState extends ConsumerState<TicTacToeGameScreen>
                       SizedBox(height: verticalSpacing * 0.8),
                       if (OfflineTttRegistry.instance.isOffline(widget.gameId))
                         Center(
-                          child: FilledButton.icon(
-                            onPressed:
-                                _isRematching ? null : () => _rematch(context),
-                            icon: const Icon(Icons.replay_rounded, size: 18),
-                            label: Text(context.l10n.offlinePlayAgain),
-                            style: AppButtonStyles.of(),
+                          child: GameNewGameButton(
+                            onPressed: () => _rematch(context),
+                            busy: _isRematching,
                           ),
                         )
                       else
@@ -2767,9 +2752,9 @@ class _SymbolWidget extends StatelessWidget {
 Color _symbolColor(String symbol) {
   switch (symbol) {
     case 'x':
-      return AppColors.accentStart;
+      return GamePalette.sideDark;
     case 'o':
-      return GamePalette.tableInk;
+      return GamePalette.pieceFace;
     case 't':
       return GamePalette.amberDeep;
     case 's':

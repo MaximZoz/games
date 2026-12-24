@@ -459,7 +459,7 @@
   "unoDrawnHint": "Çekilen kartı oynayın veya tutun",
   "unoPlayHint": "Kart oynayın veya desteden çekin",
   "unoDrawHint": "Desteden kart çekebilirsiniz",
-  "unoPendingDraw": "+{count} kart",
+  "unoPendingDraw": "{count, plural, one{+{count} kart} other{+{count} kart}}",
   "unoYouWon": "Maçı kazandınız!",
   "unoYouLost": "Maç bitti",
   "unoYouLostTimeout": "Süre dolduğu için kaybettiniz",
@@ -618,7 +618,7 @@
   "gameWaitingOpponent": "Rakip bekleniyor",
   "gameRematchOffer": "Rakip rövanş teklif ediyor",
   "gameRematchDeclined": "Rakip rövanşı reddetti",
-  "gameRematch": "Rövanş",
+  "gameRematch": "Yeni oyun",
   "gameOtherOpponent": "Başka rakip",
   "gameSwapSidesAction": "Tarafları değiştir",
   "gameWriteMessage": "Mesaj yaz",
@@ -730,7 +730,7 @@
   "coinGold": "Altın",
   "coinDiamond": "Elmas",
   "balanceZeroBronze": "0 bronz",
-  "balanceBronzes": "{count} bronz",
+  "balanceBronzes": "{count, plural, one{{count} bronz} other{{count} bronz}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -738,7 +738,7 @@
       }
     }
   },
-  "balanceSilvers": "{count} gümüş",
+  "balanceSilvers": "{count, plural, one{{count} gümüş} other{{count} gümüş}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -746,7 +746,7 @@
       }
     }
   },
-  "balanceGolds": "{count} altın",
+  "balanceGolds": "{count, plural, one{{count} altın} other{{count} altın}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -754,7 +754,7 @@
       }
     }
   },
-  "balanceDiamonds": "{count} elmas",
+  "balanceDiamonds": "{count, plural, one{{count} elmas} other{{count} elmas}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -912,7 +912,7 @@
     }
   },
   "userInfoTitle": "Kullanıcı bilgisi",
-  "profileAgeYears": "{age} yaş",
+  "profileAgeYears": "{age, plural, other{{age} yaş}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1312,7 +1312,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "{count} emoji · {price}",
+  "shopEmojiGroupMeta": "{count, plural, one{{count} emoji · {price}} other{{count} emoji · {price}}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1326,7 +1326,7 @@
   "chatsExpandPanel": "Paneli genişlet",
   "chatsCollapsePanel": "Paneli daralt",
   "chatReplySourceMissing": "Orijinal mesaj bulunamadı",
-  "shopStakeTitleSilver": "{n} gümüş bahis",
+  "shopStakeTitleSilver": "{n, plural, one{{n} gümüş bahis} other{{n} gümüş bahis}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1334,7 +1334,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "{n} altın bahis",
+  "shopStakeTitleGold": "{n, plural, one{{n} altın bahis} other{{n} altın bahis}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "{n} gümüş bahis hakkını açar",
+  "shopStakeDescSilver": "{n, plural, one{{n} gümüş bahis hakkını açar} other{{n} gümüş bahis hakkını açar}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1350,7 +1350,7 @@
       }
     }
   },
-  "shopStakeDescGold": "{n} altın bahis hakkını açar",
+  "shopStakeDescGold": "{n, plural, one{{n} altın bahis hakkını açar} other{{n} altın bahis hakkını açar}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1493,7 +1493,7 @@
   "serverReachableAgain": "Sunucu bağlantısı yeniden kuruldu.",
   "offlineOnlineOnlyHint": "Çevrimiçi modda kullanılabilir",
   "offlineModePopupTitle": "Çevrimdışı mod",
-  "offlinePlayAgain": "Tekrar",
+  "offlinePlayAgain": "Yeni oyun",
   "rulesAlternateStarts": "İlk hamleyi kim yapacağı partiden partiye değişir.",
   "settingsModeOffline": "Çevrimdışı",
   "settingsModeOnline": "Çevrimiçi",
@@ -1505,8 +1505,8 @@
   "supportTitle": "Destek",
   "supportUnavailable": "Destek kullanılamıyor",
   "supportOpenFailed": "Destek sohbeti açılamadı",
-  "coinsGrantedTitle": "Hesabınıza {amount} jeton eklendi",
-  "coinsDeductedTitle": "{amount} jeton düşüldü",
+  "coinsGrantedTitle": "{amount, plural, one{Hesabınıza {amount} jeton eklendi} other{Hesabınıza {amount} jeton eklendi}}",
+  "coinsDeductedTitle": "{amount, plural, one{{amount} jeton düşüldü} other{{amount} jeton düşüldü}}",
   "coinsCreditCardTitle": "Hesabınıza jeton eklendi",
   "coinsClaim": "Al",
   "durakActionPass": "Pas",
@@ -1591,7 +1591,7 @@
   "adminCoinsAmountHint": "Miktar (negatif = düş)",
   "adminReasonOptional": "Sebep (isteğe bağlı)",
   "adminGrantSent": "Kart destek sohbetine gönderildi",
-  "adminCoinsDebited": "{amount} bronz düşüldü",
+  "adminCoinsDebited": "{amount, plural, one{{amount} bronz düşüldü} other{{amount} bronz düşüldü}}",
   "adminGrantVerb": "Ekle",
   "adminNewPasswordHint": "Yeni parola (en az 6)",
   "adminPasswordReset": "Parola sıfırlandı",
@@ -1698,5 +1698,6 @@
   "btPlayerWaiting": "{name} ile bağlantı koptu. Bekliyoruz…",
   "btPlayerBack": "{name} yeniden bağlandı",
   "btHostLeft": "Oyun kapandı: {name} çıktı",
-  "btOfflineHint": "Yakındaki arkadaşlarınızla Bluetooth üzerinden oynayıp yazışabilirsiniz."
+  "btOfflineHint": "Yakındaki arkadaşlarınızla Bluetooth üzerinden oynayıp yazışabilirsiniz.",
+  "gameNewGame": "Yeni oyun"
 }

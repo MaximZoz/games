@@ -459,7 +459,7 @@
   "unoDrawnHint": "Gioca la carta pescata o tienila",
   "unoPlayHint": "Gioca una carta o pesca dal mazzo",
   "unoDrawHint": "Puoi pescare una carta dal mazzo",
-  "unoPendingDraw": "+{count} carte",
+  "unoPendingDraw": "{count, plural, one{+{count} carte} other{+{count} carte}}",
   "unoYouWon": "Hai vinto la partita!",
   "unoYouLost": "Partita terminata",
   "unoYouLostTimeout": "Hai perso per tempo",
@@ -618,7 +618,7 @@
   "gameWaitingOpponent": "In attesa dell’avversario",
   "gameRematchOffer": "L’avversario propone una rivincita",
   "gameRematchDeclined": "L’avversario ha rifiutato la rivincita",
-  "gameRematch": "Rivincita",
+  "gameRematch": "Nuova partita",
   "gameOtherOpponent": "Altro avversario",
   "gameSwapSidesAction": "Cambia lato",
   "gameWriteMessage": "Scrivi un messaggio",
@@ -730,7 +730,7 @@
   "coinGold": "Oro",
   "coinDiamond": "Diamante",
   "balanceZeroBronze": "0 bronzo",
-  "balanceBronzes": "{count} bronzo",
+  "balanceBronzes": "{count, plural, one{{count} bronzo} other{{count} bronzo}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -738,7 +738,7 @@
       }
     }
   },
-  "balanceSilvers": "{count} argento",
+  "balanceSilvers": "{count, plural, one{{count} argento} other{{count} argento}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -746,7 +746,7 @@
       }
     }
   },
-  "balanceGolds": "{count} oro",
+  "balanceGolds": "{count, plural, one{{count} oro} other{{count} oro}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -754,7 +754,7 @@
       }
     }
   },
-  "balanceDiamonds": "{count} diamanti",
+  "balanceDiamonds": "{count, plural, one{{count} diamanti} other{{count} diamanti}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -912,7 +912,7 @@
     }
   },
   "userInfoTitle": "Info utente",
-  "profileAgeYears": "{age} anni",
+  "profileAgeYears": "{age, plural, one{{age} anno} other{{age} anni}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1312,7 +1312,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "{count} emoji · {price} cad.",
+  "shopEmojiGroupMeta": "{count, plural, one{{count} emoji · {price} cad.} other{{count} emoji · {price} cad.}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1326,7 +1326,7 @@
   "chatsExpandPanel": "Espandi pannello",
   "chatsCollapsePanel": "Comprimi pannello",
   "chatReplySourceMissing": "Messaggio originale non trovato",
-  "shopStakeTitleSilver": "Puntata {n} argento",
+  "shopStakeTitleSilver": "{n, plural, one{Puntata {n} argento} other{Puntata {n} argento}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1334,7 +1334,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "Puntata {n} oro",
+  "shopStakeTitleGold": "{n, plural, one{Puntata {n} oro} other{Puntata {n} oro}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "Sblocca puntate da {n} argento",
+  "shopStakeDescSilver": "{n, plural, one{Sblocca puntate da {n} argento} other{Sblocca puntate da {n} argento}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1350,7 +1350,7 @@
       }
     }
   },
-  "shopStakeDescGold": "Sblocca puntate da {n} oro",
+  "shopStakeDescGold": "{n, plural, one{Sblocca puntate da {n} oro} other{Sblocca puntate da {n} oro}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1493,7 +1493,7 @@
   "serverReachableAgain": "Connessione al server ripristinata.",
   "offlineOnlineOnlyHint": "Disponibile in modalità online",
   "offlineModePopupTitle": "Modalità offline",
-  "offlinePlayAgain": "Ancora",
+  "offlinePlayAgain": "Nuova partita",
   "rulesAlternateStarts": "Chi muove per primo si alterna di partita in partita.",
   "settingsModeOffline": "Offline",
   "settingsModeOnline": "Online",
@@ -1505,8 +1505,8 @@
   "supportTitle": "Supporto",
   "supportUnavailable": "Il supporto non è disponibile",
   "supportOpenFailed": "Impossibile aprire la chat di supporto",
-  "coinsGrantedTitle": "Ti sono stati accreditati {amount} monete",
-  "coinsDeductedTitle": "Sono state detratte {amount} monete",
+  "coinsGrantedTitle": "{amount, plural, one{Ti sono stati accreditati {amount} monete} other{Ti sono stati accreditati {amount} monete}}",
+  "coinsDeductedTitle": "{amount, plural, one{Sono state detratte {amount} monete} other{Sono state detratte {amount} monete}}",
   "coinsCreditCardTitle": "Ti sono state accreditate monete",
   "coinsClaim": "Riscuoti",
   "durakActionPass": "Passo",
@@ -1591,7 +1591,7 @@
   "adminCoinsAmountHint": "Quantità (negativo = addebito)",
   "adminReasonOptional": "Motivo (facoltativo)",
   "adminGrantSent": "Scheda inviata alla chat di supporto",
-  "adminCoinsDebited": "Addebitati {amount} bronzo",
+  "adminCoinsDebited": "{amount, plural, one{Addebitati {amount} bronzo} other{Addebitati {amount} bronzo}}",
   "adminGrantVerb": "Accredita",
   "adminNewPasswordHint": "Nuova password (min. 6)",
   "adminPasswordReset": "Password reimpostata",
@@ -1698,5 +1698,6 @@
   "btPlayerWaiting": "Connessione con {name} persa. In attesa…",
   "btPlayerBack": "{name} è di nuovo qui",
   "btHostLeft": "Partita chiusa: {name} è uscito",
-  "btOfflineHint": "Con gli amici vicini puoi giocare e chattare via Bluetooth."
+  "btOfflineHint": "Con gli amici vicini puoi giocare e chattare via Bluetooth.",
+  "gameNewGame": "Nuova partita"
 }

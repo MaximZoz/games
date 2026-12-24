@@ -155,9 +155,9 @@ void main() {
     expect(income(DateTime.utc(2024, 6, 1)), 40);
     expect(income(DateTime.utc(2024, 11, 1)), 100);
     expect(income(DateTime.utc(2025, 4, 1)), 200);
-    expect(collectionSetIncomeBronze('nature', allVintage: false), 50);
-    expect(collectionSetIncomeBronze('nature', allVintage: true), 150);
-    expect(collectionSetIncomeBronze('jewels', allVintage: true), 15000);
+    expect(collectionSetIncomeBronze('nature', allVintage: false), 500);
+    expect(collectionSetIncomeBronze('nature', allVintage: true), 1500);
+    expect(collectionSetIncomeBronze('jewels', allVintage: true), 150000);
   });
 
   test('продать можно только новое или винтаж', () {

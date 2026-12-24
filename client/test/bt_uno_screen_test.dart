@@ -170,7 +170,7 @@ void main() {
     await _settle(tester);
     expect(tester.takeException(), isNull);
     expect(guest.view.isOver, isTrue);
-    expect(find.text('Ещё раз'), findsOneWidget);
+    expect(find.text('Новая игра'), findsOneWidget);
 
     tables.host.restart();
     // Новая партия начинается с раздачи: рука появляется по карте.
@@ -181,7 +181,7 @@ void main() {
     await _settle(tester, 60);
     expect(tester.takeException(), isNull);
     expect(guest.view.isOver, isFalse);
-    expect(find.text('Ещё раз'), findsNothing);
+    expect(find.text('Новая игра'), findsNothing);
     final faces = _faces(tester);
     // Сброс прошлой партии со стола убран, лежит карта новой.
     expect(faces, isNot(contains('stage-a')));

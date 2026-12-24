@@ -15,7 +15,9 @@ import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/core/ui_feedback.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
+import 'package:multigames_client/games/framework/game_new_game_button.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
+import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
 import 'package:multigames_client/games/game_balance_settle.dart';
 import 'package:multigames_client/games/game_stake.dart';
@@ -1803,17 +1805,11 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
       netProfit: game.stakeBronze * (humans > 1 ? humans - 1 : 0),
     );
     final status = game.isOver
-        ? (game.isDraw
-            ? context.l10n.gameDraw
-            : game.iWon
-                ? (game.isTimeout
-                    ? context.l10n.gameYouWonOpponentTimeout
-                    : context.l10n.unoYouWon)
-                : (game.iLostOnTimeout
-                    ? context.l10n.lossReasonTimeout
-                    : game.isForfeit
-                        ? context.l10n.lossReasonSurrender
-                        : context.l10n.lossReasonOpponentOut))
+        ? sharedGameOutcomeText(
+            context.l10n,
+            isDraw: game.isDraw,
+            iWon: game.iWon,
+          )
         : _statusHint(game);
     // Статус по центру, столбик действий справа: отступ с обеих сторон.
     return Padding(
@@ -2261,12 +2257,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
     if (game.isOver) {
       return _constrainActions(
         _isOffline
-            ? FilledButton.icon(
-                onPressed: _restartOffline,
-                style: _unoActionStyle(),
-                icon: const Icon(Icons.refresh_rounded),
-                label: Text(context.l10n.offlinePlayAgain),
-              )
+            ? GameNewGameButton(onPressed: _restartOffline)
             : GameRematchSection(
                 rematchLobbyId: _rematchLobbyId,
                 rematchDeclined: _rematchDeclined,

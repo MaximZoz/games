@@ -459,7 +459,7 @@
   "unoDrawnHint": "Παίξτε την κάρτα ή κρατήστε την",
   "unoPlayHint": "Παίξτε κάρτα ή τραβήξτε από την τράπουλα",
   "unoDrawHint": "Μπορείτε να τραβήξετε κάρτα από την τράπουλα",
-  "unoPendingDraw": "+{count} κάρτες",
+  "unoPendingDraw": "{count, plural, one{+{count} κάρτες} other{+{count} κάρτες}}",
   "unoYouWon": "Κερδίσατε τον αγώνα!",
   "unoYouLost": "Ο αγώνας τελείωσε",
   "unoYouLostTimeout": "Χάσατε λόγω χρόνου",
@@ -618,7 +618,7 @@
   "gameWaitingOpponent": "Αναμονή αντιπάλου",
   "gameRematchOffer": "Ο αντίπαλος προτείνει ρεβάνς",
   "gameRematchDeclined": "Ο αντίπαλος απέρριψε το ρεβάνς",
-  "gameRematch": "Ρεβάνς",
+  "gameRematch": "Νέο παιχνίδι",
   "gameOtherOpponent": "Άλλος αντίπαλος",
   "gameSwapSidesAction": "Αλλαγή πλευράς",
   "gameWriteMessage": "Γράψτε μήνυμα",
@@ -730,7 +730,7 @@
   "coinGold": "Χρυσός",
   "coinDiamond": "Διαμάντι",
   "balanceZeroBronze": "0 χάλκινα",
-  "balanceBronzes": "{count} χάλκινα",
+  "balanceBronzes": "{count, plural, one{{count} χάλκινα} other{{count} χάλκινα}}",
   "@balanceBronzes": {
     "placeholders": {
       "count": {
@@ -738,7 +738,7 @@
       }
     }
   },
-  "balanceSilvers": "{count} ασημένια",
+  "balanceSilvers": "{count, plural, one{{count} ασημένια} other{{count} ασημένια}}",
   "@balanceSilvers": {
     "placeholders": {
       "count": {
@@ -746,7 +746,7 @@
       }
     }
   },
-  "balanceGolds": "{count} χρυσά",
+  "balanceGolds": "{count, plural, one{{count} χρυσά} other{{count} χρυσά}}",
   "@balanceGolds": {
     "placeholders": {
       "count": {
@@ -754,7 +754,7 @@
       }
     }
   },
-  "balanceDiamonds": "{count} διαμάντια",
+  "balanceDiamonds": "{count, plural, one{{count} διαμάντια} other{{count} διαμάντια}}",
   "@balanceDiamonds": {
     "placeholders": {
       "count": {
@@ -912,7 +912,7 @@
     }
   },
   "userInfoTitle": "Πληροφορίες χρήστη",
-  "profileAgeYears": "{age} ετών",
+  "profileAgeYears": "{age, plural, one{{age} έτος} other{{age} έτη}}",
   "@profileAgeYears": {
     "placeholders": {
       "age": {
@@ -1312,7 +1312,7 @@
       }
     }
   },
-  "shopEmojiGroupMeta": "{count} emoji · {price}",
+  "shopEmojiGroupMeta": "{count, plural, one{{count} emoji · {price}} other{{count} emoji · {price}}}",
   "@shopEmojiGroupMeta": {
     "placeholders": {
       "count": {
@@ -1326,7 +1326,7 @@
   "chatsExpandPanel": "Ανάπτυξη πίνακα",
   "chatsCollapsePanel": "Σύμπτυξη πίνακα",
   "chatReplySourceMissing": "Το αρχικό μήνυμα δεν βρέθηκε",
-  "shopStakeTitleSilver": "Ποντάρισμα {n} ασήμι",
+  "shopStakeTitleSilver": "{n, plural, one{Ποντάρισμα {n} ασήμι} other{Ποντάρισμα {n} ασήμι}}",
   "@shopStakeTitleSilver": {
     "placeholders": {
       "n": {
@@ -1334,7 +1334,7 @@
       }
     }
   },
-  "shopStakeTitleGold": "Ποντάρισμα {n} χρυσό",
+  "shopStakeTitleGold": "{n, plural, one{Ποντάρισμα {n} χρυσό} other{Ποντάρισμα {n} χρυσό}}",
   "@shopStakeTitleGold": {
     "placeholders": {
       "n": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "shopStakeDescSilver": "Ξεκλειδώνει ποντάρισμα {n} ασήμι",
+  "shopStakeDescSilver": "{n, plural, one{Ξεκλειδώνει ποντάρισμα {n} ασήμι} other{Ξεκλειδώνει ποντάρισμα {n} ασήμι}}",
   "@shopStakeDescSilver": {
     "placeholders": {
       "n": {
@@ -1350,7 +1350,7 @@
       }
     }
   },
-  "shopStakeDescGold": "Ξεκλειδώνει ποντάρισμα {n} χρυσό",
+  "shopStakeDescGold": "{n, plural, one{Ξεκλειδώνει ποντάρισμα {n} χρυσό} other{Ξεκλειδώνει ποντάρισμα {n} χρυσό}}",
   "@shopStakeDescGold": {
     "placeholders": {
       "n": {
@@ -1493,7 +1493,7 @@
   "serverReachableAgain": "Η σύνδεση με τον διακομιστή αποκαταστάθηκε.",
   "offlineOnlineOnlyHint": "Διαθέσιμο σε λειτουργία σύνδεσης",
   "offlineModePopupTitle": "Λειτουργία εκτός σύνδεσης",
-  "offlinePlayAgain": "Ξανά",
+  "offlinePlayAgain": "Νέο παιχνίδι",
   "rulesAlternateStarts": "Ποιος παίζει πρώτος εναλλάσσεται από παρτίδα σε παρτίδα.",
   "settingsModeOffline": "Εκτός σύνδεσης",
   "settingsModeOnline": "Σε σύνδεση",
@@ -1505,8 +1505,8 @@
   "supportTitle": "Υποστήριξη",
   "supportUnavailable": "Η υποστήριξη δεν είναι διαθέσιμη",
   "supportOpenFailed": "Αποτυχία ανοίγματος συνομιλίας υποστήριξης",
-  "coinsGrantedTitle": "Σας πιστώθηκαν {amount} νομίσματα",
-  "coinsDeductedTitle": "Αφαιρέθηκαν {amount} νομίσματα",
+  "coinsGrantedTitle": "{amount, plural, one{Σας πιστώθηκαν {amount} νομίσματα} other{Σας πιστώθηκαν {amount} νομίσματα}}",
+  "coinsDeductedTitle": "{amount, plural, one{Αφαιρέθηκαν {amount} νομίσματα} other{Αφαιρέθηκαν {amount} νομίσματα}}",
   "coinsCreditCardTitle": "Σας πιστώθηκαν νομίσματα",
   "coinsClaim": "Παραλαβή",
   "durakActionPass": "Πάσο",
@@ -1591,7 +1591,7 @@
   "adminCoinsAmountHint": "Ποσό (αρνητικό = αφαίρεση)",
   "adminReasonOptional": "Λόγος (προαιρετικό)",
   "adminGrantSent": "Η κάρτα στάλθηκε στη συνομιλία υποστήριξης",
-  "adminCoinsDebited": "Αφαιρέθηκαν {amount} χαλκός",
+  "adminCoinsDebited": "{amount, plural, one{Αφαιρέθηκαν {amount} χαλκός} other{Αφαιρέθηκαν {amount} χαλκός}}",
   "adminGrantVerb": "Πίστωση",
   "adminNewPasswordHint": "Νέος κωδικός (ελάχ. 6)",
   "adminPasswordReset": "Ο κωδικός επαναφέρθηκε",
@@ -1698,5 +1698,6 @@
   "btPlayerWaiting": "Η σύνδεση με τον χρήστη {name} χάθηκε. Περιμένουμε…",
   "btPlayerBack": "Ο χρήστης {name} επανήλθε",
   "btHostLeft": "Το παιχνίδι έκλεισε: ο χρήστης {name} αποχώρησε",
-  "btOfflineHint": "Με φίλους κοντά μπορείτε να παίζετε και να συνομιλείτε μέσω Bluetooth."
+  "btOfflineHint": "Με φίλους κοντά μπορείτε να παίζετε και να συνομιλείτε μέσω Bluetooth.",
+  "gameNewGame": "Νέο παιχνίδι"
 }

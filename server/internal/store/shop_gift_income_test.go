@@ -35,12 +35,12 @@ func TestCalcCollectionWeeklyIncomeEmpty(t *testing.T) {
 }
 
 func TestCollectionSetBonusBronze(t *testing.T) {
-	if CollectionSetBonusBronze("celebration") != 50 ||
-		CollectionSetBonusBronze("nature") != 50 ||
-		CollectionSetBonusBronze("cosmic") != 100 ||
-		CollectionSetBonusBronze("adventure") != 200 ||
-		CollectionSetBonusBronze("legends") != 500 ||
-		CollectionSetBonusBronze("jewels") != 5000 ||
+	if CollectionSetBonusBronze("celebration") != 500 ||
+		CollectionSetBonusBronze("nature") != 500 ||
+		CollectionSetBonusBronze("cosmic") != 1000 ||
+		CollectionSetBonusBronze("adventure") != 2000 ||
+		CollectionSetBonusBronze("legends") != 5000 ||
+		CollectionSetBonusBronze("jewels") != 50000 ||
 		CollectionSetBonusBronze("other") != 0 {
 		t.Fatal("set bonuses")
 	}
@@ -61,8 +61,8 @@ func TestCalcCollectionWeeklyIncomePartialAndCompleteSet(t *testing.T) {
 	if items != 15 {
 		t.Fatalf("items=%d want 15", items)
 	}
-	// nature из одного предмета — сет полный, бонус 50 бронзы/день.
-	if sets != 1 || bonus != 50 {
+	// nature из одного предмета — сет полный, бонус 500 бронзы/день.
+	if sets != 1 || bonus != 500 {
 		t.Fatalf("nature set complete: bonus=%d sets=%d", bonus, sets)
 	}
 	if ownedCount != 2 {
@@ -77,8 +77,8 @@ func TestCalcCollectionWeeklyIncomePartialAndCompleteSet(t *testing.T) {
 	if sets != 2 {
 		t.Fatalf("sets=%d want 2", sets)
 	}
-	if bonus != 550 { // legends 500 + nature 50
-		t.Fatalf("bonus=%d want 550", bonus)
+	if bonus != 5500 { // legends 5000 + nature 500
+		t.Fatalf("bonus=%d want 5500", bonus)
 	}
 	if ownedCount != 3 {
 		t.Fatalf("owned=%d", ownedCount)
@@ -96,7 +96,7 @@ func TestCalcCollectionWeeklyIncomeAllSetsComplete(t *testing.T) {
 		"b1": {Acquired: now},
 	}
 	items, bonus, _, sets := calcCollectionWeeklyIncome(catalog, owned, now)
-	if items != 3 || bonus != 150 || sets != 2 {
+	if items != 3 || bonus != 1500 || sets != 2 {
 		t.Fatalf("items=%d bonus=%d sets=%d", items, bonus, sets)
 	}
 }
@@ -114,19 +114,19 @@ func TestCalcCollectionWeeklyIncomeByCondition(t *testing.T) {
 		"n2": {Acquired: acquired},
 	}
 	items, bonus, _, sets := calcCollectionWeeklyIncome(catalog, owned, worn)
-	if items != 18 || bonus != 50 || sets != 1 {
+	if items != 18 || bonus != 500 || sets != 1 {
 		t.Fatalf("worn items=%d bonus=%d sets=%d", items, bonus, sets)
 	}
 	// Винтаж предмета — 200%, винтажный набор — 300% бонуса.
 	vintage := acquired.AddDate(2, 0, 0)
 	items, bonus, _, sets = calcCollectionWeeklyIncome(catalog, owned, vintage)
-	if items != 60 || bonus != 150 || sets != 1 {
+	if items != 60 || bonus != 1500 || sets != 1 {
 		t.Fatalf("vintage items=%d bonus=%d sets=%d", items, bonus, sets)
 	}
 	// Один предмет только что куплен: бонус набора без утроения.
 	owned["n2"] = ownedCollectionState{Acquired: vintage.AddDate(0, 0, -1)}
 	items, bonus, _, sets = calcCollectionWeeklyIncome(catalog, owned, vintage)
-	if items != 40 || bonus != 50 || sets != 1 {
+	if items != 40 || bonus != 500 || sets != 1 {
 		t.Fatalf("mixed items=%d bonus=%d sets=%d", items, bonus, sets)
 	}
 }

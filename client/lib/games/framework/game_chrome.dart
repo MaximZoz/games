@@ -22,7 +22,9 @@
 ///   рисует непрозрачную полосу у левого края и съедает крайнюю кость.
 /// - [GameTurnCountdown], [TurnTimerBorder], [TurnTimerAppFrame], [MyTurnAlert] / [MyTurnAlert.stackLeaf] — таймер и сигнал хода
 /// - [GameActorHighlight] — чей ход: рамка с таймером или без лимита времени
-/// - [GameRematchSection] — «Повторить» / «Другой соперник»
+/// - [GameRematchSection] — «Новая игра» / «Другой соперник»
+/// - [GameNewGameButton] — «Новая игра» после офлайн-партии
+/// - [sharedGameOutcomeText] — «Вы победили!» / «Вы проиграли» / «Ничья»
 /// - [GameStatusWithReward], [GameRewardChip] — статус + монеты
 /// - [GameConfettiOverlay] — салют призового места
 ///
@@ -36,6 +38,8 @@
 library;
 
 export 'game_descriptor.dart' show GameSessionCapabilities, GameDescriptor;
+export 'game_new_game_button.dart';
 export 'game_opponent_panel.dart';
+export 'game_outcome_copy.dart';
 export 'game_screen_scaffold.dart';
 export 'game_session_exit.dart';
