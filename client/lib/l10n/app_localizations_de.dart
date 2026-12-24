@@ -60,6 +60,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsThemeNightHint => 'Kühler dunkler Hintergrund';
 
   @override
+  String get settingsThemeNeon => 'Neon';
+
+  @override
+  String get settingsThemeNeonHint => 'Cyberpunk: Cyan und Magenta';
+
+  @override
+  String get settingsThemeLocked => 'Gesperrt — zuerst das Design kaufen';
+
+  @override
+  String get settingsThemeNeedPurchase => 'Kaufe zuerst das Design Neon';
+
+  @override
+  String get settingsThemeBuyOffline => 'Ein Design kann nur online gekauft werden';
+
+  @override
   String get settingsSoundTitle => 'Ton';
 
   @override
@@ -734,7 +749,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get homeShop => 'Shop';
 
   @override
-  String get homeShopSubtitle => 'Emojis, Einsätze, Sammlungen';
+  String get homeShopSubtitle => 'Emojis, Einsätze, Sammlungen, Designs';
 
   @override
   String get gamesTitle => 'Spiele';
@@ -1921,6 +1936,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shopStakesSubtitle => 'Höhere Einsätze freischalten';
 
   @override
+  String get shopThemes => 'Designs';
+
+  @override
+  String get shopThemesSubtitle => 'Kostenpflichtiges App-Design';
+
+  @override
   String get shopEmojisHelp => 'Animierte Emojis für den Chat. Kaufe ein Set und sende sie in Nachrichten an Freunde.';
 
   @override
@@ -1930,6 +1951,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shopStakesHelp => 'Schalte höhere Einsätze in Spielen frei. Je höher der Einsatz, desto größer sind Pot und Gewinn.';
 
   @override
+  String get shopThemesHelp => 'Das Design Neon wird einmal gekauft und auf dem Konto gespeichert. Danach kannst du es in den Einstellungen einschalten. Ohne Kauf bleibt es gesperrt, auch auf einem anderen Gerät. Offline bleibt ein bereits gekauftes Design verfügbar.';
+
+  @override
   String get inventoryTitle => 'Gegenstände';
 
   @override
@@ -1937,6 +1961,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get inventoryFrames => 'Rahmen';
+
+  @override
+  String get inventoryThemes => 'Designs';
 
   @override
   String get inventoryClaim => 'Abholen';
@@ -2384,6 +2411,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get inventoryNoFrames => 'Keine Rahmen — gewinnen Sie 10 Ligaspielen (Erfolge)';
+
+  @override
+  String get inventoryNoThemes => 'Keine gekauften Designs — sieh im Shop nach';
 
   @override
   String get inventoryNoStakes => 'Keine gekauften Einsätze';

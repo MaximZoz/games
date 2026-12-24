@@ -1,42 +1,95 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:multigames_client/shop/shop_provider.dart';
+import 'package:multigames_client/shop/theme_unlock.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const appThemePrefsKey = 'app_theme_id';
 
 /// Выбранное оформление. Хранится на устройстве, как звук и вибрация.
+/// Платная «Неон» включается только если покупка есть на аккаунте.
 final appThemeIdProvider =
     StateNotifierProvider<AppThemeNotifier, AppThemeId>((ref) {
-  return AppThemeNotifier();
+  return AppThemeNotifier(ref);
 });
 
 class AppThemeNotifier extends StateNotifier<AppThemeId> {
-  AppThemeNotifier() : super(AppThemeId.light) {
+  AppThemeNotifier(this._ref) : super(AppThemeId.light) {
     _publish(AppThemeId.light);
     _load();
+    _ref.listen(inventoryListProvider, (_, __) => _revalidatePaidTheme());
+    _ref.listen(shopCatalogProvider, (_, __) => _revalidatePaidTheme());
   }
 
+  final Ref _ref;
   int _rev = 0;
+  bool _cachedNeonOwned = false;
+  AppThemeId _wanted = AppThemeId.light;
 
   Future<void> _load() async {
     final rev = _rev;
     try {
       final prefs = await SharedPreferences.getInstance();
       if (rev != _rev) return;
+      _cachedNeonOwned = prefs.getBool(neonThemeOwnedPrefsKey) ?? false;
       final id = AppThemeId.fromStorage(prefs.getString(appThemePrefsKey));
-      _publish(id);
-      if (id != state) state = id;
+      _wanted = id;
+      final allowed = _resolve(id);
+      _publish(allowed);
+      if (allowed != state) state = allowed;
     } catch (_) {}
   }
 
   Future<void> set(AppThemeId id) async {
+    if (!_allowed(id)) return;
     _rev++;
+    _wanted = id;
     _publish(id);
     if (state != id) state = id;
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(appThemePrefsKey, id.storageKey);
+    } catch (_) {}
+  }
+
+  void _revalidatePaidTheme() {
+    final owned = _neonOwnedNow();
+    if (owned != null) {
+      _cachedNeonOwned = owned;
+      _persistOwned(owned);
+    }
+    final allowed = _resolve(_wanted);
+    if (allowed == state) return;
+    _publish(allowed);
+    state = allowed;
+  }
+
+  AppThemeId _resolve(AppThemeId id) => _allowed(id) ? id : AppThemeId.light;
+
+  /// `true` / `false`, если инвентарь или каталог уже известны.
+  bool? _neonOwnedNow() {
+    final inventory = _ref.read(inventoryListProvider);
+    final catalog = _ref.read(shopCatalogProvider);
+    if (inventoryOwnsNeon(inventory.valueOrNull) ||
+        catalogOwnsNeon(catalog.valueOrNull)) {
+      return true;
+    }
+    if (inventory.hasValue || catalog.hasValue) return false;
+    return null;
+  }
+
+  bool _allowed(AppThemeId id) {
+    if (!id.isPaid) return true;
+    final owned = _neonOwnedNow();
+    if (owned != null) return owned;
+    return _cachedNeonOwned;
+  }
+
+  Future<void> _persistOwned(bool owned) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(neonThemeOwnedPrefsKey, owned);
     } catch (_) {}
   }
 

@@ -77,6 +77,19 @@ class ShopScreen extends ConsumerWidget {
             body: l10n.shopStakesHelp,
           ),
         ),
+      if (!isOffline)
+        HomeActionCard(
+          icon: Icons.auto_awesome,
+          title: l10n.shopThemes,
+          subtitle: l10n.shopThemesSubtitle,
+          onTap: () => context.push('/shop/themes'),
+          dense: dense,
+          onInfoTap: () => showShopSectionHelp(
+            context: context,
+            title: l10n.shopThemes,
+            body: l10n.shopThemesHelp,
+          ),
+        ),
     ];
 
     Widget mobileList(BuildContext context) {

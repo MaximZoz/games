@@ -60,6 +60,21 @@ class AppLocalizationsTh extends AppLocalizations {
   String get settingsThemeNightHint => 'พื้นหลังมืดโทนเย็น';
 
   @override
+  String get settingsThemeNeon => 'นีออน';
+
+  @override
+  String get settingsThemeNeonHint => 'ไซเบอร์พังก์: ไซแอนและมาเจนตา';
+
+  @override
+  String get settingsThemeLocked => 'ล็อกอยู่ — ซื้อธีมก่อน';
+
+  @override
+  String get settingsThemeNeedPurchase => 'ซื้อธีมนีออนก่อน';
+
+  @override
+  String get settingsThemeBuyOffline => 'ซื้อธีมได้เมื่อออนไลน์เท่านั้น';
+
+  @override
   String get settingsSoundTitle => 'เสียง';
 
   @override
@@ -734,7 +749,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get homeShop => 'ร้านค้า';
 
   @override
-  String get homeShopSubtitle => 'อีโมจิ เดิมพัน คอลเลกชัน';
+  String get homeShopSubtitle => 'อีโมจิ เดิมพัน คอลเลกชัน ธีม';
 
   @override
   String get gamesTitle => 'เกม';
@@ -1921,6 +1936,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get shopStakesSubtitle => 'ปลดล็อกเดิมพันที่สูงขึ้น';
 
   @override
+  String get shopThemes => 'ธีม';
+
+  @override
+  String get shopThemesSubtitle => 'รูปลักษณ์แอปแบบเสียเงิน';
+
+  @override
   String get shopEmojisHelp => 'อิโมจิเคลื่อนไหวสำหรับแชท ซื้อชุดแล้วส่งให้เพื่อนได้';
 
   @override
@@ -1930,6 +1951,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get shopStakesHelp => 'ปลดล็อกเดิมพันที่สูงขึ้น เดิมพันยิ่งสูง เงินกองกลางและรางวัลยิ่งใหญ่';
 
   @override
+  String get shopThemesHelp => 'ธีมนีออนซื้อครั้งเดียวและเก็บบนบัญชี หลังซื้อเปิดได้ในการตั้งค่า หากยังไม่ซื้อ จะเปิดไม่ได้แม้บนอุปกรณ์อื่น ออฟไลน์ธีมที่ซื้อแล้วยังใช้ได้';
+
+  @override
   String get inventoryTitle => 'ไอเท็ม';
 
   @override
@@ -1937,6 +1961,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get inventoryFrames => 'กรอบ';
+
+  @override
+  String get inventoryThemes => 'ธีม';
 
   @override
   String get inventoryClaim => 'รับ';
@@ -2384,6 +2411,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get inventoryNoFrames => 'ไม่มีกรอบ — ชนะ 10 เกมลีก (ความสำเร็จ)';
+
+  @override
+  String get inventoryNoThemes => 'ยังไม่มีธีมที่ซื้อ — ไปที่ร้านค้า';
 
   @override
   String get inventoryNoStakes => 'ไม่มีเดิมพันที่ซื้อ';

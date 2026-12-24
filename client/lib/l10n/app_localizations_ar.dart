@@ -60,6 +60,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsThemeNightHint => 'خلفية داكنة باردة';
 
   @override
+  String get settingsThemeNeon => 'نيون';
+
+  @override
+  String get settingsThemeNeonHint => 'سايبربانك: سماوي وأرجواني';
+
+  @override
+  String get settingsThemeLocked => 'مقفل — اشترِ السمة أولاً';
+
+  @override
+  String get settingsThemeNeedPurchase => 'اشترِ سمة نيون أولاً';
+
+  @override
+  String get settingsThemeBuyOffline => 'يمكن شراء السمة فقط أثناء الاتصال';
+
+  @override
   String get settingsSoundTitle => 'الصوت';
 
   @override
@@ -734,7 +749,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeShop => 'المتجر';
 
   @override
-  String get homeShopSubtitle => 'رموز تعبيرية، رهانات، مجموعات';
+  String get homeShopSubtitle => 'رموز، رهانات، مجموعات، سمات';
 
   @override
   String get gamesTitle => 'الألعاب';
@@ -1921,6 +1936,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shopStakesSubtitle => 'فتح رهانات أعلى';
 
   @override
+  String get shopThemes => 'السمات';
+
+  @override
+  String get shopThemesSubtitle => 'مظهر مدفوع للتطبيق';
+
+  @override
   String get shopEmojisHelp => 'رموز تعبيرية متحركة للدردشة. اشترِ مجموعة وأرسلها إلى الأصدقاء.';
 
   @override
@@ -1930,6 +1951,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shopStakesHelp => 'افتح رهانات أعلى. كلما ارتفع الرهان زادت الجائزة والربح.';
 
   @override
+  String get shopThemesHelp => 'تُشترى سمة نيون مرة واحدة وتُحفظ في الحساب. بعد الشراء يمكن تفعيلها من الإعدادات. بدون شراء لا تُفعَّل السمة حتى على جهاز آخر. دون شبكة تبقى السمة المشتراة متاحة.';
+
+  @override
   String get inventoryTitle => 'العناصر';
 
   @override
@@ -1937,6 +1961,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get inventoryFrames => 'إطارات';
+
+  @override
+  String get inventoryThemes => 'السمات';
 
   @override
   String get inventoryClaim => 'استلام';
@@ -2384,6 +2411,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get inventoryNoFrames => 'لا توجد إطارات — اربح 10 مباريات دوري (إنجازات)';
+
+  @override
+  String get inventoryNoThemes => 'لا توجد سمات مشتراة — راجع المتجر';
 
   @override
   String get inventoryNoStakes => 'لا رهانات مشتراة';

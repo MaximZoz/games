@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
 import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scroll_pager.dart';
 import 'package:multigames_client/core/gamepad/gamepad_ui.dart';
+import 'package:multigames_client/core/offline_mode_provider.dart';
+import 'package:multigames_client/core/ui_feedback.dart';
 import 'package:multigames_client/l10n/l10n.dart';
+import 'package:multigames_client/shop/pending_purchases.dart';
+import 'package:multigames_client/shop/shop_provider.dart';
+import 'package:multigames_client/shop/theme_unlock.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/responsive.dart';
 import 'package:multigames_client/ui/widgets/ui_kit.dart';
@@ -17,6 +23,8 @@ String appThemeTitle(AppLocalizations l10n, AppThemeId id) {
       return l10n.settingsThemeDusk;
     case AppThemeId.night:
       return l10n.settingsThemeNight;
+    case AppThemeId.neon:
+      return l10n.settingsThemeNeon;
   }
 }
 
@@ -28,18 +36,81 @@ String appThemeHint(AppLocalizations l10n, AppThemeId id) {
       return l10n.settingsThemeDuskHint;
     case AppThemeId.night:
       return l10n.settingsThemeNightHint;
+    case AppThemeId.neon:
+      return l10n.settingsThemeNeonHint;
   }
 }
 
 /// Выбор оформления. Карточки — из UI-кита, ширина через isNarrow / isWide.
-class ThemePickerSheet extends StatelessWidget {
+class ThemePickerSheet extends ConsumerStatefulWidget {
   const ThemePickerSheet({super.key, required this.selected});
 
   final AppThemeId selected;
 
-  void _close(BuildContext context, [AppThemeId? value]) {
+  @override
+  ConsumerState<ThemePickerSheet> createState() => _ThemePickerSheetState();
+}
+
+class _ThemePickerSheetState extends ConsumerState<ThemePickerSheet> {
+  var _buying = false;
+
+  void _close([AppThemeId? value]) {
     final nav = Navigator.of(context);
     if (nav.canPop()) nav.pop(value);
+  }
+
+  bool _locked(AppThemeId id) {
+    if (!id.isPaid) return false;
+    return !ref.read(neonThemeOwnedProvider);
+  }
+
+  Future<void> _select(AppThemeId id) async {
+    UiFeedback.tap();
+    if (_locked(id)) {
+      showAppSnackBar(
+        context,
+        message: context.l10n.settingsThemeNeedPurchase,
+        kind: AppSnackKind.info,
+      );
+      return;
+    }
+    _close(id);
+  }
+
+  Future<void> _buyNeon() async {
+    if (_buying) return;
+    UiFeedback.tap();
+    if (ref.read(isOfflineProvider)) {
+      showAppSnackBar(
+        context,
+        message: context.l10n.settingsThemeBuyOffline,
+        kind: AppSnackKind.error,
+      );
+      return;
+    }
+    setState(() => _buying = true);
+    try {
+      await ref.read(pendingPurchasesProvider.notifier).buyOrQueue(
+            neonThemeItemCode,
+          );
+      if (!mounted) return;
+      ref.invalidate(inventoryListProvider);
+      ref.invalidate(shopCatalogProvider);
+      showAppSnackBar(
+        context,
+        message: context.l10n.shopPurchased(context.l10n.settingsThemeNeon),
+        kind: AppSnackKind.success,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      showAppSnackBar(
+        context,
+        message: e.toString().replaceFirst(RegExp(r'^[^:]+:\s*'), ''),
+        kind: AppSnackKind.error,
+      );
+    } finally {
+      if (mounted) setState(() => _buying = false);
+    }
   }
 
   @override
@@ -50,38 +121,86 @@ class ThemePickerSheet extends StatelessWidget {
     final screen = MediaQuery.sizeOf(context);
     final compact = screen.width < 380;
     final padding = compact ? 12.0 : (narrow ? 16.0 : 24.0);
-    final height = wide ? screen.height * 0.55 : screen.height * 0.85;
+    final height = wide ? screen.height * 0.62 : screen.height * 0.85;
+    final owned = ref.watch(neonThemeOwnedProvider);
+    final catalog = ref.watch(shopCatalogProvider).valueOrNull;
+    final shopItem = neonThemeShopItem(catalog);
+    final price = shopItem?.priceBronze ?? neonThemePriceBronze;
 
     Widget tile(AppThemeId id) {
       final palette = AppPalettes.byId(id);
-      final checked = id == selected;
+      final checked = id == widget.selected;
+      final locked = id.isPaid && !owned;
       return GamepadFocusBlock(
         key: ValueKey('theme-${id.name}'),
         radius: AppRadius.card,
-        onActivate: () => _close(context, id),
+        onActivate: () => _select(id),
         child: ContentCard(
           title: appThemeTitle(l10n, id),
-          subtitle: appThemeHint(l10n, id),
-          onTap: () => _close(context, id),
+          subtitle: locked ? l10n.settingsThemeLocked : appThemeHint(l10n, id),
+          onTap: () => _select(id),
           trailing: checked
               ? [
                   Icon(Icons.check_rounded, color: palette.accentStart),
                 ]
-              : null,
-          child: _ThemeSwatch(palette: palette),
+              : (locked
+                  ? [
+                      Icon(Icons.lock_rounded, color: AppColors.textSecondary),
+                    ]
+                  : null),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _ThemeSwatch(palette: palette),
+              if (locked) ...[
+                const SizedBox(height: 10),
+                Text(
+                  l10n.shopPrice('$price'),
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                GamepadFocusBlock(
+                  key: const ValueKey('theme-neon-buy'),
+                  radius: AppRadius.button,
+                  onActivate: _buying ? null : _buyNeon,
+                  child: FramedButton(
+                    label: l10n.shopBuy,
+                    expanded: true,
+                    loading: _buying,
+                    onPressed: _buying ? null : _buyNeon,
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       );
     }
 
     const themes = AppThemeId.values;
     final choices = wide
-        ? Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        ? Column(
             children: [
-              for (var i = 0; i < themes.length; i++) ...[
-                if (i > 0) const SizedBox(width: 12),
-                Expanded(child: tile(themes[i])),
-              ],
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: tile(themes[0])),
+                  const SizedBox(width: 12),
+                  Expanded(child: tile(themes[1])),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: tile(themes[2])),
+                  const SizedBox(width: 12),
+                  Expanded(child: tile(themes[3])),
+                ],
+              ),
             ],
           )
         : Column(
@@ -98,7 +217,7 @@ class ThemePickerSheet extends StatelessWidget {
       exclusive: true,
       onAction: (action) {
         if (action == GamepadAction.cancel) {
-          _close(context);
+          _close();
           return true;
         }
         if (action == GamepadAction.confirm || action.isDirection) {
@@ -164,11 +283,11 @@ class ThemePickerSheet extends StatelessWidget {
                               GamepadFocusBlock(
                                 key: const ValueKey('settings-theme-close'),
                                 radius: AppRadius.button,
-                                onActivate: () => _close(context),
+                                onActivate: _close,
                                 child: FramedButton(
                                   label: l10n.commonClose,
                                   expanded: true,
-                                  onPressed: () => _close(context),
+                                  onPressed: _close,
                                 ),
                               ),
                             ],
@@ -194,16 +313,45 @@ class _ThemeSwatch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: SizedBox(
-        height: 28,
-        child: Row(
-          children: [
-            Expanded(child: ColoredBox(color: palette.surfaceUnified)),
-            Expanded(child: ColoredBox(color: palette.surfaceCard)),
-            Expanded(child: ColoredBox(color: palette.accentStart)),
-          ],
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: palette.buttonBorder.withValues(alpha: 0.7)),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(7),
+        child: SizedBox(
+          height: 28,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: ColoredBox(
+                  color: palette.surfaceUnified,
+                  child: const SizedBox.expand(),
+                ),
+              ),
+              Expanded(
+                child: ColoredBox(
+                  color: palette.surfaceCard,
+                  child: const SizedBox.expand(),
+                ),
+              ),
+              Expanded(
+                child: ColoredBox(
+                  color: palette.accentStart,
+                  child: const SizedBox.expand(),
+                ),
+              ),
+              if (palette.id == AppThemeId.neon)
+                Expanded(
+                  child: ColoredBox(
+                    color: palette.accentEnd,
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

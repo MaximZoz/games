@@ -165,7 +165,9 @@ class _ShopSectionScreenState extends ConsumerState<ShopSectionScreen> {
             widget.title ??
                 (widget.kind == 'stake_unlock'
                     ? context.l10n.shopStakes
-                    : context.l10n.shopTitle),
+                    : widget.kind == 'theme'
+                        ? context.l10n.shopThemes
+                        : context.l10n.shopTitle),
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w600,
@@ -325,6 +327,26 @@ class _ShopItemCard extends StatelessWidget {
           color: AppColors.surfaceCard,
         ),
         child: Icon(Icons.person, color: color.withValues(alpha: 0.85), size: 22),
+      );
+    }
+    if (item.kind == 'theme') {
+      const palette = AppPalettes.neon;
+      return Container(
+        width: 48,
+        height: 48,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: palette.buttonBorder, width: 1.6),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              palette.surfaceUnified,
+              palette.accentStart,
+              palette.accentEnd,
+            ],
+          ),
+        ),
       );
     }
     if (item.kind == 'stake_unlock') {

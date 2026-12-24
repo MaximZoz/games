@@ -60,6 +60,21 @@ class AppLocalizationsUz extends AppLocalizations {
   String get settingsThemeNightHint => 'Sovuq qorongʻi fon';
 
   @override
+  String get settingsThemeNeon => 'Neon';
+
+  @override
+  String get settingsThemeNeonHint => 'Kiberpank: sian va magenta';
+
+  @override
+  String get settingsThemeLocked => 'Yopiq — avval mavzuni sotib oling';
+
+  @override
+  String get settingsThemeNeedPurchase => 'Avval «Neon» mavzusini sotib oling';
+
+  @override
+  String get settingsThemeBuyOffline => 'Mavzuni faqat server bilan aloqa bo‘lganda sotib olish mumkin';
+
+  @override
   String get settingsSoundTitle => 'Ovoz';
 
   @override
@@ -734,7 +749,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get homeShop => 'Do‘kon';
 
   @override
-  String get homeShopSubtitle => 'Emoji, stavkalar, kolleksiyalar';
+  String get homeShopSubtitle => 'Smayllar, stavkalar, kolleksiyalar, mavzular';
 
   @override
   String get gamesTitle => 'O‘yinlar';
@@ -1921,6 +1936,12 @@ class AppLocalizationsUz extends AppLocalizations {
   String get shopStakesSubtitle => 'Yuqori stavkalarni ochish';
 
   @override
+  String get shopThemes => 'Mavzular';
+
+  @override
+  String get shopThemesSubtitle => 'Ilovaning pullik ko‘rinishi';
+
+  @override
   String get shopEmojisHelp => 'Chat uchun animatsion smayliklar. To‘plamni sotib oling va do‘stlaringizga yuboring.';
 
   @override
@@ -1930,6 +1951,9 @@ class AppLocalizationsUz extends AppLocalizations {
   String get shopStakesHelp => 'O‘yinlarda yuqori stavkalarni oching. Stavka qanchalik yuqori bo‘lsa, bank va yutuq shunchalik katta.';
 
   @override
+  String get shopThemesHelp => '«Neon» mavzusi bir marta sotib olinadi va akkauntda saqlanadi. Sotib olgach, uni sozlamalardan yoqish mumkin. Sotib olinmasa, mavzu boshqa qurilmada ham yoqilmaydi. Tarmoqsiz allaqachon sotib olingan mavzu ochiq qoladi.';
+
+  @override
   String get inventoryTitle => 'Buyumlar';
 
   @override
@@ -1937,6 +1961,9 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get inventoryFrames => 'Ramkalar';
+
+  @override
+  String get inventoryThemes => 'Mavzular';
 
   @override
   String get inventoryClaim => 'Olish';
@@ -2384,6 +2411,9 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get inventoryNoFrames => 'Ramka yo‘q — ligada 10 o‘yin yuting (yutuqlar)';
+
+  @override
+  String get inventoryNoThemes => 'Sotib olingan mavzu yo‘q — do‘konga kiring';
 
   @override
   String get inventoryNoStakes => 'Sotib olingan tikishlar yo‘q';

@@ -60,6 +60,21 @@ class AppLocalizationsKk extends AppLocalizations {
   String get settingsThemeNightHint => 'Салқын қараңғы фон';
 
   @override
+  String get settingsThemeNeon => 'Неон';
+
+  @override
+  String get settingsThemeNeonHint => 'Киберпанк: циан және маджента';
+
+  @override
+  String get settingsThemeLocked => 'Жабық — алдымен теманы сатып алыңыз';
+
+  @override
+  String get settingsThemeNeedPurchase => 'Алдымен «Неон» темасын сатып алыңыз';
+
+  @override
+  String get settingsThemeBuyOffline => 'Теманы тек сервермен байланыс барда сатып алуға болады';
+
+  @override
   String get settingsSoundTitle => 'Дыбыс';
 
   @override
@@ -734,7 +749,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get homeShop => 'Дүкен';
 
   @override
-  String get homeShopSubtitle => 'Эмодзи, ставкалар, коллекциялар';
+  String get homeShopSubtitle => 'Смайлдар, ставкалар, коллекциялар, темалар';
 
   @override
   String get gamesTitle => 'Ойындар';
@@ -1921,6 +1936,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get shopStakesSubtitle => 'Жоғары ставкаларды ашу';
 
   @override
+  String get shopThemes => 'Темалар';
+
+  @override
+  String get shopThemesSubtitle => 'Қолданбаның ақылы безендірілуі';
+
+  @override
   String get shopEmojisHelp => 'Чатқа арналған анимациялық смайликтер. Жиынтықты сатып алып, достарыңызға жіберіңіз.';
 
   @override
@@ -1930,6 +1951,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get shopStakesHelp => 'Ойындарда жоғары ставкаларды ашыңыз. Ставка неғұрлым жоғары болса, банк пен ұтыс соғұрлым үлкен.';
 
   @override
+  String get shopThemesHelp => '«Неон» темасы бір рет сатып алынады және аккаунтта сақталады. Сатып алғаннан кейін оны баптаулардан қосуға болады. Сатып алмасаңыз, тема басқа құрылғыда да қосылмайды. Желісіз бұрын сатып алынған тема қолжетімді болып қалады.';
+
+  @override
   String get inventoryTitle => 'Заттар';
 
   @override
@@ -1937,6 +1961,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get inventoryFrames => 'Жақтаулар';
+
+  @override
+  String get inventoryThemes => 'Темалар';
 
   @override
   String get inventoryClaim => 'Алу';
@@ -2384,6 +2411,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get inventoryNoFrames => 'Жақтау жоқ — лигада 10 ойын ұтыңыз (жетістіктер)';
+
+  @override
+  String get inventoryNoThemes => 'Сатып алынған тема жоқ — дүкенге кіріңіз';
 
   @override
   String get inventoryNoStakes => 'Сатып алынған ставкалар жоқ';

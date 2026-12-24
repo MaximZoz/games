@@ -104,6 +104,11 @@
     "title_ru": "Золотая рамка",
     "description_ru": "Обводка аватара золотом"
   },
+  "theme_neon": {
+    "kind": "theme",
+    "title_ru": "Неон",
+    "description_ru": "Киберпанк: почти чёрный фон, циан и маджента"
+  },
   "emoji_wink": {
     "kind": "emoji",
     "title_ru": "Подмигивание",

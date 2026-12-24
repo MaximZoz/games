@@ -41,6 +41,9 @@ String catalogDescription(
   if (frame != null) {
     return _pick(frame, lang, fallback ?? '');
   }
+  if (code == 'theme_neon') {
+    return t.settingsThemeNeonHint;
+  }
   // Описания эмодзи/коллекций собираются в UI из шаблонов l10n.
   final fb = fallback?.trim() ?? '';
   if (fb.isEmpty) return '';

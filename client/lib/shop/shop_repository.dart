@@ -24,7 +24,7 @@ class ShopItem {
   });
 
   final String code;
-  final String kind; // emoji | stake_unlock | frame
+  final String kind; // emoji | stake_unlock | frame | theme
   final String title;
   final String description;
   final int priceBronze;

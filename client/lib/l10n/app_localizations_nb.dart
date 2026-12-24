@@ -60,6 +60,21 @@ class AppLocalizationsNb extends AppLocalizations {
   String get settingsThemeNightHint => 'Kjølig mørk bakgrunn';
 
   @override
+  String get settingsThemeNeon => 'Neon';
+
+  @override
+  String get settingsThemeNeonHint => 'Cyberpunk: cyan og magenta';
+
+  @override
+  String get settingsThemeLocked => 'Låst — kjøp temaet først';
+
+  @override
+  String get settingsThemeNeedPurchase => 'Kjøp Neon-temaet først';
+
+  @override
+  String get settingsThemeBuyOffline => 'Et tema kan bare kjøpes når du er på nett';
+
+  @override
   String get settingsSoundTitle => 'Lyd';
 
   @override
@@ -734,7 +749,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get homeShop => 'Butikk';
 
   @override
-  String get homeShopSubtitle => 'Emojier, innsatser, samlinger';
+  String get homeShopSubtitle => 'Emoji, innsatser, samlinger, temaer';
 
   @override
   String get gamesTitle => 'Spill';
@@ -1921,6 +1936,12 @@ class AppLocalizationsNb extends AppLocalizations {
   String get shopStakesSubtitle => 'Lås opp høyere innsatser';
 
   @override
+  String get shopThemes => 'Temaer';
+
+  @override
+  String get shopThemesSubtitle => 'Betalt utseende for appen';
+
+  @override
   String get shopEmojisHelp => 'Animerte emojier for chatten. Kjøp et sett og send dem til venner.';
 
   @override
@@ -1930,6 +1951,9 @@ class AppLocalizationsNb extends AppLocalizations {
   String get shopStakesHelp => 'Lås opp høyere innsatser. Jo høyere innsats, desto større pott og gevinst.';
 
   @override
+  String get shopThemesHelp => 'Neon-temaet kjøpes én gang og lagres på kontoen. Etter kjøpet kan du slå det på i innstillingene. Uten kjøp slås temaet ikke på, heller ikke på en annen enhet. Frakoblet forblir et allerede kjøpt tema tilgjengelig.';
+
+  @override
   String get inventoryTitle => 'Gjenstander';
 
   @override
@@ -1937,6 +1961,9 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get inventoryFrames => 'Rammer';
+
+  @override
+  String get inventoryThemes => 'Temaer';
 
   @override
   String get inventoryClaim => 'Hent';
@@ -2384,6 +2411,9 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get inventoryNoFrames => 'Ingen rammer — vinn 10 ligakamper (prestasjoner)';
+
+  @override
+  String get inventoryNoThemes => 'Ingen kjøpte temaer — se i butikken';
 
   @override
   String get inventoryNoStakes => 'Ingen kjøpte innsatser';
