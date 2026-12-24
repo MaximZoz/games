@@ -122,7 +122,8 @@ class _ThemePickerSheetState extends ConsumerState<ThemePickerSheet> {
     final compact = screen.width < 380;
     final padding = compact ? 12.0 : (narrow ? 16.0 : 24.0);
     final height = wide ? screen.height * 0.62 : screen.height * 0.85;
-    final owned = ref.watch(neonThemeOwnedProvider);
+    final owned = ref.watch(neonThemeOwnedProvider) ||
+        widget.selected == AppThemeId.neon;
     final catalog = ref.watch(shopCatalogProvider).valueOrNull;
     final shopItem = neonThemeShopItem(catalog);
     final price = shopItem?.priceBronze ?? neonThemePriceBronze;

@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:multigames_client/auth/auth_provider.dart';
+import 'package:multigames_client/auth/auth_repository.dart';
 import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
 
@@ -34,9 +36,37 @@ ShopItem? neonThemeShopItem(Iterable<ShopItem>? items) {
   return null;
 }
 
+bool _asyncUnresolved<T>(AsyncValue<T> value) =>
+    value.isLoading || value.isRefreshing || !value.hasValue;
+
+/// `true` / `false`, только когда покупку уже можно проверить.
+/// Пока сессия грузится, инвентарь отдаёт пустой список — это не «не куплено».
+bool? neonOwnedFromSources({
+  required AsyncValue<AuthUser?> auth,
+  required AsyncValue<List<InventoryItem>> inventory,
+  required AsyncValue<List<ShopItem>> catalog,
+}) {
+  if (inventoryOwnsNeon(inventory.valueOrNull) ||
+      catalogOwnsNeon(catalog.valueOrNull)) {
+    return true;
+  }
+  if (auth.isLoading) return null;
+  if (auth.valueOrNull == null) {
+    if (auth.hasError) return null;
+    return false;
+  }
+  if (_asyncUnresolved(inventory) || _asyncUnresolved(catalog)) {
+    return null;
+  }
+  return false;
+}
+
 /// Куплена ли тема «Неон» на аккаунте (инвентарь или каталог магазина).
 final neonThemeOwnedProvider = Provider<bool>((ref) {
-  final inventory = ref.watch(inventoryListProvider).valueOrNull;
-  final catalog = ref.watch(shopCatalogProvider).valueOrNull;
-  return inventoryOwnsNeon(inventory) || catalogOwnsNeon(catalog);
+  final known = neonOwnedFromSources(
+    auth: ref.watch(authStateProvider),
+    inventory: ref.watch(inventoryListProvider),
+    catalog: ref.watch(shopCatalogProvider),
+  );
+  return known ?? false;
 });

@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/shop/theme_unlock.dart';
 import 'package:multigames_client/ui/app_theme.dart';
@@ -18,6 +19,7 @@ class AppThemeNotifier extends StateNotifier<AppThemeId> {
   AppThemeNotifier(this._ref) : super(AppThemeId.light) {
     _publish(AppThemeId.light);
     _load();
+    _ref.listen(authStateProvider, (_, __) => _revalidatePaidTheme());
     _ref.listen(inventoryListProvider, (_, __) => _revalidatePaidTheme());
     _ref.listen(shopCatalogProvider, (_, __) => _revalidatePaidTheme());
   }
@@ -67,16 +69,13 @@ class AppThemeNotifier extends StateNotifier<AppThemeId> {
 
   AppThemeId _resolve(AppThemeId id) => _allowed(id) ? id : AppThemeId.light;
 
-  /// `true` / `false`, если инвентарь или каталог уже известны.
+  /// `true` / `false`, если покупку уже можно проверить по сессии и инвентарю.
   bool? _neonOwnedNow() {
-    final inventory = _ref.read(inventoryListProvider);
-    final catalog = _ref.read(shopCatalogProvider);
-    if (inventoryOwnsNeon(inventory.valueOrNull) ||
-        catalogOwnsNeon(catalog.valueOrNull)) {
-      return true;
-    }
-    if (inventory.hasValue || catalog.hasValue) return false;
-    return null;
+    return neonOwnedFromSources(
+      auth: _ref.read(authStateProvider),
+      inventory: _ref.read(inventoryListProvider),
+      catalog: _ref.read(shopCatalogProvider),
+    );
   }
 
   bool _allowed(AppThemeId id) {
