@@ -11,6 +11,7 @@ import 'package:multigames_client/core/gamepad/gamepad_service.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/core/realtime_events_provider.dart';
+import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/core/ui_feedback.dart';
 import 'package:multigames_client/games/active_game_guard.dart';
 import 'package:multigames_client/games/durak/card.dart';
@@ -322,11 +323,12 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
 
   /// Карты в руке — крупные; на столе/колоде — компактнее.
   static const Size _handCardSizeBase = Size(92, 132);
-  static const Size _tableCardSizeBase = Size(66, 94);
+  static const Size _tableCardSizeBase = Size(80, 114);
 
   /// Высота, на которой стол помещается в полный размер:
   /// шапка соперника + его веер + стол с колодой + зона руки.
-  static const double _tableDesignHeight = 545;
+  /// Карты стола крупнее прежних, веер больше не уходит под край.
+  static const double _tableDesignHeight = 600;
 
   /// Подгонка под доступную высоту — в альбоме телефона её ~300 px.
   /// Пересчитывается в [_buildTable] и держится полем: размеры карт нужны
@@ -419,7 +421,16 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
   ///
   /// В альбоме global-rect из прошлого кадра (или из размера вкладки)
   /// оставляет карты и кнопки поверх нового стола.
-  void _snapVisualToServer() {
+  /// [force] — сторож зависшей раздачи: обычный resume/возврат на стол
+  /// стартовую раздачу не срывает.
+  void _snapVisualToServer({bool force = false}) {
+    if (!force &&
+        durakOpeningDealBlocksSnap(
+          concealOpeningHand: _concealOpeningHand,
+          fxBaselineReady: _prevDeckCount >= 0,
+        )) {
+      return;
+    }
     CardFlyTicket.dismissAll();
     GameFlyOverlay.dismissAll();
     _fanKey.currentState?.cancelActiveGesture();
@@ -590,7 +601,7 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
                       _takeTableHold != null),
             )) {
           _busyStuckTicks = 0;
-          _snapVisualToServer();
+          _snapVisualToServer(force: true);
           if (!_isOffline) {
             ref.invalidate(durakGameProvider(widget.gameId));
           }
@@ -1293,7 +1304,10 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
               ? const <PlayingCard>[]
               : _handOrder,
       serverHand: serverHand,
-      pendingDeal: pending,
+      pendingDeal: durakOpeningDealLayoutPending(
+        concealOpeningHand: _concealOpeningHand,
+        pendingDeal: pending,
+      ),
       leavingHand: _locallyGoneFromHand,
       holeCards: durakFanHoleCards(
         playedAway: _playedAwayCards,
@@ -1915,12 +1929,13 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
       from: froms.first,
       to: tos.first,
       duration: const Duration(milliseconds: 320),
-      curve: kDurakFlyCurve,
+      curve: kDurakTossCurve,
       beginScale: beginScale,
       endScale: shrink,
-      beginAngle: 0,
+      beginAngle: 0.08,
       endAngle: landAngle,
-      arcLift: 0,
+      arcLift: kDurakPlayArcLift,
+      landSfx: SfxId.cardLand,
       keepAtEnd: true,
     );
 
@@ -1953,12 +1968,13 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
               from: froms[i],
               to: tos[i],
               duration: const Duration(milliseconds: 320),
-              curve: kDurakFlyCurve,
+              curve: kDurakTossCurve,
               beginScale: beginScale,
               endScale: shrink,
-              beginAngle: 0,
+              beginAngle: 0.08,
               endAngle: landAngle,
-              arcLift: 0,
+              arcLift: kDurakPlayArcLift,
+              landSfx: SfxId.cardLand,
               keepAtEnd: true,
             ),
           );
@@ -2117,6 +2133,8 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
   /// После своего хода: order = актуальная рука сервера (без добора).
   /// Карты из [_pendingDealCards] не подмешиваем — они долетят анимацией.
   void _syncHandOrderFromServer(DurakGameView v) {
+    // Слоты стартовой раздачи уже разложены: pending не должен их схлопнуть.
+    if (_concealOpeningHand) return;
     final hand = _apiCardsToPlaying(
       v.hands.length > v.myIndex && v.myIndex >= 0
           ? (v.hands[v.myIndex].cards ?? const [])
@@ -2237,12 +2255,13 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
       from: froms.first,
       to: tos.first,
       duration: const Duration(milliseconds: 320),
-      curve: kDurakFlyCurve,
+      curve: kDurakTossCurve,
       beginScale: beginScale,
       endScale: shrink,
-      beginAngle: 0,
+      beginAngle: 0.08,
       endAngle: 0,
-      arcLift: 0,
+      arcLift: kDurakPlayArcLift,
+      landSfx: SfxId.cardLand,
       keepAtEnd: true,
     );
 
@@ -2264,12 +2283,13 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
               from: froms[i],
               to: tos[i],
               duration: const Duration(milliseconds: 320),
-              curve: kDurakFlyCurve,
+              curve: kDurakTossCurve,
               beginScale: beginScale,
               endScale: shrink,
-              beginAngle: 0,
+              beginAngle: 0.08,
               endAngle: 0,
-              arcLift: 0,
+              arcLift: kDurakPlayArcLift,
+              landSfx: SfxId.cardLand,
               keepAtEnd: true,
             ),
           );
@@ -3427,7 +3447,7 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
         duration: fly,
         curve: kDurakFlyCurve,
         faceDown: true,
-        playSfx: false,
+        playSfx: true,
         beginScale: 1,
         endScale: endSize.width / _tableCardSize.width,
         beginAngle: 0.12,
@@ -5112,7 +5132,10 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
   void _armOpeningDealConceal(DurakGameView view, List<PlayingCard> myHand) {
     _concealOpeningHand = true;
     UiFeedback.deal();
-    _handOrder = <PlayingCard>[];
+    // Слоты на всю руку сразу: полёты перекрываются и садятся в свои места.
+    final trump = _suitFromApi(view.trumpSuit);
+    _handOrder = List<PlayingCard>.of(myHand)
+      ..sort((a, b) => _compareHandCards(a, b, trump));
     _pendingDealCards
       ..clear()
       ..addAll(myHand);
@@ -5206,29 +5229,25 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
     var myIdx = 0;
 
     // Стартовая раздача — быстрее обычного добора, в альбоме не короче 220 ms.
+    // Следующая карта стартует до посадки предыдущей.
     final fly = durakDealFlyDuration(compact: _fit.compact);
-    const settle = 70;
-    const gap = Duration(milliseconds: 10);
+    final flights = <Future<void>>[];
 
     for (var round = 0; round < handSize; round++) {
       for (final seat in seatOrder) {
         if (!mounted || !_gameUiActive) return;
         if (seat == view.myIndex) {
           if (myIdx >= myCards.length) continue;
-          await _animateDealCardsToFan(
-            [myCards[myIdx]],
-            flyDuration: fly,
-            settleMs: settle,
-            keepFanFreeze: true,
-          );
+          flights.add(_flyOpeningDealCardToFan(myCards[myIdx], flyDuration: fly));
           myIdx++;
         } else {
-          await _animateDealToOpponent(seat, 1, flyDuration: fly);
+          flights.add(_animateDealToOpponent(seat, 1, flyDuration: fly));
         }
         if (!mounted) return;
-        await Future<void>.delayed(gap);
+        await Future<void>.delayed(durakDealStagger);
       }
     }
+    await Future.wait(flights);
 
     if (!mounted || !_gameUiActive) return;
     await _animateTrumpHuntDeals(view, myCards, myIdx);
@@ -5249,8 +5268,7 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
     ];
     if (extras.every((e) => e <= 0)) return;
     final fly = durakDealFlyDuration(compact: _fit.compact);
-    const settle = 70;
-    const gap = Duration(milliseconds: 10);
+    final flights = <Future<void>>[];
     while (extras.any((e) => e > 0)) {
       for (var seat = 0; seat < extras.length; seat++) {
         if (extras[seat] <= 0) continue;
@@ -5258,19 +5276,101 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
         if (!mounted || !_gameUiActive) return;
         if (seat == view.myIndex) {
           if (myIdx >= myCards.length) continue;
-          await _animateDealCardsToFan(
-            [myCards[myIdx]],
-            flyDuration: fly,
-            settleMs: settle,
-            keepFanFreeze: true,
-          );
+          flights.add(_flyOpeningDealCardToFan(myCards[myIdx], flyDuration: fly));
           myIdx++;
         } else {
-          await _animateDealToOpponent(seat, 1, flyDuration: fly);
+          flights.add(_animateDealToOpponent(seat, 1, flyDuration: fly));
         }
         if (!mounted) return;
-        await Future<void>.delayed(gap);
+        await Future<void>.delayed(durakDealStagger);
       }
+    }
+    await Future.wait(flights);
+  }
+
+  /// Одна карта стартовой раздачи в свой веер. Слот резервируется сразу,
+  /// полёт не ждёт посадки предыдущей карты.
+  Future<void> _flyOpeningDealCardToFan(
+    PlayingCard card, {
+    required Duration flyDuration,
+  }) async {
+    if (!mounted || !_gameUiActive) return;
+    final view = ref.read(durakGameProvider(widget.gameId)).valueOrNull;
+    final trump = view != null ? _suitFromApi(view.trumpSuit) : Suit.spades;
+    final order = List<PlayingCard>.of(_handOrder ?? const <PlayingCard>[]);
+    final nextOrder = order.contains(card)
+        ? order
+        : durakReserveDealFanSlot(
+            seated: order,
+            incoming: card,
+            compare: (a, b) => _compareHandCards(a, b, trump),
+          );
+    final lay = _handFanVisualLayout(
+      nextOrder.length.clamp(1, 52),
+      MediaQuery.sizeOf(context).width,
+    );
+    _consumeDeckFreezeSlot();
+    setState(() {
+      _handOrder = nextOrder;
+      _pendingDealCards.remove(card);
+      _flyingFromHand.add(card);
+      _fanAnimDuringBusy = true;
+      if (_frozenFanCardSize == null) {
+        _frozenFanCardSize = lay.cardSize;
+        _frozenFanHandCount = nextOrder.length;
+      }
+    });
+    try {
+      await awaitDurakFrame();
+      if (!mounted) return;
+      await awaitDurakFrame();
+      if (!mounted) return;
+      final idx = nextOrder.indexOf(card);
+      final nAll = nextOrder.length;
+      final center = (nAll - 1) / 2.0;
+      final angle = nAll <= 1 || idx < 0
+          ? 0.0
+          : (idx - center) * (0.4 / math.max(nAll - 1, 1));
+      final slotSize = _frozenFanCardSize ?? lay.cardSize;
+      final measured = _fanKey.currentState?.globalRectOfCard(card);
+      final land = durakDealLandRect(
+        measured: measured,
+        slotSize: slotSize,
+        fallbackCenter: Offset(
+          _flyScreen.width / 2,
+          _flyScreen.height * 0.82,
+        ),
+      );
+      final ticket = await playCardFlyAnimation(
+        context: context,
+        card: card,
+        cardSize: _tableCardSize,
+        from: _deckDealFromRect(),
+        to: land,
+        duration: flyDuration,
+        curve: kDurakFlyCurve,
+        faceDown: true,
+        flipToFace: true,
+        beginScale: 1,
+        endScale: (land.width / _tableCardSize.width).clamp(0.35, 1.6),
+        beginAngle: 0.16,
+        endAngle: angle,
+        arcLift: 16,
+        keepAtEnd: true,
+      );
+      if (!mounted) {
+        ticket.dismiss();
+        return;
+      }
+      setState(() {
+        _flyingFromHand.remove(card);
+        _incomingFanCards.add(card);
+      });
+      await awaitDurakFrame();
+      ticket.dismiss();
+    } finally {
+      _pendingDealCards.remove(card);
+      _flyingFromHand.remove(card);
     }
   }
 
@@ -5541,7 +5641,7 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
       endAngles: List<double>.filled(cards.length, 0.1),
       arcLift: 22,
       keepAtEnd: true,
-      playSfx: false,
+      playSfx: true,
       onCardLaunch: (_, card) {
         if (!mounted) return;
         setState(() => _leftTableCards.add(card));
@@ -5562,75 +5662,82 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
     });
   }
 
-  /// Рубашки по одной: колода → веер соперника ([_oppDealPending] уже учтён).
-  /// При n>1 — строго последовательно, как свой добор: каждая карта видна отдельно.
+  /// Рубашки сопернику: следующая стартует до посадки предыдущей.
   Future<void> _animateDealToOpponent(
     int idx,
     int n, {
     Duration flyDuration = const Duration(milliseconds: 300),
-    Duration gap = const Duration(milliseconds: 48),
+    Duration gap = durakDealStagger,
   }) async {
     if (n <= 0 || !mounted || !_gameUiActive) return;
-    const dummy = PlayingCard(Rank.six, Suit.spades);
-    final toKey = _oppFanKeys.putIfAbsent(idx, GlobalKey.new);
-
+    final flights = <Future<void>>[];
     for (var i = 0; i < n; i++) {
       if (!mounted || !_gameUiActive) return;
-      final screen = _flyScreen;
-      final endSize =
-          durakOpponentFanFlightSize(_tableCardSize, compact: _fit.compact);
-      final to = globalRectOf(toKey) ??
-          Rect.fromCenter(
-            center: Offset(screen.width / 2, screen.height * 0.16),
-            width: endSize.width,
-            height: endSize.height,
-          );
-      final endScale = endSize.width / _tableCardSize.width;
-      final from = _deckDealFromRect(jitter: i * 1.8);
-      final land = Rect.fromCenter(
-        center: to.center.translate(i * 2.4, i * 1.6),
-        width: endSize.width,
-        height: endSize.height,
-      );
-      _consumeDeckFreezeSlot();
-      final ticket = await playCardFlyAnimation(
-        context: context,
-        card: dummy,
-        cardSize: _tableCardSize,
-        from: from,
-        to: land,
-        duration: flyDuration,
-        curve: kDurakFlyCurve,
-        faceDown: true,
-        flipToFace: false,
-        playSfx: false,
-        beginScale: 1,
-        endScale: endScale,
-        beginAngle: 0.12,
-        endAngle: 0.08,
-        arcLift: 18,
-        keepAtEnd: true,
-      );
-      if (!mounted) {
-        ticket.dismiss();
-        return;
-      }
-      // Карта села — сразу в веер, следующая летит отдельно.
-      setState(() {
-        final left = (_oppDealPending[idx] ?? 1) - 1;
-        if (left <= 0) {
-          _oppDealPending.remove(idx);
-        } else {
-          _oppDealPending[idx] = left;
-        }
-      });
-      await awaitDurakFrame();
-      ticket.dismiss();
-      if (!mounted || !_gameUiActive) return;
+      flights.add(_flyDealBackToOpponent(idx, i, flyDuration: flyDuration));
       if (i + 1 < n) {
         await Future<void>.delayed(gap);
       }
     }
+    await Future.wait(flights);
+  }
+
+  Future<void> _flyDealBackToOpponent(
+    int idx,
+    int i, {
+    required Duration flyDuration,
+  }) async {
+    if (!mounted || !_gameUiActive) return;
+    const dummy = PlayingCard(Rank.six, Suit.spades);
+    final toKey = _oppFanKeys.putIfAbsent(idx, GlobalKey.new);
+    final screen = _flyScreen;
+    final endSize =
+        durakOpponentFanFlightSize(_tableCardSize, compact: _fit.compact);
+    final to = globalRectOf(toKey) ??
+        Rect.fromCenter(
+          center: Offset(screen.width / 2, screen.height * 0.16),
+          width: endSize.width,
+          height: endSize.height,
+        );
+    final endScale = endSize.width / _tableCardSize.width;
+    final from = _deckDealFromRect(jitter: i * 1.8);
+    final land = Rect.fromCenter(
+      center: to.center.translate(i * 2.4, i * 1.6),
+      width: endSize.width,
+      height: endSize.height,
+    );
+    _consumeDeckFreezeSlot();
+    final ticket = await playCardFlyAnimation(
+      context: context,
+      card: dummy,
+      cardSize: _tableCardSize,
+      from: from,
+      to: land,
+      duration: flyDuration,
+      curve: kDurakFlyCurve,
+      faceDown: true,
+      flipToFace: false,
+      playSfx: true,
+      beginScale: 1,
+      endScale: endScale,
+      beginAngle: 0.12,
+      endAngle: 0.08,
+      arcLift: 18,
+      keepAtEnd: true,
+    );
+    if (!mounted) {
+      ticket.dismiss();
+      return;
+    }
+    setState(() {
+      final left = (_oppDealPending[idx] ?? 1) - 1;
+      if (left <= 0) {
+        _oppDealPending.remove(idx);
+      } else {
+        _oppDealPending[idx] = left;
+      }
+    });
+    await awaitDurakFrame();
+    ticket.dismiss();
   }
 
   /// Синхронизировать prev после своего хода. Если раунд закрылся (бита/взятие) —
@@ -5994,7 +6101,7 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
         endAngles: [landAngle],
         arcLift: 28,
         keepAtEnd: true,
-        playSfx: false,
+        playSfx: true,
         onTickets: (t) => tickets = t,
       );
     } finally {
@@ -7151,16 +7258,13 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
         ? _frozenFanCardSize!.height
         : fanProbe.cardSize.height;
     final nFan = fanSlotCount;
-    // Непрерывный tuck (без ступеней 3/6/9) — иначе рывок при смене числа карт.
-    // seatLift < 0 — чуть уводим под низ зоны.
-    final seatT = nFan <= 1 ? 0.0 : ((nFan - 1) / 11).clamp(0.0, 1.0);
-    // Подворот руки под низ экрана рассчитан на портрет с нижним меню.
-    // В альбоме меню нет, и карты просто обрезаются краем экрана. Крайние
-    // карты веера ещё и опускаются по дуге (edgeLift) и наклоняются, поэтому
-    // подъём считаем от высоты карты, а не фиксированным числом.
-    final seatLift = _fit.compact
-        ? math.max(10.0, fanCardH * 0.24)
-        : -fanCardH * (0.33 * (1 - seatT) + 0.06 * seatT);
+    // Веер целиком над нижним краем: крайние карты опускаются по дуге
+    // и наклоняются, поэтому подъём считаем от высоты карты.
+    final seatLift = durakHandSeatLift(
+      compact: _fit.compact,
+      fanCardH: fanCardH,
+      cardCount: nFan,
+    );
     // Высота зоны веера всегда по максимальным картам — иначе при сбросе
     // в биту зона сжимается, стол растёт и колода/бита «прыгают».
     // В альбоме запас режем до видимой части веера (подъём + карта): всё,

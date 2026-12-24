@@ -83,6 +83,16 @@ Set<PlayingCard> durakOpeningDealPendingSet({
   return stillHidden;
 }
 
+/// Слоты стартовой раздачи уже стоят в веере дырками.
+///
+/// Pending только прячет лицо: иначе следующая карта сдвигает слот, пока
+/// предыдущая ещё летит, и посадка прыгает.
+Set<PlayingCard> durakOpeningDealLayoutPending({
+  required bool concealOpeningHand,
+  required Set<PlayingCard> pendingDeal,
+}) =>
+    concealOpeningHand ? <PlayingCard>{} : pendingDeal;
+
 /// Первый кадр ещё без раздачи: веер не берёт всю руку с сервера.
 ///
 /// Иначе в портрете (твин 380 ms) вспыхивают все карты, и только потом

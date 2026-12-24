@@ -90,13 +90,44 @@ double _interpolate(int n, List<(int, double)> nodes) {
   return nodes.last.$2;
 }
 
+/// Подъём веера над нижним краем.
+///
+/// Раньше на высокой раскладке веер уводили вниз отрицательным сдвигом, и
+/// низ карт обрезался. Крайние карты ещё опускаются по дуге и наклоняются,
+/// поэтому подъём держит весь низ карты, включая край веера.
+double durakHandSeatLift({
+  required bool compact,
+  required double fanCardH,
+  required int cardCount,
+}) {
+  if (compact) return math.max(10.0, fanCardH * 0.24);
+  final edgeDrop = cardCount <= 1 ? 0.0 : fanCardH * 0.10;
+  // Запас больше дуги и наклона: иначе низ веера садится на самый край окна.
+  return math.max(18.0, edgeDrop + 18);
+}
+
+/// Стартовая раздача ещё не закончена — случайный snap сорвёт полёты
+/// и покажет баннер первого хода поверх пустого веера.
+bool durakOpeningDealBlocksSnap({
+  required bool concealOpeningHand,
+  required bool fxBaselineReady,
+}) =>
+    concealOpeningHand || !fxBaselineReady;
+
+/// Пауза между картами раздачи: следующая стартует, пока предыдущая ещё летит.
+/// Не короче 80 мс — иначе повтор `cardPlay` глотает общий debounce звука.
+const Duration durakDealStagger = Duration(milliseconds: 90);
+
+/// Дуга своего хода на стол: та же высота, что у полёта соперника.
+const double kDurakPlayArcLift = 26;
+
 /// Низ кнопки «Бито»/«Взять» от низа стола. В альбоме — целиком над веером.
 double durakActionButtonBottom({
   required bool compact,
   required double seatLift,
   required double fanCardH,
 }) {
-  if (!compact) return -seatLift + fanCardH + 10;
+  if (!compact) return seatLift + fanCardH + 10;
   // Запас больше высоты слота/свечения: иначе «Взять» садится на середину карт.
   return seatLift + fanCardH + 36;
 }
