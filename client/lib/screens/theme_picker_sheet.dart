@@ -6,6 +6,7 @@ import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scroll_pager.dart';
 import 'package:multigames_client/core/gamepad/gamepad_ui.dart';
+import 'package:multigames_client/core/app_theme_provider.dart';
 import 'package:multigames_client/core/offline_mode_provider.dart';
 import 'package:multigames_client/core/ui_feedback.dart';
 import 'package:multigames_client/l10n/l10n.dart';
@@ -61,9 +62,15 @@ class _ThemePickerSheetState extends ConsumerState<ThemePickerSheet> {
     if (nav.canPop()) nav.pop(value);
   }
 
+  bool _neonUnlocked() {
+    return ref.read(neonThemeOwnedProvider) ||
+        widget.selected == AppThemeId.neon ||
+        ref.read(appThemeIdProvider) == AppThemeId.neon;
+  }
+
   bool _locked(AppThemeId id) {
     if (!id.isPaid) return false;
-    return !ref.read(neonThemeOwnedProvider);
+    return !_neonUnlocked();
   }
 
   Future<void> _select(AppThemeId id) async {
@@ -137,7 +144,8 @@ class _ThemePickerSheetState extends ConsumerState<ThemePickerSheet> {
     final padding = compact ? 12.0 : (narrow ? 16.0 : 24.0);
     final height = wide ? screen.height * 0.62 : screen.height * 0.85;
     final owned = ref.watch(neonThemeOwnedProvider) ||
-        widget.selected == AppThemeId.neon;
+        widget.selected == AppThemeId.neon ||
+        ref.watch(appThemeIdProvider) == AppThemeId.neon;
     final catalog = ref.watch(shopCatalogProvider).valueOrNull;
     final shopItem = neonThemeShopItem(catalog);
     final price = shopItem?.priceBronze ?? neonThemePriceBronze;

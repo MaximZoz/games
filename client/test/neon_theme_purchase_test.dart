@@ -215,6 +215,76 @@ void main() {
     );
     expect(AppColors.accentStart, AppPalettes.neon.accentStart);
   });
+
+  testWidgets(
+      'включённый неон выбирается, пока инвентарь ещё не подтвердил покупку',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues({
+      appThemePrefsKey: 'neon',
+      neonThemeOwnedPrefsKey: true,
+    });
+    final repo = _HoldAuthRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repo),
+          inventoryListProvider.overrideWith((ref) async {
+            final user = ref.watch(authStateProvider).valueOrNull;
+            if (user == null) return const <InventoryItem>[];
+            return const [
+              InventoryItem(
+                code: neonThemeItemCode,
+                kind: 'theme',
+                title: 'Неон',
+                description: '',
+              ),
+            ];
+          }),
+          shopCatalogProvider.overrideWith((ref) async {
+            final user = ref.watch(authStateProvider).valueOrNull;
+            if (user == null) return const <ShopItem>[];
+            return const [
+              ShopItem(
+                code: neonThemeItemCode,
+                kind: 'theme',
+                title: 'Неон',
+                description: '',
+                priceBronze: neonThemePriceBronze,
+                owned: true,
+              ),
+            ];
+          }),
+        ],
+        child: MaterialApp(
+          locale: const Locale('ru'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const SettingsScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(find.text('Неон'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('settings-theme')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const ValueKey('theme-neon-buy')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('theme-neon')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const ValueKey('theme-neon')), findsNothing);
+    expect(find.text('Сначала купите тему «Неон»'), findsNothing);
+    expect(find.text('Неон'), findsOneWidget);
+    repo.release(_user());
+  });
 }
 
 AuthUser _user() => AuthUser(
