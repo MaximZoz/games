@@ -1478,6 +1478,8 @@
   "inventoryIncomeTomorrowLabel": "מחר",
   "lobbyGone": "הלובי כבר לא זמין",
   "offlineBadgeTooltip": "מצב אופליין",
+  "offlineBadgeNoLink": "אין חיבור",
+  "offlineBadgeCanGoOnline": "יש חיבור — אפשר לעבור לאונליין",
   "offlineBotThinking": "הבוט חושב…",
   "offlineBotWon": "הבוט ניצח",
   "offlineGameHint": "בלי הימורים ופרסים · אופליין בלבד",

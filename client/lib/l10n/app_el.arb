@@ -1478,6 +1478,8 @@
   "inventoryIncomeTomorrowLabel": "Αύριο",
   "lobbyGone": "Το λόμπι δεν είναι πλέον διαθέσιμο",
   "offlineBadgeTooltip": "Λειτουργία εκτός σύνδεσης",
+  "offlineBadgeNoLink": "Χωρίς σύνδεση",
+  "offlineBadgeCanGoOnline": "Υπάρχει σύνδεση — μπορείτε να περάσετε online",
   "offlineBotThinking": "Το bot σκέφτεται…",
   "offlineBotWon": "Το bot κέρδισε",
   "offlineGameHint": "Χωρίς πονταρίσματα και ανταμοιβές · μόνο εκτός σύνδεσης",

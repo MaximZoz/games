@@ -1478,6 +1478,8 @@
   "inventoryIncomeTomorrowLabel": "Besok",
   "lobbyGone": "Lobi tidak lagi tersedia",
   "offlineBadgeTooltip": "Mode offline",
+  "offlineBadgeNoLink": "Tidak ada koneksi",
+  "offlineBadgeCanGoOnline": "Terhubung — bisa kembali online",
   "offlineBotThinking": "Bot berpikir…",
   "offlineBotWon": "Bot menang",
   "offlineGameHint": "Tanpa taruhan dan hadiah · hanya offline",

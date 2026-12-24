@@ -1478,6 +1478,8 @@
   "inventoryIncomeTomorrowLabel": "Завтра",
   "lobbyGone": "Лобі більше недоступне",
   "offlineBadgeTooltip": "Офлайн режим",
+  "offlineBadgeNoLink": "Немає зв’язку",
+  "offlineBadgeCanGoOnline": "Зв’язок є — можна перейти в онлайн",
   "offlineBotThinking": "Хід бота…",
   "offlineBotWon": "Бот переміг",
   "offlineGameHint": "Без ставок і нагород · лише офлайн",

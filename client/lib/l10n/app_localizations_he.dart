@@ -196,6 +196,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get offlineBadgeTooltip => 'מצב אופליין';
 
   @override
+  String get offlineBadgeNoLink => 'אין חיבור';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'יש חיבור — אפשר לעבור לאונליין';
+
+  @override
   String get offlineModePopupTitle => 'מצב אופליין';
 
   @override

@@ -196,6 +196,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get offlineBadgeTooltip => 'Chế độ ngoại tuyến';
 
   @override
+  String get offlineBadgeNoLink => 'Không có kết nối';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'Đã có kết nối — có thể chuyển sang trực tuyến';
+
+  @override
   String get offlineModePopupTitle => 'Chế độ ngoại tuyến';
 
   @override

@@ -1478,6 +1478,8 @@
   "inventoryIncomeTomorrowLabel": "Ертең",
   "lobbyGone": "Лобби енді қолжетімсіз",
   "offlineBadgeTooltip": "Офлайн режим",
+  "offlineBadgeNoLink": "Байланыс жоқ",
+  "offlineBadgeCanGoOnline": "Байланыс бар — онлайнға өтуге болады",
   "offlineBotThinking": "Бот жүрісі…",
   "offlineBotWon": "Бот жеңді",
   "offlineGameHint": "Ставкалар мен марапаттарсыз · тек офлайн",

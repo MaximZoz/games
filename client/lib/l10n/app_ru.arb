@@ -75,6 +75,8 @@
   "gamesAlternateStartsHint": "По очереди кто начинает партию",
   "rulesAlternateStarts": "Кто ходит первым чередуется от партии к партии.",
   "offlineBadgeTooltip": "Офлайн режим",
+  "offlineBadgeNoLink": "Нет связи",
+  "offlineBadgeCanGoOnline": "Связь есть — можно перейти в онлайн",
   "offlineModePopupTitle": "Офлайн режим",
   "offlineModePopupBody": "Включён офлайн режим. Играйте с ботом без ставок и наград. Чаты, друзья и лобби скрыты. Покупки применятся в режиме онлайн.",
   "offlineModePopupSettings": "Настройки",

@@ -196,6 +196,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get offlineBadgeTooltip => 'وضع عدم الاتصال';
 
   @override
+  String get offlineBadgeNoLink => 'لا يوجد اتصال';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'الاتصال متاح — يمكن العودة إلى الإنترنت';
+
+  @override
   String get offlineModePopupTitle => 'وضع عدم الاتصال';
 
   @override

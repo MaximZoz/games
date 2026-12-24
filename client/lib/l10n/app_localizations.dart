@@ -515,6 +515,18 @@ abstract class AppLocalizations {
   /// **'Офлайн режим'**
   String get offlineBadgeTooltip;
 
+  /// No description provided for @offlineBadgeNoLink.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи'**
+  String get offlineBadgeNoLink;
+
+  /// No description provided for @offlineBadgeCanGoOnline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Связь есть — можно перейти в онлайн'**
+  String get offlineBadgeCanGoOnline;
+
   /// No description provided for @offlineModePopupTitle.
   ///
   /// In ru, this message translates to:

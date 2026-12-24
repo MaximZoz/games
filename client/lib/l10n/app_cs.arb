@@ -1478,6 +1478,8 @@
   "inventoryIncomeTomorrowLabel": "Zítra",
   "lobbyGone": "Lobby již není dostupné",
   "offlineBadgeTooltip": "Režim offline",
+  "offlineBadgeNoLink": "Bez připojení",
+  "offlineBadgeCanGoOnline": "Připojení je — lze přejít online",
   "offlineBotThinking": "Bot přemýšlí…",
   "offlineBotWon": "Bot vyhrál",
   "offlineGameHint": "Bez sázek a odměn · pouze offline",

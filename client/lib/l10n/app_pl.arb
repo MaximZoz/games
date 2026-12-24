@@ -1478,6 +1478,8 @@
   "inventoryIncomeTomorrowLabel": "Jutro",
   "lobbyGone": "Lobby już niedostępne",
   "offlineBadgeTooltip": "Tryb offline",
+  "offlineBadgeNoLink": "Brak połączenia",
+  "offlineBadgeCanGoOnline": "Jest połączenie — można przejść online",
   "offlineBotThinking": "Bot myśli…",
   "offlineBotWon": "Bot wygrał",
   "offlineGameHint": "Bez stawek i nagród · tylko offline",

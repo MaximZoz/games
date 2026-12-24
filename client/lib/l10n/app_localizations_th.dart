@@ -196,6 +196,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get offlineBadgeTooltip => 'โหมดออฟไลน์';
 
   @override
+  String get offlineBadgeNoLink => 'ไม่มีการเชื่อมต่อ';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'มีการเชื่อมต่อ — กลับออนไลน์ได้';
+
+  @override
   String get offlineModePopupTitle => 'โหมดออฟไลน์';
 
   @override

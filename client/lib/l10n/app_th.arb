@@ -1478,6 +1478,8 @@
   "inventoryIncomeTomorrowLabel": "พรุ่งนี้",
   "lobbyGone": "ล็อบบี้ใช้ไม่ได้อีกต่อไป",
   "offlineBadgeTooltip": "โหมดออฟไลน์",
+  "offlineBadgeNoLink": "ไม่มีการเชื่อมต่อ",
+  "offlineBadgeCanGoOnline": "มีการเชื่อมต่อ — กลับออนไลน์ได้",
   "offlineBotThinking": "บอทกำลังคิด…",
   "offlineBotWon": "บอทชนะ",
   "offlineGameHint": "ไม่มีเดิมพันและรางวัล · ออฟไลน์เท่านั้น",

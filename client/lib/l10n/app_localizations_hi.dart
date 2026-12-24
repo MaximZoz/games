@@ -196,6 +196,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get offlineBadgeTooltip => 'ऑफ़लाइन मोड';
 
   @override
+  String get offlineBadgeNoLink => 'कनेक्शन नहीं है';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'कनेक्शन है — ऑनलाइन जा सकते हैं';
+
+  @override
   String get offlineModePopupTitle => 'ऑफ़लाइन मोड';
 
   @override

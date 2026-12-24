@@ -196,6 +196,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get offlineBadgeTooltip => 'Offlinemodus';
 
   @override
+  String get offlineBadgeNoLink => 'Geen verbinding';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'Verbonden — u kunt online gaan';
+
+  @override
   String get offlineModePopupTitle => 'Offlinemodus';
 
   @override

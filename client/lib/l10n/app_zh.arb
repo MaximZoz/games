@@ -1478,6 +1478,8 @@
   "inventoryIncomeTomorrowLabel": "明天",
   "lobbyGone": "大厅已不可用",
   "offlineBadgeTooltip": "离线模式",
+  "offlineBadgeNoLink": "无连接",
+  "offlineBadgeCanGoOnline": "已连接 — 可以回到在线",
   "offlineBotThinking": "机器人思考中…",
   "offlineBotWon": "机器人获胜",
   "offlineGameHint": "无赌注和奖励 · 仅离线",

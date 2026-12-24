@@ -178,15 +178,31 @@ void main() {
       expect(s.hasNetwork, isTrue);
     });
 
-    test('в офлайне при живой связи можно предложить онлайн', () {
+    test('в офлайне при живой связи значок может стать зелёным', () {
       const s = OfflineModeState(
         preference: OfflinePreference.offline,
         deviceOnline: true,
         serverReachable: true,
       );
       expect(s.isOffline, isTrue);
+      expect(s.hasNetwork, isTrue);
       expect(s.shouldOfferOnline, isTrue);
       expect(s.shouldOfferOffline, isFalse);
+    });
+
+    test('в офлайне без связи значок остаётся красным', () {
+      const noDevice = OfflineModeState(
+        preference: OfflinePreference.offline,
+        deviceOnline: false,
+        serverReachable: false,
+      );
+      expect(noDevice.hasNetwork, isFalse);
+      const noServer = OfflineModeState(
+        preference: OfflinePreference.offline,
+        deviceOnline: true,
+        serverReachable: false,
+      );
+      expect(noServer.hasNetwork, isFalse);
     });
   });
 }

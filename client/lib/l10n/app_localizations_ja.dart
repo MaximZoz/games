@@ -196,6 +196,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get offlineBadgeTooltip => 'オフラインモード';
 
   @override
+  String get offlineBadgeNoLink => '接続なし';
+
+  @override
+  String get offlineBadgeCanGoOnline => '接続あり — オンラインに戻れます';
+
+  @override
   String get offlineModePopupTitle => 'オフラインモード';
 
   @override

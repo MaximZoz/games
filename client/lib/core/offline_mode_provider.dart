@@ -66,8 +66,8 @@ class OfflineModeState {
       preference == OfflinePreference.online &&
       (!hasNetwork || slowNetwork);
 
-  /// Офлайн уже выбран, а сервер снова отвечает — можно предложить онлайн.
-  /// Само приложение режим не переключает.
+  /// Офлайн уже выбран, а сервер снова отвечает — значок «не в сети» зелёный.
+  /// Само приложение режим не переключает и диалог само не открывает.
   bool get shouldOfferOnline =>
       preference == OfflinePreference.offline && hasNetwork;
 
@@ -187,21 +187,9 @@ class OfflineModeNotifier extends StateNotifier<OfflineModeState> {
       serverReachable: _reachability.serverReachable,
       slowNetwork: _reachability.slowNetwork,
     );
-    _syncOnlineOfferHold();
   }
 
   static const offerCooldown = Duration(hours: 6);
-
-  /// Короткое появление связи не открывает предложение сразу.
-  static const onlineOfferHold = Duration(seconds: 8);
-
-  Timer? _onlineOfferHold;
-  bool _onlineOfferArmed = false;
-  bool _onlineOfferConsumed = false;
-
-  /// Связь держится достаточно долго, чтобы предложить онлайн.
-  bool get onlineOfferReady =>
-      state.shouldOfferOnline && _onlineOfferArmed && !_onlineOfferConsumed;
 
   /// Слот на всплывашку: не чаще [offerCooldown] и только при плохой сети.
   Future<bool> consumeOfflineOffer() async {
@@ -214,33 +202,6 @@ class OfflineModeNotifier extends StateNotifier<OfflineModeState> {
     }
     await prefs.setInt(_keyLastOfflineOfferMs, now);
     return true;
-  }
-
-  /// Один показ предложения онлайна на текущий возврат связи.
-  bool consumeOnlineOffer() {
-    if (!onlineOfferReady) return false;
-    _onlineOfferConsumed = true;
-    return true;
-  }
-
-  void _syncOnlineOfferHold() {
-    if (_disposed) return;
-    if (!state.shouldOfferOnline) {
-      _onlineOfferHold?.cancel();
-      _onlineOfferHold = null;
-      _onlineOfferArmed = false;
-      _onlineOfferConsumed = false;
-      return;
-    }
-    if (_onlineOfferArmed || _onlineOfferConsumed) return;
-    if (_onlineOfferHold != null) return;
-    _onlineOfferHold = Timer(onlineOfferHold, () {
-      _onlineOfferHold = null;
-      if (_disposed || !state.shouldOfferOnline) return;
-      _onlineOfferArmed = true;
-      // Тот же state, новый флаг: слушатели видят, что пора предложить онлайн.
-      state = state.copyWith();
-    });
   }
 
   void _scheduleNextProbe() {
@@ -267,7 +228,6 @@ class OfflineModeNotifier extends StateNotifier<OfflineModeState> {
       preference: preference,
       deviceOnline: _reachability.deviceOnline,
     );
-    _syncOnlineOfferHold();
   }
 
   Future<void> setPreference(OfflinePreference preference) async {
@@ -280,7 +240,6 @@ class OfflineModeNotifier extends StateNotifier<OfflineModeState> {
     // До смены state: слушатели сразу идут в API и уже видят новый режим.
     ServerLink.instance.offline = preference == OfflinePreference.offline;
     state = state.copyWith(preference: preference);
-    _syncOnlineOfferHold();
     if (preference == OfflinePreference.online) {
       unawaited(_probeReachable());
     }
@@ -383,7 +342,6 @@ class OfflineModeNotifier extends StateNotifier<OfflineModeState> {
     _deviceSub?.cancel();
     _probeTimer?.cancel();
     _deviceOfflineHold?.cancel();
-    _onlineOfferHold?.cancel();
     super.dispose();
   }
 }

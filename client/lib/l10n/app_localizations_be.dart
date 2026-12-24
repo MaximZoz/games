@@ -196,6 +196,12 @@ class AppLocalizationsBe extends AppLocalizations {
   String get offlineBadgeTooltip => 'Афлайн рэжым';
 
   @override
+  String get offlineBadgeNoLink => 'Няма сувязі';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'Сувязь ёсць — можна перайсці ў анлайн';
+
+  @override
   String get offlineModePopupTitle => 'Афлайн рэжым';
 
   @override

@@ -1478,6 +1478,8 @@
   "inventoryIncomeTomorrowLabel": "Domani",
   "lobbyGone": "Lobby non più disponibile",
   "offlineBadgeTooltip": "Modalità offline",
+  "offlineBadgeNoLink": "Nessuna connessione",
+  "offlineBadgeCanGoOnline": "Connessione presente: puoi passare online",
   "offlineBotThinking": "Il bot sta pensando…",
   "offlineBotWon": "Il bot ha vinto",
   "offlineGameHint": "Senza puntate né ricompense · solo offline",

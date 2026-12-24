@@ -196,6 +196,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get offlineBadgeTooltip => 'Çevrimdışı mod';
 
   @override
+  String get offlineBadgeNoLink => 'Bağlantı yok';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'Bağlantı var — çevrimiçi olunabilir';
+
+  @override
   String get offlineModePopupTitle => 'Çevrimdışı mod';
 
   @override

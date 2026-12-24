@@ -1478,6 +1478,8 @@
   "inventoryIncomeTomorrowLabel": "Huomenna",
   "lobbyGone": "Lobby ei ole enää saatavilla",
   "offlineBadgeTooltip": "Offline-tila",
+  "offlineBadgeNoLink": "Ei yhteyttä",
+  "offlineBadgeCanGoOnline": "Yhteys on — voit siirtyä online-tilaan",
   "offlineBotThinking": "Botti miettii…",
   "offlineBotWon": "Botti voitti",
   "offlineGameHint": "Ilman panoksia ja palkintoja · vain offline",

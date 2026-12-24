@@ -1478,6 +1478,8 @@
   "inventoryIncomeTomorrowLabel": "غدًا",
   "lobbyGone": "الردهة لم تعد متاحة",
   "offlineBadgeTooltip": "وضع عدم الاتصال",
+  "offlineBadgeNoLink": "لا يوجد اتصال",
+  "offlineBadgeCanGoOnline": "الاتصال متاح — يمكن العودة إلى الإنترنت",
   "offlineBotThinking": "البوت يفكر…",
   "offlineBotWon": "فاز البوت",
   "offlineGameHint": "بدون رهانات أو مكافآت · غير متصل فقط",

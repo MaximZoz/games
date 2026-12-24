@@ -1478,6 +1478,8 @@
   "inventoryIncomeTomorrowLabel": "कल",
   "lobbyGone": "लॉबी अब उपलब्ध नहीं",
   "offlineBadgeTooltip": "ऑफ़लाइन मोड",
+  "offlineBadgeNoLink": "कनेक्शन नहीं है",
+  "offlineBadgeCanGoOnline": "कनेक्शन है — ऑनलाइन जा सकते हैं",
   "offlineBotThinking": "बॉट सोच रहा है…",
   "offlineBotWon": "बॉट जीत गया",
   "offlineGameHint": "बिना दांव और पुरस्कार · केवल ऑफ़लाइन",

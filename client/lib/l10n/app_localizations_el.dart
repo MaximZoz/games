@@ -196,6 +196,12 @@ class AppLocalizationsEl extends AppLocalizations {
   String get offlineBadgeTooltip => 'Λειτουργία εκτός σύνδεσης';
 
   @override
+  String get offlineBadgeNoLink => 'Χωρίς σύνδεση';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'Υπάρχει σύνδεση — μπορείτε να περάσετε online';
+
+  @override
   String get offlineModePopupTitle => 'Λειτουργία εκτός σύνδεσης';
 
   @override

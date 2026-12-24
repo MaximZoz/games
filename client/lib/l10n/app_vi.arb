@@ -1478,6 +1478,8 @@
   "inventoryIncomeTomorrowLabel": "Ngày mai",
   "lobbyGone": "Sảnh không còn khả dụng",
   "offlineBadgeTooltip": "Chế độ ngoại tuyến",
+  "offlineBadgeNoLink": "Không có kết nối",
+  "offlineBadgeCanGoOnline": "Đã có kết nối — có thể chuyển sang trực tuyến",
   "offlineBotThinking": "Bot đang nghĩ…",
   "offlineBotWon": "Bot thắng",
   "offlineGameHint": "Không cược và thưởng · chỉ ngoại tuyến",

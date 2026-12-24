@@ -75,6 +75,8 @@
   "gamesAlternateStartsHint": "Take turns starting each game",
   "rulesAlternateStarts": "Who goes first alternates from game to game.",
   "offlineBadgeTooltip": "Offline mode",
+  "offlineBadgeNoLink": "No connection",
+  "offlineBadgeCanGoOnline": "Connected — you can go online",
   "offlineModePopupTitle": "Offline mode",
   "offlineModePopupBody": "Offline mode is on. Play a bot with no stakes or rewards. Chats, friends and lobby are hidden. Purchases apply in online mode.",
   "offlineModePopupSettings": "Settings",

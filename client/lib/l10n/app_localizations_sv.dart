@@ -196,6 +196,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get offlineBadgeTooltip => 'Offline-läge';
 
   @override
+  String get offlineBadgeNoLink => 'Ingen anslutning';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'Anslutning finns — du kan gå online';
+
+  @override
   String get offlineModePopupTitle => 'Offline-läge';
 
   @override

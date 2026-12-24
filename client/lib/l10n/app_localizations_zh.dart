@@ -196,6 +196,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get offlineBadgeTooltip => '离线模式';
 
   @override
+  String get offlineBadgeNoLink => '无连接';
+
+  @override
+  String get offlineBadgeCanGoOnline => '已连接 — 可以回到在线';
+
+  @override
   String get offlineModePopupTitle => '离线模式';
 
   @override

@@ -196,6 +196,12 @@ class AppLocalizationsUz extends AppLocalizations {
   String get offlineBadgeTooltip => 'Oflayn rejim';
 
   @override
+  String get offlineBadgeNoLink => 'Aloqa yo‘q';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'Aloqa bor — onlaynga o‘tish mumkin';
+
+  @override
   String get offlineModePopupTitle => 'Oflayn rejim';
 
   @override

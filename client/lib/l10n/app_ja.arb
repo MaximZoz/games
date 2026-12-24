@@ -1478,6 +1478,8 @@
   "inventoryIncomeTomorrowLabel": "明日",
   "lobbyGone": "ロビーは利用できません",
   "offlineBadgeTooltip": "オフラインモード",
+  "offlineBadgeNoLink": "接続なし",
+  "offlineBadgeCanGoOnline": "接続あり — オンラインに戻れます",
   "offlineBotThinking": "ボットの手番…",
   "offlineBotWon": "ボットの勝ち",
   "offlineGameHint": "賭け金・報酬なし · オフラインのみ",

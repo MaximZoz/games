@@ -196,6 +196,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get offlineBadgeTooltip => '오프라인 모드';
 
   @override
+  String get offlineBadgeNoLink => '연결 없음';
+
+  @override
+  String get offlineBadgeCanGoOnline => '연결됨 — 온라인으로 전환할 수 있습니다';
+
+  @override
   String get offlineModePopupTitle => '오프라인 모드';
 
   @override

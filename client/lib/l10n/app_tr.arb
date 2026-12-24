@@ -1478,6 +1478,8 @@
   "inventoryIncomeTomorrowLabel": "Yarın",
   "lobbyGone": "Lobi artık mevcut değil",
   "offlineBadgeTooltip": "Çevrimdışı mod",
+  "offlineBadgeNoLink": "Bağlantı yok",
+  "offlineBadgeCanGoOnline": "Bağlantı var — çevrimiçi olunabilir",
   "offlineBotThinking": "Bot düşünüyor…",
   "offlineBotWon": "Bot kazandı",
   "offlineGameHint": "Bahis ve ödül yok · yalnızca çevrimdışı",

@@ -1478,6 +1478,8 @@
   "inventoryIncomeTomorrowLabel": "Imorgon",
   "lobbyGone": "Lobbyn är inte längre tillgänglig",
   "offlineBadgeTooltip": "Offline-läge",
+  "offlineBadgeNoLink": "Ingen anslutning",
+  "offlineBadgeCanGoOnline": "Anslutning finns — du kan gå online",
   "offlineBotThinking": "Boten tänker…",
   "offlineBotWon": "Boten vann",
   "offlineGameHint": "Utan insatser och belöningar · endast offline",

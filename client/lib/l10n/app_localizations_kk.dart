@@ -196,6 +196,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get offlineBadgeTooltip => 'Офлайн режим';
 
   @override
+  String get offlineBadgeNoLink => 'Байланыс жоқ';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'Байланыс бар — онлайнға өтуге болады';
+
+  @override
   String get offlineModePopupTitle => 'Офлайн режим';
 
   @override

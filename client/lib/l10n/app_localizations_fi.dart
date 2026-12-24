@@ -196,6 +196,12 @@ class AppLocalizationsFi extends AppLocalizations {
   String get offlineBadgeTooltip => 'Offline-tila';
 
   @override
+  String get offlineBadgeNoLink => 'Ei yhteyttä';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'Yhteys on — voit siirtyä online-tilaan';
+
+  @override
   String get offlineModePopupTitle => 'Offline-tila';
 
   @override

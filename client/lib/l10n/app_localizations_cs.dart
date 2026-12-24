@@ -196,6 +196,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get offlineBadgeTooltip => 'Režim offline';
 
   @override
+  String get offlineBadgeNoLink => 'Bez připojení';
+
+  @override
+  String get offlineBadgeCanGoOnline => 'Připojení je — lze přejít online';
+
+  @override
   String get offlineModePopupTitle => 'Režim offline';
 
   @override

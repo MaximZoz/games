@@ -1478,6 +1478,8 @@
   "inventoryIncomeTomorrowLabel": "I morgen",
   "lobbyGone": "Lobby er ikke længere tilgængelig",
   "offlineBadgeTooltip": "Offline-tilstand",
+  "offlineBadgeNoLink": "Ingen forbindelse",
+  "offlineBadgeCanGoOnline": "Der er forbindelse — du kan gå online",
   "offlineBotThinking": "Bot tænker…",
   "offlineBotWon": "Bot vandt",
   "offlineGameHint": "Uden indsatser og belønninger · kun offline",
