@@ -152,6 +152,7 @@ class _PetBlockCard extends StatelessWidget {
               stage: stage,
               health: health,
               size: 64,
+              interactive: false,
             ),
             title: petClassLabel(context, petClass),
             subtitle:

@@ -6,6 +6,7 @@ import 'package:multigames_client/auth/auth_repository.dart';
 import 'package:multigames_client/core/offline_mode_provider.dart';
 import 'package:multigames_client/l10n/app_localizations.dart';
 import 'package:multigames_client/pets/pet_profile_block.dart';
+import 'package:multigames_client/pets/pet_scene.dart';
 import 'package:multigames_client/pets/pets_provider.dart';
 import 'package:multigames_client/pets/pets_repository.dart';
 import 'package:multigames_client/screens/pet_screen.dart';
@@ -42,6 +43,11 @@ void main() {
     expect(find.text('Питомец'), findsOneWidget);
     expect(find.text('Базовый'), findsOneWidget);
     expect(find.textContaining('Птенец'), findsOneWidget);
+
+    await tester.tap(find.byType(PetScene), warnIfMissed: false);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('Бонус к награде'), findsOneWidget);
   });
 
   testWidgets('экран своего питомца показывает кормление и бонус', (tester) async {

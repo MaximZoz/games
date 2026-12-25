@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/core/ui_feedback.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_ui/motion/app_motion.dart';
@@ -13,12 +12,17 @@ class PetScene extends StatefulWidget {
     required this.stage,
     required this.health,
     this.size = 168,
+    this.interactive = true,
   });
 
   final String appearance;
   final String stage;
   final int health;
   final double size;
+
+  /// На экране питомца фигурка отвечает на нажатие. В блоке профиля
+  /// нажатие должно дойти до карточки и открыть экран.
+  final bool interactive;
 
   @override
   State<PetScene> createState() => _PetSceneState();
@@ -148,7 +152,6 @@ class _PetSceneState extends State<PetScene> {
 
   void _onTap() {
     UiFeedback.tap();
-    playSfx(SfxId.uiTap);
     final artboard = _artboard;
     if (artboard == null) return;
     final machine = _machine;
@@ -213,6 +216,7 @@ class _PetSceneState extends State<PetScene> {
       scale: healthScale * stageScale,
       child: child,
     );
+    if (!widget.interactive) return scaled;
     return GestureDetector(
       onTap: reduce ? null : _onTap,
       behavior: HitTestBehavior.opaque,

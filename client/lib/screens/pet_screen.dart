@@ -49,7 +49,6 @@ class _PetScreenState extends ConsumerState<PetScreen> {
       );
       return;
     }
-    playSfx(SfxId.uiTap);
     final confirm = switch (food) {
       'silver' => l10n.petFeedConfirmSilver,
       'gold' => l10n.petFeedConfirmGold,
