@@ -347,7 +347,7 @@ class _ChessGameScreenState extends ConsumerState<ChessGameScreen> {
     };
     final pieces = options.keys.toList(growable: false);
     var cursor = 0;
-    return showDialog<int>(
+    return showSeasonalDialog<int>(
       context: context,
       builder: (dialogContext) {
         return StatefulBuilder(

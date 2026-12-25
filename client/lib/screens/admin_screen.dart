@@ -713,7 +713,7 @@ class _UserCard extends ConsumerWidget {
   void _showGrantCoinsDialog(BuildContext context) {
     final amountCtrl = TextEditingController();
     final reasonCtrl = TextEditingController();
-    showDialog<void>(
+    showSeasonalDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(ctx.l10n.adminGrantCoins),
@@ -763,7 +763,7 @@ class _UserCard extends ConsumerWidget {
 
   void _showResetPasswordDialog(BuildContext context) {
     final ctrl = TextEditingController();
-    showDialog<void>(
+    showSeasonalDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(ctx.l10n.adminResetPassword),

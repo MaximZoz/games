@@ -476,7 +476,7 @@ Future<void> showGameRulesDialog({
   String? closeLabel,
 }) {
   final resolvedClose = closeLabel ?? context.l10n.commonClose;
-  return showDialog<void>(
+  return showSeasonalDialog<void>(
     context: context,
     builder: (ctx) => wrapGamepadScrollDismissDialog(
       dialogContext: ctx,

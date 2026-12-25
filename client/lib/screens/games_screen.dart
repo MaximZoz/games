@@ -1097,7 +1097,7 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
   }
 
   void _showMatchRulesDialog(BuildContext context, Widget body) {
-    showDialog<void>(
+    showSeasonalDialog<void>(
       context: context,
       builder: (ctx) {
         final isDesktop = MediaQuery.sizeOf(ctx).width >= 700;

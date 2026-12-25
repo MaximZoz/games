@@ -12,6 +12,7 @@ import 'package:multigames_client/core/locale_provider.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/widgets/app_magnify_surface.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Цвета монет: бронза, серебро, золото, бриллиант.
 class CoinColors {
@@ -644,7 +645,7 @@ class ToolbarBalanceChip extends StatelessWidget {
         .toDouble() *
         11;
 
-    showDialog<void>(
+    showSeasonalDialog<void>(
       context: context,
       builder: (ctx) {
         final dialogL10n = ctx.l10n;

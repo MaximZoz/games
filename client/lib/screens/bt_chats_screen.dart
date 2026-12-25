@@ -750,7 +750,7 @@ class _BtChatListState extends ConsumerState<_BtChatList>
   Future<void> _openBlockedPeers() async {
     final wide = isWide(context);
     if (wide) {
-      await showDialog<void>(
+      await showSeasonalDialog<void>(
         context: context,
         builder: (dialogContext) {
           return Dialog(
@@ -2082,7 +2082,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
       left = 16;
     }
 
-    final future = showGeneralDialog<String>(
+    final future = showSeasonalGeneralDialog<String>(
       context: context,
       barrierDismissible: true,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
@@ -2453,7 +2453,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
   Future<void> _showRoomMenu(BtChatEntry entry) async {
     final l10n = context.l10n;
     const menuWidth = 260.0;
-    final future = showGeneralDialog<_BtRoomAction>(
+    final future = showSeasonalGeneralDialog<_BtRoomAction>(
       context: context,
       barrierDismissible: true,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,

@@ -2260,7 +2260,7 @@ Future<bool> confirmSurrenderDialog(BuildContext context) {
 Future<bool> confirmDrawDialog(BuildContext context,
     {bool accept = false}) async {
   final l10n = context.l10n;
-  final result = await showDialog<bool>(
+  final result = await showSeasonalDialog<bool>(
     context: context,
     builder: (dialogContext) {
       var closed = false;

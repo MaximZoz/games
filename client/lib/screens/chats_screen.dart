@@ -577,7 +577,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
     final unblocking = <String>{};
     final locallyHiddenUserIDs = <String>{};
     var visibleBlockedCount = _modalPageSize;
-    await showDialog<void>(
+    await showSeasonalDialog<void>(
       context: context,
       builder: (dialogContext) {
         return Dialog(
@@ -1198,7 +1198,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
     var currentFriendsFuture = friendsFuture;
 
 
-    return showDialog<FriendUserItem>(
+    return showSeasonalDialog<FriendUserItem>(
       context: context,
       builder: (dialogContext) {
         return Dialog(
