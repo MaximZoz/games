@@ -899,6 +899,9 @@ class BtChatController extends ChangeNotifier {
     thread.messages.add(message);
     _trim(thread);
     _changed();
+    if (!_mesh.isConnected(deviceId)) {
+      _mesh.nudgeLinks();
+    }
     unawaited(_pushOutgoing(deviceId));
     return true;
   }

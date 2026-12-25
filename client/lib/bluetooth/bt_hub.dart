@@ -326,8 +326,9 @@ class BtHub extends ChangeNotifier {
         (mesh.status.containsKey('lobby') ||
             !lobby.active ||
             (lobby.active && lobby.members.length <= 1));
-    final lobbyPulse =
-        !inTable && !inChatFocus && !hasUnsent && seekingLobbies;
+    // Открытый диалог защищён в protected; lobbyPulse глушим только при
+    // неотправленных в этой комнате, иначе статус лобби не доезжает в hello.
+    final lobbyPulse = !inTable && !hasUnsent && seekingLobbies;
     mesh.setChannelHints(BtChannelHints(
       openDialog: open,
       protected: {
