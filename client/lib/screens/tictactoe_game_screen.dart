@@ -35,6 +35,7 @@ import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/widgets/ui_kit.dart';
 import 'package:multigames_client/ui/responsive.dart';
 import 'package:multigames_client/ui/widgets/coin_icon.dart';
+import 'package:multigames_client/pets/pet_win_bonus_line.dart';
 import 'package:multigames_client/ui/widgets/game_screen_widgets.dart';
 import 'package:multigames_client/ui/widgets/swipe_back.dart';
 import 'package:multigames_client/router.dart';
@@ -837,13 +838,19 @@ class _TicTacToeGameScreenState extends ConsumerState<TicTacToeGameScreen>
                                   iWon: iWon,
                                   neutral: isMultiGame && isDraw,
                                 ),
-                                child: _StatusWithReward(
-                                  statusText: statusText,
-                                  statusMark: null,
-                                  showReward: showRewardChip,
-                                  rewardBronze: rewardBronze,
-                                  rewardKey: _winRewardKey,
-                                  fontSize: narrow ? 15 : null,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    _StatusWithReward(
+                                      statusText: statusText,
+                                      statusMark: null,
+                                      showReward: showRewardChip,
+                                      rewardBronze: rewardBronze,
+                                      rewardKey: _winRewardKey,
+                                      fontSize: narrow ? 15 : null,
+                                    ),
+                                    if (iWon) const PetWinBonusLine(),
+                                  ],
                                 ),
                               )
                             : _StatusWithReward(

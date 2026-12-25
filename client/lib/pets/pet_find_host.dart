@@ -1,11 +1,16 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
+import 'package:multigames_client/core/android_notify_map.dart';
 import 'package:multigames_client/core/local_notify.dart';
 import 'package:multigames_client/core/offline_mode_provider.dart';
+import 'package:multigames_client/core/push_nav_paths.dart';
 import 'package:multigames_client/core/sfx.dart';
+import 'package:multigames_client/core/web_push_provider.dart';
+import 'package:multigames_client/games/games_provider.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/pets/pets_provider.dart';
 import 'package:multigames_client/ui/app_theme.dart';
@@ -60,14 +65,7 @@ class _PetFindHostState extends ConsumerState<PetFindHost>
         _ => l10n.petFindBronze(amount),
       };
       setState(() => _toast = text);
-      final life = WidgetsBinding.instance.lifecycleState;
-      if (life != null && life != AppLifecycleState.resumed) {
-        unawaited(showLocalNotification(
-          title: l10n.petTitle,
-          body: text,
-          tag: 'pet-find',
-        ));
-      }
+      unawaited(_notifyFindAway(text));
       Future<void>.delayed(const Duration(seconds: 3), () {
         if (mounted) setState(() => _toast = null);
       });
@@ -75,6 +73,35 @@ class _PetFindHostState extends ConsumerState<PetFindHost>
     } finally {
       _busy = false;
     }
+  }
+
+  /// Как ход на игровом экране: локальный баннер, когда приложение в фоне.
+  Future<void> _notifyFindAway(String text) async {
+    if (!ref.read(webPushEnabledProvider)) return;
+    if (!ref.read(webPushCategoriesProvider).games) return;
+    final life = WidgetsBinding.instance.lifecycleState;
+    if (life == null) return;
+    if (!shouldShowPhoneTrayBanner(
+      life,
+      ios: defaultTargetPlatform == TargetPlatform.iOS,
+    )) {
+      return;
+    }
+    final active = ref.read(activeGameProvider).valueOrNull;
+    final id = active?.gameId?.trim() ?? '';
+    final type = (active?.gameType.trim().isNotEmpty ?? false)
+        ? active!.gameType.trim()
+        : 'tictactoe';
+    final tag = id.isEmpty ? 'pet-find' : 'pet-find-$id';
+    final url = id.isEmpty ? '/games' : '/games/$type/game/$id';
+    final title = context.l10n.petTitle;
+    await showLocalNotification(
+      title: title,
+      body: text,
+      tag: tag,
+      id: notificationIdForTag(tag),
+      payload: encodeNotificationPayload(url: url, tag: tag),
+    );
   }
 
   @override
