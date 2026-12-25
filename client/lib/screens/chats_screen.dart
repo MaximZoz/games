@@ -1809,7 +1809,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
           avatarValue: live?.avatarValue ?? user.avatarValue,
           frameCode: live?.frameCode ?? user.frameCode,
           frameColor: live?.frameColor ?? user.frameColor,
-          nearby: live?.nearby ?? user.isOnline,
+          nearby: live?.nearby ?? user.isOnline ?? false,
           linked: live?.linked ?? false,
           unread: live?.unread ?? 0,
           last: live?.last,
