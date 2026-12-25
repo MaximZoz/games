@@ -565,33 +565,31 @@ void scheduleBtProfileSyncForVisiblePeers(WidgetRef ref) {
   }
 }
 
-/// Все слоты из snap имеют байты на диске (или список слотов пуст).
-Future<bool> _btPeerPhotoSlotsComplete(String account) async {
-  final metas = await OfflineDiskCache.loadPeerProfilePhotos(account);
-  if (metas == null || metas.isEmpty) return true;
-  for (final meta in metas) {
-    final bytes = await OfflineDiskCache.loadProfilePhotoBytes(meta.id);
-    if (bytes == null || bytes.isEmpty) return false;
-  }
-  return true;
-}
-
-/// Галерея готова к открытию: слоты с байтами pb и/или декодируемый file-аватар.
-Future<bool> btPeerGalleryContentReady(WidgetRef ref, String deviceId) async {
+/// Галерея готова: все pb-слоты с байтами, либо snap уже был и галереи нет.
+Future<bool> btPeerGalleryContentReady(
+  WidgetRef ref,
+  String deviceId, {
+  required bool snapSeen,
+}) async {
   final hub = ref.read(btHubProvider);
   if (!hub.ready || deviceId.isEmpty) return false;
   final entry = hub.chat.entry(deviceId);
   final account = hub.chat.accountIdFor(deviceId);
   if (btIsAccountId(account)) {
-    final slotsOk = await _btPeerPhotoSlotsComplete(account!);
-    if (!slotsOk) return false;
-    final metas = await OfflineDiskCache.loadPeerProfilePhotos(account);
-    if (metas != null && metas.isNotEmpty) return true;
+    final metas = await OfflineDiskCache.loadPeerProfilePhotos(account!);
+    if (metas != null && metas.isNotEmpty) {
+      for (final meta in metas) {
+        final bytes = await OfflineDiskCache.loadProfilePhotoBytes(meta.id);
+        if (bytes == null || bytes.isEmpty) return false;
+      }
+      return true;
+    }
+    if (!snapSeen) return false;
   }
   if (btIsFileAvatar(entry.avatarKind, entry.avatarValue)) {
     return AvatarMemoryCache.fromAvatarValue(entry.avatarValue) != null;
   }
-  return false;
+  return snapSeen;
 }
 
 /// Дождаться snap/av/pb перед открытием лупы или галереи.
@@ -604,21 +602,31 @@ Future<BtChatEntry> waitForBtPeerProfileOpen(
   if (deviceId.isEmpty) return entry;
   final hub = ref.read(btHubProvider);
   final startSeq = hub.ready ? hub.profileSnapSeq : 0;
-  if (await btPeerGalleryContentReady(ref, deviceId)) {
+  var snapSeen = hub.ready && hub.profileSnapSeq > startSeq;
+  if (await btPeerGalleryContentReady(
+    ref,
+    deviceId,
+    snapSeen: snapSeen,
+  )) {
     return hub.ready ? hub.chat.entry(deviceId) : entry;
   }
   await requestBtProfileSync(ref, deviceId, force: true);
   final deadline = DateTime.now().add(timeout);
-  var snapSeen = false;
   var pbDeadline = deadline;
+  var extendedPbWait = false;
   while (DateTime.now().isBefore(pbDeadline)) {
     final h = ref.read(btHubProvider);
     if (h.ready) {
-      if (await btPeerGalleryContentReady(ref, deviceId)) {
+      if (h.profileSnapSeq > startSeq) snapSeen = true;
+      if (await btPeerGalleryContentReady(
+        ref,
+        deviceId,
+        snapSeen: snapSeen,
+      )) {
         return h.chat.entry(deviceId);
       }
-      if (!snapSeen && h.profileSnapSeq > startSeq) {
-        snapSeen = true;
+      if (snapSeen && !extendedPbWait) {
+        extendedPbWait = true;
         var extra = const Duration(seconds: 6);
         final account = h.chat.accountIdFor(deviceId);
         if (btIsAccountId(account)) {

@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_ids.dart';
+import 'package:multigames_client/bluetooth/bt_profile_sync.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
+import 'package:multigames_client/chats/bt_offline_avatar.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
@@ -241,7 +243,22 @@ Future<void> showUserProfileDialog({
                 final avatarLetter = name.trim().isEmpty
                     ? '?'
                     : name.trim()[0].toUpperCase();
-                void openAvatarGallery() {
+                Future<void> openAvatarGallery() async {
+                  if (btPeer != null) {
+                    final deviceId = btPeer!.deviceId;
+                    if (deviceId.isNotEmpty) {
+                      await openOfflinePeerPhotos(
+                        context: dialogContext,
+                        ref: ref,
+                        name: name,
+                        avatarKind: avatarKindResolved,
+                        avatarValue: avatarValueResolved,
+                        accountId: id,
+                        deviceId: deviceId,
+                      );
+                      return;
+                    }
+                  }
                   final count = ref
                           .read(profilePhotosProvider(id))
                           .valueOrNull
@@ -252,7 +269,7 @@ Future<void> showUserProfileDialog({
                       count <= 0) {
                     return;
                   }
-                  showProfilePhotosGallery(
+                  await showProfilePhotosGallery(
                     context: dialogContext,
                     userId: id,
                     canManage: isSelf,
