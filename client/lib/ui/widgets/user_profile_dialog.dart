@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:multigames_client/bluetooth/bt_chat.dart';
+import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_ids.dart';
+import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
@@ -86,6 +89,23 @@ Future<void> showUserProfileDialog({
             padding: const EdgeInsets.all(14),
             child: Consumer(
               builder: (context, ref, _) {
+                final hub = ref.watch(btHubProvider);
+                ref.listen<int>(
+                  btHubProvider.select((BtHub h) => h.profileSnapSeq),
+                  (prev, next) {
+                    if (prev != next) {
+                      ref.invalidate(profilePhotosProvider(id));
+                    }
+                  },
+                );
+                BtChatEntry? btPeer;
+                if (hub.ready) {
+                  final btDeviceId = hub.chat.deviceIdForAccount(id);
+                  if (btDeviceId != null) {
+                    btPeer = hub.chat.entry(btDeviceId);
+                  }
+                }
+
                 final friendsSnapshot =
                     ref.watch(friendsSnapshotProvider).valueOrNull;
                 final presence =
@@ -158,12 +178,15 @@ Future<void> showUserProfileDialog({
                   }
                 }
 
+                final btName = btPeer?.name.trim();
                 final rawName = (friendUser?.displayName?.trim().isNotEmpty ==
                         true)
                     ? friendUser!.displayName!.trim()
-                    : (displayName?.trim().isNotEmpty == true
-                        ? displayName!.trim()
-                        : '');
+                    : (btName != null && btName.isNotEmpty
+                        ? btName
+                        : (displayName?.trim().isNotEmpty == true
+                            ? displayName!.trim()
+                            : ''));
                 final supportPeer =
                     isSupport || isSupportDisplayName(rawName);
                 final name = supportPeer
@@ -198,15 +221,23 @@ Future<void> showUserProfileDialog({
                     !supportPeer && !isSelf && !isFriend && !hasOutgoing;
                 // «Написать» — везде, кроме комнаты текущего чата.
                 final showMessage = showMessageButton && !isSelf;
-                final resolvedFrameCode =
-                    friendUser?.frameCode ?? frameCode;
-                final resolvedFrameColor =
-                    friendUser?.frameColor ?? frameColor;
+                var resolvedFrameCode = friendUser?.frameCode ?? frameCode;
+                var resolvedFrameColor = friendUser?.frameColor ?? frameColor;
 
-                final avatarKindResolved =
-                    friendUser?.avatarKind ?? avatarKind;
-                final avatarValueResolved =
+                var avatarKindResolved = friendUser?.avatarKind ?? avatarKind;
+                var avatarValueResolved =
                     friendUser?.avatarValue ?? avatarValue;
+                if (btPeer != null) {
+                  final ak = btPeer.avatarKind.trim();
+                  if (ak.isNotEmpty) {
+                    avatarKindResolved = ak;
+                    avatarValueResolved = btPeer.avatarValue;
+                  }
+                  final fc = btPeer.frameCode?.trim();
+                  if (fc != null && fc.isNotEmpty) resolvedFrameCode = fc;
+                  final fl = btPeer.frameColor?.trim();
+                  if (fl != null && fl.isNotEmpty) resolvedFrameColor = fl;
+                }
                 final avatarLetter = name.trim().isEmpty
                     ? '?'
                     : name.trim()[0].toUpperCase();
