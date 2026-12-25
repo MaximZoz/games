@@ -31,6 +31,7 @@ import 'package:multigames_client/core/gamepad/gamepad_ui.dart';
 import 'package:multigames_client/core/soft_keyboard.dart';
 import 'package:multigames_client/screens/profile_edit_back.dart';
 import 'package:multigames_client/ui/keyboard_inset.dart';
+import 'package:multigames_client/pets/pet_profile_block.dart';
 import 'package:multigames_client/shop/collection_widgets.dart';
 import 'package:multigames_client/season/season_provider.dart';
 import 'package:multigames_client/shop/shop_provider.dart';
@@ -999,7 +1000,13 @@ class _ProfileView extends ConsumerWidget {
                 ],
                 Expanded(
                   child: SingleChildScrollView(
-                    child: collectionsBlock,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        collectionsBlock,
+                        const OwnPetProfileBlock(),
+                      ],
+                    ),
                   ),
                 ),
                 if (!offline) ...[
@@ -1025,6 +1032,7 @@ class _ProfileView extends ConsumerWidget {
           aboutBlock,
         ],
         collectionsBlock,
+        const OwnPetProfileBlock(),
         if (!offline) ...[
           SizedBox(height: shortScreen ? 16 : 20),
           editButton,

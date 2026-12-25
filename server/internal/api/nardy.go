@@ -1025,6 +1025,7 @@ func (h *GamesHandler) onNardyGameFinished(
 	}
 	for _, userID := range humans {
 		_ = store.IncrementGamesFinished(ctx, h.Pool, userID)
+		_ = store.NotePetMatch(ctx, h.Pool, userID, "nardy")
 		unlocked, _ := store.EvaluateAndUnlock(ctx, h.Pool, userID)
 		notifyAchievementUnlocks(h.Hub, h.Push, userID, unlocked)
 	}

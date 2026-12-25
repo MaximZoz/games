@@ -104,6 +104,82 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String settingsGamepadConnected(String name) {
     return '연결됨: $name';
+@override
+  String get petBonusTitle
+@override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+@override
+  String get petClassBase
+@override
+  String get petClassBold
+@override
+  String get petClassCheerful
+@override
+  String get petClassCunning
+@override
+  String get petClassHint
+@override
+  String get petClassSmart
+@override
+  String get petFeedAction
+@override
+  String get petFeedBronze
+@override
+  String get petFeedConfirmBronze
+@override
+  String get petFeedConfirmGold
+@override
+  String get petFeedConfirmSilver
+@override
+  String get petFeedConfirmTitle
+@override
+  String get petFeedGold
+@override
+  String get petFeedOffline
+@override
+  String get petFeedSilver
+@override
+  String get petFeedSuccess
+@override
+  String get petFeedTitle
+@override
+  String petFindBronze(String amount) {
+    return '펫이 $amount을(를) 찾았습니다';
+@override
+  String petFindGold(String amount) {
+    return '펫이 $amount을(를) 찾았습니다';
+@override
+  String petFindSilver(String amount) {
+    return '펫이 $amount을(를) 찾았습니다';
+@override
+  String petHealthValue(int health) {
+    return '체력: $health';
+@override
+  String get petMoodHealthy
+@override
+  String get petMoodTired
+@override
+  String get petMoodWeak
+@override
+  String get petPeerHint
+@override
+  String petProgressGames(int progress, int games) {
+    return '대국: $progress/100 ($games)';
+@override
+  String petProgressGold(int progress, int gold) {
+    return '금화: $progress/100 ($gold)';
+@override
+  String get petStageAdult
+@override
+  String get petStageChick
+@override
+  String get petStageWise
+@override
+  String get petTitle
+@override
+  String petWinBonusLine(String amount) {
+    return '펫: +$amount';
   }
 
   @override

@@ -78,7 +78,7 @@ docker exec -it multigames-postgres psql -U multigames -d multigames -c "\dt"
 
 ### Таблицы
 
-Схема формируется миграциями `001`–`044`. Ниже — актуальный список таблиц и
+Схема формируется миграциями `001`–`067`. Ниже — актуальный список таблиц и
 их назначение. Пары «низший/высший ID» (`user_low`/`user_high`) используются
 в `friendships`, `chats`, `user_blocks` для канонического хранения
 неориентированных связей (`CHECK user_low < user_high`).
@@ -143,6 +143,9 @@ docker exec -it multigames-postgres psql -U multigames -d multigames -c "\dt"
   `first_move_restriction`, `stake_bronze`. PK `(user_id, game_type)`.
 - **`user_settings`** — общие настройки пользователя: `user_id` (PK),
   `messages_friends_only`.
+- **`user_pets`** — один питомец на игрока: `user_id` (PK), `pet_class`,
+  `appearance`, `stage`, `health`, `hunger`, `games_played`, `gold_fed`,
+  `progress`, `bonus_percent`, `recent_games`, времена кормления/партии/находки.
 
 #### Push-уведомления
 

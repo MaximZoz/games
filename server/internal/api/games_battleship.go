@@ -1363,6 +1363,7 @@ func (h *GamesHandler) finishBattleshipGame(ctx context.Context, gameID string, 
 		}
 		if u, err := uuid.Parse(uid); err == nil {
 			_ = store.IncrementGamesFinished(ctx, h.Pool, u)
+			_ = store.NotePetMatch(ctx, h.Pool, u, "battleship")
 			unlocked, _ := store.EvaluateAndUnlock(ctx, h.Pool, u)
 			notifyAchievementUnlocks(h.Hub, h.Push, u, unlocked)
 		}

@@ -615,6 +615,7 @@ func (h *GamesHandler) onSimple1v1Finished(ctx context.Context, s simple1v1, gam
 	}
 	for _, userID := range humans {
 		_ = store.IncrementGamesFinished(ctx, h.Pool, userID)
+		_ = store.NotePetMatch(ctx, h.Pool, userID, s.gameType)
 		unlocked, _ := store.EvaluateAndUnlock(ctx, h.Pool, userID)
 		notifyAchievementUnlocks(h.Hub, h.Push, userID, unlocked)
 	}

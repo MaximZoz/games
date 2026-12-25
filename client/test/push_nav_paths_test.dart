@@ -18,6 +18,7 @@ void main() {
       tagFromPath('/games/uno/lobby/L9?mode=invite'),
       'game_invite_uno:L9',
     );
+    expect(pathFromTag('pet-find-g1'), '/games');
     expect(pathFromTag('daily_reward'), '/coins/login');
     expect(tagFromPath('/coins/login'), 'daily_reward');
     expect(pathFromTag('collection_income'), '/inventory');

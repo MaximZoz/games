@@ -115,6 +115,9 @@ func TestIOSBadgeOnlyForTrackedPushes(t *testing.T) {
 	if pushCountsForIconBadge(PushPayload{Kind: "game_turn", Tag: "game_turn_1"}) {
 		t.Fatal("turn must not reset the icon")
 	}
+	if pushCountsForIconBadge(PushPayload{Kind: "pet_find", Tag: "pet-find-1"}) {
+		t.Fatal("pet find must not reset the icon")
+	}
 	raw, err := json.Marshal(buildFCMMessage("tok", PushPayload{
 		Title: "Аня",
 		Body:  "привет",

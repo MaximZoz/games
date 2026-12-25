@@ -278,6 +278,10 @@ func CreateUser(
 		}
 	}
 
+	if err := InsertDefaultPetTx(ctx, tx, u.ID); err != nil {
+		return nil, err
+	}
+
 	if err := tx.Commit(ctx); err != nil {
 		return nil, err
 	}

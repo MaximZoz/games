@@ -2078,6 +2078,7 @@ func (h *GamesHandler) onDurakGameFinished(ctx context.Context, gameID string, m
 	h.settleDurakCoins(ctx, gameID, m, state, stakeBronze)
 	for _, uid := range humans {
 		_ = store.IncrementGamesFinished(ctx, h.Pool, uid)
+		_ = store.NotePetMatch(ctx, h.Pool, uid, "durak")
 		unlocked, _ := store.EvaluateAndUnlock(ctx, h.Pool, uid)
 		notifyAchievementUnlocks(h.Hub, h.Push, uid, unlocked)
 	}
@@ -2175,7 +2176,11 @@ func (h *GamesHandler) settleDurakCoins(ctx context.Context, gameID string, m ma
 		credit = 0
 	}
 	already := h.durakEarlyPaid(ctx, gameID, winner)
-	h.durakPayCreditDelta(ctx, gameID, winner, already+credit)
+	total := already + credit
+	h.durakPayCreditDelta(ctx, gameID, winner, total)
+	if u, err := uuid.Parse(winner); err == nil {
+		_, _ = store.GrantPetWinBonus(ctx, h.Pool, u, total)
+	}
 }
 
 func (h *GamesHandler) recordDurakGameResult(ctx context.Context, gameID string, m map[string]string, state *durak.State, stakeBronze int, finishReason string) {

@@ -55,6 +55,7 @@ String? pathFromTag(String tag) {
     return '/games/tictactoe/lobby/$rest';
   }
   if (t.startsWith('game_turn_')) return '/games';
+  if (t == 'pet-find' || t.startsWith('pet-find-')) return '/games';
   if (t.startsWith('achievement_')) return '/achievements';
   if (t.startsWith('reward_gift_')) return '/inventory';
   if (t == 'daily_reward') return '/coins/login';

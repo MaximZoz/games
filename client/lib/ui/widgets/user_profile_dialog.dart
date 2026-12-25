@@ -17,6 +17,7 @@ import 'package:multigames_client/l10n/display_names.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/profile/profile_gallery_widgets.dart';
 import 'package:multigames_client/profile/profile_photos.dart';
+import 'package:multigames_client/pets/pet_profile_block.dart';
 import 'package:multigames_client/shop/collection_widgets.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/avatar_memory_cache.dart';
@@ -454,6 +455,7 @@ Future<void> showUserProfileDialog({
                         opponentName: name,
                       ),
                       PeerCollectionsSection(userId: id),
+                      PeerPetSection(userId: id),
                     ],
                   ),
                 );

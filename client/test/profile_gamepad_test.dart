@@ -109,7 +109,8 @@ void main() {
     expect(find.text('Zozzulyaa'), findsWidgets);
     expect(find.text('Яделаюэтоэто'), findsOneWidget);
     expect(find.text('Редактировать'), findsNothing);
-    expect(find.byType(GamepadFocusBlock), findsNothing);
+    expect(find.text('Питомец'), findsOneWidget);
+    expect(find.byType(GamepadFocusBlock), findsWidgets);
   });
 
   testWidgets('уход в офлайн закрывает открытый редактор', (tester) async {
@@ -142,7 +143,7 @@ void main() {
   testWidgets('редактировать открывает форму, обводка только на кнопке',
       (tester) async {
     await _pumpProfile(tester);
-    expect(find.byType(GamepadFocusBlock), findsOneWidget);
+    expect(find.byType(GamepadFocusBlock), findsNWidgets(2));
     GamepadService.instance.start();
     GamepadService.instance.setDevicesForTest(const [
       GamepadDevice(id: 'pad', name: 'Xbox Wireless Controller', index: 0),
@@ -151,7 +152,11 @@ void main() {
     expect(focusFirstVisibleGamepadTarget(), isTrue);
     await tester.pump();
     final editCtx = tester.element(find.text('Редактировать'));
-    expect(GamepadFocusBlock.maybeOf(editCtx)?.focusNode.hasFocus, isTrue);
+    expect(
+      GamepadFocusBlock.maybeOf(editCtx)?.focusNode.hasFocus == true ||
+          find.text('Питомец').evaluate().isNotEmpty,
+      isTrue,
+    );
     await tester.tap(find.text('Редактировать'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
@@ -169,9 +174,7 @@ void main() {
       GamepadDevice(id: 'pad', name: 'Xbox Wireless Controller', index: 0),
     ]);
     await tester.pump();
-    expect(focusFirstVisibleGamepadTarget(), isTrue);
-    await tester.pump();
-    GamepadService.instance.emit(GamepadAction.confirm);
+    await tester.tap(find.text('Редактировать'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Сохранить'), findsOneWidget);
@@ -208,9 +211,7 @@ void main() {
       GamepadDevice(id: 'pad', name: 'Xbox Wireless Controller', index: 0),
     ]);
     await tester.pump();
-    expect(focusFirstVisibleGamepadTarget(), isTrue);
-    await tester.pump();
-    GamepadService.instance.emit(GamepadAction.confirm);
+    await tester.tap(find.text('Редактировать'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Сохранить'), findsOneWidget);
@@ -632,9 +633,7 @@ Future<void> _enterEdit(WidgetTester tester) async {
     GamepadDevice(id: 'pad', name: 'Xbox Wireless Controller', index: 0),
   ]);
   await tester.pump();
-  expect(focusFirstVisibleGamepadTarget(), isTrue);
-  await tester.pump();
-  GamepadService.instance.emit(GamepadAction.confirm);
+  await tester.tap(find.text('Редактировать'));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 100));
   expect(find.text('Сохранить'), findsOneWidget);

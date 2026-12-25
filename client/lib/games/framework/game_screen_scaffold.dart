@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:multigames_client/games/framework/game_gamepad.dart';
+import 'package:multigames_client/pets/pet_find_host.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/responsive.dart';
@@ -192,7 +193,7 @@ class GameScreenScaffold extends StatelessWidget {
     );
     final stack = Stack(
       children: [
-        Positioned.fill(child: body),
+        Positioned.fill(child: PetFindHost(child: body)),
         // Без таймера о своём ходе сообщает звук — как в играх без лимита.
         if (!chrome.turn.hasTimer)
           MyTurnAlert.stackLeaf(isMyTurn: chrome.turn.isMyTurn),

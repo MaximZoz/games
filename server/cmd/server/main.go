@@ -495,6 +495,7 @@ func main() {
 	coinsHandler := &api.CoinsHandler{Pool: pool, Hub: realtimeHub}
 	achievementsHandler := &api.AchievementsHandler{Pool: pool}
 	shopHandler := &api.ShopHandler{Pool: pool, Hub: realtimeHub, Push: pushSender}
+	petsHandler := &api.PetsHandler{Pool: pool, Rdb: rdb, Push: pushSender}
 	seasonHandler := &api.SeasonHandler{Pool: pool, Hub: realtimeHub}
 	if rdb != nil {
 		go gamesBroadcaster.Start(ctx)
@@ -632,6 +633,8 @@ func main() {
 	mux.Handle("/api/inventory/collections", api.RequireAuth([]byte(jwtSecret), pool, http.HandlerFunc(shopHandler.CollectionsShowcase)))
 	mux.Handle("/api/inventory/collection-income", api.RequireAuth([]byte(jwtSecret), pool, http.HandlerFunc(shopHandler.CollectionIncome)))
 	mux.Handle("/api/inventory/claim-collection-income", api.RequireAuth([]byte(jwtSecret), pool, http.HandlerFunc(shopHandler.ClaimCollectionIncome)))
+	mux.Handle("/api/pets", api.RequireAuth([]byte(jwtSecret), pool, petsHandler))
+	mux.Handle("/api/pets/", api.RequireAuth([]byte(jwtSecret), pool, petsHandler))
 	mux.Handle("/api/season", api.RequireAuth([]byte(jwtSecret), pool, http.HandlerFunc(seasonHandler.Get)))
 	mux.Handle("/api/season/claim-milestone", api.RequireAuth([]byte(jwtSecret), pool, http.HandlerFunc(seasonHandler.ClaimMilestone)))
 	mux.Handle("/api/season/claim-reward", api.RequireAuth([]byte(jwtSecret), pool, http.HandlerFunc(seasonHandler.ClaimReward)))
@@ -702,6 +705,7 @@ func main() {
 	log.Printf("Friends API: GET /api/friends, GET /api/friends/search, POST /api/friends/* (Bearer)")
 	log.Printf("Chats API: GET /api/chats, /api/chats/blocked; POST /api/chats/start, /api/chats/messages, /api/chats/read, /api/chats/delivered, /api/chats/clear, /api/chats/block, /api/chats/unblock (Bearer)")
 	log.Printf("Presence API: GET /api/presence?user_ids=... (Bearer)")
+	log.Printf("Pets API: GET /api/pets/me, GET /api/pets/user/:id, POST /api/pets/feed, POST /api/pets/find-tick (Bearer)")
 	log.Printf("Games API: POST /api/games/tictactoe/lobby, GET /api/games/tictactoe/lobbies, POST /api/games/tictactoe/lobby/:id/invite|join|leave, GET /api/games/tictactoe/game/:id, POST /api/games/tictactoe/game/:id/move (Bearer, Redis required)")
 	log.Printf("Checkers API: POST /api/games/checkers/lobby, GET /api/games/checkers/game/:id, POST /api/games/checkers/game/:id/move (Bearer, Redis required)")
 	log.Printf("Battleship API: POST /api/games/battleship/lobby, GET /api/games/battleship/lobbies, POST /api/games/battleship/game/:id/place_ships|shoot|forfeit (Bearer, Redis required)")

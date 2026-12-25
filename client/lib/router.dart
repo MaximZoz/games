@@ -41,6 +41,7 @@ import 'package:multigames_client/screens/home_screen.dart';
 import 'package:multigames_client/screens/inventory_screen.dart';
 import 'package:multigames_client/screens/login_screen.dart';
 import 'package:multigames_client/screens/oauth_callback_screen.dart';
+import 'package:multigames_client/screens/pet_screen.dart';
 import 'package:multigames_client/screens/profile_screen.dart';
 import 'package:multigames_client/screens/register_screen.dart';
 import 'package:multigames_client/screens/season_screen.dart';
@@ -545,6 +546,20 @@ final goRouterProvider = Provider<GoRouter>((ref) {
                       final q = state.uri.query;
                       return q.isEmpty ? '/stats' : '/stats?$q';
                     },
+                  ),
+                ],
+              ),
+              GoRoute(
+                path: '/pet',
+                pageBuilder: (_, state) =>
+                    _noTransitionPage(state, const PetScreen()),
+                routes: [
+                  GoRoute(
+                    path: ':userId',
+                    pageBuilder: (_, state) => _noTransitionPage(
+                      state,
+                      PetScreen(userId: state.pathParameters['userId']),
+                    ),
                   ),
                 ],
               ),

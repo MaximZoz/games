@@ -95,6 +95,40 @@ abstract class AppLocalizations {
 
   static AppLocalizations of(BuildContext context) {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  String get petBonusTitle;
+  String petBonusValue(int percent);
+  String get petClassBase;
+  String get petClassBold;
+  String get petClassCheerful;
+  String get petClassCunning;
+  String get petClassHint;
+  String get petClassSmart;
+  String get petFeedAction;
+  String get petFeedBronze;
+  String get petFeedConfirmBronze;
+  String get petFeedConfirmGold;
+  String get petFeedConfirmSilver;
+  String get petFeedConfirmTitle;
+  String get petFeedGold;
+  String get petFeedOffline;
+  String get petFeedSilver;
+  String get petFeedSuccess;
+  String get petFeedTitle;
+  String petFindBronze(String amount);
+  String petFindGold(String amount);
+  String petFindSilver(String amount);
+  String petHealthValue(int health);
+  String get petMoodHealthy;
+  String get petMoodTired;
+  String get petMoodWeak;
+  String get petPeerHint;
+  String petProgressGames(int progress, int games);
+  String petProgressGold(int progress, int gold);
+  String get petStageAdult;
+  String get petStageChick;
+  String get petStageWise;
+  String get petTitle;
+  String petWinBonusLine(String amount);
   }
 
   static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
