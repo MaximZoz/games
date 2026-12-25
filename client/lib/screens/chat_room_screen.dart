@@ -3005,32 +3005,35 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                         final isMe = member.id == meId;
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 4),
-                          child: ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            leading: _buildPeerAvatar(
-                              user: member,
-                              fallbackTitle: title,
-                              radius: 20,
+                          child: AppMagnifySurface(
+                            fillColor: AppColors.surfaceCard,
+                            child: ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: _buildPeerAvatar(
+                                user: member,
+                                fallbackTitle: title,
+                                radius: 20,
+                              ),
+                              title: Text(
+                                isMe
+                                    ? '$title ${context.l10n.chatsYouSuffix}'
+                                    : title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              trailing: isMe
+                                  ? null
+                                  : Icon(
+                                      Icons.chevron_right_rounded,
+                                      color: AppColors.textSecondary,
+                                    ),
+                              onTap: isMe
+                                  ? null
+                                  : () {
+                                      Navigator.of(sheetContext).pop();
+                                      unawaited(_showUserInfoDialog(member));
+                                    },
                             ),
-                            title: Text(
-                              isMe
-                                  ? '$title ${context.l10n.chatsYouSuffix}'
-                                  : title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            trailing: isMe
-                                ? null
-                                : Icon(
-                                    Icons.chevron_right_rounded,
-                                    color: AppColors.textSecondary,
-                                  ),
-                            onTap: isMe
-                                ? null
-                                : () {
-                                    Navigator.of(sheetContext).pop();
-                                    unawaited(_showUserInfoDialog(member));
-                                  },
                           ),
                         );
                       },

@@ -2123,41 +2123,44 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
   Widget _buildGenderField({Key? key, bool showDropdown = false}) {
     return _ProfileGamepadTarget(
       onActivate: _openGenderMenu,
-      child: Material(
-        key: _genderFieldKey,
-        color: Colors.transparent,
-        child: KeyedSubtree(
-          key: key,
-          child: InkWell(
-          canRequestFocus: false,
-          onTap: _openGenderMenu,
-          borderRadius: BorderRadius.circular(AppRadius.input),
-          child: InputDecorator(
-            decoration: InputDecoration(
-              labelText: context.l10n.profileGender,
-              prefixIcon: const Icon(Icons.wc_rounded),
-              filled: true,
-              fillColor: AppColors.surfaceCard,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    localizeGender(_gender, context.l10n),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 16,
-                      height: 1.25,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
+      child: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: Material(
+          key: _genderFieldKey,
+          color: Colors.transparent,
+          child: KeyedSubtree(
+            key: key,
+            child: InkWell(
+              canRequestFocus: false,
+              onTap: _openGenderMenu,
+              borderRadius: BorderRadius.circular(AppRadius.input),
+              child: InputDecorator(
+                decoration: InputDecoration(
+                  labelText: context.l10n.profileGender,
+                  prefixIcon: const Icon(Icons.wc_rounded),
+                  filled: true,
+                  fillColor: AppColors.surfaceCard,
                 ),
-                if (showDropdown) const Icon(Icons.arrow_drop_down),
-              ],
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        localizeGender(_gender, context.l10n),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 16,
+                          height: 1.25,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    if (showDropdown) const Icon(Icons.arrow_drop_down),
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
         ),
       ),
     );

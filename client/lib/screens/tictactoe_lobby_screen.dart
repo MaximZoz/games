@@ -755,9 +755,11 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
                   for (final player in players)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: LobbyPlayerAvatar(player: player),
+                      child: AppMagnifySurface(
+                        fillColor: AppColors.surfaceCard,
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: LobbyPlayerAvatar(player: player),
                         title: Text(
                           player.displayName.trim().isNotEmpty
                               ? player.displayName
@@ -778,12 +780,13 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
                                 Icons.person_add_alt_1_rounded,
                                 color: AppColors.accentStart,
                               ),
-                        onTap: _friendRequestInFlight.contains(player.id)
-                            ? null
-                            : () => _sendLobbyFriendRequest(
-                                  sheetContext,
-                                  player.id,
-                                ),
+                          onTap: _friendRequestInFlight.contains(player.id)
+                              ? null
+                              : () => _sendLobbyFriendRequest(
+                                    sheetContext,
+                                    player.id,
+                                  ),
+                        ),
                       ),
                     ),
                 ],
