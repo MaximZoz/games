@@ -29,18 +29,39 @@ class BtProfileSync {
   StreamSubscription<BtMessage>? _sub;
   final Set<String> _inFlight = {};
   final Map<String, DateTime> _lastRequestAt = {};
+  final Map<String, String?> _pendingRequest = {};
   static const Duration _requestCooldown = Duration(seconds: 25);
+  late final void Function() _meshChanged = _onMeshChanged;
 
   void attach() {
-  if (_sub != null) return;
+    if (_sub != null) return;
     final mesh = _mesh;
     if (mesh == null) return;
     _sub = mesh.on(btProfileTopic).listen(_onMessage);
+    mesh.addListener(_meshChanged);
   }
 
   void detach() {
     unawaited(_sub?.cancel());
     _sub = null;
+    final mesh = _mesh;
+    if (mesh != null) mesh.removeListener(_meshChanged);
+  }
+
+  void _onMeshChanged() {
+    final mesh = _mesh;
+    if (mesh == null || _pendingRequest.isEmpty) return;
+    final pending = Map<String, String?>.from(_pendingRequest);
+    for (final entry in pending.entries) {
+      if (!mesh.isConnected(entry.key)) continue;
+      unawaited(
+        request(
+          entry.key,
+          viewerAccountId: entry.value,
+          force: true,
+        ),
+      );
+    }
   }
 
   BtMesh? get _mesh {
@@ -57,6 +78,10 @@ class BtProfileSync {
     if (mesh == null || deviceId.isEmpty) return;
     if (!_inFlight.add(deviceId)) return;
     try {
+      if (!mesh.isConnected(deviceId)) {
+        _pendingRequest[deviceId] = viewerAccountId;
+        return;
+      }
       if (!force) {
         final last = _lastRequestAt[deviceId];
         if (last != null &&
@@ -64,13 +89,17 @@ class BtProfileSync {
           return;
         }
       }
-      _lastRequestAt[deviceId] = DateTime.now();
       await mesh.send(deviceId, btProfileTopic, {
         'k': 'req',
         if (viewerAccountId != null && viewerAccountId.isNotEmpty)
           'viewer': viewerAccountId,
       });
+      _lastRequestAt[deviceId] = DateTime.now();
+      _pendingRequest.remove(deviceId);
+    } on BtPeerUnreachable {
+      _pendingRequest[deviceId] = viewerAccountId;
     } catch (_) {
+      _pendingRequest[deviceId] = viewerAccountId;
     } finally {
       _inFlight.remove(deviceId);
     }
