@@ -404,7 +404,7 @@ void showHeadToHeadStatsDialog({
   required String opponentId,
   required String title,
 }) {
-  showDialog<void>(
+  showSeasonalDialog<void>(
     context: context,
     builder: (ctx) {
       void close() {
