@@ -873,8 +873,12 @@ class _CollectionsBlock extends StatelessWidget {
                     sellSourceKey: sellKeyFor(it.code),
                     highlightGift: highlightGifts.contains(it.code),
                     onOpen: () => onOpen(it),
-                    onGift: offline ? null : () => onGift(it),
-                    onSell: offline ? null : () => onSell(it),
+                    onGift: offline || isSeasonalCollectionItem(it.code)
+                        ? null
+                        : () => onGift(it),
+                    onSell: offline || isSeasonalCollectionItem(it.code)
+                        ? null
+                        : () => onSell(it),
                   ),
               ],
             );

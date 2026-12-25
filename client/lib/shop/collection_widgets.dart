@@ -21,11 +21,14 @@ import 'package:multigames_client/ui/widgets/coin_icon.dart';
 /// Снятые с витрины предметы (логика магазина/витрины их не показывает).
 bool isRetiredCollectionItem(String code) => code == 'coll_fireworks';
 
+bool isSeasonalCollectionItem(String code) => code.startsWith('coll_season_');
+
 const collectionSetOrder = [
   'celebration',
   'nature',
   'cosmic',
   'adventure',
+  'seasonal',
   'legends',
   'jewels',
 ];
@@ -68,6 +71,8 @@ int collectionSetBonusBronze(String set) {
       return 5000;
     case 'jewels':
       return 50000;
+    case 'seasonal':
+      return 3000;
     default:
       return 0;
   }
@@ -109,15 +114,23 @@ String collectionSetTitle(String set) {
       return l10n.collectionSetNature;
     case 'adventure':
       return l10n.collectionSetAdventures;
+    case 'seasonal':
+      return l10n.collectionSetSeasonal;
     default:
       return set;
   }
 }
 
-String collectionItemSubtitle(int dailyBronze) =>
-    LocaleService.l10n.collectionCardMeta(
+String collectionItemSubtitle(int dailyBronze, {String? code}) {
+  if (code != null && isSeasonalCollectionItem(code)) {
+    return LocaleService.l10n.collectionCardMetaSeasonal(
       formatRewardBronzePerDay(dailyBronze),
     );
+  }
+  return LocaleService.l10n.collectionCardMeta(
+    formatRewardBronzePerDay(dailyBronze),
+  );
+}
 
 /// Доход предмета в магазине: у купленного — по текущему состоянию.
 int shopCollectionDaily(ShopItem item) {
@@ -311,7 +324,10 @@ class _CollectionFullscreenState extends State<_CollectionFullscreen> {
   List<CollectionElixirButton> _visibleElixirs(DateTime now) {
     final acquired = _acquired;
     if (acquired == null) {
-      return [for (final b in _ownedElixirs) if (b.quantity > 0) b];
+      return [
+        for (final b in _ownedElixirs)
+          if (b.quantity > 0) b
+      ];
     }
     final cond = collectionConditionEffective(
       acquired: acquired,
@@ -731,8 +747,9 @@ class _CollectionShowcaseGridState extends State<CollectionShowcaseGrid> {
       title: it.title,
       animatedName: it.animatedName ?? 'sparkles',
       fallback: it.emoji,
-      subtitle:
-          widget.titleOnlyOnTap ? null : collectionItemSubtitle(it.dailyBronze),
+      subtitle: widget.titleOnlyOnTap
+          ? null
+          : collectionItemSubtitle(it.dailyBronze, code: it.code),
       acquiredAt: parseCollectionAcquiredAt(it.acquiredAt),
       conditionShift: it.conditionShift,
       vintageAt: parseCollectionAcquiredAt(it.vintageAt),

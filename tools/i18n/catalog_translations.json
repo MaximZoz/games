@@ -231,7 +231,19 @@
     "pack_food": "Food & Drinks Pack",
     "pack_objects": "Objects Pack",
     "pack_party": "Party & Sports Pack",
-    "pack_travel": "Travel Pack"
+    "pack_travel": "Travel Pack",
+    "coll_season_01": "January Frost",
+    "coll_season_02": "February Bullfinch",
+    "coll_season_03": "March Snowdrop",
+    "coll_season_04": "April Tulip",
+    "coll_season_05": "May Lily",
+    "coll_season_06": "June Sun",
+    "coll_season_07": "July Sunflower",
+    "coll_season_08": "August Ear",
+    "coll_season_09": "September Maple",
+    "coll_season_10": "October Pumpkin",
+    "coll_season_11": "November Leaf",
+    "coll_season_12": "December Fir"
   },
   "overlays": {
     "ar": {

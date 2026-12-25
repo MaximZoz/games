@@ -3806,4 +3806,149 @@ class AppLocalizationsRu extends AppLocalizations {
   String btInviteNotifyBody(String name) {
     return '$name приглашает в игру по Bluetooth';
   }
+
+  @override
+  String get settingsSeasonalEffectsTitle => 'Сезонные эффекты фона';
+
+  @override
+  String get settingsSeasonalEffectsSubtitle => 'Снег, лепестки, блики и листья за интерфейсом';
+
+  @override
+  String get homeSeasonTitle => 'Сезон';
+
+  @override
+  String get homeSeasonSubtitle => 'Победы месяца и сезонная награда';
+
+  @override
+  String get homeSeasonRewards => 'Есть сезонные награды к получению';
+
+  @override
+  String get seasonScreenTitle => 'Сезон';
+
+  @override
+  String get seasonWinter => 'Зима';
+
+  @override
+  String get seasonSpring => 'Весна';
+
+  @override
+  String get seasonSummer => 'Лето';
+
+  @override
+  String get seasonAutumn => 'Осень';
+
+  @override
+  String get seasonMonthJanuary => 'Январь';
+
+  @override
+  String get seasonMonthFebruary => 'Февраль';
+
+  @override
+  String get seasonMonthMarch => 'Март';
+
+  @override
+  String get seasonMonthApril => 'Апрель';
+
+  @override
+  String get seasonMonthMay => 'Май';
+
+  @override
+  String get seasonMonthJune => 'Июнь';
+
+  @override
+  String get seasonMonthJuly => 'Июль';
+
+  @override
+  String get seasonMonthAugust => 'Август';
+
+  @override
+  String get seasonMonthSeptember => 'Сентябрь';
+
+  @override
+  String get seasonMonthOctober => 'Октябрь';
+
+  @override
+  String get seasonMonthNovember => 'Ноябрь';
+
+  @override
+  String get seasonMonthDecember => 'Декабрь';
+
+  @override
+  String seasonStageLabel(String season, int stage, String month) {
+    return '$season · этап $stage из 3 · $month';
+  }
+
+  @override
+  String seasonDates(String start, String end) {
+    return '$start — $end';
+  }
+
+  @override
+  String seasonCountdown(int days, int hours) {
+    return 'До конца этапа: $days д $hours ч';
+  }
+
+  @override
+  String seasonWinsProgress(int wins, int target) {
+    return '$wins из $target побед';
+  }
+
+  @override
+  String seasonMilestoneTitle(int wins) {
+    return '$wins побед';
+  }
+
+  @override
+  String get seasonClaimMilestone => 'Забрать';
+
+  @override
+  String get seasonClaimed => 'Получено';
+
+  @override
+  String get seasonClaimForWins => 'Забрать за победы';
+
+  @override
+  String get seasonBuyGold => 'Купить за золото';
+
+  @override
+  String get seasonTopUpGold => 'Докупить золотом';
+
+  @override
+  String get seasonBuyPast => 'Купить по повышенной цене';
+
+  @override
+  String get seasonOwned => 'Уже в коллекции';
+
+  @override
+  String get seasonNeedOnline => 'Получить или купить сезонную награду можно только при связи с сервером';
+
+  @override
+  String get seasonBuyTitle => 'Сезонная награда';
+
+  @override
+  String seasonBuyConfirm(String price) {
+    return 'Списать $price?';
+  }
+
+  @override
+  String get seasonMainReward => 'Сезонная награда месяца';
+
+  @override
+  String get seasonUnclaimedPast => 'Незабранные награды прошлых месяцев';
+
+  @override
+  String get seasonRewardLocked => 'Эта сезонная награда пока недоступна';
+
+  @override
+  String get collectionSetSeasonal => 'Сезонные награды';
+
+  @override
+  String collectionCardMetaSeasonal(String amount) {
+    return 'Сезонная награда · витрина · +$amount';
+  }
+
+  @override
+  String profileSeasonalBadge(int owned, int total) {
+    return 'Сезонные награды · $owned из $total';
+  }
 }

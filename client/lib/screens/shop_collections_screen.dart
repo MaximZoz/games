@@ -5,7 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/core/offline_disk_cache.dart';
+import 'package:multigames_client/core/gamepad/gamepad_action.dart';
+import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
 import 'package:multigames_client/core/offline_mode_provider.dart';
+import 'package:multigames_client/core/sfx.dart';
+import 'package:multigames_client/season/season_models.dart';
+import 'package:multigames_client/season/season_provider.dart';
 import 'package:multigames_client/shop/animated_emoji_util.dart';
 import 'package:multigames_client/shop/collection_condition.dart';
 import 'package:multigames_client/shop/collection_widgets.dart';
@@ -219,11 +224,17 @@ class _ShopCollectionsScreenState extends ConsumerState<ShopCollectionsScreen> {
                 ),
                 child: Row(
                   children: [
-                    ShopAnimatedEmoji(
-                      animatedName: preview.animatedName ?? 'sparkles',
-                      size: 40,
-                      fallback: preview.emoji,
-                    ),
+                    set == 'seasonal'
+                        ? Icon(
+                            Icons.ac_unit_rounded,
+                            size: 40,
+                            color: AppColors.accentStart,
+                          )
+                        : ShopAnimatedEmoji(
+                            animatedName: preview.animatedName ?? 'sparkles',
+                            size: 40,
+                            fallback: preview.emoji,
+                          ),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(
@@ -358,11 +369,97 @@ class _ShopCollectionGroupScreenState
     } catch (_) {}
   }
 
+  SeasonSlot? _slotFor(ShopItem item) {
+    final season = ref.read(seasonStateProvider).valueOrNull;
+    if (season == null) return null;
+    for (final slot in season.slots) {
+      if (slot.code == item.code) return slot;
+    }
+    return season.slotForMonth(
+      (item.payload['month'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  Future<bool> _seasonAction(ShopItem item) async {
+    if (_buyInFlight.contains(item.code) || item.owned) return false;
+    final l10n = context.l10n;
+    if (ref.read(isOfflineProvider)) {
+      showAppSnackBar(
+        context,
+        message: l10n.seasonNeedOnline,
+        kind: AppSnackKind.info,
+      );
+      return false;
+    }
+    final slot = _slotFor(item);
+    if (slot == null || (!slot.canClaimWins && !slot.canBuy)) {
+      showAppSnackBar(
+        context,
+        message: l10n.seasonRewardLocked,
+        kind: AppSnackKind.info,
+      );
+      return false;
+    }
+    if (slot.canBuy) {
+      final ok = await showGamepadConfirmDialog(
+        context: context,
+        title: l10n.seasonBuyTitle,
+        message:
+            '${catalogTitle(item.code, fallback: item.title, l10n: l10n)}\n\n'
+            '${l10n.seasonBuyConfirm(formatRewardBronze(slot.priceBronze))}',
+        confirmLabel: l10n.shopBuy,
+      );
+      if (!ok || !mounted) return false;
+    }
+    _buyInFlight.add(item.code);
+    setState(() {});
+    try {
+      if (slot.canClaimWins) {
+        await ref.read(seasonRepositoryProvider).claimReward(
+              year: slot.year,
+              month: slot.month,
+            );
+      } else {
+        await ref.read(seasonRepositoryProvider).buyReward(
+              year: slot.year,
+              month: slot.month,
+            );
+      }
+      playSfx(SfxId.coins);
+      if (!mounted) return false;
+      setState(() {
+        _items = [
+          for (final it in _items)
+            if (it.code == item.code) it.copyWith(owned: true) else it,
+        ];
+      });
+      ref.invalidate(seasonStateProvider);
+      ref.invalidate(collectionIncomeProvider);
+      ref.invalidate(shopCatalogProvider);
+      unawaited(_joinCatalog());
+      return true;
+    } catch (e) {
+      if (!mounted) return false;
+      showAppSnackBar(
+        context,
+        message: e.toString().replaceFirst(RegExp(r'^[^:]+:\s*'), ''),
+        kind: AppSnackKind.error,
+      );
+      return false;
+    } finally {
+      _buyInFlight.remove(item.code);
+      if (mounted) setState(() {});
+    }
+  }
+
   Future<bool> _buy(
     ShopItem item, {
     bool confirm = true,
     bool announceOwned = true,
   }) async {
+    if (isSeasonalCollectionItem(item.code) || widget.set == 'seasonal') {
+      return _seasonAction(item);
+    }
     if (_buyInFlight.contains(item.code) || item.owned) return false;
     final l10n = context.l10n;
     if (confirm) {
@@ -434,6 +531,9 @@ class _ShopCollectionGroupScreenState
   Widget build(BuildContext context) {
     void goBack() => context.pop();
     final cached = ref.watch(shopCatalogProvider).valueOrNull;
+    if (widget.set == 'seasonal') {
+      ref.watch(seasonStateProvider);
+    }
     final items = _items.isNotEmpty ? _items : (cached ?? const <ShopItem>[]);
     final groupItems = items
         .where((e) =>
@@ -453,42 +553,51 @@ class _ShopCollectionGroupScreenState
 
     return SwipeBackScope(
       onBack: goBack,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
+      child: GamepadScope(
+        onAction: (action) {
+          if (action.isDirection || action.isScroll) {
+            handleGamepadUiAction(context, action);
+            return true;
+          }
+          return false;
+        },
+        child: Scaffold(
           backgroundColor: Colors.transparent,
-          elevation: 0,
-          leading: GamepadBackButton(
-            onPressed: goBack,
-            tooltip: context.l10n.commonBack,
-          ),
-          title: Text(
-            collectionSetTitle(widget.set),
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w600,
-                ),
-          ),
-          actions: [
-            ShopSectionHelpButton(
-              title: collectionSetTitle(widget.set),
-              body: context.l10n.shopCollectionsHelp,
-              showConditionScale: true,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            leading: GamepadBackButton(
+              onPressed: goBack,
+              tooltip: context.l10n.commonBack,
             ),
-          ],
-        ),
-        body: SafeArea(
-          bottom: false,
-          child: groupItems.isEmpty
-              ? Center(
-                  child: AppEmptyState(message: context.l10n.shopEmpty),
-                )
-              : _buildCollectionGroupBody(
-                  groupItems: groupItems,
-                  complete: complete,
-                  ownedCount: ownedCount,
-                  setDaily: setDaily,
-                ),
+            title: Text(
+              collectionSetTitle(widget.set),
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            actions: [
+              ShopSectionHelpButton(
+                title: collectionSetTitle(widget.set),
+                body: context.l10n.shopCollectionsHelp,
+                showConditionScale: true,
+              ),
+            ],
+          ),
+          body: SafeArea(
+            bottom: false,
+            child: groupItems.isEmpty
+                ? Center(
+                    child: AppEmptyState(message: context.l10n.shopEmpty),
+                  )
+                : _buildCollectionGroupBody(
+                    groupItems: groupItems,
+                    complete: complete,
+                    ownedCount: ownedCount,
+                    setDaily: setDaily,
+                  ),
+          ),
         ),
       ),
     );
@@ -533,17 +642,32 @@ class _ShopCollectionGroupScreenState
   }
 
   Widget _collectionShopCardFor(ShopItem item) {
+    final slot = widget.set == 'seasonal' ? _slotFor(item) : null;
+    final buyLabel = slot == null
+        ? context.l10n.shopBuy
+        : (slot.canClaimWins
+            ? context.l10n.seasonClaimForWins
+            : (slot.canBuy
+                ? (slot.pastPrice
+                    ? context.l10n.seasonBuyPast
+                    : context.l10n.seasonBuyGold)
+                : null));
     return _CollectionShopCard(
       item: item,
       busy: _buyInFlight.contains(item.code),
       onBuy: () => _buy(item),
+      seasonSlot: slot,
+      buyLabel: buyLabel,
       onPreview: () => showCollectionFullscreen(
         context,
         title:
             catalogTitle(item.code, fallback: item.title, l10n: context.l10n),
         animatedName: item.animatedName ?? 'sparkles',
         fallback: item.emoji,
-        subtitle: collectionItemSubtitle(shopCollectionDaily(item)),
+        subtitle: collectionItemSubtitle(
+          shopCollectionDaily(item),
+          code: item.code,
+        ),
         condition: item.owned ? null : CollectionCondition.fresh,
         acquiredAt:
             item.owned ? parseCollectionAcquiredAt(item.acquiredAt) : null,
@@ -563,7 +687,7 @@ class _ShopCollectionGroupScreenState
                       fallback: item.title, l10n: context.l10n),
                 );
               },
-        buyLabel: context.l10n.shopBuy,
+        buyLabel: buyLabel,
       ),
     );
   }
@@ -621,12 +745,16 @@ class _CollectionShopCard extends StatelessWidget {
     required this.busy,
     required this.onBuy,
     required this.onPreview,
+    this.seasonSlot,
+    this.buyLabel,
   });
 
   final ShopItem item;
   final bool busy;
   final VoidCallback onBuy;
   final VoidCallback onPreview;
+  final SeasonSlot? seasonSlot;
+  final String? buyLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -675,28 +803,66 @@ class _CollectionShopCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            collectionItemSubtitle(shopCollectionDaily(item)),
+                            collectionItemSubtitle(
+                              shopCollectionDaily(item),
+                              code: item.code,
+                            ),
                             style: TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary,
                             ),
                           ),
+                          if (seasonSlot != null) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              context.l10n.seasonWinsProgress(
+                                seasonSlot!.wins,
+                                seasonSlot!.targetWins,
+                              ),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            if (!item.owned &&
+                                !seasonSlot!.canBuy &&
+                                !seasonSlot!.canClaimWins) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                context.l10n.seasonRewardLocked,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ],
                           const SizedBox(height: 8),
-                          BalanceDisplay(
-                            bronze: item.priceBronze,
-                            coinSize: 14,
-                            fontSize: 13,
-                            spacing: 6,
-                          ),
+                          if (seasonSlot == null ||
+                              (!item.owned && seasonSlot!.canBuy))
+                            BalanceDisplay(
+                              bronze:
+                                  seasonSlot?.priceBronze ?? item.priceBronze,
+                              coinSize: 14,
+                              fontSize: 13,
+                              spacing: 6,
+                            ),
                         ],
                       ),
                     ),
-                    ShopBuySlot(
-                      once: item.boughtOnce,
-                      owned: item.owned,
-                      busy: busy,
-                      onBuy: onBuy,
-                    ),
+                    if (item.owned ||
+                        seasonSlot == null ||
+                        seasonSlot!.canBuy ||
+                        seasonSlot!.canClaimWins)
+                      ShopBuySlot(
+                        once: item.boughtOnce,
+                        owned: item.owned,
+                        busy: busy,
+                        onBuy: onBuy,
+                        buyLabel: buyLabel,
+                      ),
                   ],
                 ),
               ),

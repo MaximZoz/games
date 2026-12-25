@@ -87,6 +87,10 @@ class SettingsScreen extends ConsumerWidget {
       await ref.read(gamepadEnabledProvider.notifier).set(v);
     }
 
+    Future<void> toggleSeasonalEffects(bool v) async {
+      await ref.read(seasonalBackgroundEffectsProvider.notifier).set(v);
+    }
+
     Future<void> toggleOffline(bool v) async {
       final notifier = ref.read(offlineModeProvider.notifier);
       if (v) {
@@ -344,6 +348,24 @@ class SettingsScreen extends ConsumerWidget {
                               ],
                             ),
                           ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _PadSettingsCard(
+                        group: 'settings-seasonal-effects',
+                        debugKey:
+                            const ValueKey('settings-seasonal-effects-card'),
+                        onActivate: () => toggleSeasonalEffects(
+                          !ref.read(seasonalBackgroundEffectsProvider),
+                        ),
+                        child: _SwitchRow(
+                          title: l10n.settingsSeasonalEffectsTitle,
+                          subtitle: l10n.settingsSeasonalEffectsSubtitle,
+                          value: ref.watch(seasonalBackgroundEffectsProvider),
+                          controlKey: const ValueKey(
+                            'settings-seasonal-effects-switch',
+                          ),
+                          onChanged: toggleSeasonalEffects,
                         ),
                       ),
                       const SizedBox(height: 12),

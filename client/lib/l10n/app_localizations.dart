@@ -6898,6 +6898,264 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{name} приглашает в игру по Bluetooth'**
   String btInviteNotifyBody(String name);
+
+  /// No description provided for @settingsSeasonalEffectsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сезонные эффекты фона'**
+  String get settingsSeasonalEffectsTitle;
+
+  /// No description provided for @settingsSeasonalEffectsSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Снег, лепестки, блики и листья за интерфейсом'**
+  String get settingsSeasonalEffectsSubtitle;
+
+  /// No description provided for @homeSeasonTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сезон'**
+  String get homeSeasonTitle;
+
+  /// No description provided for @homeSeasonSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Победы месяца и сезонная награда'**
+  String get homeSeasonSubtitle;
+
+  /// No description provided for @homeSeasonRewards.
+  ///
+  /// In ru, this message translates to:
+  /// **'Есть сезонные награды к получению'**
+  String get homeSeasonRewards;
+
+  /// No description provided for @seasonScreenTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сезон'**
+  String get seasonScreenTitle;
+
+  /// No description provided for @seasonWinter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зима'**
+  String get seasonWinter;
+
+  /// No description provided for @seasonSpring.
+  ///
+  /// In ru, this message translates to:
+  /// **'Весна'**
+  String get seasonSpring;
+
+  /// No description provided for @seasonSummer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лето'**
+  String get seasonSummer;
+
+  /// No description provided for @seasonAutumn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Осень'**
+  String get seasonAutumn;
+
+  /// No description provided for @seasonMonthJanuary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Январь'**
+  String get seasonMonthJanuary;
+
+  /// No description provided for @seasonMonthFebruary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Февраль'**
+  String get seasonMonthFebruary;
+
+  /// No description provided for @seasonMonthMarch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Март'**
+  String get seasonMonthMarch;
+
+  /// No description provided for @seasonMonthApril.
+  ///
+  /// In ru, this message translates to:
+  /// **'Апрель'**
+  String get seasonMonthApril;
+
+  /// No description provided for @seasonMonthMay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Май'**
+  String get seasonMonthMay;
+
+  /// No description provided for @seasonMonthJune.
+  ///
+  /// In ru, this message translates to:
+  /// **'Июнь'**
+  String get seasonMonthJune;
+
+  /// No description provided for @seasonMonthJuly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Июль'**
+  String get seasonMonthJuly;
+
+  /// No description provided for @seasonMonthAugust.
+  ///
+  /// In ru, this message translates to:
+  /// **'Август'**
+  String get seasonMonthAugust;
+
+  /// No description provided for @seasonMonthSeptember.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сентябрь'**
+  String get seasonMonthSeptember;
+
+  /// No description provided for @seasonMonthOctober.
+  ///
+  /// In ru, this message translates to:
+  /// **'Октябрь'**
+  String get seasonMonthOctober;
+
+  /// No description provided for @seasonMonthNovember.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ноябрь'**
+  String get seasonMonthNovember;
+
+  /// No description provided for @seasonMonthDecember.
+  ///
+  /// In ru, this message translates to:
+  /// **'Декабрь'**
+  String get seasonMonthDecember;
+
+  /// No description provided for @seasonStageLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'{season} · этап {stage} из 3 · {month}'**
+  String seasonStageLabel(String season, int stage, String month);
+
+  /// No description provided for @seasonDates.
+  ///
+  /// In ru, this message translates to:
+  /// **'{start} — {end}'**
+  String seasonDates(String start, String end);
+
+  /// No description provided for @seasonCountdown.
+  ///
+  /// In ru, this message translates to:
+  /// **'До конца этапа: {days} д {hours} ч'**
+  String seasonCountdown(int days, int hours);
+
+  /// No description provided for @seasonWinsProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'{wins} из {target} побед'**
+  String seasonWinsProgress(int wins, int target);
+
+  /// No description provided for @seasonMilestoneTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'{wins} побед'**
+  String seasonMilestoneTitle(int wins);
+
+  /// No description provided for @seasonClaimMilestone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Забрать'**
+  String get seasonClaimMilestone;
+
+  /// No description provided for @seasonClaimed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получено'**
+  String get seasonClaimed;
+
+  /// No description provided for @seasonClaimForWins.
+  ///
+  /// In ru, this message translates to:
+  /// **'Забрать за победы'**
+  String get seasonClaimForWins;
+
+  /// No description provided for @seasonBuyGold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Купить за золото'**
+  String get seasonBuyGold;
+
+  /// No description provided for @seasonTopUpGold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Докупить золотом'**
+  String get seasonTopUpGold;
+
+  /// No description provided for @seasonBuyPast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Купить по повышенной цене'**
+  String get seasonBuyPast;
+
+  /// No description provided for @seasonOwned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже в коллекции'**
+  String get seasonOwned;
+
+  /// No description provided for @seasonNeedOnline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получить или купить сезонную награду можно только при связи с сервером'**
+  String get seasonNeedOnline;
+
+  /// No description provided for @seasonBuyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сезонная награда'**
+  String get seasonBuyTitle;
+
+  /// No description provided for @seasonBuyConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списать {price}?'**
+  String seasonBuyConfirm(String price);
+
+  /// No description provided for @seasonMainReward.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сезонная награда месяца'**
+  String get seasonMainReward;
+
+  /// No description provided for @seasonUnclaimedPast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Незабранные награды прошлых месяцев'**
+  String get seasonUnclaimedPast;
+
+  /// No description provided for @seasonRewardLocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эта сезонная награда пока недоступна'**
+  String get seasonRewardLocked;
+
+  /// No description provided for @collectionSetSeasonal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сезонные награды'**
+  String get collectionSetSeasonal;
+
+  /// No description provided for @collectionCardMetaSeasonal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сезонная награда · витрина · +{amount}'**
+  String collectionCardMetaSeasonal(String amount);
+
+  /// No description provided for @profileSeasonalBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сезонные награды · {owned} из {total}'**
+  String profileSeasonalBadge(int owned, int total);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
