@@ -1498,16 +1498,19 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
       autofocus: autofocus,
       radius: AppRadius.input,
       onActivate: () => onSelect(value),
-      child: InkWell(
-        onTap: () => onSelect(value),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: danger ? Colors.red.shade700 : AppColors.textPrimary,
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
+      child: AppMagnifySurface(
+        fillColor: AppColors.surfaceCard,
+        child: InkWell(
+          onTap: () => onSelect(value),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            child: Text(
+              label,
+              style: TextStyle(
+                color: danger ? Colors.red.shade700 : AppColors.textPrimary,
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
         ),
@@ -4533,32 +4536,35 @@ class _ChatEmojiPickerSheetState extends State<_ChatEmojiPickerSheet> {
       key: key,
       radius: 12,
       onActivate: () => widget.onPick(it),
-      child: InkWell(
-      onTap: () => widget.onPick(it),
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ShopAnimatedEmoji(
-              animatedName: it.animatedName ?? 'smile',
-              size: emojiSize,
-              fallback: it.emoji,
+      child: AppMagnifySurface(
+        fillColor: AppColors.surfaceCard,
+        child: InkWell(
+          onTap: () => widget.onPick(it),
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ShopAnimatedEmoji(
+                  animatedName: it.animatedName ?? 'smile',
+                  size: emojiSize,
+                  fallback: it.emoji,
+                ),
+                Text(
+                  '${it.quantity}',
+                  style: TextStyle(
+                    fontSize: qtySize,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
             ),
-            Text(
-              '${it.quantity}',
-              style: TextStyle(
-                fontSize: qtySize,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
-    ),
     );
   }
 

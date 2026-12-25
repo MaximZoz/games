@@ -1306,46 +1306,49 @@ class _BtRoomToolbar extends StatelessWidget {
                   child: Tooltip(
                     message:
                         backToGame ? l10n.chatBackToGame : l10n.chatBackToChats,
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        key: const ValueKey('bt-room-back'),
-                        onTap: leaving ? null : onBack,
-                        borderRadius: BorderRadius.circular(20),
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            8,
-                            10,
-                            notifyCount > 0 ? 6 : 8,
-                            10,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.arrow_back_rounded,
-                                color: leaving
-                                    ? AppColors.textSecondary
-                                        .withValues(alpha: 0.4)
-                                    : null,
-                              ),
-                              if (notifyCount > 0) ...[
-                                const SizedBox(width: 2),
-                                Text(
-                                  '($notifyLabel)',
-                                  key: const ValueKey('bt-room-back-badge'),
-                                  style: TextStyle(
-                                    color: leaving
-                                        ? AppColors.accentStart
-                                            .withValues(alpha: 0.4)
-                                        : AppColors.accentStart,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 14,
-                                    height: 1,
-                                  ),
+                    child: AppMagnifySurface(
+                      fillColor: Colors.transparent,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          key: const ValueKey('bt-room-back'),
+                          onTap: leaving ? null : onBack,
+                          borderRadius: BorderRadius.circular(20),
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              8,
+                              10,
+                              notifyCount > 0 ? 6 : 8,
+                              10,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.arrow_back_rounded,
+                                  color: leaving
+                                      ? AppColors.textSecondary
+                                          .withValues(alpha: 0.4)
+                                      : null,
                                 ),
+                                if (notifyCount > 0) ...[
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    '($notifyLabel)',
+                                    key: const ValueKey('bt-room-back-badge'),
+                                    style: TextStyle(
+                                      color: leaving
+                                          ? AppColors.accentStart
+                                              .withValues(alpha: 0.4)
+                                          : AppColors.accentStart,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 14,
+                                      height: 1,
+                                    ),
+                                  ),
+                                ],
                               ],
-                            ],
+                            ),
                           ),
                         ),
                       ),
@@ -2006,17 +2009,20 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
       autofocus: autofocus,
       radius: AppRadius.input,
       onActivate: () => onSelect(value),
-      child: InkWell(
-        key: key,
-        onTap: () => onSelect(value),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: danger ? Colors.red.shade700 : AppColors.textPrimary,
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
+      child: AppMagnifySurface(
+        fillColor: AppColors.surfaceCard,
+        child: InkWell(
+          key: key,
+          onTap: () => onSelect(value),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            child: Text(
+              label,
+              style: TextStyle(
+                color: danger ? Colors.red.shade700 : AppColors.textPrimary,
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
         ),
@@ -2460,20 +2466,24 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
             autofocus: autofocus,
             radius: AppRadius.input,
             onActivate: () => close(value),
-            child: InkWell(
-              key: key,
-              onTap: () => close(value),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 12,
-                ),
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    color: danger ? Colors.red.shade700 : AppColors.textPrimary,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
+            child: AppMagnifySurface(
+              fillColor: AppColors.surfaceCard,
+              child: InkWell(
+                key: key,
+                onTap: () => close(value),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 12,
+                  ),
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      color:
+                          danger ? Colors.red.shade700 : AppColors.textPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ),
@@ -2693,28 +2703,31 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                   child: Center(
                     child: Tooltip(
                       message: l10n.chatScrollToEnd,
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          key: const ValueKey('bt-scroll-to-bottom'),
-                          onTap: _scrollToBottom,
-                          borderRadius: BorderRadius.circular(28),
-                          child: Container(
-                            padding: const EdgeInsets.all(2),
-                            decoration: BoxDecoration(
-                              gradient: AppGradients.borderAt(0.22),
-                              borderRadius: BorderRadius.circular(28),
-                            ),
+                      child: AppMagnifySurface(
+                        fillColor: AppColors.surfaceCard,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            key: const ValueKey('bt-scroll-to-bottom'),
+                            onTap: _scrollToBottom,
+                            borderRadius: BorderRadius.circular(28),
                             child: Container(
-                              padding: const EdgeInsets.all(10),
+                              padding: const EdgeInsets.all(2),
                               decoration: BoxDecoration(
-                                color: Colors.transparent,
-                                borderRadius: BorderRadius.circular(26),
+                                gradient: AppGradients.borderAt(0.22),
+                                borderRadius: BorderRadius.circular(28),
                               ),
-                              child: Icon(
-                                Icons.keyboard_double_arrow_down_rounded,
-                                color: AppColors.accentStart,
-                                size: 28,
+                              child: Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: Colors.transparent,
+                                  borderRadius: BorderRadius.circular(26),
+                                ),
+                                child: Icon(
+                                  Icons.keyboard_double_arrow_down_rounded,
+                                  color: AppColors.accentStart,
+                                  size: 28,
+                                ),
                               ),
                             ),
                           ),
@@ -2809,20 +2822,23 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                           Positioned(
                             top: -4,
                             right: -4,
-                            child: Material(
-                              color: AppColors.surfaceCard,
-                              shape: const CircleBorder(),
-                              child: InkWell(
-                                customBorder: const CircleBorder(),
-                                onTap: () => setState(
-                                  () => _pending.removeAt(i),
-                                ),
-                                child: const Padding(
-                                  padding: EdgeInsets.all(2),
-                                  child: Icon(
-                                    Icons.close_rounded,
-                                    size: 16,
-                                    color: _btComposerIconPurple,
+                            child: AppMagnifySurface(
+                              fillColor: AppColors.surfaceCard,
+                              child: Material(
+                                color: AppColors.surfaceCard,
+                                shape: const CircleBorder(),
+                                child: InkWell(
+                                  customBorder: const CircleBorder(),
+                                  onTap: () => setState(
+                                    () => _pending.removeAt(i),
+                                  ),
+                                  child: const Padding(
+                                    padding: EdgeInsets.all(2),
+                                    child: Icon(
+                                      Icons.close_rounded,
+                                      size: 16,
+                                      color: _btComposerIconPurple,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -3632,30 +3648,33 @@ class _BtEmojiPickerSheetState extends State<_BtEmojiPickerSheet> {
     return GamepadFocusBlock(
       radius: 12,
       onActivate: () => widget.onPick(it),
-      child: InkWell(
-        key: key,
-        onTap: () => widget.onPick(it),
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ShopAnimatedEmoji(
-                animatedName: it.animatedName ?? 'smile',
-                size: emojiSize,
-                fallback: it.emoji,
-              ),
-              Text(
-                '${it.quantity}',
-                style: TextStyle(
-                  fontSize: qtySize,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textSecondary,
+      child: AppMagnifySurface(
+        fillColor: AppColors.surfaceCard,
+        child: InkWell(
+          key: key,
+          onTap: () => widget.onPick(it),
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ShopAnimatedEmoji(
+                  animatedName: it.animatedName ?? 'smile',
+                  size: emojiSize,
+                  fallback: it.emoji,
                 ),
-              ),
-            ],
+                Text(
+                  '${it.quantity}',
+                  style: TextStyle(
+                    fontSize: qtySize,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

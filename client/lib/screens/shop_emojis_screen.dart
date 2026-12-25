@@ -18,6 +18,7 @@ import 'package:multigames_client/ui/responsive.dart';
 import 'package:multigames_client/ui/widgets/app_empty_state.dart';
 import 'package:multigames_client/ui/widgets/app_snack_bar.dart';
 import 'package:multigames_client/ui/widgets/coin_icon.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 import 'package:multigames_client/ui/widgets/desktop_tile_grid.dart';
 import 'package:multigames_client/ui/widgets/snug_bottom_list.dart';
 import 'package:multigames_client/core/gamepad/gamepad_back_button.dart';
@@ -688,30 +689,34 @@ class _EmojiBuyTile extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 2),
-            InkWell(
-              canRequestFocus: false,
-              onTap: busy ? null : onBuy,
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 1, horizontal: 4),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    BalanceDisplay(
-                      bronze: item.priceBronze,
-                      coinSize: 11,
-                      fontSize: 11,
-                      spacing: 4,
-                    ),
-                    Text(
-                      busy ? '…' : context.l10n.shopBuyTen,
-                      style: TextStyle(
-                        fontSize: 9,
-                        height: 1.1,
-                        color: AppColors.textSecondary.withValues(alpha: 0.9),
+            AppMagnifySurface(
+              fillColor: AppColors.surfaceCard,
+              child: InkWell(
+                canRequestFocus: false,
+                onTap: busy ? null : onBuy,
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 1, horizontal: 4),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      BalanceDisplay(
+                        bronze: item.priceBronze,
+                        coinSize: 11,
+                        fontSize: 11,
+                        spacing: 4,
                       ),
-                    ),
-                  ],
+                      Text(
+                        busy ? '…' : context.l10n.shopBuyTen,
+                        style: TextStyle(
+                          fontSize: 9,
+                          height: 1.1,
+                          color:
+                              AppColors.textSecondary.withValues(alpha: 0.9),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
