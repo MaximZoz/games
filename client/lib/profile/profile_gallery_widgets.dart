@@ -868,18 +868,21 @@ class _EditSlotCard extends StatelessWidget {
                       Positioned(
                         top: 2,
                         right: 2,
-                        child: Material(
-                          color: Colors.black54,
-                          shape: const CircleBorder(),
-                          child: InkWell(
-                            customBorder: const CircleBorder(),
-                            onTap: enabled ? onDelete : null,
-                            child: const Padding(
-                              padding: EdgeInsets.all(3),
-                              child: Icon(
-                                Icons.close_rounded,
-                                size: 14,
-                                color: Colors.white,
+                        child: AppMagnifySurface(
+                          fillColor: Colors.black54,
+                          child: Material(
+                            color: Colors.black54,
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: enabled ? onDelete : null,
+                              child: const Padding(
+                                padding: EdgeInsets.all(3),
+                                child: Icon(
+                                  Icons.close_rounded,
+                                  size: 14,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                           ),

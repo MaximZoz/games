@@ -213,15 +213,17 @@ class GameCardChip extends StatelessWidget {
     return GamepadFocusBlock(
       radius: 10,
       onActivate: tap == null ? null : handleTap,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          canRequestFocus: false,
-          onTap: tap == null ? null : handleTap,
-          borderRadius: BorderRadius.circular(10),
-          splashColor: AppColors.accentStart.withValues(alpha: 0.2),
-          highlightColor: AppColors.accentStart.withValues(alpha: 0.1),
-          child: GradientBorder(
+      child: AppMagnifySurface(
+        fillColor: AppColors.buttonFill,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            canRequestFocus: false,
+            onTap: tap == null ? null : handleTap,
+            borderRadius: BorderRadius.circular(10),
+            splashColor: AppColors.accentStart.withValues(alpha: 0.2),
+            highlightColor: AppColors.accentStart.withValues(alpha: 0.1),
+            child: GradientBorder(
             borderWidth: 1.5,
             borderRadius: BorderRadius.circular(10),
             color: AppColors.buttonFill,
@@ -257,6 +259,7 @@ class GameCardChip extends StatelessWidget {
               ),
             ),
           ),
+        ),
         ),
       ),
     );

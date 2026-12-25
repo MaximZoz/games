@@ -350,29 +350,32 @@ class _BtDesktopChatsLayoutState extends ConsumerState<_BtDesktopChatsLayout> {
                   top: 0,
                   bottom: 0,
                   child: Center(
-                    child: Material(
-                      color: dividerColor,
-                      borderRadius: BorderRadius.circular(10),
-                      elevation: 1,
-                      child: InkWell(
-                        key: const ValueKey('bt-sidebar-toggle'),
+                    child: AppMagnifySurface(
+                      fillColor: dividerColor,
+                      child: Material(
+                        color: dividerColor,
                         borderRadius: BorderRadius.circular(10),
-                        onTap: _toggleSidebar,
-                        child: Tooltip(
-                          message: sidebarCollapsed
-                              ? context.l10n.chatsExpandPanel
-                              : context.l10n.chatsCollapsePanel,
-                          child: SizedBox(
-                            width: _btSidebarToggleWidth,
-                            height: _btSidebarToggleHeight,
-                            child: Center(
-                              child: Icon(
-                                sidebarCollapsed
-                                    ? Icons.chevron_right_rounded
-                                    : Icons.chevron_left_rounded,
-                                color: AppColors.textPrimary
-                                    .withValues(alpha: 0.9),
-                                size: 18,
+                        elevation: 1,
+                        child: InkWell(
+                          key: const ValueKey('bt-sidebar-toggle'),
+                          borderRadius: BorderRadius.circular(10),
+                          onTap: _toggleSidebar,
+                          child: Tooltip(
+                            message: sidebarCollapsed
+                                ? context.l10n.chatsExpandPanel
+                                : context.l10n.chatsCollapsePanel,
+                            child: SizedBox(
+                              width: _btSidebarToggleWidth,
+                              height: _btSidebarToggleHeight,
+                              child: Center(
+                                child: Icon(
+                                  sidebarCollapsed
+                                      ? Icons.chevron_right_rounded
+                                      : Icons.chevron_left_rounded,
+                                  color: AppColors.textPrimary
+                                      .withValues(alpha: 0.9),
+                                  size: 18,
+                                ),
                               ),
                             ),
                           ),

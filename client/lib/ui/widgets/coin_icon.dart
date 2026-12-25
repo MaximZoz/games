@@ -11,6 +11,7 @@ import 'package:multigames_client/core/gamepad/gamepad_service.dart';
 import 'package:multigames_client/core/locale_provider.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
+import 'package:multigames_client/ui/widgets/app_magnify_surface.dart';
 
 /// Цвета монет: бронза, серебро, золото, бриллиант.
 class CoinColors {
@@ -722,44 +723,48 @@ class ToolbarBalanceChip extends StatelessWidget {
       borderWidth: 2.2,
       outlinePadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       onActivate: () => _showBalancePopup(context, bronze),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          canRequestFocus: false,
-          onTap: () => _showBalancePopup(context, bronze),
-          borderRadius: BorderRadius.circular(999),
-          child: Builder(
-            builder: (context) {
-              return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceCard,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: GamepadFocusBlock.frameColor(
-                      context,
-                      AppColors.accentSoft.withValues(alpha: 0.8),
+      child: AppMagnifySurface(
+        fillColor: AppColors.surfaceCard,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            canRequestFocus: false,
+            onTap: () => _showBalancePopup(context, bronze),
+            borderRadius: BorderRadius.circular(999),
+            child: Builder(
+              builder: (context) {
+                return Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceCard,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: GamepadFocusBlock.frameColor(
+                        context,
+                        AppColors.accentSoft.withValues(alpha: 0.8),
+                      ),
+                      width: 1,
                     ),
-                    width: 1,
                   ),
-                ),
-                child: AnimatedSize(
-                  duration: const Duration(milliseconds: 280),
-                  curve: Curves.easeOutCubic,
-                  alignment: Alignment.centerLeft,
-                  child: BalanceDisplay(
-                    bronze: bronze,
-                    coinSize: coinSize,
-                    fontSize: 12,
-                    spacing: 4,
-                    fontWeight: FontWeight.w600,
-                    animate: true,
-                    forceShow: forceShow,
-                    coinKeys: coinKeys,
+                  child: AnimatedSize(
+                    duration: const Duration(milliseconds: 280),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.centerLeft,
+                    child: BalanceDisplay(
+                      bronze: bronze,
+                      coinSize: coinSize,
+                      fontSize: 12,
+                      spacing: 4,
+                      fontWeight: FontWeight.w600,
+                      animate: true,
+                      forceShow: forceShow,
+                      coinKeys: coinKeys,
+                    ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ),

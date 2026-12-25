@@ -817,26 +817,28 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                   onActivate: entries[i].enabled
                                       ? () => close(entries[i].action)
                                       : null,
-                                  child: InkWell(
-                                    key: _isBtRoom
-                                        ? (entries[i].action ==
-                                                _RoomAction.clearChat
-                                            ? const ValueKey(
-                                                'bt-room-menu-clear',
-                                              )
-                                            : entries[i].action ==
-                                                    _RoomAction.blockUser
-                                                ? const ValueKey(
-                                                    'bt-room-menu-block',
-                                                  )
-                                                : null)
-                                        : null,
-                                    onTap: entries[i].enabled
-                                        ? () => close(entries[i].action)
-                                        : null,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 18,
+                                  child: AppMagnifySurface(
+                                    fillColor: AppColors.surfaceCard,
+                                    child: InkWell(
+                                      key: _isBtRoom
+                                          ? (entries[i].action ==
+                                                  _RoomAction.clearChat
+                                              ? const ValueKey(
+                                                  'bt-room-menu-clear',
+                                                )
+                                              : entries[i].action ==
+                                                      _RoomAction.blockUser
+                                                  ? const ValueKey(
+                                                      'bt-room-menu-block',
+                                                    )
+                                                  : null)
+                                          : null,
+                                      onTap: entries[i].enabled
+                                          ? () => close(entries[i].action)
+                                          : null,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 18,
                                         vertical: 12,
                                       ),
                                       child: Text(
@@ -853,6 +855,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                         ),
                                       ),
                                     ),
+                                  ),
                                   ),
                                 ),
                             ],
@@ -2684,48 +2687,51 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                     message: widget.fromGames
                         ? context.l10n.chatBackToGame
                         : context.l10n.chatBackToChats,
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        key: _isBtRoom ? const ValueKey('bt-room-back') : null,
-                        onTap: _leavingToChats ? null : _goBackToChats,
-                        borderRadius: BorderRadius.circular(20),
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            8,
-                            10,
-                            notifyCount > 0 ? 6 : 8,
-                            10,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.arrow_back_rounded,
-                                color: _leavingToChats
-                                    ? AppColors.textSecondary
-                                        .withValues(alpha: 0.4)
-                                    : null,
-                              ),
-                              if (notifyCount > 0) ...[
-                                const SizedBox(width: 2),
-                                Text(
-                                  '($notifyLabel)',
-                                  key: _isBtRoom
-                                      ? const ValueKey('bt-room-back-badge')
+                    child: AppMagnifySurface(
+                      fillColor: Colors.transparent,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          key: _isBtRoom ? const ValueKey('bt-room-back') : null,
+                          onTap: _leavingToChats ? null : _goBackToChats,
+                          borderRadius: BorderRadius.circular(20),
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              8,
+                              10,
+                              notifyCount > 0 ? 6 : 8,
+                              10,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.arrow_back_rounded,
+                                  color: _leavingToChats
+                                      ? AppColors.textSecondary
+                                          .withValues(alpha: 0.4)
                                       : null,
-                                  style: TextStyle(
-                                    color: _leavingToChats
-                                        ? AppColors.accentStart
-                                            .withValues(alpha: 0.4)
-                                        : AppColors.accentStart,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 14,
-                                    height: 1,
-                                  ),
                                 ),
+                                if (notifyCount > 0) ...[
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    '($notifyLabel)',
+                                    key: _isBtRoom
+                                        ? const ValueKey('bt-room-back-badge')
+                                        : null,
+                                    style: TextStyle(
+                                      color: _leavingToChats
+                                          ? AppColors.accentStart
+                                              .withValues(alpha: 0.4)
+                                          : AppColors.accentStart,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 14,
+                                      height: 1,
+                                    ),
+                                  ),
+                                ],
                               ],
-                            ],
+                            ),
                           ),
                         ),
                       ),
@@ -3653,28 +3659,33 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                           child: Center(
                             child: Tooltip(
                               message: context.l10n.chatScrollToEnd,
-                              child: Material(
-                                color: Colors.transparent,
-                                child: InkWell(
-                                  onTap: _scrollToBottom,
-                                  borderRadius: BorderRadius.circular(28),
-                                  child: Container(
-                                    padding: const EdgeInsets.all(2),
-                                    decoration: BoxDecoration(
-                                      gradient: AppGradients.borderAt(0.22),
-                                      borderRadius: BorderRadius.circular(28),
-                                    ),
+                              child: AppMagnifySurface(
+                                fillColor: AppColors.surfaceCard,
+                                child: Material(
+                                  color: Colors.transparent,
+                                  child: InkWell(
+                                    onTap: _scrollToBottom,
+                                    borderRadius: BorderRadius.circular(28),
                                     child: Container(
-                                      padding: const EdgeInsets.all(10),
+                                      padding: const EdgeInsets.all(2),
                                       decoration: BoxDecoration(
-                                        color: Colors.transparent,
-                                        borderRadius: BorderRadius.circular(26),
+                                        gradient: AppGradients.borderAt(0.22),
+                                        borderRadius:
+                                            BorderRadius.circular(28),
                                       ),
-                                      child: Icon(
-                                        Icons
-                                            .keyboard_double_arrow_down_rounded,
-                                        color: AppColors.accentStart,
-                                        size: 28,
+                                      child: Container(
+                                        padding: const EdgeInsets.all(10),
+                                        decoration: BoxDecoration(
+                                          color: Colors.transparent,
+                                          borderRadius:
+                                              BorderRadius.circular(26),
+                                        ),
+                                        child: Icon(
+                                          Icons
+                                              .keyboard_double_arrow_down_rounded,
+                                          color: AppColors.accentStart,
+                                          size: 28,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -3816,18 +3827,21 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                   Positioned(
                                     top: -4,
                                     right: -4,
-                                    child: Material(
-                                      color: AppColors.surfaceCard,
-                                      shape: const CircleBorder(),
-                                      child: InkWell(
-                                        customBorder: const CircleBorder(),
-                                        onTap: () => _removePendingImage(i),
-                                        child: const Padding(
-                                          padding: EdgeInsets.all(2),
-                                          child: Icon(
-                                            Icons.close_rounded,
-                                            size: 16,
-                                            color: _composerIconPurple,
+                                    child: AppMagnifySurface(
+                                      fillColor: AppColors.surfaceCard,
+                                      child: Material(
+                                        color: AppColors.surfaceCard,
+                                        shape: const CircleBorder(),
+                                        child: InkWell(
+                                          customBorder: const CircleBorder(),
+                                          onTap: () => _removePendingImage(i),
+                                          child: const Padding(
+                                            padding: EdgeInsets.all(2),
+                                            child: Icon(
+                                              Icons.close_rounded,
+                                              size: 16,
+                                              color: _composerIconPurple,
+                                            ),
                                           ),
                                         ),
                                       ),

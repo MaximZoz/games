@@ -7,6 +7,7 @@ import 'package:multigames_client/screens/chat_room_screen.dart';
 import 'package:multigames_client/screens/chats_screen.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/responsive.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Комбинированный экран чатов: двухпанельный layout на десктопе (список слева,
 /// диалог справа в стиле Telegram), штатный stack на мобиле.
@@ -205,31 +206,34 @@ class _DesktopChatsLayoutState extends ConsumerState<_DesktopChatsLayout> {
                         top: 0,
                         bottom: 0,
                         child: Center(
-                          child: Material(
-                            color: dividerColor,
-                            borderRadius: BorderRadius.circular(10),
-                            elevation: 1,
-                            child: InkWell(
-                              key: ref.watch(btAvailableProvider)
-                                  ? const ValueKey('bt-sidebar-toggle')
-                                  : null,
+                          child: AppMagnifySurface(
+                            fillColor: dividerColor,
+                            child: Material(
+                              color: dividerColor,
                               borderRadius: BorderRadius.circular(10),
-                              onTap: _toggleSidebar,
-                              child: Tooltip(
-                                message: sidebarCollapsed
-                                    ? context.l10n.chatsExpandPanel
-                                    : context.l10n.chatsCollapsePanel,
-                                child: SizedBox(
-                                  width: chatsSidebarToggleWidth,
-                                  height: chatsSidebarToggleHeight,
-                                  child: Center(
-                                    child: Icon(
-                                      sidebarCollapsed
-                                          ? Icons.chevron_right_rounded
-                                          : Icons.chevron_left_rounded,
-                                      color: AppColors.textPrimary
-                                          .withValues(alpha: 0.9),
-                                      size: 18,
+                              elevation: 1,
+                              child: InkWell(
+                                key: ref.watch(btAvailableProvider)
+                                    ? const ValueKey('bt-sidebar-toggle')
+                                    : null,
+                                borderRadius: BorderRadius.circular(10),
+                                onTap: _toggleSidebar,
+                                child: Tooltip(
+                                  message: sidebarCollapsed
+                                      ? context.l10n.chatsExpandPanel
+                                      : context.l10n.chatsCollapsePanel,
+                                  child: SizedBox(
+                                    width: chatsSidebarToggleWidth,
+                                    height: chatsSidebarToggleHeight,
+                                    child: Center(
+                                      child: Icon(
+                                        sidebarCollapsed
+                                            ? Icons.chevron_right_rounded
+                                            : Icons.chevron_left_rounded,
+                                        color: AppColors.textPrimary
+                                            .withValues(alpha: 0.9),
+                                        size: 18,
+                                      ),
                                     ),
                                   ),
                                 ),

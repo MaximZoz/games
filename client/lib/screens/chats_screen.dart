@@ -2619,56 +2619,54 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                                                     : (hasOutgoing
                                                                         ? context.l10n.friendsRequestAlreadySent
                                                                         : context.l10n.friendsSendRequest),
-                                                                child: Material(
-                                                                  color: Colors
-                                                                      .transparent,
-                                                                  child:
-                                                                      InkWell(
-                                                                    onTap: itemBusy ||
-                                                                            friendBusy ||
-                                                                            hasOutgoing
-                                                                        ? null
-                                                                        : () =>
-                                                                            unawaited(
-                                                                          _sendOrAcceptFriendFromChat(
-                                                                            item,
-                                                                          ),
-                                                                        ),
-                                                                    borderRadius:
-                                                                        BorderRadius
-                                                                            .circular(
-                                                                      999,
-                                                                    ),
+                                                                child: AppMagnifySurface(
+                                                                  fillColor:
+                                                                      Colors
+                                                                          .transparent,
+                                                                  child: Material(
+                                                                    color: Colors
+                                                                        .transparent,
                                                                     child:
-                                                                        Padding(
-                                                                      padding:
-                                                                          const EdgeInsets
-                                                                              .all(
-                                                                        2,
-                                                                      ),
-                                                                      child: friendBusy
-                                                                          ? SizedBox(
-                                                                              width:
-                                                                                  14,
-                                                                              height:
-                                                                                  14,
-                                                                              child:
-                                                                                  CircularProgressIndicator(
-                                                                                strokeWidth:
-                                                                                    1.5,
-                                                                                color:
-                                                                                    AppColors.accentStart,
-                                                                              ),
-                                                                            )
-                                                                          : Icon(
-                                                                              Icons.person_add_alt_1_rounded,
-                                                                              size: 16,
-                                                                              color: hasOutgoing
-                                                                                  ? AppColors.accentStart.withValues(
-                                                                                      alpha: 0.4,
-                                                                                    )
-                                                                                  : AppColors.accentStart,
+                                                                        InkWell(
+                                                                      onTap: itemBusy ||
+                                                                              friendBusy ||
+                                                                              hasOutgoing
+                                                                          ? null
+                                                                          : () =>
+                                                                              unawaited(
+                                                                            _sendOrAcceptFriendFromChat(
+                                                                              item,
                                                                             ),
+                                                                          ),
+                                                                      borderRadius:
+                                                                          BorderRadius.circular(
+                                                                        999,
+                                                                      ),
+                                                                      child:
+                                                                          Padding(
+                                                                        padding:
+                                                                            const EdgeInsets.all(
+                                                                          2,
+                                                                        ),
+                                                                        child: friendBusy
+                                                                            ? SizedBox(
+                                                                                width: 14,
+                                                                                height: 14,
+                                                                                child: CircularProgressIndicator(
+                                                                                  strokeWidth: 1.5,
+                                                                                  color: AppColors.accentStart,
+                                                                                ),
+                                                                              )
+                                                                            : Icon(
+                                                                                Icons.person_add_alt_1_rounded,
+                                                                                size: 16,
+                                                                                color: hasOutgoing
+                                                                                    ? AppColors.accentStart.withValues(
+                                                                                        alpha: 0.4,
+                                                                                      )
+                                                                                    : AppColors.accentStart,
+                                                                              ),
+                                                                      ),
                                                                     ),
                                                                   ),
                                                                 ),
