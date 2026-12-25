@@ -14,7 +14,7 @@ Future<void> showShopSectionHelp({
   required String body,
   bool showConditionScale = false,
 }) {
-  return showDialog<void>(
+  return showSeasonalDialog<void>(
     context: context,
     builder: (dialogContext) => _ShopSectionHelpDialog(
       title: title,

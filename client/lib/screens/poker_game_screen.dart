@@ -1411,7 +1411,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
   Future<void> _showPlayerCard(PokerPlayerView p) async {
     if (!mounted) return;
     if (p.isBot) {
-      await showDialog<void>(
+      await showSeasonalDialog<void>(
         context: context,
         builder: (ctx) {
           return wrapGamepadDismissDialog(

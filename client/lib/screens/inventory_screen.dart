@@ -396,7 +396,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
     List<InventoryItem> targets,
   ) {
     final l10n = dialogContext.l10n;
-    return showDialog<InventoryItem>(
+    return showSeasonalDialog<InventoryItem>(
       context: dialogContext,
       builder: (ctx) {
         return GamepadScope(

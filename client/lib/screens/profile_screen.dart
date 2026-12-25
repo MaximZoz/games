@@ -918,11 +918,11 @@ class _ProfileView extends ConsumerWidget {
                   onTap: () => context.push('/season'),
                   child: Text(
                     context.l10n.profileSeasonalBadge(seasonOwned, 12),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
-                ),
                 ),
               ),
             ],
@@ -940,11 +940,11 @@ class _ProfileView extends ConsumerWidget {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
                     context.l10n.profileSeasonalBadge(seasonOwned, 12),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
-                ),
                 ),
               ),
             ),
@@ -1688,7 +1688,7 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
   }
 
   void _openGenderMenu() {
-    showDialog<void>(
+    showSeasonalDialog<void>(
       context: context,
       barrierColor: Colors.black26,
       builder: (ctx) => GamepadScope(

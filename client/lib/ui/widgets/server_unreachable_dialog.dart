@@ -7,6 +7,7 @@ import 'package:multigames_client/core/offline_mode_provider.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/widgets/framed_button.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 const serverUnreachableRetryKey = ValueKey<String>('server-unreachable-retry');
 const serverUnreachableOfflineKey =
@@ -29,7 +30,7 @@ enum ServerUnreachableChoice {
 Future<ServerUnreachableChoice?> showServerUnreachableDialog(
   BuildContext context,
 ) {
-  return showDialog<ServerUnreachableChoice>(
+  return showSeasonalDialog<ServerUnreachableChoice>(
     context: context,
     useRootNavigator: true,
     barrierDismissible: false,
