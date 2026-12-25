@@ -319,7 +319,9 @@ Future<void> showUserProfileDialog({
                             avatarKind: avatarKindResolved,
                             avatarValue: avatarValueResolved,
                             letter: avatarLetter,
-                            forceOpenable: btPeer != null,
+                            onOpen: btPeer != null
+                                ? () => unawaited(openAvatarGallery())
+                                : null,
                             child: GamePlayerAvatar(
                               displayName: name,
                               avatarKind: avatarKindResolved,

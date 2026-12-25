@@ -1299,7 +1299,7 @@ class TappableProfileAvatar extends ConsumerWidget {
     this.avatarValue,
     required this.letter,
     required this.child,
-    this.forceOpenable = false,
+    this.onOpen,
   });
 
   final String userId;
@@ -1309,29 +1309,30 @@ class TappableProfileAvatar extends ConsumerWidget {
   final String letter;
   final Widget child;
 
-  /// Например сосед по Bluetooth: галерея открывается снаружи по своему сценарию.
-  final bool forceOpenable;
+  /// Свой сценарий открытия (например `openOfflinePeerPhotos` у соседа по BT).
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final count =
         ref.watch(profilePhotosProvider(userId)).valueOrNull?.length ?? 0;
-    final openable = forceOpenable ||
+    final openable = onOpen != null ||
         isProfileFileAvatar(avatarKind, avatarValue) ||
         count > 0;
     return MouseRegion(
       cursor: openable ? SystemMouseCursors.click : SystemMouseCursors.basic,
       child: GestureDetector(
         onTap: openable
-            ? () => showProfilePhotosGallery(
-                  context: context,
-                  userId: userId,
-                  canManage: canManage,
-                  avatarKind: avatarKind,
-                  avatarValue: avatarValue,
-                  letter: letter,
-                  photoCount: count,
-                )
+            ? (onOpen ??
+                () => showProfilePhotosGallery(
+                      context: context,
+                      userId: userId,
+                      canManage: canManage,
+                      avatarKind: avatarKind,
+                      avatarValue: avatarValue,
+                      letter: letter,
+                      photoCount: count,
+                    ))
             : null,
         child: Stack(
           clipBehavior: Clip.none,
