@@ -670,13 +670,19 @@ class BtChatController extends ChangeNotifier {
   BtChatEntry _entry(String deviceId) {
     final peer = _mesh.peer(deviceId);
     final thread = _threads[deviceId];
+    final avatar = btRicherAvatar(
+      kindA: thread?.avatarKind ?? 'letter',
+      valueA: thread?.avatarValue,
+      kindB: peer?.avatarKind ?? 'letter',
+      valueB: peer?.avatarValue,
+    );
     return BtChatEntry(
       deviceId: deviceId,
       name: peer?.name ?? thread?.name ?? '',
-      avatarKind: peer?.avatarKind ?? thread?.avatarKind ?? 'letter',
-      avatarValue: peer != null ? peer.avatarValue : thread?.avatarValue,
-      frameCode: peer != null ? peer.frameCode : thread?.frameCode,
-      frameColor: peer != null ? peer.frameColor : thread?.frameColor,
+      avatarKind: avatar.kind,
+      avatarValue: avatar.value,
+      frameCode: btRicherOptionalField(peer?.frameCode, thread?.frameCode),
+      frameColor: btRicherOptionalField(peer?.frameColor, thread?.frameColor),
       nearby: _mesh.isInRange(deviceId),
       linked: peer != null,
       unread: thread?.unread ?? 0,
@@ -893,6 +899,9 @@ class BtChatController extends ChangeNotifier {
     thread.messages.add(message);
     _trim(thread);
     _changed();
+    if (!_mesh.isConnected(deviceId)) {
+      _mesh.nudgeLinks();
+    }
     unawaited(_pushOutgoing(deviceId));
     return true;
   }
@@ -1215,6 +1224,28 @@ class BtChatController extends ChangeNotifier {
     }
   }
 
+  void applyProfileSnap(String deviceId, Map<String, dynamic> body) {
+    final thread = _threads[deviceId];
+    if (thread != null) {
+      final name = (body['name'] ?? '').toString().trim();
+      if (name.isNotEmpty) thread.name = name;
+      final ak = (body['ak'] ?? '').toString();
+      if (ak.isNotEmpty) thread.avatarKind = ak;
+      if (body.containsKey('av')) {
+        thread.avatarValue = body['av']?.toString();
+      }
+      if (body.containsKey('fc')) {
+        thread.frameCode = body['fc']?.toString();
+      }
+      if (body.containsKey('fl')) {
+        thread.frameColor = body['fl']?.toString();
+      }
+      final uid = (body['uid'] ?? '').toString();
+      if (btIsAccountId(uid)) thread.accountId = uid.trim();
+      _changed();
+    }
+  }
+
   /// Скрыть соседа, стереть локальную переписку и отбрасывать входящие.
   void block(String deviceId) {
     final snap = _entry(deviceId);
@@ -1265,12 +1296,18 @@ class BtChatController extends ChangeNotifier {
       () => BtChatThread(deviceId: deviceId, name: peer?.name ?? ''),
     );
     if (peer != null) {
+      final avatar = btRicherAvatar(
+        kindA: thread.avatarKind,
+        valueA: thread.avatarValue,
+        kindB: peer.avatarKind,
+        valueB: peer.avatarValue,
+      );
       thread
-        ..name = peer.name
-        ..avatarKind = peer.avatarKind
-        ..avatarValue = peer.avatarValue
-        ..frameCode = peer.frameCode
-        ..frameColor = peer.frameColor;
+        ..name = peer.name.trim().isNotEmpty ? peer.name : thread.name
+        ..avatarKind = avatar.kind
+        ..avatarValue = avatar.value
+        ..frameCode = btRicherOptionalField(peer.frameCode, thread.frameCode)
+        ..frameColor = btRicherOptionalField(peer.frameColor, thread.frameColor);
       if (btIsAccountId(peer.accountId)) {
         thread.accountId = peer.accountId!.trim();
       }
@@ -1297,6 +1334,15 @@ class BtChatController extends ChangeNotifier {
 
   /// Шлёт всё, что ещё не подтверждено, строго по порядку.
   Future<void> _flush(String deviceId) async {
+    if (!_mesh.isConnected(deviceId)) {
+      if (_threads[deviceId]?.messages.any(
+            (m) => m.mine && m.state == BtChatState.waiting,
+          ) ==
+          true) {
+        _mesh.nudgeLinks();
+      }
+      return;
+    }
     while (!_disposed &&
         !_blocked.containsKey(deviceId) &&
         _mesh.isConnected(deviceId)) {
@@ -1400,6 +1446,18 @@ class BtChatController extends ChangeNotifier {
     if (existing.name.isEmpty && loaded.name.isNotEmpty) {
       existing.name = loaded.name;
     }
+    final avatar = btRicherAvatar(
+      kindA: existing.avatarKind,
+      valueA: existing.avatarValue,
+      kindB: loaded.avatarKind,
+      valueB: loaded.avatarValue,
+    );
+    existing.avatarKind = avatar.kind;
+    existing.avatarValue = avatar.value;
+    existing.frameCode =
+        btRicherOptionalField(loaded.frameCode, existing.frameCode);
+    existing.frameColor =
+        btRicherOptionalField(loaded.frameColor, existing.frameColor);
   }
 
   void _rememberAccount(BtChatThread thread, String? accountId) {

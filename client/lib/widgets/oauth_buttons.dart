@@ -17,6 +17,7 @@ import 'package:multigames_client/core/gamepad/gamepad_auth.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/widgets/app_snack_bar.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 import 'package:multigames_client/widgets/oauth_redirect.dart';
 
 /// Текст ошибки входа: не прячем причину за общей фразой.
@@ -240,7 +241,7 @@ class _OAuthButtonsState extends ConsumerState<OAuthButtons>
               child: SizedBox(
                 height: 48,
                 width: double.infinity,
-                child: OutlinedButton(
+                child: AppOutlinedButton(
                   style: AppButtonStyles.of(
                     minimumSize: const Size(double.infinity, 48),
                     maximumSize: const Size(double.infinity, 48),

@@ -38,6 +38,7 @@ import 'package:multigames_client/core/gamepad/gamepad_scroll_pager.dart';
 import 'package:multigames_client/core/gamepad/gamepad_ui.dart';
 import 'package:multigames_client/ui/widgets/swipe_back.dart';
 import 'package:multigames_client/utils/user_error.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 Map<String, String> get _groupTitles {
   final l10n = LocaleService.l10n;
@@ -395,7 +396,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
     List<InventoryItem> targets,
   ) {
     final l10n = dialogContext.l10n;
-    return showDialog<InventoryItem>(
+    return showSeasonalDialog<InventoryItem>(
       context: dialogContext,
       builder: (ctx) {
         return GamepadScope(
@@ -424,13 +425,16 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                       autofocus: i == 0,
                       radius: 12,
                       onActivate: () => Navigator.of(ctx).pop(targets[i]),
-                      child: ListTile(
-                        onTap: () => Navigator.of(ctx).pop(targets[i]),
-                        title: Text(
-                          catalogTitle(
-                            targets[i].code,
-                            fallback: targets[i].title,
-                            l10n: l10n,
+                      child: AppMagnifySurface(
+                        fillColor: AppColors.surfaceCard,
+                        child: ListTile(
+                          onTap: () => Navigator.of(ctx).pop(targets[i]),
+                          title: Text(
+                            catalogTitle(
+                              targets[i].code,
+                              fallback: targets[i].title,
+                              l10n: l10n,
+                            ),
                           ),
                         ),
                       ),
@@ -949,7 +953,7 @@ class _CollectionsBlock extends StatelessWidget {
                   GamepadFocusBlock(
                     radius: AppRadius.button,
                     onActivate: claimBusy ? null : onClaimIncome,
-                    child: FilledButton(
+                    child: AppFilledButton(
                       onPressed: claimBusy ? null : onClaimIncome,
                       child: Text(
                         claimBusy ? '…' : context.l10n.inventoryClaim,
@@ -1085,17 +1089,20 @@ class _CollectionSetFrame extends StatelessWidget {
             radius: 10,
             onActivate: onOpenShop,
             child: onOpenShop != null
-                ? Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: onOpenShop,
-                      borderRadius: BorderRadius.circular(10),
-                      child: Padding(
+                ? AppMagnifySurface(
+                    fillColor: Colors.transparent,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: onOpenShop,
+                        borderRadius: BorderRadius.circular(10),
+                        child: Padding(
                         padding: const EdgeInsets.symmetric(
                           vertical: 4,
                           horizontal: 2,
                         ),
                         child: header,
+                        ),
                       ),
                     ),
                   )
@@ -1162,7 +1169,7 @@ class _CollectionInvTile extends StatelessWidget {
     final title =
         catalogTitle(item.code, fallback: item.title, l10n: context.l10n);
     return Material(
-      color: AppColors.surfaceCard,
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(14),
       child: Container(
         decoration: BoxDecoration(
@@ -1183,16 +1190,18 @@ class _CollectionInvTile extends StatelessWidget {
                 child: GamepadFocusBlock(
                   radius: 12,
                   onActivate: onOpen,
-                  child: InkWell(
-                    onTap: onOpen,
-                    borderRadius: BorderRadius.circular(12),
-                    child: Row(
-                      children: [
-                        Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            ShopAnimatedEmoji(
-                              animatedName: item.animatedName ?? 'sparkles',
+                  child: AppMagnifySurface(
+                    fillColor: Colors.transparent,
+                    child: InkWell(
+                      onTap: onOpen,
+                      borderRadius: BorderRadius.circular(12),
+                      child: Row(
+                        children: [
+                          Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              ShopAnimatedEmoji(
+                                animatedName: item.animatedName ?? 'sparkles',
                               size: 36,
                               fallback: item.emoji,
                             ),
@@ -1274,6 +1283,7 @@ class _CollectionInvTile extends StatelessWidget {
                         ),
                       ],
                     ),
+                    ),
                   ),
                 ),
               ),
@@ -1282,7 +1292,7 @@ class _CollectionInvTile extends StatelessWidget {
                 radius: 20,
                 shape: GamepadHighlightShape.circle,
                 onActivate: onGift,
-                child: IconButton(
+                child: AppIconButton(
                   tooltip: context.l10n.inventoryGift,
                   onPressed: onGift,
                   icon: const Icon(Icons.card_giftcard_outlined),
@@ -1295,7 +1305,7 @@ class _CollectionInvTile extends StatelessWidget {
                 onActivate: onSell,
                 child: KeyedSubtree(
                   key: sellSourceKey,
-                  child: IconButton(
+                  child: AppIconButton(
                     tooltip: context.l10n.inventorySell,
                     onPressed: onSell,
                     icon: const Icon(Icons.sell_outlined),
@@ -1550,13 +1560,15 @@ class _InvTile extends StatelessWidget {
     return GamepadFocusBlock(
       radius: 14,
       onActivate: onTap,
-      child: Material(
-        color: AppColors.surfaceCard,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          onTap: onTap,
+      child: AppMagnifySurface(
+        fillColor: AppColors.surfaceCard,
+        child: Material(
+          color: AppColors.surfaceCard,
           borderRadius: BorderRadius.circular(14),
-          child: Container(
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(14),
+            child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
@@ -1591,6 +1603,7 @@ class _InvTile extends StatelessWidget {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

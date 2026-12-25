@@ -20,12 +20,13 @@ import 'package:multigames_client/ui/avatar_memory_cache.dart';
 import 'package:multigames_client/ui/widgets/framed_avatar.dart';
 import 'package:multigames_client/ui/widgets/gradient_card.dart';
 import 'package:multigames_client/ui/widgets/user_profile_dialog.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Диалог выбора друга для подарка.
 /// Список как во вкладке «Друзья»: аватар (клик → карточка), статус,
 /// «Дружите с», тот же порядок, поиск и подгрузка при скролле.
 Future<String?> showGiftFriendPicker(BuildContext context) {
-  return showDialog<String>(
+  return showSeasonalDialog<String>(
     context: context,
     builder: (_) => const GiftFriendPickerDialog(),
   );
@@ -211,10 +212,13 @@ class _GiftFriendPickerDialogState
       message: LocaleService.l10n.userInfoTitle,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
-        child: GestureDetector(
-          onTap: onTap,
-          behavior: HitTestBehavior.opaque,
-          child: avatar,
+        child: AppMagnifySurface(
+          fillColor: Colors.transparent,
+          child: GestureDetector(
+            onTap: onTap,
+            behavior: HitTestBehavior.opaque,
+            child: avatar,
+          ),
         ),
       ),
     );
@@ -294,7 +298,7 @@ class _GiftFriendPickerDialogState
                   radius: 20,
                   shape: GamepadHighlightShape.circle,
                   onActivate: () => _pick(item.user.id),
-                  child: IconButton(
+                  child: AppIconButton(
                     tooltip: LocaleService.l10n.inventoryGift,
                     onPressed: () => _pick(item.user.id),
                     icon: Icon(
@@ -385,7 +389,7 @@ class _GiftFriendPickerDialogState
                       shape: GamepadHighlightShape.circle,
                       includeInEdgeFocus: false,
                       onActivate: _close,
-                      child: IconButton(
+                      child: AppIconButton(
                         tooltip: context.l10n.commonClose,
                         onPressed: _close,
                         icon: const Icon(Icons.close_rounded),
@@ -410,7 +414,7 @@ class _GiftFriendPickerDialogState
                       prefixIcon: const Icon(Icons.search_rounded),
                       suffixIcon: _searchController.text.isEmpty
                           ? null
-                          : IconButton(
+                          : AppIconButton(
                               tooltip: context.l10n.commonClear,
                               onPressed: () {
                                 _searchController.clear();

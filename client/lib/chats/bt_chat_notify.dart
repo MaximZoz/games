@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
+import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/core/android_notify_map.dart';
 import 'package:multigames_client/core/locale_provider.dart';
@@ -29,6 +30,15 @@ class _BtNotifyLifecycle with WidgetsBindingObserver {
 
 /// Как онлайн-баннер (`mapAndroidNotifyEvent`): только непрочитанный входящий
 /// и не на экране этого чата; повторно то же сообщение не шлём.
+@visibleForTesting
+bool btChatTrayNotifyAllowed({
+  required bool webPushEnabled,
+  required bool chatCategory,
+}) {
+  if (webPushEnabled && !chatCategory) return false;
+  return true;
+}
+
 @visibleForTesting
 bool shouldShowBtChatTrayNotification({
   required BtChatEntry entry,
@@ -67,18 +77,25 @@ final btChatLocalNotifyProvider = Provider<void>((ref) {
   }
   if (kIsWeb || !localNotificationsSupported()) return;
 
+  final hub = ref.watch(btHubProvider);
+  if (!hub.ready) return;
+
   final lifecycle = _BtNotifyLifecycle();
   WidgetsBinding.instance.addObserver(lifecycle);
   ref.onDispose(() => WidgetsBinding.instance.removeObserver(lifecycle));
 
-  final hub = ref.read(btHubProvider);
   final chat = hub.chat;
   final lastNotifiedMessageId = <String, String>{};
 
   void scan({required bool trayOnly}) {
     if (ref.read(authStateProvider).valueOrNull == null) return;
-    if (!ref.read(webPushEnabledProvider)) return;
-    if (!ref.read(webPushCategoriesProvider).chat) return;
+    if (hub.phase != BtHubPhase.on) return;
+    if (!btChatTrayNotifyAllowed(
+      webPushEnabled: ref.read(webPushEnabledProvider),
+      chatCategory: ref.read(webPushCategoriesProvider).chat,
+    )) {
+      return;
+    }
 
     final ios = defaultTargetPlatform == TargetPlatform.iOS;
     if (trayOnly &&

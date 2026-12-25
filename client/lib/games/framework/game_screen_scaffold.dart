@@ -8,6 +8,7 @@ import 'package:multigames_client/ui/widgets/game_screen_widgets.dart';
 import 'package:multigames_client/ui/widgets/gradient_background.dart';
 import 'package:multigames_game_kit/motion/game_motion.dart';
 import 'package:multigames_game_kit/theme/game_palette.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Часы хода, которые партия отдаёт общему хрому.
 ///
@@ -244,7 +245,7 @@ class GameScreenScaffold extends StatelessWidget {
             radius: 22,
             includeInEdgeFocus: false,
             onActivate: chrome.onShowRules,
-            child: IconButton(
+            child: AppIconButton(
               key: const ValueKey('game-chrome-rules'),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 44, minHeight: 44),

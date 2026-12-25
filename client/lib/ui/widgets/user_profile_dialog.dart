@@ -1,7 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:multigames_client/bluetooth/bt_chat.dart';
+import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_ids.dart';
+import 'package:multigames_client/shop/shop_provider.dart';
+import 'package:multigames_client/ui/widgets/game_screen_widgets.dart';
+import 'package:multigames_client/bluetooth/bt_profile_sync.dart';
+import 'package:multigames_client/bluetooth/bt_providers.dart';
+import 'package:multigames_client/chats/bt_offline_avatar.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
@@ -20,8 +29,6 @@ import 'package:multigames_client/profile/profile_photos.dart';
 import 'package:multigames_client/pets/pet_profile_block.dart';
 import 'package:multigames_client/shop/collection_widgets.dart';
 import 'package:multigames_client/ui/app_theme.dart';
-import 'package:multigames_client/ui/avatar_memory_cache.dart';
-import 'package:multigames_client/ui/widgets/framed_avatar.dart';
 import 'package:multigames_client/ui/widgets/ui_kit.dart';
 import 'package:multigames_client/utils/relative_time.dart';
 
@@ -49,7 +56,15 @@ Future<void> showUserProfileDialog({
   final id = userId.trim();
   if (id.isEmpty || id.startsWith('bot:') || isBtPlayerId(id)) return;
 
-  final future = showDialog<void>(
+  final hubOpen = ref.read(btHubProvider);
+  if (hubOpen.ready) {
+    final btDeviceId = hubOpen.chat.deviceIdForAccount(id);
+    if (btDeviceId != null && btDeviceId.isNotEmpty) {
+      unawaited(requestBtProfileSync(ref, btDeviceId));
+    }
+  }
+
+  final future = showSeasonalDialog<void>(
     context: context,
     builder: (dialogContext) {
       return GamepadScope(
@@ -86,6 +101,24 @@ Future<void> showUserProfileDialog({
             padding: const EdgeInsets.all(14),
             child: Consumer(
               builder: (context, ref, _) {
+                final hub = ref.watch(btHubProvider);
+                ref.listen<int>(
+                  btHubProvider.select((BtHub h) => h.profileSnapSeq),
+                  (prev, next) {
+                    if (prev != next) {
+                      ref.invalidate(profilePhotosProvider(id));
+                      ref.invalidate(peerCollectionsShowcaseProvider(id));
+                    }
+                  },
+                );
+                BtChatEntry? btPeer;
+                if (hub.ready) {
+                  final btDeviceId = hub.chat.deviceIdForAccount(id);
+                  if (btDeviceId != null) {
+                    btPeer = hub.chat.entry(btDeviceId);
+                  }
+                }
+
                 final friendsSnapshot =
                     ref.watch(friendsSnapshotProvider).valueOrNull;
                 final presence =
@@ -158,12 +191,15 @@ Future<void> showUserProfileDialog({
                   }
                 }
 
+                final btName = btPeer?.name.trim();
                 final rawName = (friendUser?.displayName?.trim().isNotEmpty ==
                         true)
                     ? friendUser!.displayName!.trim()
-                    : (displayName?.trim().isNotEmpty == true
-                        ? displayName!.trim()
-                        : '');
+                    : (btName != null && btName.isNotEmpty
+                        ? btName
+                        : (displayName?.trim().isNotEmpty == true
+                            ? displayName!.trim()
+                            : ''));
                 final supportPeer =
                     isSupport || isSupportDisplayName(rawName);
                 final name = supportPeer
@@ -198,19 +234,51 @@ Future<void> showUserProfileDialog({
                     !supportPeer && !isSelf && !isFriend && !hasOutgoing;
                 // «Написать» — везде, кроме комнаты текущего чата.
                 final showMessage = showMessageButton && !isSelf;
-                final resolvedFrameCode =
-                    friendUser?.frameCode ?? frameCode;
-                final resolvedFrameColor =
-                    friendUser?.frameColor ?? frameColor;
+                var resolvedFrameCode = friendUser?.frameCode ?? frameCode;
+                var resolvedFrameColor = friendUser?.frameColor ?? frameColor;
 
-                final avatarKindResolved =
-                    friendUser?.avatarKind ?? avatarKind;
-                final avatarValueResolved =
+                var avatarKindResolved = friendUser?.avatarKind ?? avatarKind;
+                var avatarValueResolved =
                     friendUser?.avatarValue ?? avatarValue;
+                if (btPeer != null) {
+                  final avatar = btRicherAvatar(
+                    kindA: avatarKindResolved,
+                    valueA: avatarValueResolved,
+                    kindB: btPeer.avatarKind,
+                    valueB: btPeer.avatarValue,
+                  );
+                  avatarKindResolved = avatar.kind;
+                  avatarValueResolved = avatar.value;
+                  final fc = btRicherOptionalField(
+                    btPeer.frameCode,
+                    resolvedFrameCode,
+                  );
+                  if (fc != null) resolvedFrameCode = fc;
+                  final fl = btRicherOptionalField(
+                    btPeer.frameColor,
+                    resolvedFrameColor,
+                  );
+                  if (fl != null) resolvedFrameColor = fl;
+                }
                 final avatarLetter = name.trim().isEmpty
                     ? '?'
                     : name.trim()[0].toUpperCase();
-                void openAvatarGallery() {
+                Future<void> openAvatarGallery() async {
+                  if (btPeer != null) {
+                    final deviceId = btPeer!.deviceId;
+                    if (deviceId.isNotEmpty) {
+                      await openOfflinePeerPhotos(
+                        context: dialogContext,
+                        ref: ref,
+                        name: name,
+                        avatarKind: avatarKindResolved,
+                        avatarValue: avatarValueResolved,
+                        accountId: id,
+                        deviceId: deviceId,
+                      );
+                      return;
+                    }
+                  }
                   final count = ref
                           .read(profilePhotosProvider(id))
                           .valueOrNull
@@ -221,7 +289,7 @@ Future<void> showUserProfileDialog({
                       count <= 0) {
                     return;
                   }
-                  showProfilePhotosGallery(
+                  await showProfilePhotosGallery(
                     context: dialogContext,
                     userId: id,
                     canManage: isSelf,
@@ -251,10 +319,14 @@ Future<void> showUserProfileDialog({
                             avatarKind: avatarKindResolved,
                             avatarValue: avatarValueResolved,
                             letter: avatarLetter,
-                            child: _ProfileAvatar(
+                            onOpen: btPeer != null
+                                ? () => unawaited(openAvatarGallery())
+                                : null,
+                            child: GamePlayerAvatar(
                               displayName: name,
                               avatarKind: avatarKindResolved,
                               avatarValue: avatarValueResolved,
+                              userId: id,
                               frameCode: resolvedFrameCode,
                               frameColor: resolvedFrameColor,
                             ),
@@ -483,7 +555,7 @@ Widget _profileGamepadIconButton({
   return GamepadFocusBlock(
     radius: 18,
     onActivate: onPressed,
-    child: IconButton(
+    child: AppIconButton(
       tooltip: tooltip,
       visualDensity: VisualDensity.compact,
       padding: const EdgeInsets.all(6),
@@ -494,62 +566,6 @@ Widget _profileGamepadIconButton({
   );
 }
 
-class _ProfileAvatar extends StatelessWidget {
-  const _ProfileAvatar({
-    required this.displayName,
-    required this.avatarKind,
-    this.avatarValue,
-    this.frameCode,
-    this.frameColor,
-  });
-
-  final String displayName;
-  final String avatarKind;
-  final String? avatarValue;
-  final String? frameCode;
-  final String? frameColor;
-
-  @override
-  Widget build(BuildContext context) {
-    const r = 22.0;
-    Widget avatar;
-    if (avatarKind == 'file' &&
-        avatarValue != null &&
-        avatarValue!.trim().isNotEmpty) {
-      final img = AvatarMemoryCache.fromAvatarValue(avatarValue);
-      avatar = img != null
-          ? CircleAvatar(radius: r, backgroundImage: img)
-          : _letter(r);
-    } else {
-      avatar = _letter(r);
-    }
-    return FramedAvatar(
-      size: r * 2,
-      borderWidth: 2.4,
-      frameCode: frameCode,
-      frameColor: frameColor,
-      animate: false,
-      child: avatar,
-    );
-  }
-
-  Widget _letter(double r) {
-    final letter =
-        displayName.trim().isEmpty ? '?' : displayName[0].toUpperCase();
-    return CircleAvatar(
-      radius: r,
-      backgroundColor: AppColors.accentSoft,
-      child: Text(
-        letter,
-        style: TextStyle(
-          color: AppColors.textPrimary,
-          fontWeight: FontWeight.w700,
-          fontSize: 18,
-        ),
-      ),
-    );
-  }
-}
 
 Widget _infoPill({
   String? text,

@@ -244,7 +244,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             labelText: l10n.registerPasswordLabel,
                             hintText: l10n.registerPasswordHint,
                             prefixIcon: const Icon(Icons.lock_outline_rounded),
-                            suffixIcon: IconButton(
+                            suffixIcon: AppIconButton(
                               icon: Icon(
                                 _obscurePassword
                                     ? Icons.visibility_off_rounded
@@ -295,7 +295,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             ref: _ref,
                           ),
                         ),
-                        child: TextButton(
+                        child: AppTextLinkButton(
                           style: TextButton.styleFrom(
                             foregroundColor: AppColors.textSecondary,
                             textStyle: const TextStyle(

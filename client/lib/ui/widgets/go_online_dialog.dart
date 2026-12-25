@@ -24,7 +24,7 @@ enum GoOnlineChoice {
 
 /// Предложение вернуться в онлайн. Само приложение режим не переключает.
 Future<GoOnlineChoice?> showGoOnlineDialog(BuildContext context) {
-  return showDialog<GoOnlineChoice>(
+  return showSeasonalDialog<GoOnlineChoice>(
     context: context,
     useRootNavigator: true,
     barrierDismissible: false,
@@ -133,7 +133,7 @@ class _GoOnlineDialogState extends ConsumerState<GoOnlineDialog> {
                           ),
                         ),
                       ),
-                      IconButton(
+                      AppIconButton(
                         key: goOnlineCloseKey,
                         tooltip: l10n.commonClose,
                         onPressed: _busy

@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:image/image.dart' as img;
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Сторона для хранения аватара: хватает на полноэкран телефона, не раздувает
 /// списки друзей/чатов (JPEG ~40–80 КБ вместо прежних 96px PNG).
@@ -87,7 +88,7 @@ Future<Uint8List?> showAvatarCropDialog({
   required BuildContext context,
   required Uint8List sourceBytes,
 }) {
-  return showDialog<Uint8List>(
+  return showSeasonalDialog<Uint8List>(
     context: context,
     barrierDismissible: false,
     useRootNavigator: true,
@@ -265,11 +266,11 @@ class _AvatarCropDialogState extends State<AvatarCropDialog> {
         ),
       ),
       actions: [
-        TextButton(
+        AppTextLinkButton(
           onPressed: _exporting ? null : () => Navigator.of(context).pop(),
           child: Text(context.l10n.commonCancel),
         ),
-        FilledButton.icon(
+        AppFilledButton.icon(
           onPressed: (!_ready || _exporting) ? null : _applyCrop,
           icon: _exporting
               ? const SizedBox(

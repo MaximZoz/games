@@ -9,6 +9,22 @@ final shopRepositoryProvider = Provider<ShopRepository>((ref) {
   return ShopRepository(ref.watch(authRepositoryProvider));
 });
 
+/// Витрина коллекций пользователя (онлайн + кэш для офлайна и BT snap).
+final peerCollectionsShowcaseProvider = FutureProvider.autoDispose
+    .family<List<InventoryItem>, String>((ref, userId) async {
+  final id = userId.trim();
+  if (id.isEmpty) return const [];
+  try {
+    final online =
+        await ref.read(shopRepositoryProvider).listCollectionsShowcase(id);
+    if (online.isNotEmpty) {
+      await OfflineDiskCache.savePeerShowcase(id, online);
+      return online;
+    }
+  } catch (_) {}
+  return await OfflineDiskCache.loadPeerShowcase(id) ?? const [];
+});
+
 final shopCatalogProvider = FutureProvider<List<ShopItem>>((ref) async {
   final user = ref.watch(authStateProvider).valueOrNull;
   if (user == null) return const [];

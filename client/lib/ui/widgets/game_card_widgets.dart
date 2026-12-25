@@ -16,6 +16,7 @@ import 'package:multigames_client/ui/widgets/framed_button.dart';
 import 'package:multigames_client/ui/widgets/gradient_card.dart';
 import 'package:multigames_ui/widgets/gradient_border.dart';
 import 'package:multigames_ui/widgets/app_appear.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Flutter считает «Крестики-нолики» одним словом и ставит «...» вместо
 /// переноса. Нулевой пробел после дефиса даёт точку разрыва.
@@ -132,7 +133,7 @@ class GameCardHeader extends StatelessWidget {
             radius: 16,
             shape: GamepadHighlightShape.circle,
             onActivate: onInfoTap,
-            child: IconButton(
+            child: AppIconButton(
               onPressed: onInfoTap,
               icon: Icon(
                 Icons.info_outline_rounded,
@@ -212,15 +213,17 @@ class GameCardChip extends StatelessWidget {
     return GamepadFocusBlock(
       radius: 10,
       onActivate: tap == null ? null : handleTap,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          canRequestFocus: false,
-          onTap: tap == null ? null : handleTap,
-          borderRadius: BorderRadius.circular(10),
-          splashColor: AppColors.accentStart.withValues(alpha: 0.2),
-          highlightColor: AppColors.accentStart.withValues(alpha: 0.1),
-          child: GradientBorder(
+      child: AppMagnifySurface(
+        fillColor: AppColors.buttonFill,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            canRequestFocus: false,
+            onTap: tap == null ? null : handleTap,
+            borderRadius: BorderRadius.circular(10),
+            splashColor: AppColors.accentStart.withValues(alpha: 0.2),
+            highlightColor: AppColors.accentStart.withValues(alpha: 0.1),
+            child: GradientBorder(
             borderWidth: 1.5,
             borderRadius: BorderRadius.circular(10),
             color: AppColors.buttonFill,
@@ -256,6 +259,7 @@ class GameCardChip extends StatelessWidget {
               ),
             ),
           ),
+        ),
         ),
       ),
     );
@@ -472,7 +476,7 @@ Future<void> showGameRulesDialog({
   String? closeLabel,
 }) {
   final resolvedClose = closeLabel ?? context.l10n.commonClose;
-  return showDialog<void>(
+  return showSeasonalDialog<void>(
     context: context,
     builder: (ctx) => wrapGamepadScrollDismissDialog(
       dialogContext: ctx,
@@ -480,7 +484,7 @@ Future<void> showGameRulesDialog({
         title: Text(context.l10n.gamesRulesTitle),
         content: SingleChildScrollView(child: content),
         actions: [
-          TextButton(
+          AppTextLinkButton(
             onPressed: () => Navigator.of(ctx).pop(),
             child: Text(resolvedClose),
           ),

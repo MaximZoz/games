@@ -142,7 +142,7 @@ class _PetScreenState extends ConsumerState<PetScreen> {
                 context.go('/profile');
               }
             },
-            child: IconButton(
+            child: AppIconButton(
               tooltip: l10n.commonBack,
               icon: const Icon(Icons.arrow_back),
               onPressed: () {

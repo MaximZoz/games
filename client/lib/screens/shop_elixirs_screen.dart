@@ -26,6 +26,7 @@ import 'package:multigames_client/ui/widgets/coin_icon.dart';
 import 'package:multigames_client/ui/widgets/desktop_tile_grid.dart';
 import 'package:multigames_client/ui/widgets/snug_bottom_list.dart';
 import 'package:multigames_client/ui/widgets/swipe_back.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
 
 /// Хаб эликсиров: омоложение, старение, ускорение.
@@ -139,17 +140,19 @@ class _ShopElixirsScreenState extends ConsumerState<ShopElixirsScreen> {
     return GamepadFocusBlock(
       radius: 16,
       onActivate: () => context.push('/shop/elixirs/$effect'),
-      child: Material(
-        color: AppColors.surfaceCard,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          onTap: () => context.push('/shop/elixirs/$effect'),
+      child: AppMagnifySurface(
+        fillColor: AppColors.surfaceCard,
+        child: Material(
+          color: AppColors.surfaceCard,
           borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                ElixirIcon(set: set, effect: effect, size: 48),
+          child: InkWell(
+            onTap: () => context.push('/shop/elixirs/$effect'),
+            borderRadius: BorderRadius.circular(16),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  ElixirIcon(set: set, effect: effect, size: 48),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
@@ -161,8 +164,9 @@ class _ShopElixirsScreenState extends ConsumerState<ShopElixirsScreen> {
                     ),
                   ),
                 ),
-                const Icon(Icons.chevron_right_rounded),
-              ],
+                  const Icon(Icons.chevron_right_rounded),
+                ],
+              ),
             ),
           ),
         ),
@@ -345,17 +349,19 @@ class _ShopElixirGroupScreenState extends ConsumerState<ShopElixirGroupScreen> {
     return GamepadFocusBlock(
       radius: 18,
       onActivate: () => _preview(item),
-      child: Material(
-        color: AppColors.surfaceCard,
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          onTap: () => _preview(item),
+      child: AppMagnifySurface(
+        fillColor: AppColors.surfaceCard,
+        child: Material(
+          color: AppColors.surfaceCard,
           borderRadius: BorderRadius.circular(18),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                ElixirIcon(
+          child: InkWell(
+            onTap: () => _preview(item),
+            borderRadius: BorderRadius.circular(18),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  ElixirIcon(
                   set: item.collectionSet ?? 'celebration',
                   effect: item.elixirEffect ?? widget.effect,
                   size: 52,
@@ -401,6 +407,7 @@ class _ShopElixirGroupScreenState extends ConsumerState<ShopElixirGroupScreen> {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

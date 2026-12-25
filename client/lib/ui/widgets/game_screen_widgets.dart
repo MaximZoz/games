@@ -31,10 +31,13 @@ import 'package:multigames_client/ui/widgets/balance_gain_animation.dart';
 import 'package:multigames_client/ui/widgets/coin_icon.dart';
 import 'package:multigames_client/ui/widgets/framed_avatar.dart';
 import 'package:multigames_client/ui/widgets/framed_button.dart';
+import 'package:multigames_client/ui/widgets/app_icon_button.dart';
+import 'package:multigames_client/ui/widgets/app_text_link_button.dart';
 import 'package:multigames_client/ui/widgets/framed_icon_button.dart';
 import 'package:multigames_client/ui/widgets/game_fly_overlay.dart';
 import 'package:multigames_client/ui/widgets/game_outcome_panel.dart';
 import 'package:multigames_client/ui/widgets/gradient_card.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 import 'package:multigames_game_kit/theme/turn_timer_style.dart';
 
 /// Салют при победе — общий для всех игр.
@@ -411,10 +414,11 @@ class GameIconWithBadge extends StatelessWidget {
             iconSize: 20,
             iconColor: color,
           )
-        : IconButton(
+        : AppIconButton(
             onPressed: onPressed,
             icon: Icon(icon, size: 22),
             tooltip: tooltip,
+            fillColor: Colors.transparent,
             style: IconButton.styleFrom(
               foregroundColor: color,
               visualDensity: VisualDensity.compact,
@@ -539,10 +543,12 @@ class GameOpponentCard extends StatelessWidget {
             message: infoTooltip,
             child: MouseRegion(
               cursor: SystemMouseCursors.click,
-              child: GestureDetector(
-                onTap: onAvatarTap ?? onInfoTap,
-                behavior: HitTestBehavior.opaque,
-                child: GamePlayerAvatar(
+              child: AppMagnifySurface(
+                fillColor: Colors.transparent,
+                child: GestureDetector(
+                  onTap: onAvatarTap ?? onInfoTap,
+                  behavior: HitTestBehavior.opaque,
+                  child: GamePlayerAvatar(
                   displayName: displayName,
                   avatarKind: avatarKind,
                   avatarValue: avatarValue,
@@ -550,6 +556,7 @@ class GameOpponentCard extends StatelessWidget {
                   frameCode: frameCode,
                   frameColor: frameColor,
                   compact: compact,
+                  ),
                 ),
               ),
             ),
@@ -560,10 +567,12 @@ class GameOpponentCard extends StatelessWidget {
               message: infoTooltip,
               child: MouseRegion(
                 cursor: SystemMouseCursors.click,
-                child: GestureDetector(
-                  onTap: onInfoTap,
-                  behavior: HitTestBehavior.opaque,
-                  child: Text(
+                child: AppMagnifySurface(
+                  fillColor: Colors.transparent,
+                  child: GestureDetector(
+                    onTap: onInfoTap,
+                    behavior: HitTestBehavior.opaque,
+                    child: Text(
                     displayName,
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
@@ -571,6 +580,7 @@ class GameOpponentCard extends StatelessWidget {
                       color: AppColors.textPrimary,
                     ),
                     overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ),
@@ -649,13 +659,14 @@ class GameActionsOverlay extends StatelessWidget {
             radius: 22,
             includeInEdgeFocus: false,
             onActivate: onSurrender,
-            child: IconButton(
+            child: AppIconButton(
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
               iconSize: 22,
               icon: const Icon(Icons.flag_outlined),
               tooltip: surrenderTooltip,
               onPressed: onSurrender,
+              fillColor: Colors.transparent,
             ),
           ),
         if (canDraw) ...[
@@ -1610,13 +1621,14 @@ class GameCloseButton extends StatelessWidget {
       radius: 22,
       includeInEdgeFocus: false,
       onActivate: onPressed,
-      child: IconButton(
+      child: AppIconButton(
         padding: EdgeInsets.zero,
         constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
         icon: const Icon(Icons.close_rounded),
         tooltip:
             tooltip ?? MaterialLocalizations.of(context).closeButtonTooltip,
         onPressed: onPressed,
+        fillColor: Colors.transparent,
       ),
     );
   }
@@ -1658,13 +1670,14 @@ List<Widget> buildGameAppBarActions({
   final showDraw = onOfferDraw != null || iOfferedDraw || opponentOfferedDraw;
   return [
     if (onSurrender != null)
-      IconButton(
+      AppIconButton(
         padding: EdgeInsets.zero,
         constraints: constraints,
         iconSize: 22,
         icon: const Icon(Icons.flag_outlined),
         tooltip: surrenderTooltip,
         onPressed: onSurrender,
+        fillColor: Colors.transparent,
       ),
     if (showDraw)
       DrawOfferButton(
@@ -1678,13 +1691,14 @@ List<Widget> buildGameAppBarActions({
         iconSize: 22,
       ),
     if (timer != null) timer,
-    IconButton(
+    AppIconButton(
       padding: EdgeInsets.zero,
       constraints: constraints,
       iconSize: 22,
       icon: const Icon(Icons.rule_rounded),
       tooltip: rulesTooltip,
       onPressed: onShowRules,
+      fillColor: Colors.transparent,
     ),
   ];
 }
@@ -1793,7 +1807,7 @@ class _DrawOfferButtonState extends State<DrawOfferButton>
         radius: 22,
         includeInEdgeFocus: false,
         onActivate: widget.iOffered ? null : widget.onPressed,
-        child: IconButton(
+        child: AppIconButton(
           padding: EdgeInsets.zero,
           constraints: widget.constraints,
           iconSize: widget.iconSize,
@@ -1809,6 +1823,7 @@ class _DrawOfferButtonState extends State<DrawOfferButton>
           ),
           tooltip: tooltip,
           onPressed: widget.iOffered ? null : widget.onPressed,
+          fillColor: Colors.transparent,
         ),
       ),
     );
@@ -2151,7 +2166,7 @@ class GameReviewBar extends StatelessWidget {
       return gamepadFocusTarget(
         radius: 12,
         onActivate: onTap,
-        child: IconButton(
+        child: AppIconButton(
           padding: EdgeInsets.zero,
           visualDensity: VisualDensity.compact,
           constraints: BoxConstraints.tightFor(width: width, height: 36),
@@ -2161,6 +2176,7 @@ class GameReviewBar extends StatelessWidget {
           disabledColor: Colors.black38,
           tooltip: tip,
           onPressed: onTap,
+          fillColor: Colors.transparent,
         ),
       );
     }
@@ -2244,7 +2260,7 @@ Future<bool> confirmSurrenderDialog(BuildContext context) {
 Future<bool> confirmDrawDialog(BuildContext context,
     {bool accept = false}) async {
   final l10n = context.l10n;
-  final result = await showDialog<bool>(
+  final result = await showSeasonalDialog<bool>(
     context: context,
     builder: (dialogContext) {
       var closed = false;
@@ -2876,7 +2892,7 @@ class GameRematchSection extends StatelessWidget {
             gamepadFocusTarget(
               autofocus: true,
               onActivate: onCancelWait,
-              child: TextButton(
+              child: AppTextLinkButton(
                 onPressed: onCancelWait,
                 child: Text(context.l10n.commonCancel),
               ),

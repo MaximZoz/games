@@ -220,7 +220,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                           decoration: InputDecoration(
                             labelText: l10n.resetPasswordNewLabel,
                             prefixIcon: const Icon(Icons.lock_outline_rounded),
-                            suffixIcon: IconButton(
+                            suffixIcon: AppIconButton(
                               icon: Icon(
                                 _obscure
                                     ? Icons.visibility_off_rounded
@@ -272,7 +272,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                           expanded: true,
                         ),
                         const SizedBox(height: 12),
-                        TextButton(
+                        AppTextLinkButton(
                           onPressed: _canResend ? _resend : null,
                           child: Text(
                             _resending ? '…' : resendLabel,
@@ -283,7 +283,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                             ),
                           ),
                         ),
-                        TextButton(
+                        AppTextLinkButton(
                           onPressed: () => context.go(
                             appendAuthQuery('/login', redirect: _redirect),
                           ),

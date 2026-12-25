@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/games/nardy/nardy_provider.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Круглая кнопка: зеркалит раскладку фишек (дом слева / справа).
 class NardyLayoutToggleButton extends ConsumerWidget {
@@ -22,27 +23,30 @@ class NardyLayoutToggleButton extends ConsumerWidget {
       child: Semantics(
         button: true,
         label: label,
-        child: Material(
-          color: AppColors.surfaceCard.withValues(alpha: 0.72),
-          shape: CircleBorder(
-            side: BorderSide(
-              color: AppColors.accentStart.withValues(alpha: 0.4),
+        child: AppMagnifySurface(
+          fillColor: AppColors.surfaceCard.withValues(alpha: 0.72),
+          child: Material(
+            color: AppColors.surfaceCard.withValues(alpha: 0.72),
+            shape: CircleBorder(
+              side: BorderSide(
+                color: AppColors.accentStart.withValues(alpha: 0.4),
+              ),
             ),
-          ),
-          child: InkWell(
-            onTap: () => unawaited(
-              ref.read(nardyHomeOnRightProvider.notifier).set(!homeOnRight),
-            ),
-            customBorder: const CircleBorder(),
-            child: SizedBox(
-              width: size,
-              height: size,
-              child: Icon(
-                Icons.swap_horiz_rounded,
-                size: size * 0.7,
-                color: homeOnRight
-                    ? AppColors.accentStart
-                    : AppColors.textSecondary,
+            child: InkWell(
+              onTap: () => unawaited(
+                ref.read(nardyHomeOnRightProvider.notifier).set(!homeOnRight),
+              ),
+              customBorder: const CircleBorder(),
+              child: SizedBox(
+                width: size,
+                height: size,
+                child: Icon(
+                  Icons.swap_horiz_rounded,
+                  size: size * 0.7,
+                  color: homeOnRight
+                      ? AppColors.accentStart
+                      : AppColors.textSecondary,
+                ),
               ),
             ),
           ),

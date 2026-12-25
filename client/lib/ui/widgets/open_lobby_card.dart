@@ -6,6 +6,7 @@ import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/widgets/coin_icon.dart';
 import 'package:multigames_client/ui/widgets/game_type_icon.dart';
 import 'package:multigames_client/ui/widgets/gradient_card.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Карточка открытого лобби: онлайн и Bluetooth выглядят одинаково.
 class OpenLobbyCard extends StatelessWidget {
@@ -156,7 +157,7 @@ class OpenLobbyCard extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
+          AppIconButton(
             onPressed: onShowRules,
             icon: const Icon(Icons.rule_rounded, size: 20),
             tooltip: l10n.gamesRulesTitle,
@@ -166,7 +167,7 @@ class OpenLobbyCard extends StatelessWidget {
               padding: const EdgeInsets.all(4),
             ),
           ),
-          IconButton.filled(
+          AppIconButton.filled(
             key: joinKey,
             onPressed: onJoin,
             icon: const Icon(Icons.login_rounded),

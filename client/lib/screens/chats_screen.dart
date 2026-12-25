@@ -8,6 +8,7 @@ import 'package:multigames_client/router.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
+import 'package:multigames_client/bluetooth/bt_profile_sync.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/bt_offline_avatar.dart';
 import 'package:multigames_client/chats/bt_chat_bridge.dart';
@@ -231,6 +232,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
             _isLoadingChats = false;
           });
         }
+        scheduleBtProfileSyncForVisiblePeers(ref);
         unawaited(_loadChats(showLoading: false));
       }
       _btChatListChanged = onChanged;
@@ -575,7 +577,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
     final unblocking = <String>{};
     final locallyHiddenUserIDs = <String>{};
     var visibleBlockedCount = _modalPageSize;
-    await showDialog<void>(
+    await showSeasonalDialog<void>(
       context: context,
       builder: (dialogContext) {
         return Dialog(
@@ -699,7 +701,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
           ),
           const SizedBox(height: 12),
           Center(
-            child: OutlinedButton.icon(
+            child: AppOutlinedButton.icon(
               onPressed: () {
                 setSheetState(() => onVisibleCountChanged(_modalPageSize));
                 unawaited(refreshBlockedUsers(modalRef, force: true));
@@ -801,7 +803,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                       ],
                     ),
                   ),
-                  TextButton(
+                  AppTextLinkButton(
                     key: btMode ? ValueKey('bt-unblock-${user.id}') : null,
                     onPressed: busy
                         ? null
@@ -1196,7 +1198,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
     var currentFriendsFuture = friendsFuture;
 
 
-    return showDialog<FriendUserItem>(
+    return showSeasonalDialog<FriendUserItem>(
       context: context,
       builder: (dialogContext) {
         return Dialog(
@@ -1410,7 +1412,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                       ),
                                       const SizedBox(height: 12),
                                       Center(
-                                        child: OutlinedButton.icon(
+                                        child: AppOutlinedButton.icon(
                                           onPressed: () {
                                             onVisibleCountChanged(_modalPageSize);
                                             onRefreshFriends();
@@ -1509,15 +1511,19 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                         dismissGamepadKeyboard();
                                         Navigator.of(modalContext).pop(friend);
                                       },
-                                      child: Material(
-                                      color: Colors.transparent,
-                                      child: InkWell(
-                                        borderRadius: BorderRadius.circular(12),
-                                        onTap: () {
-                                          dismissGamepadKeyboard();
-                                          Navigator.of(modalContext).pop(friend);
-                                        },
-                                        child: Padding(
+                                      child: AppMagnifySurface(
+                                        fillColor: AppColors.surfaceCard,
+                                        child: Material(
+                                          color: Colors.transparent,
+                                          child: InkWell(
+                                            borderRadius:
+                                                BorderRadius.circular(12),
+                                            onTap: () {
+                                              dismissGamepadKeyboard();
+                                              Navigator.of(modalContext)
+                                                  .pop(friend);
+                                            },
+                                            child: Padding(
                                           padding: const EdgeInsets.symmetric(
                                             horizontal: 6,
                                             vertical: 8,
@@ -1576,8 +1582,13 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                                   ],
                                                 ),
                                               ),
-                                              const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+                                              const Icon(
+                                                Icons.arrow_forward_ios_rounded,
+                                                size: 14,
+                                              ),
                                             ],
+                                          ),
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -1632,7 +1643,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
       shape: GamepadHighlightShape.circle,
       radius: 22,
       onActivate: openSupport,
-      child: IconButton(
+      child: AppIconButton(
       tooltip: context.l10n.supportTitle,
       onPressed: openSupport,
       icon: Icon(
@@ -1648,7 +1659,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
         dismissGamepadKeyboard();
         Navigator.of(modalContext).maybePop();
       },
-      child: IconButton(
+      child: AppIconButton(
         tooltip: context.l10n.commonClose,
         onPressed: () {
           dismissGamepadKeyboard();
@@ -2165,7 +2176,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                   height: 48,
                   child: Center(
                     child: ChatsGamepadLtHint(
-                      child: IconButton(
+                      child: AppIconButton(
                         onPressed: actionBusy ? null : _openStartChatDialog,
                         tooltip: context.l10n.chatsNewChat,
                         icon: const Icon(Icons.add_comment_rounded),
@@ -2224,13 +2235,17 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                       highlighted: _isGamepadChat(item) &&
                                           _gamepadActionIndex == null,
                                       radius: 24,
-                                      child: Material(
-                                      color: Colors.transparent,
-                                      child: InkWell(
-                                        key: btDeviceId != null
-                                            ? ValueKey('bt-chat-$btDeviceId')
-                                            : null,
-                                        onTap: _isNavigatingToChat
+                                      child: AppMagnifySurface(
+                                        fillColor: Colors.transparent,
+                                        child: Material(
+                                          color: Colors.transparent,
+                                          child: InkWell(
+                                            key: btDeviceId != null
+                                                ? ValueKey(
+                                                    'bt-chat-$btDeviceId',
+                                                  )
+                                                : null,
+                                            onTap: _isNavigatingToChat
                                             ? null
                                             : () {
                                                 FocusManager.instance.primaryFocus
@@ -2292,6 +2307,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                                 ),
                                               ),
                                           ],
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -2528,16 +2544,21 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                     child: GradientCard(
                                       margin: EdgeInsets.zero,
                                       animate: false,
-                                      child: InkWell(
-                                        onTap: _isNavigatingToChat || itemBusy
-                                            ? null
-                                            : () => _openChatRoute(
-                                                  chatID: item.chatID,
-                                                  peerName: _chatTitle(item),
-                                                ),
-                                        borderRadius:
-                                            BorderRadius.circular(AppRadius.card),
-                                        child: Row(
+                                      child: AppMagnifySurface(
+                                        fillColor: Colors.transparent,
+                                        child: InkWell(
+                                          onTap: _isNavigatingToChat ||
+                                                  itemBusy
+                                              ? null
+                                              : () => _openChatRoute(
+                                                    chatID: item.chatID,
+                                                    peerName:
+                                                        _chatTitle(item),
+                                                  ),
+                                          borderRadius: BorderRadius.circular(
+                                            AppRadius.card,
+                                          ),
+                                          child: Row(
                                           children: [
                                             item.isGroup
                                                 ? _GroupChatLeading(
@@ -2617,56 +2638,54 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                                                     : (hasOutgoing
                                                                         ? context.l10n.friendsRequestAlreadySent
                                                                         : context.l10n.friendsSendRequest),
-                                                                child: Material(
-                                                                  color: Colors
-                                                                      .transparent,
-                                                                  child:
-                                                                      InkWell(
-                                                                    onTap: itemBusy ||
-                                                                            friendBusy ||
-                                                                            hasOutgoing
-                                                                        ? null
-                                                                        : () =>
-                                                                            unawaited(
-                                                                          _sendOrAcceptFriendFromChat(
-                                                                            item,
-                                                                          ),
-                                                                        ),
-                                                                    borderRadius:
-                                                                        BorderRadius
-                                                                            .circular(
-                                                                      999,
-                                                                    ),
+                                                                child: AppMagnifySurface(
+                                                                  fillColor:
+                                                                      Colors
+                                                                          .transparent,
+                                                                  child: Material(
+                                                                    color: Colors
+                                                                        .transparent,
                                                                     child:
-                                                                        Padding(
-                                                                      padding:
-                                                                          const EdgeInsets
-                                                                              .all(
-                                                                        2,
-                                                                      ),
-                                                                      child: friendBusy
-                                                                          ? SizedBox(
-                                                                              width:
-                                                                                  14,
-                                                                              height:
-                                                                                  14,
-                                                                              child:
-                                                                                  CircularProgressIndicator(
-                                                                                strokeWidth:
-                                                                                    1.5,
-                                                                                color:
-                                                                                    AppColors.accentStart,
-                                                                              ),
-                                                                            )
-                                                                          : Icon(
-                                                                              Icons.person_add_alt_1_rounded,
-                                                                              size: 16,
-                                                                              color: hasOutgoing
-                                                                                  ? AppColors.accentStart.withValues(
-                                                                                      alpha: 0.4,
-                                                                                    )
-                                                                                  : AppColors.accentStart,
+                                                                        InkWell(
+                                                                      onTap: itemBusy ||
+                                                                              friendBusy ||
+                                                                              hasOutgoing
+                                                                          ? null
+                                                                          : () =>
+                                                                              unawaited(
+                                                                            _sendOrAcceptFriendFromChat(
+                                                                              item,
                                                                             ),
+                                                                          ),
+                                                                      borderRadius:
+                                                                          BorderRadius.circular(
+                                                                        999,
+                                                                      ),
+                                                                      child:
+                                                                          Padding(
+                                                                        padding:
+                                                                            const EdgeInsets.all(
+                                                                          2,
+                                                                        ),
+                                                                        child: friendBusy
+                                                                            ? SizedBox(
+                                                                                width: 14,
+                                                                                height: 14,
+                                                                                child: CircularProgressIndicator(
+                                                                                  strokeWidth: 1.5,
+                                                                                  color: AppColors.accentStart,
+                                                                                ),
+                                                                              )
+                                                                            : Icon(
+                                                                                Icons.person_add_alt_1_rounded,
+                                                                                size: 16,
+                                                                                color: hasOutgoing
+                                                                                    ? AppColors.accentStart.withValues(
+                                                                                        alpha: 0.4,
+                                                                                      )
+                                                                                    : AppColors.accentStart,
+                                                                              ),
+                                                                      ),
                                                                     ),
                                                                   ),
                                                                 ),
@@ -2775,6 +2794,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                           ],
                                         ),
                                       ),
+                                    ),
                                     ),
                                   ),
                                   ),

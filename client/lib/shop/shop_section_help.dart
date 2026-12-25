@@ -5,6 +5,7 @@ import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/shop/collection_condition_scale.dart';
 import 'package:multigames_client/ui/app_theme.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Справка раздела магазина: стик листает текст, кнопки закрывают.
 Future<void> showShopSectionHelp({
@@ -13,7 +14,7 @@ Future<void> showShopSectionHelp({
   required String body,
   bool showConditionScale = false,
 }) {
-  return showDialog<void>(
+  return showSeasonalDialog<void>(
     context: context,
     builder: (dialogContext) => _ShopSectionHelpDialog(
       title: title,
@@ -94,7 +95,7 @@ class _ShopSectionHelpDialogState extends State<_ShopSectionHelpDialog> {
             autofocus: true,
             radius: AppRadius.button,
             onActivate: _close,
-            child: TextButton(
+            child: AppTextLinkButton(
               onPressed: _close,
               child: Text(context.l10n.commonClose),
             ),
@@ -159,7 +160,7 @@ class ShopSectionHelpButton extends StatelessWidget {
           body: body,
           showConditionScale: showConditionScale,
         ),
-        child: IconButton(
+        child: AppIconButton(
           icon: const Icon(Icons.info_outline_rounded),
           tooltip: title,
           padding: EdgeInsets.zero,

@@ -69,6 +69,7 @@ import 'package:multigames_client/l10n/display_names.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/widgets/game_type_icon.dart';
 import 'package:multigames_client/ui/widgets/open_lobby_card.dart';
+import 'package:multigames_client/widgets/bt_games_lobby_section.dart';
 import 'package:multigames_client/widgets/offline_bt_lobbies_page.dart';
 
 part 'game_hub_cards.dart';
@@ -1097,7 +1098,7 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
   }
 
   void _showMatchRulesDialog(BuildContext context, Widget body) {
-    showDialog<void>(
+    showSeasonalDialog<void>(
       context: context,
       builder: (ctx) {
         final isDesktop = MediaQuery.sizeOf(ctx).width >= 700;
@@ -1137,7 +1138,7 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
                                 ),
                           ),
                         ),
-                        IconButton(
+                        AppIconButton(
                           tooltip: context.l10n.commonClose,
                           icon: const Icon(Icons.close_rounded),
                           onPressed: () => Navigator.of(ctx).pop(),
@@ -1945,6 +1946,7 @@ class _LobbiesPageContent extends ConsumerWidget {
               const SizedBox(height: 16),
             ],
             _invitesSection(context),
+            const BtGamesLobbySection(),
             lobbiesAsync.when(
               skipLoadingOnReload: true,
               skipLoadingOnRefresh: true,

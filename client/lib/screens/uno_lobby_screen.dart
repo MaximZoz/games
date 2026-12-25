@@ -231,7 +231,7 @@ class _UnoLobbyScreenState extends ConsumerState<UnoLobbyScreen> {
           backgroundColor: Colors.transparent,
           appBar: AppBar(
             backgroundColor: Colors.transparent,
-            leading: IconButton(
+            leading: AppIconButton(
               tooltip: context.l10n.commonBack,
               onPressed: _leaving
                   ? null
@@ -260,7 +260,7 @@ class _UnoLobbyScreenState extends ConsumerState<UnoLobbyScreen> {
                   onStart: _startSearch,
                 ),
               if (lobby != null)
-                IconButton(
+                AppIconButton(
                   tooltip: context.l10n.gamesRulesTitle,
                   onPressed: () => _showRules(lobby),
                   icon: const Icon(Icons.rule_rounded),
@@ -501,9 +501,11 @@ class _UnoLobbyScreenState extends ConsumerState<UnoLobbyScreen> {
                   for (final player in players)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: LobbyPlayerAvatar(player: player),
+                      child: AppMagnifySurface(
+                        fillColor: AppColors.surfaceCard,
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: LobbyPlayerAvatar(player: player),
                         title: Text(
                           player.displayName.trim().isNotEmpty
                               ? player.displayName
@@ -524,12 +526,13 @@ class _UnoLobbyScreenState extends ConsumerState<UnoLobbyScreen> {
                                 Icons.person_add_alt_1_rounded,
                                 color: AppColors.accentStart,
                               ),
-                        onTap: _friendRequestInFlight.contains(player.id)
-                            ? null
-                            : () => _sendLobbyFriendRequest(
-                                  sheetContext,
-                                  player.id,
-                                ),
+                          onTap: _friendRequestInFlight.contains(player.id)
+                              ? null
+                              : () => _sendLobbyFriendRequest(
+                                    sheetContext,
+                                    player.id,
+                                  ),
+                        ),
                       ),
                     ),
                 ],

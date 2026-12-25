@@ -269,7 +269,7 @@ class _ThemePickerSheetState extends ConsumerState<ThemePickerSheet> {
             shape: GamepadHighlightShape.circle,
             includeInEdgeFocus: false,
             onActivate: _close,
-            child: IconButton(
+            child: AppIconButton(
               key: const ValueKey('settings-theme-close'),
               tooltip: l10n.commonClose,
               onPressed: _close,

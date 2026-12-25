@@ -221,7 +221,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
                           expanded: true,
                         ),
                         const SizedBox(height: 12),
-                        TextButton(
+                        AppTextLinkButton(
                           onPressed: _canResend ? _resend : null,
                           child: Text(
                             _resending ? '…' : resendLabel,
@@ -232,7 +232,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
                             ),
                           ),
                         ),
-                        TextButton(
+                        AppTextLinkButton(
                           onPressed: () => context.go(
                             appendAuthQuery('/login', redirect: _redirect),
                           ),

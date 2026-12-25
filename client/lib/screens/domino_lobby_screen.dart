@@ -223,7 +223,7 @@ class _DominoLobbyScreenState extends ConsumerState<DominoLobbyScreen> {
           backgroundColor: Colors.transparent,
           appBar: AppBar(
             backgroundColor: Colors.transparent,
-            leading: IconButton(
+            leading: AppIconButton(
               tooltip: context.l10n.commonBack,
               onPressed: _leaving
                   ? null
@@ -252,7 +252,7 @@ class _DominoLobbyScreenState extends ConsumerState<DominoLobbyScreen> {
                   onStart: _startSearch,
                 ),
               if (lobby != null)
-                IconButton(
+                AppIconButton(
                   tooltip: context.l10n.gamesRulesTitle,
                   onPressed: () => _showRules(lobby),
                   icon: const Icon(Icons.rule_rounded),

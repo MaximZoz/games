@@ -731,7 +731,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
       UnoColor.green,
       UnoColor.blue,
     ];
-    final result = await showDialog<UnoColor>(
+    final result = await showSeasonalDialog<UnoColor>(
       context: context,
       builder: (dialogContext) {
         final compact = MediaQuery.sizeOf(dialogContext).width < 380;
@@ -778,31 +778,34 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
                           Semantics(
                             label: _colorName(colors[i]),
                             button: true,
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(18),
-                              onTap: () =>
-                                  Navigator.of(dialogContext).pop(colors[i]),
-                              child: Container(
-                                width: compact ? 88 : 112,
-                                height: compact ? 58 : 70,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: _colorValue(colors[i]),
-                                  borderRadius: BorderRadius.circular(18),
-                                  border: Border.all(
-                                    color: i == _gamepadColorIndex
-                                        ? Colors.white
-                                        : Colors.white70,
-                                    width: i == _gamepadColorIndex ? 4 : 2,
+                            child: AppMagnifySurface(
+                              fillColor: _colorValue(colors[i]),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(18),
+                                onTap: () =>
+                                    Navigator.of(dialogContext).pop(colors[i]),
+                                child: Container(
+                                  width: compact ? 88 : 112,
+                                  height: compact ? 58 : 70,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: _colorValue(colors[i]),
+                                    borderRadius: BorderRadius.circular(18),
+                                    border: Border.all(
+                                      color: i == _gamepadColorIndex
+                                          ? Colors.white
+                                          : Colors.white70,
+                                      width: i == _gamepadColorIndex ? 4 : 2,
+                                    ),
                                   ),
-                                ),
-                                child: Text(
-                                  _colorName(colors[i]),
-                                  style: TextStyle(
-                                    color: colors[i] == UnoColor.yellow
-                                        ? Colors.black
-                                        : Colors.white,
-                                    fontWeight: FontWeight.w800,
+                                  child: Text(
+                                    _colorName(colors[i]),
+                                    style: TextStyle(
+                                      color: colors[i] == UnoColor.yellow
+                                          ? Colors.black
+                                          : Colors.white,
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -813,7 +816,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
                   ),
                 ),
                 actions: [
-                  TextButton(
+                  AppTextLinkButton(
                     onPressed: () => Navigator.of(dialogContext).pop(),
                     child: Text(dialogContext.l10n.commonCancel),
                   ),
@@ -1667,7 +1670,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
                         style: const TextStyle(color: GamePalette.danger),
                       ),
                       const SizedBox(height: 12),
-                      FilledButton(
+                      AppFilledButton(
                         onPressed: () =>
                             ref.invalidate(unoGameProvider(widget.gameId)),
                         child: Text(context.l10n.commonRetry),
@@ -2179,15 +2182,17 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
       pendingDrawLabel: game.pendingDraw > 0
           ? context.l10n.unoPendingDraw(game.pendingDraw)
           : null,
-      drawPile: GestureDetector(
-        key: _drawPileKey,
-        onTap: unoDrawControlEnabled(
-          busy: _busy,
-          canTake: _canTakeFromDeck(game),
-        )
-            ? () => _draw(game)
-            : null,
-        child: Stack(
+      drawPile: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: GestureDetector(
+          key: _drawPileKey,
+          onTap: unoDrawControlEnabled(
+            busy: _busy,
+            canTake: _canTakeFromDeck(game),
+          )
+              ? () => _draw(game)
+              : null,
+          child: Stack(
           children: [
             Transform.translate(
               offset: const Offset(4, -4),
@@ -2200,6 +2205,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
               child: _CountBadge(count: game.drawCount),
             ),
           ],
+          ),
         ),
       ),
       discardPile: Container(
@@ -2264,7 +2270,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
   Widget _buildActions(UnoGameView game) {
     if (game.isBetweenRounds) {
       return _constrainActions(
-        FilledButton.icon(
+        AppFilledButton.icon(
           onPressed: _busy ? null : () => _move(UnoActionType.nextRound),
           style: _unoActionStyle(),
           icon: const Icon(Icons.skip_next_rounded),
@@ -2333,7 +2339,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
             if (canDraw)
               GamepadHinted(
                 action: GamepadAction.actionY,
-                child: FilledButton.icon(
+                child: AppFilledButton.icon(
                   onPressed: unoDrawControlEnabled(busy: _busy, canTake: true)
                       ? () => _draw(game)
                       : null,
@@ -2345,7 +2351,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
             if (game.canKeepOrPlayDrawn)
               GamepadHinted(
                 action: GamepadAction.actionY,
-                child: OutlinedButton.icon(
+                child: AppOutlinedButton.icon(
                   onPressed: _busy ? null : () => _move(UnoActionType.keep),
                   style: outlined,
                   icon: const Icon(Icons.pan_tool_alt_rounded),
@@ -2355,7 +2361,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
             if (canCallUno)
               GamepadHinted(
                 action: GamepadAction.actionX,
-                child: FilledButton.icon(
+                child: AppFilledButton.icon(
                   onPressed: _busy ? null : () => _move(UnoActionType.callUno),
                   style: _unoActionStyle(),
                   icon: const Icon(Icons.campaign_rounded),
@@ -2365,7 +2371,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
             if (game.unoCatchReady && challengeTarget != null)
               GamepadHinted(
                 action: GamepadAction.actionX,
-                child: OutlinedButton.icon(
+                child: AppOutlinedButton.icon(
                   onPressed: _busy
                       ? null
                       : () => _move(
@@ -2380,7 +2386,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
             if (game.mustChooseColor)
               GamepadHinted(
                 action: GamepadAction.confirm,
-                child: FilledButton.icon(
+                child: AppFilledButton.icon(
                   onPressed: _busy ? null : _choosePendingColor,
                   style: filled,
                   icon: const Icon(Icons.palette_rounded),
@@ -2464,21 +2470,26 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
                             count: hand.length,
                           ),
                           alignment: Alignment.bottomCenter,
-                          child: GestureDetector(
-                            onTap: _canPlayCard(game, hand[i]) && !_busy
-                                ? () => _playCard(game, hand[i])
-                                : null,
-                            child: Visibility(
-                              visible: !_departingHandIds.contains(hand[i].id),
-                              maintainSize: true,
-                              maintainState: true,
-                              maintainAnimation: true,
-                              child: UnoCardWidget(
-                                card: hand[i],
-                                size: cardSize,
-                                highlighted: _canPlayCard(game, hand[i]) ||
-                                    (GamepadService.instance.isRecentlyActive &&
-                                        i == _gamepadHandIndex),
+                          child: AppMagnifySurface(
+                            fillColor: Colors.transparent,
+                            child: GestureDetector(
+                              onTap: _canPlayCard(game, hand[i]) && !_busy
+                                  ? () => _playCard(game, hand[i])
+                                  : null,
+                              child: Visibility(
+                                visible:
+                                    !_departingHandIds.contains(hand[i].id),
+                                maintainSize: true,
+                                maintainState: true,
+                                maintainAnimation: true,
+                                child: UnoCardWidget(
+                                  card: hand[i],
+                                  size: cardSize,
+                                  highlighted: _canPlayCard(game, hand[i]) ||
+                                      (GamepadService
+                                              .instance.isRecentlyActive &&
+                                          i == _gamepadHandIndex),
+                                ),
                               ),
                             ),
                           ),
@@ -2619,12 +2630,14 @@ class UnoOpponentHand extends StatelessWidget {
           );
     return Opacity(
       opacity: left ? 0.45 : 1,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onProfileTap,
-          borderRadius: BorderRadius.circular(16),
-          child: Container(
+      child: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onProfileTap,
+            borderRadius: BorderRadius.circular(16),
+            child: Container(
             padding: EdgeInsets.symmetric(
               horizontal: vertical ? 8 : (narrow ? 8 : 10),
               vertical: vertical ? 6 : (narrow ? 5 : 6),
@@ -2635,6 +2648,7 @@ class UnoOpponentHand extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
             ),
             child: body,
+            ),
           ),
         ),
       ),
@@ -2833,7 +2847,7 @@ class _UnoRoundScoreOverlay extends StatelessWidget {
                   ],
                   if (onContinue != null) ...[
                     const SizedBox(height: 16),
-                    FilledButton(
+                    AppFilledButton(
                       onPressed: onContinue,
                       child: Text(l10n.unoRoundContinue),
                     ),

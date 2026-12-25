@@ -4,6 +4,7 @@ import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/widgets/framed_button.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 const appUpdateNotesKey = ValueKey<String>('app-update-notes');
 const appUpdateConfirmKey = ValueKey<String>('app-update-confirm');
@@ -16,7 +17,7 @@ Future<bool> showAppUpdatePromptDialog(
   required String whatsNew,
   bool allowClose = false,
 }) async {
-  final go = await showDialog<bool>(
+  final go = await showSeasonalDialog<bool>(
     context: context,
     barrierDismissible: allowClose,
     builder: (ctx) => AppUpdatePromptDialog(

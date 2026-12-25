@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Назад в AppBar: круглая обводка поверх иконки, не овал слота leading.
 class GamepadBackButton extends StatelessWidget {
@@ -24,7 +25,7 @@ class GamepadBackButton extends StatelessWidget {
           shape: GamepadHighlightShape.circle,
           includeInEdgeFocus: false,
           onActivate: onPressed,
-          child: IconButton(
+          child: AppIconButton(
             icon: const Icon(Icons.arrow_back_rounded),
             onPressed: onPressed,
             tooltip: tooltip,

@@ -205,7 +205,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           decoration: InputDecoration(
                             labelText: l10n.loginPasswordLabel,
                             prefixIcon: const Icon(Icons.lock_outline_rounded),
-                            suffixIcon: IconButton(
+                            suffixIcon: AppIconButton(
                               icon: Icon(
                                 _obscurePassword
                                     ? Icons.visibility_off_rounded
@@ -236,7 +236,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               email: _emailController.text.trim(),
                             ),
                           ),
-                          child: TextButton(
+                          child: AppTextLinkButton(
                             style: TextButton.styleFrom(
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               visualDensity: VisualDensity.compact,
@@ -281,7 +281,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ref: _ref,
                           ),
                         ),
-                        child: TextButton(
+                        child: AppTextLinkButton(
                           style: TextButton.styleFrom(
                             foregroundColor: AppColors.textSecondary,
                             textStyle: const TextStyle(

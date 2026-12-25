@@ -715,14 +715,14 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
                           Row(
                             children: [
                               Expanded(
-                                child: OutlinedButton(
+                                child: AppOutlinedButton(
                                   onPressed: () => Navigator.of(ctx).pop(),
                                   child: Text(ctx.l10n.commonCancel),
                                 ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: FilledButton(
+                                child: AppFilledButton(
                                   onPressed: () => Navigator.of(ctx).pop(value),
                                   style: FilledButton.styleFrom(
                                     backgroundColor: AppColors.accentStart,
@@ -1411,7 +1411,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
   Future<void> _showPlayerCard(PokerPlayerView p) async {
     if (!mounted) return;
     if (p.isBot) {
-      await showDialog<void>(
+      await showSeasonalDialog<void>(
         context: context,
         builder: (ctx) {
           return wrapGamepadDismissDialog(
@@ -1454,7 +1454,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
                       ),
                     ),
                     const SizedBox(height: 14),
-                    TextButton(
+                    AppTextLinkButton(
                       onPressed: () => Navigator.of(ctx).pop(),
                       child: Text(context.l10n.commonClose),
                     ),
@@ -2395,26 +2395,31 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
           AnimatedOpacity(
             duration: const Duration(milliseconds: 220),
             opacity: dim ? 0.35 : 1,
-            child: GestureDetector(
-              onTap: () => unawaited(_showPlayerCard(p)),
-              behavior: HitTestBehavior.opaque,
-              child: GamePlayerAvatar(
-                userId: p.id,
-                displayName: _playerName(p),
-                avatarKind: p.avatarKind,
-                avatarValue: p.avatarValue,
-                frameCode: p.frameCode,
-                frameColor: p.frameColor,
-                compact: true,
+            child: AppMagnifySurface(
+              fillColor: Colors.transparent,
+              child: GestureDetector(
+                onTap: () => unawaited(_showPlayerCard(p)),
+                behavior: HitTestBehavior.opaque,
+                child: GamePlayerAvatar(
+                  userId: p.id,
+                  displayName: _playerName(p),
+                  avatarKind: p.avatarKind,
+                  avatarValue: p.avatarValue,
+                  frameCode: p.frameCode,
+                  frameColor: p.frameColor,
+                  compact: true,
+                ),
               ),
             ),
           ),
         const SizedBox(height: 4),
         // Рамка только на ход — idle без обводки, padding стабильный.
-        GestureDetector(
-          onTap: () => unawaited(_showPlayerCard(p)),
-          behavior: HitTestBehavior.opaque,
-          child: TurnTimerBorder(
+        AppMagnifySurface(
+          fillColor: Colors.transparent,
+          child: GestureDetector(
+            onTap: () => unawaited(_showPlayerCard(p)),
+            behavior: HitTestBehavior.opaque,
+            child: TurnTimerBorder(
             key: ValueKey('poker-seat-${p.seat}-${game.turnDeadline}'),
             // 1×1: время хода показывает рамка карточки соперника.
             active: acting && !duel,
@@ -2424,6 +2429,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
             radius: 10,
             showIdleBorder: false,
             child: namePlate,
+          ),
           ),
         ),
       ],
@@ -2856,17 +2862,20 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
           AnimatedOpacity(
             duration: const Duration(milliseconds: 220),
             opacity: dim ? 0.35 : 1,
-            child: GestureDetector(
-              onTap: () => unawaited(_showPlayerCard(me)),
-              behavior: HitTestBehavior.opaque,
-              child: GamePlayerAvatar(
-                userId: me.id,
-                displayName: _playerName(me),
-                avatarKind: heroAvatar.kind,
-                avatarValue: heroAvatar.value,
-                frameCode: me.frameCode,
-                frameColor: me.frameColor,
-                compact: true,
+            child: AppMagnifySurface(
+              fillColor: Colors.transparent,
+              child: GestureDetector(
+                onTap: () => unawaited(_showPlayerCard(me)),
+                behavior: HitTestBehavior.opaque,
+                child: GamePlayerAvatar(
+                  userId: me.id,
+                  displayName: _playerName(me),
+                  avatarKind: heroAvatar.kind,
+                  avatarValue: heroAvatar.value,
+                  frameCode: me.frameCode,
+                  frameColor: me.frameColor,
+                  compact: true,
+                ),
               ),
             ),
           ),
@@ -2879,19 +2888,22 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              GestureDetector(
-                onTap: () => unawaited(_showPlayerCard(me)),
-                behavior: HitTestBehavior.opaque,
-                child: RepaintBoundary(
-                  child: TurnTimerBorder(
-                    key: ValueKey('poker-hero-${game.turnDeadline}'),
-                    active: acting,
-                    turnDeadline: game.turnDeadline,
-                    turnTimeSec: game.turnTimeSec,
-                    borderWidth: borderW,
-                    radius: 10,
-                    showIdleBorder: false,
-                    child: namePlate,
+              AppMagnifySurface(
+                fillColor: Colors.transparent,
+                child: GestureDetector(
+                  onTap: () => unawaited(_showPlayerCard(me)),
+                  behavior: HitTestBehavior.opaque,
+                  child: RepaintBoundary(
+                    child: TurnTimerBorder(
+                      key: ValueKey('poker-hero-${game.turnDeadline}'),
+                      active: acting,
+                      turnDeadline: game.turnDeadline,
+                      turnTimeSec: game.turnTimeSec,
+                      borderWidth: borderW,
+                      radius: 10,
+                      showIdleBorder: false,
+                      child: namePlate,
+                    ),
                   ),
                 ),
               ),
@@ -3030,7 +3042,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
   Widget _buildShowCardsButton({double height = 48}) {
     return SizedBox(
       height: height,
-      child: FilledButton(
+      child: AppFilledButton(
         onPressed:
             (_busy || _turnAction.held) ? null : () => unawaited(_showCards()),
         style: FilledButton.styleFrom(
@@ -3122,10 +3134,13 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
     if (onTap == null) return chip;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: chip,
+      child: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: chip,
+        ),
       ),
     );
   }
@@ -3235,7 +3250,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
       onPressed: onTap,
       builder: (context, showLoading, press) => SizedBox(
         height: height,
-        child: FilledButton(
+        child: AppFilledButton(
           onPressed: press,
           style: FilledButton.styleFrom(
             backgroundColor: color,

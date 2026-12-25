@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/ui/app_theme.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Кэш байтов фото сообщений в рамках сессии.
 final chatImageBytesCacheProvider =
@@ -98,9 +99,11 @@ class _ChatMessageImageThumbState extends ConsumerState<ChatMessageImageThumb> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: _bytes == null ? null : _openViewer,
-      child: ClipRRect(
+    return AppMagnifySurface(
+      fillColor: AppColors.accentSoft,
+      child: GestureDetector(
+        onTap: _bytes == null ? null : _openViewer,
+        child: ClipRRect(
         borderRadius: BorderRadius.circular(widget.borderRadius),
         child: Container(
           width: widget.width,
@@ -128,6 +131,7 @@ class _ChatMessageImageThumbState extends ConsumerState<ChatMessageImageThumb> {
                       height: widget.height,
                     ),
         ),
+        ),
       ),
     );
   }
@@ -145,7 +149,9 @@ class ChatImageFullscreenViewer extends StatefulWidget {
         opaque: true,
         fullscreenDialog: true,
         barrierColor: Colors.black,
-        pageBuilder: (_, __, ___) => ChatImageFullscreenViewer(bytes: bytes),
+        pageBuilder: (_, __, ___) => SeasonalOverlayHost(
+          child: ChatImageFullscreenViewer(bytes: bytes),
+        ),
         transitionsBuilder: (_, animation, __, child) {
           return FadeTransition(opacity: animation, child: child);
         },
@@ -231,7 +237,7 @@ class _ChatImageFullscreenViewerState extends State<ChatImageFullscreenViewer> {
               Positioned(
                 top: MediaQuery.viewPaddingOf(context).top + 4,
                 right: 8,
-                child: IconButton(
+                child: AppIconButton(
                   onPressed: _close,
                   icon: const Icon(
                     Icons.close_rounded,

@@ -172,6 +172,13 @@ class BtHub extends ChangeNotifier {
 
   BtProfileSync get profileSync => _profileSync!;
 
+  /// Профиль аккаунта для обмена снимками (в отличие от урезанной BLE-рекламы).
+  BtProfile get profile => _profile;
+
+  /// Меняется при каждом входящем profile snap — для инвалидации UI.
+  int get profileSnapSeq => _profileSnapSeq;
+  int _profileSnapSeq = 0;
+
   String? get groupChatId => btLiveGroupChatId;
 
   /// Личные и групповые непрочитанные. Бейдж «Сообщения» и AlertSfx
@@ -295,12 +302,33 @@ class BtHub extends ChangeNotifier {
     }
   }
 
+  /// Профиль соседа пришёл по Bluetooth — обновить чат и список соседей.
+  void applyPeerProfileSnap(String deviceId, Map<String, dynamic> body) {
+    final chat = _chat;
+    final mesh = _mesh;
+    if (chat != null) chat.applyProfileSnap(deviceId, body);
+    mesh?.applyProfileSnap(deviceId, body);
+    _profileSnapSeq++;
+    if (!_disposed) notifyListeners();
+  }
+
   void _publishHints() {
     final mesh = _mesh;
     final chat = _chat;
     if (mesh == null || chat == null || _disposed) return;
     final open = chat.openDeviceId;
     final heat = chat.heatMap();
+    final lobby = _lobby;
+    final inChatFocus = open != null && open.isNotEmpty;
+    final hasUnsent =
+        inChatFocus && (heat[open]?.unsent ?? false);
+    final seekingLobbies = lobby != null &&
+        (mesh.status.containsKey('lobby') ||
+            !lobby.active ||
+            (lobby.active && lobby.members.length <= 1));
+    // Открытый диалог защищён в protected; lobbyPulse глушим только при
+    // неотправленных в этой комнате, иначе статус лобби не доезжает в hello.
+    final lobbyPulse = !inTable && !hasUnsent && seekingLobbies;
     mesh.setChannelHints(BtChannelHints(
       openDialog: open,
       protected: {
@@ -311,6 +339,7 @@ class BtHub extends ChangeNotifier {
       },
       gameActive: inTable,
       heat: heat,
+      lobbyPulse: lobbyPulse,
     ));
   }
 

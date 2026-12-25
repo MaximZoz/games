@@ -7,7 +7,9 @@ import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
 import 'package:multigames_client/core/gamepad/gamepad_text.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
+import 'package:multigames_client/ui/widgets/app_magnify_surface.dart';
 import 'package:multigames_client/ui/responsive.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 enum GamepadKeyboardLayout { latin, cyrillic, digits }
 
@@ -288,7 +290,7 @@ class _GamepadKeyboardPanelState extends State<GamepadKeyboardPanel> {
                         ),
                       ),
                     ),
-                    IconButton(
+                    AppIconButton(
                       onPressed: widget.onClose,
                       icon: const Icon(Icons.keyboard_hide_rounded),
                     ),
@@ -343,37 +345,41 @@ class _KbKeyTile extends StatelessWidget {
     final label = keyData.id == 'space'
         ? context.l10n.gamepadKeyboardSpace
         : (keyData.label ?? '');
-    return Material(
-      color: selected ? AppColors.accentStart : AppColors.surfaceCard,
-      borderRadius: BorderRadius.circular(8),
-      child: InkWell(
-        onTap: onTap,
-        canRequestFocus: false,
+    final fill = selected ? AppColors.accentStart : AppColors.surfaceCard;
+    return AppMagnifySurface(
+      fillColor: fill,
+      child: Material(
+        color: fill,
         borderRadius: BorderRadius.circular(8),
-        child: Container(
-          height: 40,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: selected ? AppColors.accentStart : AppColors.accentSoft,
-              width: selected ? 2 : 1,
+        child: InkWell(
+          onTap: onTap,
+          canRequestFocus: false,
+          borderRadius: BorderRadius.circular(8),
+          child: Container(
+            height: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: selected ? AppColors.accentStart : AppColors.accentSoft,
+                width: selected ? 2 : 1,
+              ),
             ),
-          ),
-          child: keyData.icon != null
-              ? Icon(
-                  keyData.icon,
-                  size: 18,
-                  color: selected ? Colors.white : AppColors.textPrimary,
-                )
-              : Text(
-                  label,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
+            child: keyData.icon != null
+                ? Icon(
+                    keyData.icon,
+                    size: 18,
                     color: selected ? Colors.white : AppColors.textPrimary,
+                  )
+                : Text(
+                    label,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                      color: selected ? Colors.white : AppColors.textPrimary,
+                    ),
                   ),
-                ),
+          ),
         ),
       ),
     );

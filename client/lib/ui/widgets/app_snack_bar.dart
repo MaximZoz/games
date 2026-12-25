@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/ui/app_theme.dart';
+import 'package:multigames_client/ui/widgets/app_text_link_button.dart';
 
 enum AppSnackKind { info, success, error }
 
@@ -225,7 +226,7 @@ class _AppSnackCardState extends State<_AppSnackCard>
                         if (widget.actionLabel != null &&
                             widget.onAction != null) ...[
                           const SizedBox(width: 8),
-                          TextButton(
+                          AppTextLinkButton(
                             onPressed: widget.onAction,
                             style: TextButton.styleFrom(
                               foregroundColor: style.accent,

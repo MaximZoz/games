@@ -23,6 +23,7 @@ import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/responsive.dart';
 import 'package:multigames_client/ui/widgets/app_snack_bar.dart';
 import 'package:multigames_client/ui/widgets/app_empty_state.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 import 'package:multigames_client/ui/widgets/coin_icon.dart';
 import 'package:multigames_client/ui/widgets/desktop_tile_grid.dart';
 import 'package:multigames_client/ui/widgets/snug_bottom_list.dart';
@@ -202,14 +203,16 @@ class _ShopCollectionsScreenState extends ConsumerState<ShopCollectionsScreen> {
     return GamepadFocusBlock(
       radius: 16,
       onActivate: () => unawaited(openSet()),
-      child: Material(
-        color: AppColors.surfaceCard,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          canRequestFocus: false,
+      child: AppMagnifySurface(
+        fillColor: AppColors.surfaceCard,
+        child: Material(
+          color: AppColors.surfaceCard,
           borderRadius: BorderRadius.circular(16),
-          onTap: () => unawaited(openSet()),
-          child: Builder(
+          child: InkWell(
+            canRequestFocus: false,
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => unawaited(openSet()),
+            child: Builder(
             builder: (inner) {
               return Container(
                 padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
@@ -307,6 +310,7 @@ class _ShopCollectionsScreenState extends ConsumerState<ShopCollectionsScreen> {
               );
             },
           ),
+        ),
         ),
       ),
     );
@@ -762,23 +766,25 @@ class _CollectionShopCard extends StatelessWidget {
     return GamepadFocusBlock(
       radius: 18,
       onActivate: onPreview,
-      child: Builder(
-        builder: (inner) {
-          return Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceCard,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: GamepadFocusBlock.frameColor(
-                  inner,
-                  Colors.black.withValues(alpha: 0.06),
+      child: AppMagnifySurface(
+        fillColor: AppColors.surfaceCard,
+        child: Builder(
+          builder: (inner) {
+            return Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceCard,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: GamepadFocusBlock.frameColor(
+                    inner,
+                    Colors.black.withValues(alpha: 0.06),
+                  ),
                 ),
               ),
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
                 canRequestFocus: false,
                 onTap: onPreview,
                 borderRadius: BorderRadius.circular(18),
@@ -868,8 +874,9 @@ class _CollectionShopCard extends StatelessWidget {
                 ),
               ),
             ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

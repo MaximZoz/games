@@ -113,12 +113,16 @@ class BtChannelHints {
     this.protected = const {},
     this.gameActive = false,
     this.heat = const {},
+    this.lobbyPulse = false,
   });
 
   final String? openDialog;
   final Set<String> protected;
   final bool gameActive;
   final Map<String, BtPeerHeat> heat;
+
+  /// Ищем или объявляем Bluetooth-лобби: соседей в радиусе набираем срочно.
+  final bool lobbyPulse;
 }
 
 class BtLiveSlot {
@@ -144,6 +148,7 @@ class BtWaiter {
     this.rssi = 0,
     this.unsent = false,
     this.opened = false,
+    this.lobbyScan = false,
     this.lastLinkAt,
   });
 
@@ -152,10 +157,11 @@ class BtWaiter {
   final int rssi;
   final bool unsent;
   final bool opened;
+  final bool lobbyScan;
   final DateTime? lastLinkAt;
 
   bool get known => deviceId != null && deviceId!.isNotEmpty;
-  bool get urgent => known && (unsent || opened);
+  bool get urgent => lobbyScan || (known && (unsent || opened));
 }
 
 class BtSchedule {
@@ -225,9 +231,10 @@ BtChoice btChooseLink({
   if (gameActive || maxPeers <= 0) {
     return BtChoice(schedule: schedule);
   }
+  final urgent = _pickUrgent(waiters);
   final gap = schedule.lastStep != null &&
       now.difference(schedule.lastStep!) < timing.step;
-  if (gap) return BtChoice(schedule: schedule);
+  if (gap && urgent == null) return BtChoice(schedule: schedule);
 
   final occupied = slots.length;
   final pending = schedule.pendingHandle;
@@ -244,7 +251,6 @@ BtChoice btChooseLink({
     }
   }
 
-  final urgent = _pickUrgent(waiters);
   if (urgent != null) {
     if (occupied < maxPeers) {
       return BtChoice(

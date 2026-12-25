@@ -1,3 +1,4 @@
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 part of 'games_screen.dart';
 
 /// Карточка «Дурак» — визуально идентична `_TictactoeGameCard`, использует
@@ -1611,16 +1612,21 @@ class _InviteCard extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      GestureDetector(
-                        onTap: () => onShowCreatorInfo(context, inv),
-                        child: _InviteGameIcon(gameType: inv.gameType),
+                      AppMagnifySurface(
+                        fillColor: Colors.transparent,
+                        child: GestureDetector(
+                          onTap: () => onShowCreatorInfo(context, inv),
+                          child: _InviteGameIcon(gameType: inv.gameType),
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Flexible(
-                        child: InkWell(
-                          onTap: () => onShowCreatorInfo(context, inv),
-                          borderRadius: BorderRadius.circular(6),
-                          child: Column(
+                        child: AppMagnifySurface(
+                          fillColor: Colors.transparent,
+                          child: InkWell(
+                            onTap: () => onShowCreatorInfo(context, inv),
+                            borderRadius: BorderRadius.circular(6),
+                            child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -1644,11 +1650,12 @@ class _InviteCard extends ConsumerWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ],
+                            ),
                           ),
                         ),
                       ),
                       const SizedBox(width: 8),
-                      IconButton(
+                      AppIconButton(
                         onPressed: () => onShowInviteRules(context, inv),
                         icon: const Icon(Icons.rule_rounded, size: 20),
                         tooltip: context.l10n.gamesRulesTitle,
@@ -1756,14 +1763,14 @@ class _InviteCard extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                IconButton(
+                AppIconButton(
                   onPressed: () =>
                       onDeclineInvite(inv.lobbyId, gameType: inv.gameType),
                   icon: const Icon(Icons.close_rounded),
                   tooltip: context.l10n.commonDecline,
                   style: IconButton.styleFrom(foregroundColor: Colors.red),
                 ),
-                IconButton.filled(
+                AppIconButton.filled(
                   onPressed: () => onAcceptInvite(context, inv),
                   icon: const Icon(Icons.check_rounded),
                   tooltip: context.l10n.commonAccept,

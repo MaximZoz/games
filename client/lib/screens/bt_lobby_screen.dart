@@ -215,10 +215,11 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
                     ),
                     gamepadFocusTarget(
                       onActivate: () => _showRules(context),
-                      child: IconButton(
+                      child: AppIconButton(
                         key: const ValueKey('bt-lobby-rules'),
                         tooltip: l10n.gamesRulesTitle,
                         onPressed: () => _showRules(context),
+                        fillColor: Colors.transparent,
                         icon: Icon(
                           Icons.rule_rounded,
                           color: AppColors.accentStart,

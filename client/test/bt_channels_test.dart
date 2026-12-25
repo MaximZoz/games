@@ -92,6 +92,26 @@ void main() {
     );
   });
 
+  test('lobbyScan набирает срочно, не ждёт паузу шага', () {
+    final choice = btChooseLink(
+      now: t0.add(const Duration(milliseconds: 100)),
+      maxPeers: 6,
+      slots: [slot('a')],
+      waiters: [
+        BtWaiter(
+          handle: 'h-b',
+          deviceId: 'b',
+          lobbyScan: true,
+          lastLinkAt: t0.subtract(const Duration(hours: 1)),
+        ),
+      ],
+      schedule: BtSchedule(lastStep: t0),
+      gameActive: false,
+      timing: timing,
+    );
+    expect(choice.dialHandle, 'h-b');
+  });
+
   test('свободный слот занимает неотправленное, не ждёт паузу', () {
     final choice = btChooseLink(
       now: t0,

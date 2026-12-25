@@ -108,6 +108,7 @@ CustomTransitionPage<void> _noTransitionPage(
   return CustomTransitionPage<void>(
     key: state.pageKey,
     child: AppOpaqueSurface(
+      transparent: true,
       child: Stack(
         fit: StackFit.expand,
         children: [

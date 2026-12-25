@@ -1,11 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
+import 'package:multigames_client/bluetooth/bt_hub.dart';
+import 'package:multigames_client/bluetooth/bt_ids.dart';
+import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/auth/profile_extra.dart';
 import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
 import 'package:multigames_client/chats/chat_image_pick.dart';
+import 'package:multigames_client/core/offline_disk_cache.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/profile/profile_gallery_gamepad.dart';
 import 'package:multigames_client/profile/profile_photo_cache.dart';
@@ -15,6 +21,7 @@ import 'package:multigames_client/ui/avatar_memory_cache.dart';
 import 'package:multigames_client/ui/responsive.dart';
 import 'package:multigames_client/ui/widgets/avatar_crop_dialog.dart';
 import 'package:multigames_client/utils/user_error.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 Future<void> showProfilePhotosGallery({
   required BuildContext context,
@@ -35,12 +42,14 @@ Future<void> showProfilePhotosGallery({
       opaque: true,
       fullscreenDialog: true,
       barrierColor: Colors.black,
-      pageBuilder: (_, __, ___) => ProfilePhotoViewerPage(
-        userId: userId,
-        canManage: canManage,
-        avatarKind: avatarKind,
-        avatarValue: avatarValue,
-        letter: letter,
+      pageBuilder: (_, __, ___) => SeasonalOverlayHost(
+        child: ProfilePhotoViewerPage(
+          userId: userId,
+          canManage: canManage,
+          avatarKind: avatarKind,
+          avatarValue: avatarValue,
+          letter: letter,
+        ),
       ),
       transitionsBuilder: (_, animation, __, child) {
         return FadeTransition(opacity: animation, child: child);
@@ -75,6 +84,14 @@ class _ProfilePhotoViewerPageState extends ConsumerState<ProfilePhotoViewerPage>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<int>(
+      btHubProvider.select((BtHub h) => h.profileSnapSeq),
+      (prev, next) {
+        if (prev != next) {
+          ref.invalidate(profilePhotosProvider(widget.userId));
+        }
+      },
+    );
     final async = ref.watch(profilePhotosProvider(widget.userId));
     if (async.isLoading && !async.hasValue) {
       return const Scaffold(
@@ -87,14 +104,67 @@ class _ProfilePhotoViewerPageState extends ConsumerState<ProfilePhotoViewerPage>
     final photos = async.valueOrNull ?? const <ProfilePhotoMeta>[];
     final me = ref.watch(authStateProvider).valueOrNull;
     final liveSelf = me != null && me.id == widget.userId;
-    final avatarKind = liveSelf ? me.avatarKind : widget.avatarKind;
-    final avatarValue = liveSelf ? me.avatarValue : widget.avatarValue;
+    var avatarKind = liveSelf ? me.avatarKind : widget.avatarKind;
+    var avatarValue = liveSelf ? me.avatarValue : widget.avatarValue;
+    if (!liveSelf) {
+      final hub = ref.watch(btHubProvider);
+      if (hub.ready) {
+        final deviceId = hub.chat.deviceIdForAccount(widget.userId);
+        if (deviceId != null) {
+          final entry = hub.chat.entry(deviceId);
+          final avatar = btRicherAvatar(
+            kindA: avatarKind,
+            valueA: avatarValue,
+            kindB: entry.avatarKind,
+            valueB: entry.avatarValue,
+          );
+          avatarKind = avatar.kind;
+          avatarValue = avatar.value;
+        }
+      }
+    }
     final showAvatar = isProfileFileAvatar(avatarKind, avatarValue);
+    final btPeerLinked = !liveSelf &&
+        ref.watch(
+          btHubProvider.select(
+            (BtHub h) =>
+                h.ready && h.chat.deviceIdForAccount(widget.userId) != null,
+          ),
+        );
     if (!showAvatar && photos.isEmpty) {
       void closeEmpty() {
         if (Navigator.of(context).canPop()) {
           Navigator.of(context).pop();
         }
+      }
+
+      if (btPeerLinked) {
+        return ProfileGalleryGamepadScope(
+          onClose: closeEmpty,
+          onStep: (_) {},
+          child: Scaffold(
+            backgroundColor: Colors.black,
+            body: Stack(
+              children: [
+                const Center(
+                  child: CircularProgressIndicator(color: Colors.white),
+                ),
+                Positioned(
+                  top: MediaQuery.viewPaddingOf(context).top + 4,
+                  right: 8,
+                  child: AppIconButton(
+                    onPressed: closeEmpty,
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: Colors.white,
+                      size: 28,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
       }
 
       return ProfileGalleryGamepadScope(
@@ -107,7 +177,7 @@ class _ProfilePhotoViewerPageState extends ConsumerState<ProfilePhotoViewerPage>
               Positioned(
                 top: MediaQuery.viewPaddingOf(context).top + 4,
                 right: 8,
-                child: IconButton(
+                child: AppIconButton(
                   onPressed: closeEmpty,
                   icon: const Icon(
                     Icons.close_rounded,
@@ -342,7 +412,7 @@ class _ProfilePhotoViewerBodyState extends State<ProfilePhotoViewerBody> {
                 Positioned(
                   top: topPad + 4,
                   right: 8,
-                  child: IconButton(
+                  child: AppIconButton(
                     onPressed: widget.onClose,
                     icon: const Icon(
                       Icons.close_rounded,
@@ -492,13 +562,16 @@ class ProfilePhotosGalleryBody extends StatelessWidget {
                   color: AppColors.accentSoft,
                   borderRadius: BorderRadius.circular(14),
                   clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    key: ValueKey('profile-photo-thumb-${photos[i].id}'),
-                    onTap: () => onOpenPhoto(i),
-                    child: SizedBox(
+                  child: AppMagnifySurface(
+                    fillColor: AppColors.accentSoft,
+                    child: InkWell(
+                      key: ValueKey('profile-photo-thumb-${photos[i].id}'),
+                      onTap: () => onOpenPhoto(i),
+                      child: SizedBox(
                       width: cardW,
                       height: cardW,
                       child: imageBuilder(photos[i]),
+                      ),
                     ),
                   ),
                 ),
@@ -506,7 +579,7 @@ class ProfilePhotosGalleryBody extends StatelessWidget {
                   const SizedBox(height: 8),
                   SizedBox(
                     width: double.infinity,
-                    child: OutlinedButton(
+                    child: AppOutlinedButton(
                       key: ValueKey('profile-make-primary-${photos[i].id}'),
                       onPressed: () => onMakePrimary!(photos[i]),
                       style: AppButtonStyles.of(
@@ -604,17 +677,17 @@ class _ProfileGalleryEditSlotsState
 
   Future<void> _delete(ProfilePhotoMeta photo) async {
     if (!widget.enabled || _busySlot != null) return;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSeasonalDialog<bool>(
       context: context,
       useRootNavigator: true,
       builder: (ctx) => AlertDialog(
         title: Text(ctx.l10n.profilePhotoDelete),
         actions: [
-          TextButton(
+          AppTextLinkButton(
             onPressed: () => Navigator.of(ctx).pop(false),
             child: Text(ctx.l10n.commonCancel),
           ),
-          FilledButton(
+          AppFilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(ctx.l10n.commonDelete),
           ),
@@ -754,24 +827,26 @@ class _EditSlotCard extends StatelessWidget {
             onActivate: !enabled || busy
                 ? null
                 : (filled ? onReplace : onAdd),
-            child: Material(
-            key: ValueKey('profile-gallery-slot-$slot'),
-            color: AppColors.accentSoft,
-            borderRadius: BorderRadius.circular(12),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              canRequestFocus: false,
-              onTap: !enabled || busy
-                  ? null
-                  : (filled ? onReplace : onAdd),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: AppColors.accentStart.withValues(alpha: 0.35),
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Stack(
+            child: AppMagnifySurface(
+              fillColor: AppColors.accentSoft,
+              child: Material(
+                key: ValueKey('profile-gallery-slot-$slot'),
+                color: AppColors.accentSoft,
+                borderRadius: BorderRadius.circular(12),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  canRequestFocus: false,
+                  onTap: !enabled || busy
+                      ? null
+                      : (filled ? onReplace : onAdd),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: AppColors.accentStart.withValues(alpha: 0.35),
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Stack(
                   fit: StackFit.expand,
                   children: [
                     if (filled) imageBuilder(photo!) else const SizedBox.shrink(),
@@ -800,28 +875,31 @@ class _EditSlotCard extends StatelessWidget {
                       Positioned(
                         top: 2,
                         right: 2,
-                        child: Material(
-                          color: Colors.black54,
-                          shape: const CircleBorder(),
-                          child: InkWell(
-                            customBorder: const CircleBorder(),
-                            onTap: enabled ? onDelete : null,
-                            child: const Padding(
-                              padding: EdgeInsets.all(3),
-                              child: Icon(
-                                Icons.close_rounded,
-                                size: 14,
-                                color: Colors.white,
+                        child: AppMagnifySurface(
+                          fillColor: Colors.black54,
+                          child: Material(
+                            color: Colors.black54,
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: enabled ? onDelete : null,
+                              child: const Padding(
+                                padding: EdgeInsets.all(3),
+                                child: Icon(
+                                  Icons.close_rounded,
+                                  size: 14,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
           ),
         ),
       ],
@@ -876,10 +954,26 @@ class _ProfilePhotoImageState extends ConsumerState<ProfilePhotoImage> {
       _loading = true;
       _failed = false;
     });
+    final offline = await OfflineDiskCache.loadProfilePhotoBytes(widget.photoId);
+    if (offline != null && offline.isNotEmpty) {
+      ref.read(profilePhotoBytesCacheProvider.notifier).update((m) {
+        final next = Map<String, Uint8List>.from(m);
+        next[widget.photoId] = offline;
+        return next;
+      });
+      if (!mounted) return;
+      setState(() {
+        _bytes = offline;
+        _loading = false;
+        _failed = false;
+      });
+      return;
+    }
     try {
       final bytes = await ref
           .read(profilePhotosRepositoryProvider)
           .fetchPhotoBytes(widget.photoId);
+      await OfflineDiskCache.saveProfilePhotoBytes(widget.photoId, bytes);
       ref.read(profilePhotoBytesCacheProvider.notifier).update((m) {
         final next = Map<String, Uint8List>.from(m);
         next[widget.photoId] = bytes;
@@ -901,6 +995,26 @@ class _ProfilePhotoImageState extends ConsumerState<ProfilePhotoImage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<int>(
+      btHubProvider.select((BtHub h) => h.profileSnapSeq),
+      (prev, next) {
+        if (prev == next) return;
+        if (_bytes != null && !_failed) return;
+        unawaited(_load());
+      },
+    );
+    ref.listen<Map<String, Uint8List>>(
+      profilePhotoBytesCacheProvider,
+      (prev, next) {
+        final bytes = next[widget.photoId];
+        if (bytes == null || bytes == _bytes) return;
+        setState(() {
+          _bytes = bytes;
+          _loading = false;
+          _failed = false;
+        });
+      },
+    );
     if (_loading) {
       return const Center(
         child: SizedBox(
@@ -946,9 +1060,11 @@ class ProfilePhotoFullscreenViewer extends StatefulWidget {
         opaque: true,
         fullscreenDialog: true,
         barrierColor: Colors.black,
-        pageBuilder: (_, __, ___) => ProfilePhotoFullscreenViewer(
-          photos: photos,
-          initialIndex: initialIndex.clamp(0, photos.length - 1),
+        pageBuilder: (_, __, ___) => SeasonalOverlayHost(
+          child: ProfilePhotoFullscreenViewer(
+            photos: photos,
+            initialIndex: initialIndex.clamp(0, photos.length - 1),
+          ),
         ),
         transitionsBuilder: (_, animation, __, child) {
           return FadeTransition(opacity: animation, child: child);
@@ -1061,7 +1177,7 @@ class _ProfilePhotoFullscreenViewerState
                   Positioned(
                     top: MediaQuery.viewPaddingOf(context).top + 4,
                     right: 8,
-                    child: IconButton(
+                    child: AppIconButton(
                       onPressed: _close,
                       icon: const Icon(
                         Icons.close_rounded,
@@ -1196,6 +1312,7 @@ class TappableProfileAvatar extends ConsumerWidget {
     this.avatarValue,
     required this.letter,
     required this.child,
+    this.onOpen,
   });
 
   final String userId;
@@ -1205,51 +1322,60 @@ class TappableProfileAvatar extends ConsumerWidget {
   final String letter;
   final Widget child;
 
+  /// Свой сценарий открытия (например `openOfflinePeerPhotos` у соседа по BT).
+  final VoidCallback? onOpen;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final count =
         ref.watch(profilePhotosProvider(userId)).valueOrNull?.length ?? 0;
-    final openable = isProfileFileAvatar(avatarKind, avatarValue) || count > 0;
+    final openable = onOpen != null ||
+        isProfileFileAvatar(avatarKind, avatarValue) ||
+        count > 0;
     return MouseRegion(
       cursor: openable ? SystemMouseCursors.click : SystemMouseCursors.basic,
-      child: GestureDetector(
-        onTap: openable
-            ? () => showProfilePhotosGallery(
-                  context: context,
-                  userId: userId,
-                  canManage: canManage,
-                  avatarKind: avatarKind,
-                  avatarValue: avatarValue,
-                  letter: letter,
-                  photoCount: count,
-                )
+      child: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: GestureDetector(
+          onTap: openable
+            ? (onOpen ??
+                () => showProfilePhotosGallery(
+                      context: context,
+                      userId: userId,
+                      canManage: canManage,
+                      avatarKind: avatarKind,
+                      avatarValue: avatarValue,
+                      letter: letter,
+                      photoCount: count,
+                    ))
             : null,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            child,
-            if (count > 0)
-              Positioned(
-                right: -2,
-                bottom: -2,
-                child: Container(
-                  width: 22,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceCard,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: AppColors.accentStart.withValues(alpha: 0.45),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              child,
+              if (count > 0)
+                Positioned(
+                  right: -2,
+                  bottom: -2,
+                  child: Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceCard,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppColors.accentStart.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.photo_library_outlined,
+                      size: 13,
+                      color: AppColors.accentStart,
                     ),
                   ),
-                  child: Icon(
-                    Icons.photo_library_outlined,
-                    size: 13,
-                    color: AppColors.accentStart,
-                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

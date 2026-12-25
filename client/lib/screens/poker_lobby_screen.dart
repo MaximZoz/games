@@ -252,7 +252,7 @@ class _PokerLobbyScreenState extends ConsumerState<PokerLobbyScreen> {
           backgroundColor: Colors.transparent,
           appBar: AppBar(
             backgroundColor: Colors.transparent,
-            leading: IconButton(
+            leading: AppIconButton(
               icon: const Icon(Icons.arrow_back_rounded),
               onPressed: _leaving
                   ? null
@@ -280,7 +280,7 @@ class _PokerLobbyScreenState extends ConsumerState<PokerLobbyScreen> {
                   onStart: _startSearch,
                 ),
               if (lobby != null)
-                IconButton(
+                AppIconButton(
                   tooltip: context.l10n.gamesRulesTitle,
                   icon: const Icon(Icons.rule_rounded),
                   onPressed: () => showGameRulesDialog(
@@ -527,9 +527,11 @@ class _PokerLobbyScreenState extends ConsumerState<PokerLobbyScreen> {
                   for (final player in players)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: LobbyPlayerAvatar(player: player),
+                      child: AppMagnifySurface(
+                        fillColor: AppColors.surfaceCard,
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: LobbyPlayerAvatar(player: player),
                         title: Text(
                           player.displayName.trim().isNotEmpty
                               ? player.displayName
@@ -550,12 +552,13 @@ class _PokerLobbyScreenState extends ConsumerState<PokerLobbyScreen> {
                                 Icons.person_add_alt_1_rounded,
                                 color: AppColors.accentStart,
                               ),
-                        onTap: _friendRequestInFlight.contains(player.id)
-                            ? null
-                            : () => _sendLobbyFriendRequest(
-                                  sheetContext,
-                                  player.id,
-                                ),
+                          onTap: _friendRequestInFlight.contains(player.id)
+                              ? null
+                              : () => _sendLobbyFriendRequest(
+                                    sheetContext,
+                                    player.id,
+                                  ),
+                        ),
                       ),
                     ),
                 ],

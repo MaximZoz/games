@@ -912,13 +912,16 @@ class _ProfileView extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (!phoneLandscape) SizedBox(height: gapSection + 2),
-              InkWell(
-                onTap: () => context.push('/season'),
-                child: Text(
-                  context.l10n.profileSeasonalBadge(seasonOwned, 12),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
+              AppMagnifySurface(
+                fillColor: Colors.transparent,
+                child: InkWell(
+                  onTap: () => context.push('/season'),
+                  child: Text(
+                    context.l10n.profileSeasonalBadge(seasonOwned, 12),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ),
               ),
@@ -929,15 +932,18 @@ class _ProfileView extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (!phoneLandscape) SizedBox(height: gapSection + 2),
-            InkWell(
-              onTap: () => context.push('/season'),
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  context.l10n.profileSeasonalBadge(seasonOwned, 12),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
+            AppMagnifySurface(
+              fillColor: Colors.transparent,
+              child: InkWell(
+                onTap: () => context.push('/season'),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    context.l10n.profileSeasonalBadge(seasonOwned, 12),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ),
               ),
@@ -1682,7 +1688,7 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
   }
 
   void _openGenderMenu() {
-    showDialog<void>(
+    showSeasonalDialog<void>(
       context: context,
       barrierColor: Colors.black26,
       builder: (ctx) => GamepadScope(
@@ -1713,33 +1719,37 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
                       _ProfileGamepadTarget(
                         autofocus: i == 0,
                         onActivate: () => _selectGender(_genderOptions[i], ctx),
-                        child: InkWell(
-                          key: ValueKey('gender_option_$i'),
-                          canRequestFocus: false,
-                          onTap: () => _selectGender(_genderOptions[i], ctx),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 12,
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    localizeGender(
-                                      _genderOptions[i],
-                                      context.l10n,
-                                    ),
-                                    style: TextStyle(
-                                      color: AppColors.textPrimary,
-                                      fontSize: 15,
-                                      fontWeight: _gender == _genderOptions[i]
-                                          ? FontWeight.w600
-                                          : FontWeight.normal,
+                        child: AppMagnifySurface(
+                          fillColor: AppColors.surfaceCard,
+                          child: InkWell(
+                            key: ValueKey('gender_option_$i'),
+                            canRequestFocus: false,
+                            onTap: () => _selectGender(_genderOptions[i], ctx),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      localizeGender(
+                                        _genderOptions[i],
+                                        context.l10n,
+                                      ),
+                                      style: TextStyle(
+                                        color: AppColors.textPrimary,
+                                        fontSize: 15,
+                                        fontWeight:
+                                            _gender == _genderOptions[i]
+                                                ? FontWeight.w600
+                                                : FontWeight.normal,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -1776,7 +1786,7 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
             radius: 20,
             shape: GamepadHighlightShape.circle,
             onActivate: _isSaving ? null : () => _handleEditBack(),
-            child: IconButton(
+            child: AppIconButton(
               tooltip: context.l10n.commonBack,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
@@ -1814,15 +1824,17 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
     final empty = text.isEmpty;
     return _ProfileGamepadTarget(
       onActivate: _isSaving ? null : _openAboutField,
-      child: Material(
-      key: key,
-      color: AppColors.surfaceCard,
-      borderRadius: BorderRadius.circular(AppRadius.input),
-      child: InkWell(
-        canRequestFocus: false,
-        onTap: _isSaving ? null : _openAboutField,
-        borderRadius: BorderRadius.circular(AppRadius.input),
-        child: Container(
+      child: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: Material(
+          key: key,
+          color: AppColors.surfaceCard,
+          borderRadius: BorderRadius.circular(AppRadius.input),
+          child: InkWell(
+            canRequestFocus: false,
+            onTap: _isSaving ? null : _openAboutField,
+            borderRadius: BorderRadius.circular(AppRadius.input),
+            child: Container(
           constraints: const BoxConstraints(minHeight: 56),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
@@ -1868,8 +1880,8 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
             ],
           ),
         ),
+        ),
       ),
-    ),
     );
   }
 
@@ -2046,7 +2058,7 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            IconButton(
+            AppIconButton(
               tooltip: context.l10n.commonBack,
               padding: EdgeInsets.zero,
               constraints: BoxConstraints(
@@ -2086,15 +2098,17 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
     return _ProfileGamepadTarget(
       autofocus: field == ProfileEditField.name,
       onActivate: _isSaving ? null : () => _openField(field),
-      child: Material(
-      key: key,
-      color: AppColors.surfaceCard,
-      borderRadius: BorderRadius.circular(AppRadius.input),
-      child: InkWell(
-        canRequestFocus: false,
-        onTap: _isSaving ? null : () => _openField(field),
-        borderRadius: BorderRadius.circular(AppRadius.input),
-        child: InputDecorator(
+      child: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: Material(
+          key: key,
+          color: AppColors.surfaceCard,
+          borderRadius: BorderRadius.circular(AppRadius.input),
+          child: InkWell(
+            canRequestFocus: false,
+            onTap: _isSaving ? null : () => _openField(field),
+            borderRadius: BorderRadius.circular(AppRadius.input),
+            child: InputDecorator(
           decoration: InputDecoration(
             labelText: label,
             prefixIcon: Icon(icon),
@@ -2111,6 +2125,8 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
             ),
           ),
         ),
+          ),
+        ),
       ),
     ),
     );
@@ -2119,41 +2135,44 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
   Widget _buildGenderField({Key? key, bool showDropdown = false}) {
     return _ProfileGamepadTarget(
       onActivate: _openGenderMenu,
-      child: Material(
-        key: _genderFieldKey,
-        color: Colors.transparent,
-        child: KeyedSubtree(
-          key: key,
-          child: InkWell(
-          canRequestFocus: false,
-          onTap: _openGenderMenu,
-          borderRadius: BorderRadius.circular(AppRadius.input),
-          child: InputDecorator(
-            decoration: InputDecoration(
-              labelText: context.l10n.profileGender,
-              prefixIcon: const Icon(Icons.wc_rounded),
-              filled: true,
-              fillColor: AppColors.surfaceCard,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    localizeGender(_gender, context.l10n),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 16,
-                      height: 1.25,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
+      child: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: Material(
+          key: _genderFieldKey,
+          color: Colors.transparent,
+          child: KeyedSubtree(
+            key: key,
+            child: InkWell(
+              canRequestFocus: false,
+              onTap: _openGenderMenu,
+              borderRadius: BorderRadius.circular(AppRadius.input),
+              child: InputDecorator(
+                decoration: InputDecoration(
+                  labelText: context.l10n.profileGender,
+                  prefixIcon: const Icon(Icons.wc_rounded),
+                  filled: true,
+                  fillColor: AppColors.surfaceCard,
                 ),
-                if (showDropdown) const Icon(Icons.arrow_drop_down),
-              ],
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        localizeGender(_gender, context.l10n),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 16,
+                          height: 1.25,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    if (showDropdown) const Icon(Icons.arrow_drop_down),
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
         ),
       ),
     );
@@ -2174,13 +2193,15 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
         _avatarKind = AvatarKind.preset;
         _avatarValue = index.toString();
       }),
-      child: GestureDetector(
-        onTap: () => setState(() {
-          _avatarKind = AvatarKind.preset;
-          _avatarValue = index.toString();
-        }),
-        child: AnimatedContainer(
-          key: ValueKey('compact_avatar_preset_$index'),
+      child: AppMagnifySurface(
+        fillColor: AppColors.accentSoft,
+        child: GestureDetector(
+          onTap: () => setState(() {
+            _avatarKind = AvatarKind.preset;
+            _avatarValue = index.toString();
+          }),
+          child: AnimatedContainer(
+            key: ValueKey('compact_avatar_preset_$index'),
           duration: AppDurations.short,
           width: size,
           height: size,
@@ -2193,10 +2214,11 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
               width: 2,
             ),
           ),
-          child: Icon(
-            _presetAvatarIcons[index],
-            color: AppColors.accentStart,
-            size: iconSize,
+            child: Icon(
+              _presetAvatarIcons[index],
+              color: AppColors.accentStart,
+              size: iconSize,
+            ),
           ),
         ),
       ),
@@ -2210,7 +2232,7 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
       onActivate: (_isSaving || _isAvatarProcessing) ? null : _pickImage,
       child: Builder(
         builder: (context) {
-          return OutlinedButton.icon(
+          return AppOutlinedButton.icon(
             onPressed:
                 (_isSaving || _isAvatarProcessing) ? null : _pickImage,
             style: AppButtonStyles.of(
@@ -2571,19 +2593,21 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
       child: _ProfileGamepadTarget(
       radius: AppRadius.input,
       onActivate: () => setState(() => _showStatsToOthers = !checked),
-      child: Material(
-        key: const ValueKey('compact_show_stats'),
-        color: Colors.transparent,
-        child: InkWell(
-          canRequestFocus: false,
-          onTap: () => setState(() => _showStatsToOthers = !checked),
-          borderRadius: BorderRadius.circular(AppRadius.input),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                AnimatedContainer(
+      child: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: Material(
+          key: const ValueKey('compact_show_stats'),
+          color: Colors.transparent,
+          child: InkWell(
+            canRequestFocus: false,
+            onTap: () => setState(() => _showStatsToOthers = !checked),
+            borderRadius: BorderRadius.circular(AppRadius.input),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  AnimatedContainer(
                   duration: const Duration(milliseconds: 140),
                   width: 22,
                   height: 22,
@@ -2617,6 +2641,7 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
             ),
           ),
         ),
+      ),
       ),
     ),
     );
@@ -2774,30 +2799,33 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
                           _avatarKind = AvatarKind.preset;
                           _avatarValue = index.toString();
                         }),
-                        child: GestureDetector(
-                          onTap: () => setState(() {
-                            _avatarKind = AvatarKind.preset;
-                            _avatarValue = index.toString();
-                          }),
-                          child: AnimatedContainer(
-                            duration: AppDurations.short,
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: selected
-                                    ? AppColors.accentStart
-                                    : Colors.transparent,
-                                width: 2,
+                        child: AppMagnifySurface(
+                          fillColor: AppColors.accentSoft,
+                          child: GestureDetector(
+                            onTap: () => setState(() {
+                              _avatarKind = AvatarKind.preset;
+                              _avatarValue = index.toString();
+                            }),
+                            child: AnimatedContainer(
+                              duration: AppDurations.short,
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: selected
+                                      ? AppColors.accentStart
+                                      : Colors.transparent,
+                                  width: 2,
+                                ),
                               ),
-                            ),
-                            child: CircleAvatar(
-                              radius: 20,
-                              backgroundColor: AppColors.accentSoft,
-                              child: Icon(
-                                _presetAvatarIcons[index],
-                                color: AppColors.accentStart,
-                                size: 24,
+                              child: CircleAvatar(
+                                radius: 20,
+                                backgroundColor: AppColors.accentSoft,
+                                child: Icon(
+                                  _presetAvatarIcons[index],
+                                  color: AppColors.accentStart,
+                                  size: 24,
+                                ),
                               ),
                             ),
                           ),
@@ -2849,7 +2877,7 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
             radius: 20,
             shape: GamepadHighlightShape.circle,
             onActivate: _isSaving ? null : widget.onCancel,
-            child: IconButton(
+            child: AppIconButton(
               onPressed: _isSaving ? null : widget.onCancel,
               icon: const Icon(Icons.close),
               color: Colors.red,

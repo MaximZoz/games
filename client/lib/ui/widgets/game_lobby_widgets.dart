@@ -26,6 +26,7 @@ import 'package:multigames_client/ui/widgets/gradient_card.dart';
 import 'package:multigames_ui/widgets/gradient_border.dart';
 import 'package:multigames_client/ui/widgets/user_profile_dialog.dart';
 import 'package:multigames_client/utils/user_error.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 export 'package:multigames_client/games/framework/game_gamepad.dart'
     show wrapLobbyGamepad;
@@ -169,12 +170,14 @@ class LobbyShareLinkCard extends StatelessWidget {
       child: GradientCard(
         animate: false,
         padding: EdgeInsets.zero,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            child: Padding(
+        child: AppMagnifySurface(
+          fillColor: Colors.transparent,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
               child: Row(
                 children: [
@@ -222,6 +225,7 @@ class LobbyShareLinkCard extends StatelessWidget {
               ),
             ),
           ),
+        ),
         ),
       ),
     );
@@ -284,38 +288,43 @@ class LobbySearchAction extends StatelessWidget {
             message: searching ? context.l10n.lobbySearchingOpponent : label,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Material(
-                color: AppColors.surfaceCard,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  side: BorderSide(
-                    color: AppColors.accentStart.withValues(
-                      alpha: active || showLoading ? 0.7 : 0.35,
+              child: AppMagnifySurface(
+                fillColor: AppColors.surfaceCard,
+                child: Material(
+                  color: AppColors.surfaceCard,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    side: BorderSide(
+                      color: AppColors.accentStart.withValues(
+                        alpha: active || showLoading ? 0.7 : 0.35,
+                      ),
                     ),
                   ),
-                ),
-                child: InkWell(
-                  onTap: onTap,
-                  splashColor: apiActionSplash,
-                  highlightColor: apiActionSplash,
-                  borderRadius: BorderRadius.circular(10),
-                  child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        leading,
-                        const SizedBox(width: 4),
-                        Text(
-                          label,
-                          style: TextStyle(
-                            color: AppColors.accentStart,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 12,
+                  child: InkWell(
+                    onTap: onTap,
+                    splashColor: apiActionSplash,
+                    highlightColor: apiActionSplash,
+                    borderRadius: BorderRadius.circular(10),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 5,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          leading,
+                          const SizedBox(width: 4),
+                          Text(
+                            label,
+                            style: TextStyle(
+                              color: AppColors.accentStart,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -426,16 +435,18 @@ class LobbyMultiPlayersCard extends ConsumerWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     for (final player in players)
-                      Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(20),
-                          onTap: () => _openPlayerProfile(
-                            context,
-                            ref,
-                            player,
-                          ),
-                          child: Padding(
+                      AppMagnifySurface(
+                        fillColor: Colors.transparent,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(20),
+                            onTap: () => _openPlayerProfile(
+                              context,
+                              ref,
+                              player,
+                            ),
+                            child: Padding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 2,
                               vertical: 2,
@@ -465,6 +476,7 @@ class LobbyMultiPlayersCard extends ConsumerWidget {
                             ),
                           ),
                         ),
+                        ),
                       ),
                     for (var i = players.length; i < seats; i++)
                       const LobbyEmptySeatAvatar(),
@@ -474,7 +486,7 @@ class LobbyMultiPlayersCard extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: 8),
-          IconButton(
+          AppIconButton(
             tooltip: context.l10n.chatGroupTooltip,
             onPressed: canOpenChat ? onOpenChat : null,
             icon: Badge(
@@ -489,7 +501,7 @@ class LobbyMultiPlayersCard extends ConsumerWidget {
             color: AppColors.accentStart,
           ),
           if (canAddFriend)
-            IconButton(
+            AppIconButton(
               tooltip: context.l10n.friendsAdd,
               onPressed: onAddFriend,
               icon: const Icon(Icons.person_add_alt_1_rounded),
@@ -835,7 +847,7 @@ class LobbyInviteAcceptView extends StatelessWidget {
                     child: ApiActionSurface(
                       onPressed: onJoin,
                       loading: joining,
-                      builder: (context, showLoading, onTap) => FilledButton(
+                      builder: (context, showLoading, onTap) => AppFilledButton(
                         onPressed: onTap,
                         style: AppButtonStyles.of(
                           minimumSize: const Size.fromHeight(48),
@@ -970,14 +982,16 @@ class LobbyFriendsInviteCard extends ConsumerWidget {
                         message: context.l10n.userInfoTitle,
                         child: MouseRegion(
                           cursor: SystemMouseCursors.click,
-                          child: GestureDetector(
-                            onTap: () => _openFriendProfile(
-                              context,
-                              ref,
-                              friend,
-                            ),
-                            behavior: HitTestBehavior.opaque,
-                            child: Row(
+                          child: AppMagnifySurface(
+                            fillColor: Colors.transparent,
+                            child: GestureDetector(
+                              onTap: () => _openFriendProfile(
+                                context,
+                                ref,
+                                friend,
+                              ),
+                              behavior: HitTestBehavior.opaque,
+                              child: Row(
                               children: [
                                 avatar,
                                 const SizedBox(width: 10),
@@ -1014,6 +1028,7 @@ class LobbyFriendsInviteCard extends ConsumerWidget {
                                   ),
                                 ),
                               ],
+                            ),
                             ),
                           ),
                         ),
@@ -1241,41 +1256,45 @@ class LobbyInviteActionButton extends StatelessWidget {
         loading: busy,
         builder: (context, showLoading, onTap) {
           final active = onTap != null;
-          return Material(
-            color: AppColors.surfaceCard,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-              side: BorderSide(
-                color: AppColors.accentStart
-                    .withValues(alpha: active || showLoading ? 0.7 : 0.35),
+          return AppMagnifySurface(
+            fillColor: AppColors.surfaceCard,
+            child: Material(
+              color: AppColors.surfaceCard,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+                side: BorderSide(
+                  color: AppColors.accentStart
+                      .withValues(alpha: active || showLoading ? 0.7 : 0.35),
+                ),
               ),
-            ),
-            child: InkWell(
-              onTap: onTap,
-              splashColor: apiActionSplash,
-              highlightColor: apiActionSplash,
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                child: showLoading
-                    ? SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.accentStart,
-                        ),
-                      )
-                    : Text(
-                        label,
-                        style: TextStyle(
-                          color: AppColors.accentStart.withValues(
-                            alpha: enabled ? 1 : 0.45,
+              child: InkWell(
+                onTap: onTap,
+                splashColor: apiActionSplash,
+                highlightColor: apiActionSplash,
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                  child: showLoading
+                      ? SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.accentStart,
                           ),
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
+                        )
+                      : Text(
+                          label,
+                          style: TextStyle(
+                            color: AppColors.accentStart.withValues(
+                              alpha: enabled ? 1 : 0.45,
+                            ),
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
                         ),
-                      ),
+                ),
               ),
             ),
           );

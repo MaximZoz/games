@@ -347,7 +347,7 @@ class _ChessGameScreenState extends ConsumerState<ChessGameScreen> {
     };
     final pieces = options.keys.toList(growable: false);
     var cursor = 0;
-    return showDialog<int>(
+    return showSeasonalDialog<int>(
       context: context,
       builder: (dialogContext) {
         return StatefulBuilder(
@@ -382,25 +382,28 @@ class _ChessGameScreenState extends ConsumerState<ChessGameScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 4),
                         child: GamepadHinted(
                           action: GamepadAction.confirm,
-                          child: InkWell(
-                            onTap: () =>
-                                Navigator.of(dialogContext).pop(pieces[i]),
-                            borderRadius: BorderRadius.circular(8),
-                            child: Container(
-                              width: 56,
-                              height: 56,
-                              decoration: BoxDecoration(
-                                color: _kPromoBg,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: i == cursor
-                                      ? AppColors.accentStart
-                                      : Colors.transparent,
-                                  width: 2,
+                          child: AppMagnifySurface(
+                            fillColor: _kPromoBg,
+                            child: InkWell(
+                              onTap: () =>
+                                  Navigator.of(dialogContext).pop(pieces[i]),
+                              borderRadius: BorderRadius.circular(8),
+                              child: Container(
+                                width: 56,
+                                height: 56,
+                                decoration: BoxDecoration(
+                                  color: _kPromoBg,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: i == cursor
+                                        ? AppColors.accentStart
+                                        : Colors.transparent,
+                                    width: 2,
+                                  ),
                                 ),
-                              ),
-                              child: ChessPieceGlyph(
-                                piece: pieces[i] + seat * 6,
+                                child: ChessPieceGlyph(
+                                  piece: pieces[i] + seat * 6,
+                                ),
                               ),
                             ),
                           ),

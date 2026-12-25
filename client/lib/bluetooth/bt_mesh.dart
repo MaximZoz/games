@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:multigames_client/bluetooth/bt_channels.dart';
 import 'package:multigames_client/bluetooth/bt_codec.dart';
+import 'package:multigames_client/bluetooth/bt_ids.dart';
 import 'package:multigames_client/bluetooth/bt_radio.dart';
 
 /// Версия протокола. Сосед с другой версией в список не попадает:
@@ -198,6 +199,27 @@ class BtMesh extends ChangeNotifier {
   bool isInRange(String deviceId) => _inRangeNow(deviceId);
 
   /// Чат и партия говорят, кого не снимать и у кого лежит неотправленное.
+  void applyProfileSnap(String deviceId, Map<String, dynamic> body) {
+    final peer = _peers[deviceId];
+    if (peer == null) return;
+    final name = (body['name'] ?? '').toString().trim();
+    final uid = (body['uid'] ?? peer.accountId)?.toString();
+    _peers[deviceId] = BtPeer(
+      deviceId: deviceId,
+      name: name.isEmpty ? peer.name : name,
+      avatarKind: (body['ak'] ?? peer.avatarKind).toString(),
+      avatarValue:
+          body.containsKey('av') ? body['av']?.toString() : peer.avatarValue,
+      frameCode:
+          body.containsKey('fc') ? body['fc']?.toString() : peer.frameCode,
+      frameColor:
+          body.containsKey('fl') ? body['fl']?.toString() : peer.frameColor,
+      accountId: uid,
+      status: peer.status,
+    );
+    notifyListeners();
+  }
+
   void setChannelHints(BtChannelHints hints) {
     final sig = _hintSignature(hints);
     if (sig == _hintSig) return;
@@ -208,6 +230,12 @@ class BtMesh extends ChangeNotifier {
       if (_disposed) return;
       _steer();
     });
+  }
+
+  /// Сразу пересчитать каналы (отправка в очереди, открытый диалог).
+  void nudgeLinks() {
+    if (!_running || _disposed) return;
+    _steer();
   }
 
   Stream<BtMessage> get messages => _messages.stream;
@@ -279,6 +307,12 @@ class BtMesh extends ChangeNotifier {
     _status = Map.unmodifiable(status);
     for (final session in _primary.values) {
       _write(session, {'t': _statusTopic, 'st': _status});
+    }
+    if (status.containsKey('lobby')) {
+      scheduleMicrotask(() {
+        if (_disposed || !_running) return;
+        nudgeLinks();
+      });
     }
   }
 
@@ -410,27 +444,45 @@ class BtMesh extends ChangeNotifier {
     ];
   }
 
+  bool _dialUrgentFor(String? deviceId) {
+    if (_hints.lobbyPulse) return true;
+    if (deviceId == null || deviceId.isEmpty) return false;
+    if (deviceId == _hints.openDialog) return true;
+    return _hints.heat[deviceId]?.unsent ?? false;
+  }
+
   List<BtWaiter> _waiters(DateTime now) {
     final list = <BtWaiter>[];
+    final lobbyPulse = _hints.lobbyPulse;
     for (final seen in _seenAt.entries) {
       if (now.difference(seen.value) > timing.inRangeFor) continue;
       final handle = seen.key;
       if (_banned.contains(handle) || _connecting.contains(handle)) continue;
+      final device = _handleDevice[handle];
       final retryAt = _retryAt[handle];
-      if (retryAt != null && now.isBefore(retryAt)) continue;
+      if (retryAt != null &&
+          now.isBefore(retryAt) &&
+          !_dialUrgentFor(device)) {
+        continue;
+      }
       if (_sessions.any((s) => s.link.isOpen && s.link.handle == handle)) {
         continue;
       }
-      final device = _handleDevice[handle];
       if (device != null && isConnected(device)) continue;
-      if (device != null && _awaitFresh.contains(device)) continue;
       final heat = device == null ? null : _hints.heat[device];
+      if (device != null && _awaitFresh.contains(device)) {
+        final urgent = device == _hints.openDialog ||
+            (heat?.unsent ?? false) ||
+            lobbyPulse;
+        if (!urgent) continue;
+      }
       list.add(BtWaiter(
         handle: handle,
         deviceId: device,
         rssi: _rssi[handle] ?? 0,
         unsent: heat?.unsent ?? false,
         opened: device != null && device == _hints.openDialog,
+        lobbyScan: lobbyPulse,
         lastLinkAt: device == null ? null : _lastLinkAt[device],
       ));
     }
@@ -441,9 +493,12 @@ class BtMesh extends ChangeNotifier {
     if (_connecting.contains(handle) || _banned.contains(handle)) return;
     if (_sessions.any((s) => s.link.isOpen && s.link.handle == handle)) return;
     final now = DateTime.now();
-    final retryAt = _retryAt[handle];
-    if (retryAt != null && now.isBefore(retryAt)) return;
     final known = _handleDevice[handle];
+    final urgent = _dialUrgentFor(known);
+    final retryAt = _retryAt[handle];
+    if (retryAt != null && now.isBefore(retryAt) && !urgent) {
+      return;
+    }
     if (known != null) {
       if (_primary[known]?.link.isOpen == true) return;
       // Знакомого соседа после разрыва переподключает устройство с меньшим
@@ -451,7 +506,8 @@ class BtMesh extends ChangeNotifier {
       // два канала, лишний закрывается — а на части телефонов вместе с ним
       // рвётся и основной, и всё начинается заново.
       final lostAt = _lostAt[known];
-      if (_identity.deviceId.compareTo(known) > 0 &&
+      if (!urgent &&
+          _identity.deviceId.compareTo(known) > 0 &&
           lostAt != null &&
           now.difference(lostAt) < yieldFor) {
         return;
@@ -505,7 +561,7 @@ class BtMesh extends ChangeNotifier {
         .toList()
       ..sort();
     final protected = hints.protected.toList()..sort();
-    return '${hints.gameActive}|${hints.openDialog}|${protected.join(',')}|${heat.join(',')}';
+    return '${hints.gameActive}|${hints.openDialog}|${hints.lobbyPulse}|${protected.join(',')}|${heat.join(',')}';
   }
 
   Future<void> _connect(String handle) async {
@@ -641,13 +697,28 @@ class BtMesh extends ChangeNotifier {
     _failures.remove(session.link.handle);
     _retryAt.remove(session.link.handle);
     final status = message['st'];
+    final existing = _peers[peerId];
+    final helloKind = (message['ak'] ?? 'letter').toString();
+    final helloValue = message['av']?.toString();
+    final avatar = btRicherAvatar(
+      kindA: existing?.avatarKind ?? 'letter',
+      valueA: existing?.avatarValue,
+      kindB: helloKind,
+      valueB: helloValue,
+    );
     final peer = BtPeer(
       deviceId: peerId,
       name: (message['n'] ?? '').toString(),
-      avatarKind: (message['ak'] ?? 'letter').toString(),
-      avatarValue: message['av']?.toString(),
-      frameCode: message['fc']?.toString(),
-      frameColor: message['fl']?.toString(),
+      avatarKind: avatar.kind,
+      avatarValue: avatar.value,
+      frameCode: btRicherOptionalField(
+        message['fc']?.toString(),
+        existing?.frameCode,
+      ),
+      frameColor: btRicherOptionalField(
+        message['fl']?.toString(),
+        existing?.frameColor,
+      ),
       accountId: _accountOf(message['uid']),
       status: status is Map ? Map<String, dynamic>.from(status) : const {},
     );

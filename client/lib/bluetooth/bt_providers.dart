@@ -10,6 +10,7 @@ import 'package:multigames_client/bluetooth/bt_table.dart';
 import 'package:multigames_client/core/offline_disk_cache.dart';
 import 'package:multigames_client/core/offline_mode_provider.dart';
 import 'package:multigames_client/games/offline_session_hold.dart';
+import 'package:multigames_client/profile/profile_photos.dart';
 import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
 
@@ -36,11 +37,38 @@ BtProfile _profileOf(
       frameColor: frameColor,
     );
 
-Future<void> _syncBtProfile(BtHub hub, AuthUser? user) async {
+Future<void> _warmBtProfileSnapshotCache(Ref ref, String userId) async {
+  try {
+    final showcase = await ref
+        .read(shopRepositoryProvider)
+        .listCollectionsShowcase(userId);
+    if (showcase.isNotEmpty) {
+      await OfflineDiskCache.savePeerShowcase(userId, showcase);
+    }
+  } catch (_) {}
+  try {
+    final photos =
+        await ref.read(profilePhotosRepositoryProvider).listPhotos(userId);
+    if (photos.isNotEmpty) {
+      await OfflineDiskCache.savePeerProfilePhotos(userId, photos);
+      for (final photo in photos) {
+        try {
+          final bytes = await ref
+              .read(profilePhotosRepositoryProvider)
+              .fetchPhotoBytes(photo.id);
+          await OfflineDiskCache.saveProfilePhotoBytes(photo.id, bytes);
+        } catch (_) {}
+      }
+    }
+  } catch (_) {}
+}
+
+Future<void> _syncBtProfile(Ref ref, BtHub hub, AuthUser? user) async {
   InventoryCapabilities? caps;
   final userId = user?.id;
   if (userId != null && userId.isNotEmpty) {
     caps = await OfflineDiskCache.loadCapabilities(userId);
+    unawaited(_warmBtProfileSnapshotCache(ref, userId));
   }
   hub.setProfile(
     _profileOf(
@@ -62,7 +90,7 @@ final btHubProvider = ChangeNotifierProvider<BtHub>((ref) {
     ..setOffline(ref.read(isOfflineProvider));
   ref
     ..listen(authStateProvider, (_, next) {
-      unawaited(_syncBtProfile(hub, next.valueOrNull));
+      unawaited(_syncBtProfile(ref, hub, next.valueOrNull));
     })
     ..listen(inventoryCapabilitiesProvider, (_, next) {
       final caps = next.valueOrNull;
@@ -85,7 +113,7 @@ final btHubProvider = ChangeNotifierProvider<BtHub>((ref) {
     if (offlineEmojiConsumed != null) offlineEmojiConsumed = null;
     if (onLeaveGamesSession != null) onLeaveGamesSession = null;
   });
-  unawaited(_syncBtProfile(hub, ref.read(authStateProvider).valueOrNull));
+  unawaited(_syncBtProfile(ref, hub, ref.read(authStateProvider).valueOrNull));
   unawaited(hub.init());
   return hub;
 });

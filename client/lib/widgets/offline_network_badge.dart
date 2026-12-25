@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 const offlineNetworkBadgeKey = ValueKey<String>('offline-network-badge');
 
@@ -28,7 +29,7 @@ class OfflineNetworkBadge extends StatelessWidget {
       radius: 20,
       borderWidth: 2,
       onActivate: onPressed,
-      child: IconButton(
+      child: AppIconButton(
         icon: Icon(
           Icons.cloud_off_rounded,
           size: 20,

@@ -8,6 +8,7 @@ import 'package:multigames_client/games/games_repository.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/widgets/gradient_card.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Карточка «Наблюдение» — общая для всех игр (лобби / список).
 ///
@@ -32,8 +33,10 @@ class GameObservationCard extends ConsumerWidget {
     return GradientCard(
       animate: false,
       padding: const EdgeInsets.all(16),
-      child: InkWell(
-        onTap: () async {
+      child: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: InkWell(
+          onTap: () async {
           var gt = normalizeGameType(obs.gameType);
           final resolved =
               await ref.read(gameSessionApiProvider).resolveGameType(obs.gameId);
@@ -82,6 +85,7 @@ class GameObservationCard extends ConsumerWidget {
             ),
             const Icon(Icons.arrow_forward_ios_rounded, size: 16),
           ],
+        ),
         ),
       ),
     );

@@ -9,6 +9,7 @@ import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/router.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/responsive.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// На телефоне в браузере: лобби по https открывает установленное приложение.
 ///
@@ -61,7 +62,7 @@ class _OpenInAppBannerState extends ConsumerState<OpenInAppBanner> {
               child: Row(
                 children: [
                   Expanded(
-                    child: FilledButton(
+                    child: AppFilledButton(
                       onPressed: () => openNativeAppHandoff(handoff),
                       child: Text(
                         l10n.openInApp,
@@ -70,7 +71,7 @@ class _OpenInAppBannerState extends ConsumerState<OpenInAppBanner> {
                       ),
                     ),
                   ),
-                  IconButton(
+                  AppIconButton(
                     tooltip: l10n.commonClose,
                     onPressed: () {
                       dismissNativeAppBanner();

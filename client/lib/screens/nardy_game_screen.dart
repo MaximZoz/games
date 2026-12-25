@@ -1213,11 +1213,13 @@ class _NardyGameScreenState extends ConsumerState<NardyGameScreen> {
       message: l10n.nardyAutoConfirmHint,
       child: GamepadHinted(
         action: GamepadAction.confirm,
-        child: InkWell(
-          onTap: () => unawaited(
-              ref.read(nardyAutoConfirmProvider.notifier).set(!value)),
-          borderRadius: BorderRadius.circular(8),
-          child: Row(
+        child: AppMagnifySurface(
+          fillColor: Colors.transparent,
+          child: InkWell(
+            onTap: () => unawaited(
+                ref.read(nardyAutoConfirmProvider.notifier).set(!value)),
+            borderRadius: BorderRadius.circular(8),
+            child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox(
@@ -1246,6 +1248,7 @@ class _NardyGameScreenState extends ConsumerState<NardyGameScreen> {
               ),
             ],
           ),
+        ),
         ),
       ),
     );

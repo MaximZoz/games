@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_theme.dart';
+import 'app_magnify_surface.dart';
 import 'gradient_card.dart';
 
 /// Универсальная карточка для контента: игры, друзья, лобби, приглашения и т.д.
@@ -117,12 +118,15 @@ class ContentCard extends StatelessWidget {
       borderWidth: borderWidth,
       animateBorder: animateBorder,
       child: onTap != null
-          ? Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: onTap,
-                borderRadius: BorderRadius.circular(AppRadius.card),
-                child: content,
+          ? AppMagnifySurface(
+              fillColor: Colors.transparent,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: onTap,
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  child: content,
+                ),
               ),
             )
           : content,

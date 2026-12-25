@@ -10,6 +10,7 @@ import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/screens/game_stats_screen.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/widgets/game_type_icon.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Секция счёта head-to-head в попапе профиля при клике на игрока.
 ///
@@ -403,7 +404,7 @@ void showHeadToHeadStatsDialog({
   required String opponentId,
   required String title,
 }) {
-  showDialog<void>(
+  showSeasonalDialog<void>(
     context: context,
     builder: (ctx) {
       void close() {
@@ -452,7 +453,7 @@ void showHeadToHeadStatsDialog({
                       Focus(
                         canRequestFocus: false,
                         descendantsAreFocusable: false,
-                        child: IconButton(
+                        child: AppIconButton(
                           onPressed: close,
                           icon: const Icon(Icons.close_rounded),
                           tooltip: ctx.l10n.commonClose,
@@ -487,28 +488,31 @@ class StatsIconButton extends StatelessWidget {
     return GamepadFocusBlock(
       radius: 12,
       onActivate: onTap,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          canRequestFocus: false,
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: Tooltip(
-            message: context.l10n.statsTitle,
-            child: Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: AppColors.accentSoft,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: AppColors.accentStart.withValues(alpha: 0.35),
+      child: AppMagnifySurface(
+        fillColor: AppColors.accentSoft,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            canRequestFocus: false,
+            borderRadius: BorderRadius.circular(12),
+            onTap: onTap,
+            child: Tooltip(
+              message: context.l10n.statsTitle,
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.accentSoft,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.accentStart.withValues(alpha: 0.35),
+                  ),
                 ),
-              ),
-              child: Icon(
-                Icons.bar_chart_rounded,
-                size: 22,
-                color: AppColors.accentStart,
+                child: Icon(
+                  Icons.bar_chart_rounded,
+                  size: 22,
+                  color: AppColors.accentStart,
+                ),
               ),
             ),
           ),

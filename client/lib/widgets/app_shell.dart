@@ -51,6 +51,8 @@ import 'package:multigames_client/ui/widgets/game_fly_overlay.dart';
 import 'package:multigames_client/ui/widgets/coin_icon.dart';
 import 'package:multigames_client/ui/widgets/gradient_background.dart';
 import 'package:multigames_client/ui/widgets/seasonal_background.dart';
+import 'package:multigames_client/ui/widgets/seasonal_foreground.dart';
+import 'package:multigames_client/ui/widgets/seasonal_glass_scope.dart';
 import 'package:multigames_client/season/season_provider.dart';
 import 'package:multigames_client/ui/widgets/keyboard_inset_hud.dart';
 import 'package:multigames_client/shop/pending_purchases.dart';
@@ -61,6 +63,7 @@ import 'package:multigames_client/ui/widgets/app_snack_bar.dart';
 import 'package:multigames_client/ui/widgets/go_online_dialog.dart';
 import 'package:multigames_client/widgets/offline_network_badge.dart';
 import 'package:multigames_client/widgets/server_unreachable_gate.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 Future<void> _flushBluetoothOnline(WidgetRef ref) async {
   final hub = ref.read(btHubProvider);
@@ -339,6 +342,7 @@ class AppShell extends ConsumerStatefulWidget {
 class _AppShellState extends ConsumerState<AppShell> {
   /// Слот левой иконки тулбара переживает смену Flexible/Expanded.
   final GlobalKey _toolbarSlotKey = GlobalKey();
+  final SeasonalGlassScopeData _seasonalGlass = SeasonalGlassScopeData();
 
   Widget _shellToolbarLeading({
     required bool narrow,
@@ -1123,7 +1127,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       children: [
         // Одна заливка: status bar (чёлка) + тулбар — тот же цвет, что низ.
         ColoredBox(
-          color: AppColors.surfaceUnified,
+          color: Colors.transparent,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1259,7 +1263,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                                                 .logout(),
                                           );
                                         },
-                                        child: IconButton(
+                                        child: AppIconButton(
                                           icon: const Icon(Icons.logout),
                                           onPressed: () async {
                                             await ref
@@ -1289,7 +1293,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                               ],
                             );
                           }
-                          return IconButton(
+                          return AppIconButton(
                             icon: const Icon(Icons.login),
                             onPressed: () => context.go('/login'),
                             tooltip: context.l10n.loginTooltip,
@@ -1303,7 +1307,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
                         ),
-                        error: (_, __) => IconButton(
+                        error: (_, __) => AppIconButton(
                           icon: const Icon(Icons.login),
                           onPressed: () => context.go('/login'),
                           tooltip: context.l10n.loginTooltip,
@@ -1447,7 +1451,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         child: IgnorePointer(
           ignoring: navCollapsed,
           child: ColoredBox(
-            color: AppColors.surfaceUnified,
+            color: Colors.transparent,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1487,15 +1491,17 @@ class _AppShellState extends ConsumerState<AppShell> {
         updateState.deferredUntilGameEnd &&
         !updateState.bannerDismissed;
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        const Positioned.fill(
-          child: GradientBackground(
-            cloudIntensity: 0.7,
-            child: SizedBox.expand(),
+    return SeasonalGlassScope(
+      notifier: _seasonalGlass,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Positioned.fill(
+            child: GradientBackground(
+              cloudIntensity: 0.7,
+              child: SizedBox.expand(),
+            ),
           ),
-        ),
         // Свой Messenger: SnackBar привязан к этому Scaffold с bottom nav,
         // а не к корневому на весь экран.
         ScaffoldMessenger(
@@ -1557,7 +1563,9 @@ class _AppShellState extends ConsumerState<AppShell> {
             top: topInset,
             child: const KeyboardInsetHud(),
           ),
-      ],
+          const Positioned.fill(child: SeasonalForegroundLayer()),
+        ],
+      ),
     );
   }
 }
@@ -1589,7 +1597,7 @@ class _AppUpdateBanner extends StatelessWidget {
       color: Colors.transparent,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColors.surfaceCard.withValues(alpha: 0.96),
+          color: AppColors.surfaceCardTranslucent,
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
@@ -1615,11 +1623,11 @@ class _AppUpdateBanner extends StatelessWidget {
                   ),
                 ),
               ),
-              TextButton(
+              AppTextLinkButton(
                 onPressed: onUpdate,
                 child: Text(l10n.appUpdateOk),
               ),
-              IconButton(
+              AppIconButton(
                 tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 onPressed: onDismiss,
                 icon: const Icon(Icons.close_rounded, size: 18),
@@ -2211,35 +2219,46 @@ Widget _navIcon(
     badgeValue = homeBadgeCount;
   }
 
+  final Widget content;
   if (badgeValue <= 0) {
-    return baseIcon;
-  }
-  // Кружок чуть выше иконки. Высоту панели не увеличиваем — иначе меню
-  // толще. Родитель открытой панели этот выступ не клипует.
-  return Stack(
-    clipBehavior: Clip.none,
-    children: [
-      baseIcon,
-      Positioned(
-        right: -6,
-        top: -4,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-          decoration: BoxDecoration(
-            color: Colors.red.shade600,
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Text(
-            badgeValue > 99 ? '99+' : '$badgeValue',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
+    content = baseIcon;
+  } else {
+    // Кружок чуть выше иконки. Высоту панели не увеличиваем — иначе меню
+    // толще. Родитель открытой панели этот выступ не клипует.
+    content = Stack(
+      clipBehavior: Clip.none,
+      children: [
+        baseIcon,
+        Positioned(
+          right: -6,
+          top: -4,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+            decoration: BoxDecoration(
+              color: Colors.red.shade600,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              badgeValue > 99 ? '99+' : '$badgeValue',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ),
-      ),
-    ],
+      ],
+    );
+  }
+  return SeasonalGlassReporter(
+    magnify: true,
+    fillColor: AppColors.navPill,
+    child: SizedBox(
+      width: _navIconSize + 12,
+      height: _navIconBandHeight,
+      child: Center(child: content),
+    ),
   );
 }
 
@@ -2257,7 +2276,7 @@ class _AdminIconWithBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final icon = IconButton(
+    final icon = AppIconButton(
       icon: const Icon(Icons.admin_panel_settings),
       onPressed: onTap,
       tooltip: tooltip,

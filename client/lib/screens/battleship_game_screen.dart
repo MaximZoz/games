@@ -1565,7 +1565,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
                             style: const TextStyle(color: GamePalette.danger),
                           ),
                           const SizedBox(height: 16),
-                          TextButton(
+                          AppTextLinkButton(
                             onPressed: () => ref.invalidate(
                               battleshipGameProvider(widget.gameId),
                             ),
@@ -1672,7 +1672,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
             Expanded(
               child: GamepadHinted(
                 action: GamepadAction.actionY,
-                child: OutlinedButton.icon(
+                child: AppOutlinedButton.icon(
                   onPressed: _busy ? null : () => unawaited(_randomPlace()),
                   icon: const Icon(Icons.casino_rounded, size: 18),
                   label: Text(
@@ -1685,7 +1685,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
             const SizedBox(width: 8),
             GamepadHinted(
               action: GamepadAction.actionX,
-              child: IconButton.outlined(
+              child: AppIconButton.outlined(
                 onPressed:
                     _busy || selectedIdx == null ? null : _rotateSelected,
                 tooltip: context.l10n.gamesBattleshipRotate,
@@ -1699,7 +1699,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
           width: double.infinity,
           child: GamepadHinted(
             action: GamepadAction.menu,
-            child: FilledButton(
+            child: AppFilledButton(
               onPressed: _busy ? null : () => unawaited(_confirmPlace()),
               style: AppButtonStyles.of(),
               child: _busy

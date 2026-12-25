@@ -8,6 +8,8 @@ import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/shop/animated_emoji_util.dart';
 import 'package:multigames_client/shop/collection_condition.dart';
 import 'package:multigames_client/shop/collection_condition_scale.dart';
+import 'package:multigames_client/bluetooth/bt_hub.dart';
+import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
@@ -17,6 +19,7 @@ import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
 import 'package:multigames_client/core/gamepad/gamepad_ui.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/widgets/coin_icon.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Снятые с витрины предметы (логика магазина/витрины их не показывает).
 bool isRetiredCollectionItem(String code) => code == 'coll_fireworks';
@@ -212,7 +215,7 @@ Future<void> showCollectionFullscreen(
   List<CollectionElixirButton> elixirActions = const [],
   Widget? artwork,
 }) {
-  return showDialog<void>(
+  return showSeasonalDialog<void>(
     context: context,
     barrierColor: Colors.black.withValues(alpha: 0.92),
     builder: (dialogContext) {
@@ -590,8 +593,6 @@ class _CollectionFullscreenState extends State<_CollectionFullscreen> {
   }
 }
 
-/// Секция коллекций в карточке пользователя (по клику на аватар).
-/// Загружает витрину по [userId]; если пусто — ничего не рисует.
 class PeerCollectionsSection extends ConsumerWidget {
   const PeerCollectionsSection({
     super.key,
@@ -605,10 +606,17 @@ class PeerCollectionsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (userId.trim().isEmpty) return const SizedBox.shrink();
-    return FutureBuilder<List<InventoryItem>>(
-      future: ref.read(shopRepositoryProvider).listCollectionsShowcase(userId),
-      builder: (context, snap) {
-        final items = snap.data ?? const <InventoryItem>[];
+    ref.listen<int>(
+      btHubProvider.select((BtHub h) => h.profileSnapSeq),
+      (prev, next) {
+        if (prev != next) {
+          ref.invalidate(peerCollectionsShowcaseProvider(userId));
+        }
+      },
+    );
+    final async = ref.watch(peerCollectionsShowcaseProvider(userId));
+    return async.when(
+      data: (items) {
         if (items.isEmpty) return const SizedBox.shrink();
         final l10n = context.l10n;
         return Padding(
@@ -629,6 +637,8 @@ class PeerCollectionsSection extends ConsumerWidget {
           ),
         );
       },
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
     );
   }
 }
@@ -717,10 +727,12 @@ class _CollectionShowcaseGridState extends State<CollectionShowcaseGrid> {
                   radius: 14,
                   borderWidth: 2.4,
                   onActivate: () => _openShowcaseItem(context, it),
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => _openShowcaseItem(context, it),
-                    child: SizedBox(
+                  child: AppMagnifySurface(
+                    fillColor: Colors.transparent,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _openShowcaseItem(context, it),
+                      child: SizedBox(
                       width: CollectionShowcaseGrid.slotWidth,
                       height: CollectionShowcaseGrid.slotHeight,
                       child: Center(
@@ -729,6 +741,7 @@ class _CollectionShowcaseGridState extends State<CollectionShowcaseGrid> {
                           size: CollectionShowcaseGrid.emojiSize,
                           fallback: it.emoji,
                         ),
+                      ),
                       ),
                     ),
                   ),

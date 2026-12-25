@@ -1677,7 +1677,7 @@ class _IconWithBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const size = 40.0;
-    final btn = IconButton(
+    final btn = AppIconButton(
       onPressed: onPressed,
       icon: Icon(icon, size: 22),
       tooltip: tooltip,
@@ -1935,14 +1935,17 @@ class _MultiOpponentChip extends StatelessWidget {
       child: content,
     );
     if (onTap == null) return chip;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-          child: chip,
+    return AppMagnifySurface(
+      fillColor: Colors.transparent,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+            child: chip,
+          ),
         ),
       ),
     );
@@ -2663,12 +2666,14 @@ class _AnimatedGameCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cell = Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
+    final cell = AppMagnifySurface(
+      fillColor: Colors.transparent,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: highlighted
@@ -2707,6 +2712,7 @@ class _AnimatedGameCell extends StatelessWidget {
               : Center(
                   child: _SymbolWidget(symbol: symbol),
                 ),
+          ),
         ),
       ),
     );

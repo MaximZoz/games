@@ -31,6 +31,7 @@ import 'package:multigames_client/ui/widgets/app_sheet.dart';
 import 'package:multigames_client/ui/widgets/app_snack_bar.dart';
 import 'package:multigames_client/ui/widgets/app_update_dialog.dart';
 import 'package:multigames_client/ui/widgets/gradient_card.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 void _applySoundCategories(WidgetRef ref) {
   Sfx.instance.setCategories(
@@ -154,9 +155,11 @@ class SettingsScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.surfaceUnified,
-      body: SafeArea(
-        child: GamepadScrollPager(
+      backgroundColor: Colors.transparent,
+      body: AppOpaqueSurface(
+        transparent: true,
+        child: SafeArea(
+          child: GamepadScrollPager(
           builder: (context, controller) {
             return SingleChildScrollView(
               controller: controller,
@@ -173,12 +176,14 @@ class SettingsScreen extends ConsumerWidget {
                         group: 'settings-language',
                         debugKey: const ValueKey('settings-language-card'),
                         onActivate: openLanguage,
-                        child: InkWell(
-                          key: const ValueKey('settings-language'),
-                          canRequestFocus: false,
-                          onTap: openLanguage,
-                          borderRadius: BorderRadius.circular(AppRadius.card),
-                          child: Padding(
+                        child: AppMagnifySurface(
+                          fillColor: AppColors.surfaceCard,
+                          child: InkWell(
+                            key: const ValueKey('settings-language'),
+                            canRequestFocus: false,
+                            onTap: openLanguage,
+                            borderRadius: BorderRadius.circular(AppRadius.card),
+                            child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 4),
                             child: Row(
                               children: [
@@ -219,6 +224,7 @@ class SettingsScreen extends ConsumerWidget {
                                   color: AppColors.textSecondary,
                                 ),
                               ],
+                            ),
                             ),
                           ),
                         ),
@@ -305,12 +311,14 @@ class SettingsScreen extends ConsumerWidget {
                         group: 'settings-theme',
                         debugKey: const ValueKey('settings-theme-card'),
                         onActivate: openTheme,
-                        child: InkWell(
-                          key: const ValueKey('settings-theme'),
-                          canRequestFocus: false,
-                          onTap: openTheme,
-                          borderRadius: BorderRadius.circular(AppRadius.card),
-                          child: Padding(
+                        child: AppMagnifySurface(
+                          fillColor: AppColors.surfaceCard,
+                          child: InkWell(
+                            key: const ValueKey('settings-theme'),
+                            canRequestFocus: false,
+                            onTap: openTheme,
+                            borderRadius: BorderRadius.circular(AppRadius.card),
+                            child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 4),
                             child: Row(
                               children: [
@@ -347,6 +355,7 @@ class SettingsScreen extends ConsumerWidget {
                                   color: AppColors.textSecondary,
                                 ),
                               ],
+                            ),
                             ),
                           ),
                         ),
@@ -692,7 +701,7 @@ class SettingsScreen extends ConsumerWidget {
                           child: GamepadFocusBlock(
                             radius: AppRadius.button,
                             onActivate: openUpdate,
-                            child: FilledButton.icon(
+                            child: AppFilledButton.icon(
                               key: const ValueKey('settings-app-update'),
                               onPressed: openUpdate,
                               icon: const Icon(
@@ -711,6 +720,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
             );
           },
+        ),
         ),
       ),
     );
@@ -813,14 +823,17 @@ class _LanguagePickerSheet extends StatelessWidget {
       key: key,
       radius: 12,
       onActivate: onSelect,
-      child: ListTile(
-        leading: leading,
-        title: title,
-        subtitle: subtitle,
-        trailing: checked
-            ? Icon(Icons.check_rounded, color: AppColors.accentStart)
-            : null,
-        onTap: onSelect,
+      child: AppMagnifySurface(
+        fillColor: AppColors.surfaceCard,
+        child: ListTile(
+          leading: leading,
+          title: title,
+          subtitle: subtitle,
+          trailing: checked
+              ? Icon(Icons.check_rounded, color: AppColors.accentStart)
+              : null,
+          onTap: onSelect,
+        ),
       ),
     );
   }
@@ -861,7 +874,7 @@ class _LanguagePickerSheet extends StatelessWidget {
             shape: GamepadHighlightShape.circle,
             includeInEdgeFocus: false,
             onActivate: () => _close(context),
-            child: IconButton(
+            child: AppIconButton(
               key: const ValueKey('settings-language-close'),
               tooltip: l10n.commonClose,
               onPressed: () => _close(context),
@@ -976,52 +989,55 @@ class _SwitchRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final subtitleText = subtitle;
-    return InkWell(
-      canRequestFocus: false,
-      onTap: onChanged == null ? null : () => onChanged!(!value),
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                  if (subtitleText != null && subtitleText.isNotEmpty) ...[
-                    const SizedBox(height: 4),
+    return AppMagnifySurface(
+      fillColor: AppColors.surfaceCard,
+      child: InkWell(
+        canRequestFocus: false,
+        onTap: onChanged == null ? null : () => onChanged!(!value),
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      subtitleText,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.textSecondary,
+                      title,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w600,
                           ),
                     ),
+                    if (subtitleText != null && subtitleText.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        subtitleText,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                      ),
+                    ],
                   ],
-                ],
-              ),
-            ),
-            GamepadFocusBlock(
-              key: controlKey,
-              includeInEdgeFocus: false,
-              radius: 18,
-              onActivate: onChanged == null ? null : () => onChanged!(!value),
-              child: ExcludeFocus(
-                child: Switch(
-                  value: value,
-                  onChanged: onChanged,
-                  activeTrackColor: AppColors.accentStart,
                 ),
               ),
-            ),
-          ],
+              GamepadFocusBlock(
+                key: controlKey,
+                includeInEdgeFocus: false,
+                radius: 18,
+                onActivate: onChanged == null ? null : () => onChanged!(!value),
+                child: ExcludeFocus(
+                  child: Switch(
+                    value: value,
+                    onChanged: onChanged,
+                    activeTrackColor: AppColors.accentStart,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1048,35 +1064,38 @@ class _CategoryCheck extends StatelessWidget {
       includeInEdgeFocus: false,
       radius: 10,
       onActivate: () => onChanged(!value),
-      child: InkWell(
-        canRequestFocus: false,
-        onTap: () => onChanged(!value),
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ExcludeFocus(
-                // IgnorePointer: на iOS Checkbox и InkWell делят жест, и тап
-                // пропадает. Галочку переключает только строка.
-                child: IgnorePointer(
-                  child: Checkbox(
-                    value: value,
-                    onChanged: (v) => onChanged(v ?? false),
-                    activeColor: AppColors.accentStart,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    visualDensity: VisualDensity.compact,
+      child: AppMagnifySurface(
+        fillColor: AppColors.surfaceCard,
+        child: InkWell(
+          canRequestFocus: false,
+          onTap: () => onChanged(!value),
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ExcludeFocus(
+                  // IgnorePointer: на iOS Checkbox и InkWell делят жест, и тап
+                  // пропадает. Галочку переключает только строка.
+                  child: IgnorePointer(
+                    child: Checkbox(
+                      value: value,
+                      onChanged: (v) => onChanged(v ?? false),
+                      activeColor: AppColors.accentStart,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                    ),
                   ),
                 ),
-              ),
-              Text(
-                title,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textPrimary,
-                    ),
-              ),
-            ],
+                Text(
+                  title,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

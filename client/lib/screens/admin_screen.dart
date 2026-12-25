@@ -45,9 +45,9 @@ class _AdminScreenState extends ConsumerState<AdminScreen>
       }
     });
     return Scaffold(
-      backgroundColor: AppColors.surfaceUnified,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: AppColors.surfaceUnified,
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: Text(
@@ -71,8 +71,14 @@ class _AdminScreenState extends ConsumerState<AdminScreen>
       body: TabBarView(
         controller: _tabController,
         children: const [
-          _UsersTab(),
-          _SupportTab(),
+          AppOpaqueSurface(
+            transparent: true,
+            child: _UsersTab(),
+          ),
+          AppOpaqueSurface(
+            transparent: true,
+            child: _SupportTab(),
+          ),
         ],
       ),
     );
@@ -252,7 +258,7 @@ class _UsersTabState extends ConsumerState<_UsersTab> {
                       onTap: _cycleFrozenFilter,
                     ),
                     const SizedBox(width: 8),
-                    IconButton(
+                    AppIconButton(
                       tooltip: _order == 'desc'
                           ? context.l10n.adminOrderDesc
                           : context.l10n.adminOrderAsc,
@@ -373,33 +379,36 @@ class _FilterChipButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(999),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          decoration: BoxDecoration(
-            color: AppColors.accentSoft,
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 15, color: AppColors.accentStart),
-                const SizedBox(width: 4),
-              ],
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.accentStart,
+    return AppMagnifySurface(
+      fillColor: AppColors.accentSoft,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(999),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            decoration: BoxDecoration(
+              color: AppColors.accentSoft,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 15, color: AppColors.accentStart),
+                  const SizedBox(width: 4),
+                ],
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.accentStart,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -432,16 +441,18 @@ class _UserCard extends ConsumerWidget {
     return GradientCard(
       animate: false,
       padding: EdgeInsets.zero,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          onTap: () => _showActions(context, ref),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                _buildAvatar(user),
+      child: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            onTap: () => _showActions(context, ref),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  _buildAvatar(user),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -505,13 +516,14 @@ class _UserCard extends ConsumerWidget {
                     ],
                   ),
                 ),
-                IconButton(
+                AppIconButton(
                   icon: const Icon(Icons.more_vert_rounded, size: 20),
                   onPressed: () => _showActions(context, ref),
                 ),
               ],
             ),
           ),
+        ),
         ),
       ),
     );
@@ -579,79 +591,96 @@ class _UserCard extends ConsumerWidget {
                   ),
                 ),
               ),
-              ListTile(
-                leading: Icon(Icons.shield_rounded,
-                    color: AppColors.accentStart),
-                title: Text(user.isAdmin
-                    ? context.l10n.adminRevokeAdmin
-                    : context.l10n.adminGrantAdmin),
-                enabled: !(isSelf && user.isAdmin),
-                onTap: () async {
-                  Navigator.pop(ctx);
-                  await _doAction(
-                    context,
-                    () => repo.setAdmin(user.id, !user.isAdmin),
-                    success: user.isAdmin
-                        ? context.l10n.adminAdminRevoked
-                        : context.l10n.adminAdminGranted,
-                  );
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.monetization_on_outlined,
-                    color: AppColors.accentStart),
-                title: Text(context.l10n.adminGrantCoins),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _showGrantCoinsDialog(context);
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.support_agent_rounded,
-                    color: AppColors.accentStart),
-                title: Text(context.l10n.adminWriteSupport),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  final name = user.displayName?.trim().isNotEmpty == true
-                      ? user.displayName!.trim()
-                      : user.email;
-                  ref.read(adminOpenSupportChatProvider.notifier).state =
-                      AdminOpenSupportChat(
-                    userId: user.id,
-                    peerName: name,
-                    avatarKind: user.avatarKind,
-                    avatarValue: user.avatarValue,
-                  );
-                },
-              ),
-              ListTile(
-                leading: Icon(
-                  user.isFrozen ? Icons.lock_open_rounded : Icons.ac_unit_rounded,
-                  color: user.isFrozen ? Colors.green : Colors.blueGrey,
+              AppMagnifySurface(
+                fillColor: AppColors.surfaceCard,
+                child: ListTile(
+                  leading: Icon(Icons.shield_rounded,
+                      color: AppColors.accentStart),
+                  title: Text(user.isAdmin
+                      ? context.l10n.adminRevokeAdmin
+                      : context.l10n.adminGrantAdmin),
+                  enabled: !(isSelf && user.isAdmin),
+                  onTap: () async {
+                    Navigator.pop(ctx);
+                    await _doAction(
+                      context,
+                      () => repo.setAdmin(user.id, !user.isAdmin),
+                      success: user.isAdmin
+                          ? context.l10n.adminAdminRevoked
+                          : context.l10n.adminAdminGranted,
+                    );
+                  },
                 ),
-                title: Text(user.isFrozen
-                    ? context.l10n.adminUnfreeze
-                    : context.l10n.adminFreeze),
-                enabled: !isSelf,
-                onTap: () async {
-                  Navigator.pop(ctx);
-                  await _doAction(
-                    context,
-                    () => repo.freezeUser(user.id, !user.isFrozen),
-                    success: user.isFrozen
-                        ? context.l10n.adminUnfrozen
-                        : context.l10n.adminFrozenDone,
-                  );
-                },
               ),
-              ListTile(
-                leading: Icon(Icons.lock_reset_rounded,
-                    color: AppColors.accentStart),
-                title: Text(context.l10n.adminResetPassword),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _showResetPasswordDialog(context);
-                },
+              AppMagnifySurface(
+                fillColor: AppColors.surfaceCard,
+                child: ListTile(
+                  leading: Icon(Icons.monetization_on_outlined,
+                      color: AppColors.accentStart),
+                  title: Text(context.l10n.adminGrantCoins),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _showGrantCoinsDialog(context);
+                  },
+                ),
+              ),
+              AppMagnifySurface(
+                fillColor: AppColors.surfaceCard,
+                child: ListTile(
+                  leading: Icon(Icons.support_agent_rounded,
+                      color: AppColors.accentStart),
+                  title: Text(context.l10n.adminWriteSupport),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    final name = user.displayName?.trim().isNotEmpty == true
+                        ? user.displayName!.trim()
+                        : user.email;
+                    ref.read(adminOpenSupportChatProvider.notifier).state =
+                        AdminOpenSupportChat(
+                      userId: user.id,
+                      peerName: name,
+                      avatarKind: user.avatarKind,
+                      avatarValue: user.avatarValue,
+                    );
+                  },
+                ),
+              ),
+              AppMagnifySurface(
+                fillColor: AppColors.surfaceCard,
+                child: ListTile(
+                  leading: Icon(
+                    user.isFrozen
+                        ? Icons.lock_open_rounded
+                        : Icons.ac_unit_rounded,
+                    color: user.isFrozen ? Colors.green : Colors.blueGrey,
+                  ),
+                  title: Text(user.isFrozen
+                      ? context.l10n.adminUnfreeze
+                      : context.l10n.adminFreeze),
+                  enabled: !isSelf,
+                  onTap: () async {
+                    Navigator.pop(ctx);
+                    await _doAction(
+                      context,
+                      () => repo.freezeUser(user.id, !user.isFrozen),
+                      success: user.isFrozen
+                          ? context.l10n.adminUnfrozen
+                          : context.l10n.adminFrozenDone,
+                    );
+                  },
+                ),
+              ),
+              AppMagnifySurface(
+                fillColor: AppColors.surfaceCard,
+                child: ListTile(
+                  leading: Icon(Icons.lock_reset_rounded,
+                      color: AppColors.accentStart),
+                  title: Text(context.l10n.adminResetPassword),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _showResetPasswordDialog(context);
+                  },
+                ),
               ),
               const SizedBox(height: 8),
             ],
@@ -684,7 +713,7 @@ class _UserCard extends ConsumerWidget {
   void _showGrantCoinsDialog(BuildContext context) {
     final amountCtrl = TextEditingController();
     final reasonCtrl = TextEditingController();
-    showDialog<void>(
+    showSeasonalDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(ctx.l10n.adminGrantCoins),
@@ -707,11 +736,11 @@ class _UserCard extends ConsumerWidget {
           ],
         ),
         actions: [
-          TextButton(
+          AppTextLinkButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(ctx.l10n.commonCancel),
           ),
-          FilledButton(
+          AppFilledButton(
             onPressed: () async {
               final amount = int.tryParse(amountCtrl.text.trim());
               if (amount == null || amount == 0) return;
@@ -734,7 +763,7 @@ class _UserCard extends ConsumerWidget {
 
   void _showResetPasswordDialog(BuildContext context) {
     final ctrl = TextEditingController();
-    showDialog<void>(
+    showSeasonalDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(ctx.l10n.adminResetPassword),
@@ -744,11 +773,11 @@ class _UserCard extends ConsumerWidget {
           decoration: InputDecoration(hintText: ctx.l10n.adminNewPasswordHint),
         ),
         actions: [
-          TextButton(
+          AppTextLinkButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(ctx.l10n.commonCancel),
           ),
-          FilledButton(
+          AppFilledButton(
             onPressed: () async {
               if (ctrl.text.length < 6) return;
               Navigator.pop(ctx);
@@ -859,11 +888,13 @@ class _SupportTabState extends ConsumerState<_SupportTab> {
               child: GradientCard(
                 animate: false,
                 padding: EdgeInsets.zero,
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(AppRadius.card),
-                    onTap: c.peerId.isEmpty
+                child: AppMagnifySurface(
+                  fillColor: Colors.transparent,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(AppRadius.card),
+                      onTap: c.peerId.isEmpty
                         ? null
                         : () {
                             if (c.chatId.trim().isNotEmpty) {
@@ -940,6 +971,7 @@ class _SupportTabState extends ConsumerState<_SupportTab> {
                       ),
                     ),
                   ),
+                ),
                 ),
               ),
             );
@@ -1082,7 +1114,7 @@ class _SupportChatHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
       child: Row(
         children: [
-          IconButton(
+          AppIconButton(
             icon: const Icon(Icons.arrow_back_rounded),
             tooltip: context.l10n.commonBack,
             onPressed: onBack,

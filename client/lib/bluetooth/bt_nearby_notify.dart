@@ -23,7 +23,7 @@ final btNearbyNotifyProvider = Provider<void>((ref) {
   final seenLobbies = <String>{};
   var primed = false;
 
-  void scan({required bool trayOnly}) {
+  void scan({required bool trayOnly, bool lobbySnapshotOnly = false}) {
     if (ref.read(authStateProvider).valueOrNull == null) return;
     if (hub.phase != BtHubPhase.on) return;
     final l10n = LocaleService.l10n;
@@ -61,32 +61,32 @@ final btNearbyNotifyProvider = Provider<void>((ref) {
     seenPeers.removeWhere((id) => !nearbyNow.contains(id));
 
     final lobbies = nearbyLobbiesOf(hub.mesh);
-    final lobbyIds = {for (final lobby in lobbies) lobby.hostId};
-    if (!primed) {
-      seenLobbies.addAll(lobbyIds);
-    } else {
-      for (final lobby in lobbies) {
-        if (!seenLobbies.add(lobby.hostId)) continue;
-        if (kIsWeb || !localNotificationsSupported()) continue;
-        final settings = <String, String>{
-          for (final entry in lobby.settings.entries)
-            entry.key.toString(): entry.value.toString(),
-        };
-        final url = btLobbyPath(lobby.game, settings, joinHostId: lobby.hostId);
-        if (pathsMatch(path, url.split('?').first)) continue;
-        final gameName =
-            gameRegistry.find(lobby.game)?.localizedName(l10n) ?? lobby.game;
-        final tag = 'bt_lobby_${lobby.hostId}';
-        unawaited(
-          showLocalNotification(
-            title: l10n.btLobbyNotifyTitle,
-            body: l10n.btLobbyNotifyBody(lobby.hostName, gameName),
-            tag: tag,
-            id: notificationIdForTag(tag),
-            payload: encodeNotificationPayload(url: url, tag: tag),
-          ),
-        );
-      }
+    String lobbyKey(BtNearbyLobby lobby) => '${lobby.hostId}:${lobby.nonce}';
+    final lobbyIds = {for (final lobby in lobbies) lobbyKey(lobby)};
+    // Снимок при старте — только запомнить; новые host:nonce после — баннер.
+    for (final lobby in lobbies) {
+      final key = lobbyKey(lobby);
+      if (!seenLobbies.add(key)) continue;
+      if (lobbySnapshotOnly) continue;
+      if (kIsWeb || !localNotificationsSupported()) continue;
+      final settings = <String, String>{
+        for (final entry in lobby.settings.entries)
+          entry.key.toString(): entry.value.toString(),
+      };
+      final url = btLobbyPath(lobby.game, settings, joinHostId: lobby.hostId);
+      if (pathsMatch(path, url.split('?').first)) continue;
+      final gameName =
+          gameRegistry.find(lobby.game)?.localizedName(l10n) ?? lobby.game;
+      final tag = 'bt_lobby_$key';
+      unawaited(
+        showLocalNotification(
+          title: l10n.btLobbyNotifyTitle,
+          body: l10n.btLobbyNotifyBody(lobby.hostName, gameName),
+          tag: tag,
+          id: notificationIdForTag(tag),
+          payload: encodeNotificationPayload(url: url, tag: tag),
+        ),
+      );
     }
     seenLobbies.removeWhere((id) => !lobbyIds.contains(id));
     primed = true;
@@ -95,9 +95,13 @@ final btNearbyNotifyProvider = Provider<void>((ref) {
   void onHub() => scan(trayOnly: true);
   hub.addListener(onHub);
   hub.chat.addListener(onHub);
+  hub.mesh.addListener(onHub);
+  hub.lobby.addListener(onHub);
   ref.onDispose(() {
     hub.removeListener(onHub);
     hub.chat.removeListener(onHub);
+    hub.mesh.removeListener(onHub);
+    hub.lobby.removeListener(onHub);
   });
 
   StreamSubscription<BtLobbyInvite>? inviteSub;
@@ -126,5 +130,5 @@ final btNearbyNotifyProvider = Provider<void>((ref) {
   }
   ref.onDispose(() => unawaited(inviteSub?.cancel()));
 
-  scan(trayOnly: true);
+  scan(trayOnly: true, lobbySnapshotOnly: true);
 });

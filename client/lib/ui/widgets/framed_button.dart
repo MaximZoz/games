@@ -6,6 +6,8 @@ import 'package:multigames_ui/widgets/api_action_surface.dart';
 import 'package:multigames_ui/widgets/gradient_border.dart';
 import 'package:multigames_ui/widgets/ui_shaders.dart';
 
+import 'seasonal_glass_scope.dart';
+
 /// Текстовая кнопка: заливка цветом фона приложения, лавандовая рамка, чёрный текст.
 class FramedButton extends StatelessWidget {
   const FramedButton({
@@ -130,9 +132,13 @@ class FramedButton extends StatelessWidget {
             color: AppColors.buttonFill,
             child: inner,
           );
-    return Opacity(
-      opacity: enabled ? 1 : 0.55,
-      child: framed,
+    return SeasonalGlassReporter(
+      magnify: true,
+      fillColor: AppColors.buttonFill,
+      child: Opacity(
+        opacity: enabled ? 1 : 0.55,
+        child: framed,
+      ),
     );
   }
 }

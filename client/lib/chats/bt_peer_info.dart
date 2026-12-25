@@ -139,17 +139,18 @@ Future<void> openBtPeerProfile({
   final hub = ref.read(btHubProvider);
   final account =
       hub.ready ? hub.chat.accountIdFor(entry.deviceId) : null;
-  unawaited(requestBtProfileSync(ref, entry.deviceId));
+  final fresh = await waitForBtPeerProfileOpen(ref, entry);
+  if (!context.mounted) return;
   if (btIsAccountId(account)) {
     await showUserProfileDialog(
       context: context,
       ref: ref,
       userId: account!,
-      displayName: entry.name,
-      avatarKind: entry.avatarKind,
-      avatarValue: entry.avatarValue,
-      frameCode: entry.frameCode,
-      frameColor: entry.frameColor,
+      displayName: fresh.name,
+      avatarKind: fresh.avatarKind,
+      avatarValue: fresh.avatarValue,
+      frameCode: fresh.frameCode,
+      frameColor: fresh.frameColor,
       messageFrom: messageFrom,
       messageReturnPath: messageReturnPath,
       showMessageButton: showMessage,
@@ -177,7 +178,7 @@ Future<void> showBtPeerInfoDialog({
   String? messageReturnPath,
 }) {
   final hostContext = context;
-  final future = showDialog<void>(
+  final future = showSeasonalDialog<void>(
     context: context,
     builder: (dialogContext) {
       void close() {
@@ -260,18 +261,21 @@ Future<void> showBtPeerInfoDialog({
                     return Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        GestureDetector(
-                          onTap: () {
-                            unawaited(openBtEntryPhotos(
-                              context: context,
-                              ref: dialogRef,
+                        AppMagnifySurface(
+                          fillColor: Colors.transparent,
+                          child: GestureDetector(
+                            onTap: () {
+                              unawaited(openBtEntryPhotos(
+                                context: context,
+                                ref: dialogRef,
+                                entry: shown,
+                              ));
+                            },
+                            child: BtPeerAvatar(
                               entry: shown,
-                            ));
-                          },
-                          child: BtPeerAvatar(
-                            entry: shown,
-                            radius: 22,
-                            showNearby: shown.linked,
+                              radius: 22,
+                              showNearby: shown.linked,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -411,7 +415,7 @@ Widget _peerIcon({
     autofocus: autofocus,
     radius: 18,
     onActivate: onPressed,
-    child: IconButton(
+    child: AppIconButton(
       key: buttonKey,
       tooltip: tooltip,
       visualDensity: VisualDensity.compact,
