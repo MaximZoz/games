@@ -45,9 +45,9 @@ class _AdminScreenState extends ConsumerState<AdminScreen>
       }
     });
     return Scaffold(
-      backgroundColor: AppColors.surfaceUnified,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: AppColors.surfaceUnified,
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: Text(
