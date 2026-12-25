@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:multigames_client/achievements/achievements_repository.dart';
 import 'package:multigames_client/profile/profile_photos.dart';
@@ -33,6 +34,7 @@ class OfflineDiskCache {
   static final Map<String, HeadToHead> _memPeerHeadToHead = {};
   static final Map<String, List<InventoryItem>> _memPeerShowcase = {};
   static final Map<String, List<ProfilePhotoMeta>> _memPeerPhotos = {};
+  static final Map<String, Uint8List> _memProfilePhotoBytes = {};
 
   static String _k(String userId, String name) =>
       'offline_cache_${userId}_$name';
@@ -574,6 +576,41 @@ class OfflineDiskCache {
             .toList()),
       );
     } catch (_) {}
+  }
+
+  static String _photoBytesKey(String photoId) =>
+      'offline_photo_b64_${photoId.trim()}';
+
+  static Future<void> saveProfilePhotoBytes(
+    String photoId,
+    List<int> bytes,
+  ) async {
+    final id = photoId.trim();
+    if (id.isEmpty || bytes.isEmpty) return;
+    final data = Uint8List.fromList(bytes);
+    _memProfilePhotoBytes[id] = data;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_photoBytesKey(id), base64Encode(data));
+    } catch (_) {}
+  }
+
+  static Future<Uint8List?> loadProfilePhotoBytes(String photoId) async {
+    final id = photoId.trim();
+    if (id.isEmpty) return null;
+    final mem = _memProfilePhotoBytes[id];
+    if (mem != null && mem.isNotEmpty) return mem;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_photoBytesKey(id));
+      if (raw == null || raw.isEmpty) return null;
+      final decoded = base64Decode(raw);
+      final data = Uint8List.fromList(decoded);
+      _memProfilePhotoBytes[id] = data;
+      return data;
+    } catch (_) {
+      return null;
+    }
   }
 
   static Future<List<ProfilePhotoMeta>?> loadPeerProfilePhotos(

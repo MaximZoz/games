@@ -8,7 +8,8 @@ import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/shop/animated_emoji_util.dart';
 import 'package:multigames_client/shop/collection_condition.dart';
 import 'package:multigames_client/shop/collection_condition_scale.dart';
-import 'package:multigames_client/core/offline_disk_cache.dart';
+import 'package:multigames_client/bluetooth/bt_hub.dart';
+import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
@@ -591,22 +592,6 @@ class _CollectionFullscreenState extends State<_CollectionFullscreen> {
   }
 }
 
-/// Секция коллекций в карточке пользователя (по клику на аватар).
-/// Загружает витрину по [userId]; если пусто — ничего не рисует.
-Future<List<InventoryItem>> _peerShowcase(WidgetRef ref, String userId) async {
-  final id = userId.trim();
-  if (id.isEmpty) return const [];
-  try {
-    final online =
-        await ref.read(shopRepositoryProvider).listCollectionsShowcase(id);
-    if (online.isNotEmpty) {
-      await OfflineDiskCache.savePeerShowcase(id, online);
-      return online;
-    }
-  } catch (_) {}
-  return await OfflineDiskCache.loadPeerShowcase(id) ?? const [];
-}
-
 class PeerCollectionsSection extends ConsumerWidget {
   const PeerCollectionsSection({
     super.key,
@@ -620,10 +605,17 @@ class PeerCollectionsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (userId.trim().isEmpty) return const SizedBox.shrink();
-    return FutureBuilder<List<InventoryItem>>(
-      future: _peerShowcase(ref, userId),
-      builder: (context, snap) {
-        final items = snap.data ?? const <InventoryItem>[];
+    ref.listen<int>(
+      btHubProvider.select((BtHub h) => h.profileSnapSeq),
+      (prev, next) {
+        if (prev != next) {
+          ref.invalidate(peerCollectionsShowcaseProvider(userId));
+        }
+      },
+    );
+    final async = ref.watch(peerCollectionsShowcaseProvider(userId));
+    return async.when(
+      data: (items) {
         if (items.isEmpty) return const SizedBox.shrink();
         final l10n = context.l10n;
         return Padding(
@@ -644,6 +636,8 @@ class PeerCollectionsSection extends ConsumerWidget {
           ),
         );
       },
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
     );
   }
 }

@@ -3,9 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
+import 'package:multigames_client/bluetooth/bt_hub.dart';
+import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/auth/profile_extra.dart';
 import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
 import 'package:multigames_client/chats/chat_image_pick.dart';
+import 'package:multigames_client/core/offline_disk_cache.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/profile/profile_gallery_gamepad.dart';
 import 'package:multigames_client/profile/profile_photo_cache.dart';
@@ -876,10 +879,26 @@ class _ProfilePhotoImageState extends ConsumerState<ProfilePhotoImage> {
       _loading = true;
       _failed = false;
     });
+    final offline = await OfflineDiskCache.loadProfilePhotoBytes(widget.photoId);
+    if (offline != null && offline.isNotEmpty) {
+      ref.read(profilePhotoBytesCacheProvider.notifier).update((m) {
+        final next = Map<String, Uint8List>.from(m);
+        next[widget.photoId] = offline;
+        return next;
+      });
+      if (!mounted) return;
+      setState(() {
+        _bytes = offline;
+        _loading = false;
+        _failed = false;
+      });
+      return;
+    }
     try {
       final bytes = await ref
           .read(profilePhotosRepositoryProvider)
           .fetchPhotoBytes(widget.photoId);
+      await OfflineDiskCache.saveProfilePhotoBytes(widget.photoId, bytes);
       ref.read(profilePhotoBytesCacheProvider.notifier).update((m) {
         final next = Map<String, Uint8List>.from(m);
         next[widget.photoId] = bytes;

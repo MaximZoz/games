@@ -172,6 +172,13 @@ class BtHub extends ChangeNotifier {
 
   BtProfileSync get profileSync => _profileSync!;
 
+  /// Профиль аккаунта для обмена снимками (в отличие от урезанной BLE-рекламы).
+  BtProfile get profile => _profile;
+
+  /// Меняется при каждом входящем profile snap — для инвалидации UI.
+  int get profileSnapSeq => _profileSnapSeq;
+  int _profileSnapSeq = 0;
+
   String? get groupChatId => btLiveGroupChatId;
 
   /// Личные и групповые непрочитанные. Бейдж «Сообщения» и AlertSfx
@@ -301,6 +308,7 @@ class BtHub extends ChangeNotifier {
     final mesh = _mesh;
     if (chat != null) chat.applyProfileSnap(deviceId, body);
     mesh?.applyProfileSnap(deviceId, body);
+    _profileSnapSeq++;
     if (!_disposed) notifyListeners();
   }
 

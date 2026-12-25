@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
+import 'package:multigames_client/bluetooth/bt_frame.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/bluetooth/bt_ids.dart';
@@ -12,9 +13,13 @@ import 'package:multigames_client/games/games_repository.dart';
 import 'package:multigames_client/pets/pets_provider.dart';
 import 'package:multigames_client/pets/pets_repository.dart';
 import 'package:multigames_client/profile/profile_photos.dart';
+import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
 
 const String btProfileTopic = 'profile';
+
+/// Запас под обёртку BLE/json поверх полезной нагрузки snap.
+const int _btProfileSnapBudgetBytes = btMaxMessageBytes - 24 * 1024;
 
 /// Обмен снимками профиля по Bluetooth (статистика, питомец, рамка).
 class BtProfileSync {
@@ -147,6 +152,15 @@ class BtProfileSync {
           final map = Map<String, dynamic>.from(raw);
           final id = (map['id'] ?? '').toString();
           if (id.isEmpty) continue;
+          final bRaw = (map['b'] ?? '').toString();
+          if (bRaw.isNotEmpty) {
+            try {
+              final bytes = base64Decode(bRaw);
+              if (bytes.isNotEmpty) {
+                await OfflineDiskCache.saveProfilePhotoBytes(id, bytes);
+              }
+            } catch (_) {}
+          }
           metas.add(
             ProfilePhotoMeta(
               id: id,
@@ -165,9 +179,12 @@ class BtProfileSync {
   }
 
   Future<Map<String, dynamic>?> _buildPayload({String? viewerAccountId}) async {
-    final profile = _hub.ready ? _hub.mesh.identity : null;
-    final account = profile?.accountId;
-    if (profile == null || !btIsAccountId(account)) return null;
+    if (!_hub.ready) return null;
+    final prof = _hub.profile;
+    final account = btIsAccountId(prof.authId)
+        ? prof.authId.trim()
+        : _hub.mesh.identity.accountId;
+    if (!btIsAccountId(account)) return null;
     final userId = account!;
     final caps = await OfflineDiskCache.loadCapabilities(userId);
     PetPublicSnapshot? pet;
@@ -188,7 +205,26 @@ class BtProfileSync {
     if (btIsAccountId(viewer)) {
       h2h = await OfflineDiskCache.loadPeerHeadToHead(viewer);
     }
-    return {
+    final displayName = prof.name.trim().isNotEmpty
+        ? prof.name.trim()
+        : _hub.mesh.identity.name;
+    final snapAvatar = _snapAvatarValue(prof);
+    final photoMaps = <Map<String, dynamic>>[];
+    if (photos != null) {
+      for (final p in photos) {
+        final map = <String, dynamic>{
+          'id': p.id,
+          'slot': p.slot,
+          'm': p.imageMime,
+        };
+        final bytes = await OfflineDiskCache.loadProfilePhotoBytes(p.id);
+        if (bytes != null && bytes.isNotEmpty) {
+          map['b'] = base64Encode(bytes);
+        }
+        photoMaps.add(map);
+      }
+    }
+    var payload = <String, dynamic>{
       'uid': userId,
       if (caps != null) 'caps': caps.toJson(),
       if (pet != null) 'pet': pet.toJson(),
@@ -196,21 +232,59 @@ class BtProfileSync {
       if (h2h != null && !h2h.isEmpty) 'h2h': _h2hJson(h2h),
       if (showcase != null && showcase.isNotEmpty)
         'showcase': showcase.map((e) => e.toJson()).toList(),
-      if (photos != null && photos.isNotEmpty)
-        'photos': [
-          for (final p in photos)
-            {
-              'id': p.id,
-              'slot': p.slot,
-              'm': p.imageMime,
-            },
-        ],
-      'name': profile.name,
-      'ak': profile.avatarKind,
-      if (profile.avatarValue != null) 'av': profile.avatarValue,
-      if (profile.frameCode != null) 'fc': profile.frameCode,
-      if (profile.frameColor != null) 'fl': profile.frameColor,
+      if (photoMaps.isNotEmpty) 'photos': photoMaps,
+      'name': displayName,
+      'ak': prof.avatarKind,
+      if (snapAvatar != null) 'av': snapAvatar,
+      if (prof.frameCode != null && prof.frameCode!.trim().isNotEmpty)
+        'fc': prof.frameCode!.trim(),
+      if (prof.frameColor != null && prof.frameColor!.trim().isNotEmpty)
+        'fl': prof.frameColor!.trim(),
     };
+    payload = _fitProfileSnapPayload(payload);
+    return payload;
+  }
+
+  static String? _snapAvatarValue(BtProfile prof) {
+    final kind = prof.avatarKind.trim().toLowerCase();
+    if (kind == 'file') {
+      var raw = prof.avatarValue?.trim() ?? '';
+      if (raw.isEmpty) return null;
+      if (raw.startsWith('base64,')) raw = raw.substring(7);
+      return raw.isEmpty ? null : raw;
+    }
+    return prof.avatarValue;
+  }
+
+  static Map<String, dynamic> _fitProfileSnapPayload(
+    Map<String, dynamic> payload,
+  ) {
+    var body = Map<String, dynamic>.from(payload);
+    int size() => utf8.encode(jsonEncode(body)).length;
+
+    while (size() > _btProfileSnapBudgetBytes) {
+      final photos = body['photos'];
+      if (photos is List && photos.isNotEmpty) {
+        var stripped = false;
+        for (var i = photos.length - 1; i >= 0; i--) {
+          final raw = photos[i];
+          if (raw is Map && raw.containsKey('b')) {
+            final next = Map<String, dynamic>.from(raw)..remove('b');
+            photos[i] = next;
+            stripped = true;
+            break;
+          }
+        }
+        if (stripped) continue;
+      }
+      if (body.containsKey('av')) {
+        body.remove('av');
+        body['ak'] = 'letter';
+        continue;
+      }
+      break;
+    }
+    return body;
   }
 
   static Map<String, dynamic> _statsJson(GameStats stats) => {
@@ -242,5 +316,6 @@ Future<void> requestBtProfileSync(WidgetRef ref, String deviceId) async {
   final account = hub.chat.accountIdFor(deviceId);
   if (account != null && account.isNotEmpty) {
     ref.invalidate(profilePhotosProvider(account));
+    ref.invalidate(peerCollectionsShowcaseProvider(account));
   }
 }
