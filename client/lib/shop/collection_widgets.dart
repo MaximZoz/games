@@ -19,6 +19,7 @@ import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
 import 'package:multigames_client/core/gamepad/gamepad_ui.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/widgets/coin_icon.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Снятые с витрины предметы (логика магазина/витрины их не показывает).
 bool isRetiredCollectionItem(String code) => code == 'coll_fireworks';
@@ -726,10 +727,12 @@ class _CollectionShowcaseGridState extends State<CollectionShowcaseGrid> {
                   radius: 14,
                   borderWidth: 2.4,
                   onActivate: () => _openShowcaseItem(context, it),
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => _openShowcaseItem(context, it),
-                    child: SizedBox(
+                  child: AppMagnifySurface(
+                    fillColor: Colors.transparent,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _openShowcaseItem(context, it),
+                      child: SizedBox(
                       width: CollectionShowcaseGrid.slotWidth,
                       height: CollectionShowcaseGrid.slotHeight,
                       child: Center(
@@ -738,6 +741,7 @@ class _CollectionShowcaseGridState extends State<CollectionShowcaseGrid> {
                           size: CollectionShowcaseGrid.emojiSize,
                           fallback: it.emoji,
                         ),
+                      ),
                       ),
                     ),
                   ),

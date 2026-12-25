@@ -212,10 +212,13 @@ class _GiftFriendPickerDialogState
       message: LocaleService.l10n.userInfoTitle,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
-        child: GestureDetector(
-          onTap: onTap,
-          behavior: HitTestBehavior.opaque,
-          child: avatar,
+        child: AppMagnifySurface(
+          fillColor: Colors.transparent,
+          child: GestureDetector(
+            onTap: onTap,
+            behavior: HitTestBehavior.opaque,
+            child: avatar,
+          ),
         ),
       ),
     );

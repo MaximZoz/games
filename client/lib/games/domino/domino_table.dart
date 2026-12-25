@@ -817,11 +817,13 @@ class DominoTableState extends State<DominoTable>
   /// Базар: кости лежат россыпью рубашкой вверх; нажатие берёт кость.
   Widget _boneyard(DominoGameView view, int capacity) {
     final canDraw = view.canDraw && !widget.busy && widget.onDraw != null;
-    return GestureDetector(
-      key: const ValueKey('domino-boneyard'),
-      behavior: HitTestBehavior.opaque,
-      onTap: canDraw ? widget.onDraw : null,
-      child: AnimatedContainer(
+    return AppMagnifySurface(
+      fillColor: Colors.transparent,
+      child: GestureDetector(
+        key: const ValueKey('domino-boneyard'),
+        behavior: HitTestBehavior.opaque,
+        onTap: canDraw ? widget.onDraw : null,
+        child: AnimatedContainer(
         duration: GameMotion.fade,
         decoration: BoxDecoration(
           color: canDraw
@@ -895,6 +897,7 @@ class DominoTableState extends State<DominoTable>
               ),
             ),
           ],
+        ),
         ),
       ),
     );
@@ -1085,11 +1088,13 @@ class DominoTableState extends State<DominoTable>
         (GamepadService.instance.isRecentlyActive && gamepadCursorTile == id);
     final playable = view.isMyTurn && legal;
     final radius = BorderRadius.circular(9);
-    return GestureDetector(
-      key: ValueKey('domino-hand-$id'),
-      behavior: HitTestBehavior.opaque,
-      onTap: legal ? () => _tapHand(id) : null,
-      child: AnimatedSlide(
+    return AppMagnifySurface(
+      fillColor: Colors.transparent,
+      child: GestureDetector(
+        key: ValueKey('domino-hand-$id'),
+        behavior: HitTestBehavior.opaque,
+        onTap: legal ? () => _tapHand(id) : null,
+        child: AnimatedSlide(
         duration: GameMotion.settle,
         curve: GameMotion.settleCurve,
         offset: Offset(0, selected ? -0.16 : (playable ? -0.05 : 0)),
@@ -1127,6 +1132,7 @@ class DominoTableState extends State<DominoTable>
             ),
             child: DominoTileFace(tile: id),
           ),
+        ),
         ),
       ),
     );

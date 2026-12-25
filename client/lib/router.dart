@@ -46,8 +46,6 @@ import 'package:multigames_client/screens/profile_screen.dart';
 import 'package:multigames_client/screens/register_screen.dart';
 import 'package:multigames_client/screens/season_screen.dart';
 import 'package:multigames_client/ui/widgets/seasonal_background.dart';
-import 'package:multigames_client/ui/widgets/seasonal_foreground.dart';
-import 'package:multigames_client/ui/widgets/seasonal_glass_scope.dart';
 import 'package:multigames_client/screens/settings_screen.dart';
 import 'package:multigames_client/screens/shop_collections_screen.dart';
 import 'package:multigames_client/screens/shop_elixirs_screen.dart';
@@ -111,16 +109,12 @@ CustomTransitionPage<void> _noTransitionPage(
     key: state.pageKey,
     child: AppOpaqueSurface(
       transparent: true,
-      child: SeasonalGlassScope(
-        notifier: SeasonalGlassScopeData(),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            const Positioned.fill(child: SeasonalBackgroundLayer()),
-            child,
-            const Positioned.fill(child: SeasonalForegroundLayer()),
-          ],
-        ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Positioned.fill(child: SeasonalBackgroundLayer()),
+          child,
+        ],
       ),
     ),
     opaque: true,

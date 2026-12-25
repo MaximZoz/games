@@ -982,14 +982,16 @@ class LobbyFriendsInviteCard extends ConsumerWidget {
                         message: context.l10n.userInfoTitle,
                         child: MouseRegion(
                           cursor: SystemMouseCursors.click,
-                          child: GestureDetector(
-                            onTap: () => _openFriendProfile(
-                              context,
-                              ref,
-                              friend,
-                            ),
-                            behavior: HitTestBehavior.opaque,
-                            child: Row(
+                          child: AppMagnifySurface(
+                            fillColor: Colors.transparent,
+                            child: GestureDetector(
+                              onTap: () => _openFriendProfile(
+                                context,
+                                ref,
+                                friend,
+                              ),
+                              behavior: HitTestBehavior.opaque,
+                              child: Row(
                               children: [
                                 avatar,
                                 const SizedBox(width: 10),
@@ -1026,6 +1028,7 @@ class LobbyFriendsInviteCard extends ConsumerWidget {
                                   ),
                                 ),
                               ],
+                            ),
                             ),
                           ),
                         ),

@@ -261,18 +261,21 @@ Future<void> showBtPeerInfoDialog({
                     return Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        GestureDetector(
-                          onTap: () {
-                            unawaited(openBtEntryPhotos(
-                              context: context,
-                              ref: dialogRef,
+                        AppMagnifySurface(
+                          fillColor: Colors.transparent,
+                          child: GestureDetector(
+                            onTap: () {
+                              unawaited(openBtEntryPhotos(
+                                context: context,
+                                ref: dialogRef,
+                                entry: shown,
+                              ));
+                            },
+                            child: BtPeerAvatar(
                               entry: shown,
-                            ));
-                          },
-                          child: BtPeerAvatar(
-                            entry: shown,
-                            radius: 22,
-                            showNearby: shown.linked,
+                              radius: 22,
+                              showNearby: shown.linked,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 10),
