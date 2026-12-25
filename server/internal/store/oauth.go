@@ -158,6 +158,9 @@ func FindOrCreateOAuthUser(
 				return nil, false, err
 			}
 		}
+		if err := InsertDefaultPetTx(ctx, tx, u.ID); err != nil {
+			return nil, false, err
+		}
 	}
 
 	var emailPtr *string
