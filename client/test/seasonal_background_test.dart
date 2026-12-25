@@ -86,6 +86,28 @@ void main() {
     expect(prefs.getBool('seasonal_background_effects_enabled'), isTrue);
   });
 
+  testWidgets('включение настройки снова рисует сезонный фон', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'seasonal_background_effects_enabled': true,
+    });
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          home: SeasonalBackgroundLayer(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(
+      find.descendant(
+        of: find.byType(SeasonalBackgroundLayer),
+        matching: find.byType(CustomPaint),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('сезонный фон скрыт по умолчанию без сохранённой настройки',
       (tester) async {
     await tester.pumpWidget(

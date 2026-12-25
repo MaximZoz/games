@@ -1561,9 +1561,9 @@ class _InvTile extends StatelessWidget {
       radius: 14,
       onActivate: onTap,
       child: AppMagnifySurface(
-        fillColor: AppColors.surfaceCard,
+        fillColor: Colors.transparent,
         child: Material(
-          color: AppColors.surfaceCard,
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(14),
           child: InkWell(
             onTap: onTap,

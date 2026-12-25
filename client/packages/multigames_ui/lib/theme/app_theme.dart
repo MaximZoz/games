@@ -344,7 +344,9 @@ class AppColors {
   static AppPalette get _palette => AppThemeBinding.current;
 
   static Color get surfaceUnified => _palette.surfaceUnified;
-  static Color get surfaceCard => _palette.surfaceCard;
+
+  /// Заливка карточек в UI — полупрозрачная, как витрина коллекций.
+  static Color get surfaceCard => _palette.surfaceCardTranslucent;
   static Color get surfaceCardTranslucent => _palette.surfaceCardTranslucent;
   static Color get surfaceCardOpaque => _palette.surfaceCardOpaque;
   static Color get buttonFillTranslucent => _palette.buttonFillTranslucent;

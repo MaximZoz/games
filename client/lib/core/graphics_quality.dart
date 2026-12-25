@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/core/settings_provider.dart';
@@ -10,7 +9,8 @@ import 'graphics_quality_ram_stub.dart'
 /// Порог «мало RAM»: меньше 3 ГиБ считаем слабым устройством.
 const int kLowRamMegabytes = 3 * 1024;
 
-/// Автоупрощение: веб, мало памяти.
+/// Автоупрощение: мало памяти. Веб сам по себе сезон не глушит —
+/// иначе включение эффектов в настройках в браузере ничего не рисует.
 bool autoSimplifiedGraphics({
   bool? isWeb,
   int? ramMegabytes,
@@ -20,7 +20,6 @@ bool autoSimplifiedGraphics({
       ramMegabytes == null) {
     return debugAutoSimplifiedGraphics!;
   }
-  if (isWeb ?? kIsWeb) return true;
   final ram = ramMegabytes ?? physicalRamMegabytes();
   if (ram != null && ram < kLowRamMegabytes) return true;
   return false;

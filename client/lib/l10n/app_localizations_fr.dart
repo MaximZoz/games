@@ -3904,7 +3904,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'Graphismes simplifiés';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'Sans particules, loupe ni effets lourds. S’active tout seul sur les appareils faibles et dans le navigateur';
+  String get settingsSimplifiedGraphicsSubtitle => 'Sans particules, loupe ni effets lourds. S’active tout seul sur les appareils faibles';
 
   @override
   String get homeSeasonTitle => 'Saison';

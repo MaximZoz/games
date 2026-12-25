@@ -3928,7 +3928,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'Спрощена графіка';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'Без частинок, лупи й важких ефектів. На слабких пристроях і в браузері вмикається сама';
+  String get settingsSimplifiedGraphicsSubtitle => 'Без частинок, лупи й важких ефектів. На слабких пристроях вмикається сама';
 
   @override
   String get homeSeasonTitle => 'Сезон';

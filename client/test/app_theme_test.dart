@@ -311,12 +311,12 @@ void main() {
       (tester) async {
     final host = GlobalKey<_ThemeHostState>();
     await tester.pumpWidget(_ThemeHost(key: host, card: true));
-    expect(_cardColor(tester), AppPalettes.light.surfaceCard);
+    expect(_cardColor(tester), AppPalettes.light.surfaceCardTranslucent);
 
     host.currentState!.setPalette(AppPalettes.dusk);
     await tester.pump();
-    expect(_cardColor(tester), AppPalettes.dusk.surfaceCard);
-    expect(_cardColor(tester), isNot(AppPalettes.light.surfaceCard));
+    expect(_cardColor(tester), AppPalettes.dusk.surfaceCardTranslucent);
+    expect(_cardColor(tester), isNot(AppPalettes.light.surfaceCardTranslucent));
   });
 }
 

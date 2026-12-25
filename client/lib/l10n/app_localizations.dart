@@ -7130,7 +7130,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSimplifiedGraphicsSubtitle.
   ///
   /// In ru, this message translates to:
-  /// **'Без частиц, лупы и тяжёлых эффектов. На слабых устройствах и в браузере включается сама'**
+  /// **'Без частиц, лупы и тяжёлых эффектов. На слабых устройствах включается сама'**
   String get settingsSimplifiedGraphicsSubtitle;
 
   /// No description provided for @homeSeasonTitle.

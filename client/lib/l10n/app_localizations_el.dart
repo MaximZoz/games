@@ -3904,7 +3904,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'Απλοποιημένα γραφικά';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'Χωρίς σωματίδια, μεγεθυντικό φακό και βαριά εφέ. Ενεργοποιείται μόνο του σε αδύναμες συσκευές και στο πρόγραμμα περιήγησης';
+  String get settingsSimplifiedGraphicsSubtitle => 'Χωρίς σωματίδια, μεγεθυντικό φακό και βαριά εφέ. Ενεργοποιείται μόνο του σε αδύναμες συσκευές';
 
   @override
   String get homeSeasonTitle => 'Season';

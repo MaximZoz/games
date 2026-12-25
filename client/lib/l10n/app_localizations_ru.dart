@@ -3938,7 +3938,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'Упрощённая графика';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'Без частиц, лупы и тяжёлых эффектов. На слабых устройствах и в браузере включается сама';
+  String get settingsSimplifiedGraphicsSubtitle => 'Без частиц, лупы и тяжёлых эффектов. На слабых устройствах включается сама';
 
   @override
   String get homeSeasonTitle => 'Сезон';

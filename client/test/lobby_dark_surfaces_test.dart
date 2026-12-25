@@ -31,7 +31,7 @@ void main() {
     );
     await tester.pump();
 
-    final card = AppPalettes.night.surfaceCard;
+    final card = AppPalettes.night.surfaceCardTranslucent;
     final stakeFills = tester.widgetList<Container>(
       find.descendant(
         of: find.byType(LobbyStakeChip),

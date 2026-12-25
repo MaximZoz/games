@@ -3903,7 +3903,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'Soddalashtirilgan grafika';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'Zarralar, lupa va og‘ir effektlarsiz. Kuchsiz qurilmalar va brauzerda o‘zi yoqiladi';
+  String get settingsSimplifiedGraphicsSubtitle => 'Zarralar, lupa va og‘ir effektlarsiz. Kuchsiz qurilmalarda o‘zi yoqiladi';
 
   @override
   String get homeSeasonTitle => 'Season';

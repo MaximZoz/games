@@ -3904,7 +3904,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'Förenklad grafik';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'Utan partiklar, förstoringsglas och tunga effekter. Slås på automatiskt på svaga enheter och i webbläsaren';
+  String get settingsSimplifiedGraphicsSubtitle => 'Utan partiklar, förstoringsglas och tunga effekter. Slås på automatiskt på svaga enheter';
 
   @override
   String get homeSeasonTitle => 'Season';

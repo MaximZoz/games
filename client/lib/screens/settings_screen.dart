@@ -396,9 +396,13 @@ class SettingsScreen extends ConsumerWidget {
                         debugKey: const ValueKey(
                           'settings-simplified-graphics-card',
                         ),
-                        onActivate: () => toggleSimplifiedGraphics(
-                          !ref.read(simplifiedGraphicsPreferenceProvider),
-                        ),
+                        onActivate: autoSimplifiedGraphics()
+                            ? () {}
+                            : () => toggleSimplifiedGraphics(
+                                  !ref.read(
+                                    simplifiedGraphicsPreferenceProvider,
+                                  ),
+                                ),
                         child: _SwitchRow(
                           title: l10n.settingsSimplifiedGraphicsTitle,
                           subtitle: l10n.settingsSimplifiedGraphicsSubtitle,

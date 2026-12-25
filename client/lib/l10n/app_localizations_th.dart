@@ -3903,7 +3903,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'กราฟิกแบบง่าย';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'ไม่มีอนุภาค แว่นขยาย และเอฟเฟกต์หนัก เปิดเองบนอุปกรณ์ที่อ่อนและในเบราว์เซอร์';
+  String get settingsSimplifiedGraphicsSubtitle => 'ไม่มีอนุภาค แว่นขยาย และเอฟเฟกต์หนัก เปิดเองบนอุปกรณ์ที่อ่อน';
 
   @override
   String get homeSeasonTitle => 'Season';

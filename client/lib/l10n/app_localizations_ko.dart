@@ -3903,7 +3903,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => '단순 그래픽';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => '입자, 돋보기, 무거운 효과 없음. 약한 기기와 브라우저에서 자동으로 켜집니다';
+  String get settingsSimplifiedGraphicsSubtitle => '입자, 돋보기, 무거운 효과 없음. 약한 기기에서 자동으로 켜집니다';
 
   @override
   String get homeSeasonTitle => 'Season';

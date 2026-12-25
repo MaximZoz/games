@@ -3903,7 +3903,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'Жеңілдетілген графика';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'Бөлшектерсіз, лупасыз және ауыр әсерлерсіз. Әлсіз құрылғыларда және браузерде өзі қосылады';
+  String get settingsSimplifiedGraphicsSubtitle => 'Бөлшектерсіз, лупасыз және ауыр әсерлерсіз. Әлсіз құрылғыларда өзі қосылады';
 
   @override
   String get homeSeasonTitle => 'Season';

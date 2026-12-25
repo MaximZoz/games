@@ -204,9 +204,9 @@ class _ShopCollectionsScreenState extends ConsumerState<ShopCollectionsScreen> {
       radius: 16,
       onActivate: () => unawaited(openSet()),
       child: AppMagnifySurface(
-        fillColor: AppColors.surfaceCard,
+        fillColor: Colors.transparent,
         child: Material(
-          color: AppColors.surfaceCard,
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(16),
           child: InkWell(
             canRequestFocus: false,
@@ -767,13 +767,13 @@ class _CollectionShopCard extends StatelessWidget {
       radius: 18,
       onActivate: onPreview,
       child: AppMagnifySurface(
-        fillColor: AppColors.surfaceCard,
+        fillColor: Colors.transparent,
         child: Builder(
           builder: (inner) {
             return Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppColors.surfaceCard,
+                color: Colors.transparent,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
                   color: GamepadFocusBlock.frameColor(

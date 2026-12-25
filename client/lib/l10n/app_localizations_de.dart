@@ -3904,7 +3904,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'Vereinfachte Grafik';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'Ohne Partikel, Lupe und schwere Effekte. Auf schwachen Geräten und im Browser automatisch aktiv';
+  String get settingsSimplifiedGraphicsSubtitle => 'Ohne Partikel, Lupe und schwere Effekte. Auf schwachen Geräten automatisch aktiv';
 
   @override
   String get homeSeasonTitle => 'Saison';

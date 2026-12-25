@@ -3903,7 +3903,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => '简化图形';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => '无粒子、放大镜和重特效。在较弱设备和浏览器中会自动开启';
+  String get settingsSimplifiedGraphicsSubtitle => '无粒子、放大镜和重特效。在较弱设备上会自动开启';
 
   @override
   String get homeSeasonTitle => 'Season';

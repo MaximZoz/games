@@ -3906,7 +3906,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'גרפיקה פשוטה';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'בלי חלקיקים, זכוכית מגדלת ואפקטים כבדים. נדלק לבד במכשירים חלשים ובדפדפן';
+  String get settingsSimplifiedGraphicsSubtitle => 'בלי חלקיקים, זכוכית מגדלת ואפקטים כבדים. נדלק לבד במכשירים חלשים';
 
   @override
   String get homeSeasonTitle => 'Season';

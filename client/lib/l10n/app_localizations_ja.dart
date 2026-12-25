@@ -3903,7 +3903,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => '簡易グラフィック';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'パーティクル、拡大、重い効果なし。弱い端末とブラウザでは自動でオンになります';
+  String get settingsSimplifiedGraphicsSubtitle => 'パーティクル、拡大、重い効果なし。弱い端末では自動でオンになります';
 
   @override
   String get homeSeasonTitle => 'Season';

@@ -18,8 +18,8 @@ void main() {
     AppGraphicsBinding.debugReset();
   });
 
-  test('автоупрощение на вебе и при малой памяти', () {
-    expect(autoSimplifiedGraphics(isWeb: true, ramMegabytes: 8192), isTrue);
+  test('автоупрощение при малой памяти, веб сезон не блокирует', () {
+    expect(autoSimplifiedGraphics(isWeb: true, ramMegabytes: 8192), isFalse);
     expect(autoSimplifiedGraphics(isWeb: false, ramMegabytes: 2048), isTrue);
     expect(autoSimplifiedGraphics(isWeb: false, ramMegabytes: 8192), isFalse);
   });
