@@ -695,7 +695,7 @@ class SettingsScreen extends ConsumerWidget {
                           child: GamepadFocusBlock(
                             radius: AppRadius.button,
                             onActivate: openUpdate,
-                            child: FilledButton.icon(
+                            child: AppFilledButton.icon(
                               key: const ValueKey('settings-app-update'),
                               onPressed: openUpdate,
                               icon: const Icon(

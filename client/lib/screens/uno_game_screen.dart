@@ -2264,7 +2264,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
   Widget _buildActions(UnoGameView game) {
     if (game.isBetweenRounds) {
       return _constrainActions(
-        FilledButton.icon(
+        AppFilledButton.icon(
           onPressed: _busy ? null : () => _move(UnoActionType.nextRound),
           style: _unoActionStyle(),
           icon: const Icon(Icons.skip_next_rounded),
@@ -2333,7 +2333,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
             if (canDraw)
               GamepadHinted(
                 action: GamepadAction.actionY,
-                child: FilledButton.icon(
+                child: AppFilledButton.icon(
                   onPressed: unoDrawControlEnabled(busy: _busy, canTake: true)
                       ? () => _draw(game)
                       : null,
@@ -2345,7 +2345,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
             if (game.canKeepOrPlayDrawn)
               GamepadHinted(
                 action: GamepadAction.actionY,
-                child: OutlinedButton.icon(
+                child: AppOutlinedButton.icon(
                   onPressed: _busy ? null : () => _move(UnoActionType.keep),
                   style: outlined,
                   icon: const Icon(Icons.pan_tool_alt_rounded),
@@ -2355,7 +2355,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
             if (canCallUno)
               GamepadHinted(
                 action: GamepadAction.actionX,
-                child: FilledButton.icon(
+                child: AppFilledButton.icon(
                   onPressed: _busy ? null : () => _move(UnoActionType.callUno),
                   style: _unoActionStyle(),
                   icon: const Icon(Icons.campaign_rounded),
@@ -2365,7 +2365,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
             if (game.unoCatchReady && challengeTarget != null)
               GamepadHinted(
                 action: GamepadAction.actionX,
-                child: OutlinedButton.icon(
+                child: AppOutlinedButton.icon(
                   onPressed: _busy
                       ? null
                       : () => _move(
@@ -2380,7 +2380,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
             if (game.mustChooseColor)
               GamepadHinted(
                 action: GamepadAction.confirm,
-                child: FilledButton.icon(
+                child: AppFilledButton.icon(
                   onPressed: _busy ? null : _choosePendingColor,
                   style: filled,
                   icon: const Icon(Icons.palette_rounded),

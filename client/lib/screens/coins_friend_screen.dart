@@ -12,6 +12,7 @@ import 'package:multigames_client/ui/widgets/coin_icon.dart';
 import 'package:multigames_client/core/gamepad/gamepad_back_button.dart';
 import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
 import 'package:multigames_client/ui/widgets/swipe_back.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 class CoinsFriendScreen extends ConsumerStatefulWidget {
   const CoinsFriendScreen({super.key});
@@ -192,7 +193,7 @@ class _CoinsFriendScreenState extends ConsumerState<CoinsFriendScreen> {
                                 },
                                 child: SizedBox(
                                   width: double.infinity,
-                                  child: FilledButton.icon(
+                                  child: AppFilledButton.icon(
                                     onPressed: () async {
                                       await Clipboard.setData(
                                         ClipboardData(text: referralUrl),

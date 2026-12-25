@@ -1672,7 +1672,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
             Expanded(
               child: GamepadHinted(
                 action: GamepadAction.actionY,
-                child: OutlinedButton.icon(
+                child: AppOutlinedButton.icon(
                   onPressed: _busy ? null : () => unawaited(_randomPlace()),
                   icon: const Icon(Icons.casino_rounded, size: 18),
                   label: Text(
@@ -1685,7 +1685,7 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
             const SizedBox(width: 8),
             GamepadHinted(
               action: GamepadAction.actionX,
-              child: IconButton.outlined(
+              child: AppIconButton.outlined(
                 onPressed:
                     _busy || selectedIdx == null ? null : _rotateSelected,
                 tooltip: context.l10n.gamesBattleshipRotate,

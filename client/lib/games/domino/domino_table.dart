@@ -16,6 +16,7 @@ import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/responsive.dart';
 import 'package:multigames_client/ui/widgets/app_button.dart';
 import 'package:multigames_game_kit/multigames_game_kit.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 export 'package:multigames_client/games/domino/domino_chain_layout.dart';
 export 'package:multigames_client/games/domino/domino_tile.dart';
@@ -988,7 +989,7 @@ class DominoTableState extends State<DominoTable>
     } else if (view.canDraw && widget.onDraw != null) {
       action = GamepadHinted(
         action: GamepadAction.actionY,
-        child: FilledButton.icon(
+        child: AppFilledButton.icon(
           key: const ValueKey('domino-draw'),
           onPressed: widget.busy ? null : widget.onDraw,
           icon: const Icon(Icons.style_rounded),
@@ -998,7 +999,7 @@ class DominoTableState extends State<DominoTable>
     } else if (view.canPass && widget.onPass != null) {
       action = GamepadHinted(
         action: GamepadAction.actionY,
-        child: FilledButton.tonalIcon(
+        child: AppFilledButton.tonalIcon(
           key: const ValueKey('domino-pass'),
           onPressed: widget.busy ? null : widget.onPass,
           icon: const Icon(Icons.skip_next_rounded),
@@ -1027,7 +1028,7 @@ class DominoTableState extends State<DominoTable>
         child: Center(
           child: GamepadHinted(
             action: GamepadAction.confirm,
-            child: FilledButton.icon(
+            child: AppFilledButton.icon(
               key: ValueKey('domino-end-$end'),
               onPressed: widget.busy ? null : () => _tapEnd(end),
               icon: Icon(icon),

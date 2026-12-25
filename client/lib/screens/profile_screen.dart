@@ -2210,7 +2210,7 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
       onActivate: (_isSaving || _isAvatarProcessing) ? null : _pickImage,
       child: Builder(
         builder: (context) {
-          return OutlinedButton.icon(
+          return AppOutlinedButton.icon(
             onPressed:
                 (_isSaving || _isAvatarProcessing) ? null : _pickImage,
             style: AppButtonStyles.of(

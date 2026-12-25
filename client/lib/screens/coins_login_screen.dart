@@ -17,6 +17,7 @@ import 'package:multigames_client/ui/widgets/coin_icon.dart';
 import 'package:multigames_client/ui/widgets/online_only_hint.dart';
 import 'package:multigames_client/ui/widgets/rive_scene.dart';
 import 'package:multigames_client/ui/widgets/swipe_back.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 class CoinsLoginScreen extends ConsumerStatefulWidget {
   const CoinsLoginScreen({super.key});
@@ -477,7 +478,7 @@ class _ClaimRewardButton extends StatelessWidget {
           );
           final side = focusSide.width > 1 ? focusSide : defaultSide;
           final fg = canClaim ? Colors.white : AppColors.textSecondary;
-          final button = FilledButton.icon(
+          final button = AppFilledButton.icon(
             key: buttonKey,
             onPressed: canClaim ? onClaim : () {},
             icon: Icon(

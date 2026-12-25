@@ -270,7 +270,7 @@ class _AvatarCropDialogState extends State<AvatarCropDialog> {
           onPressed: _exporting ? null : () => Navigator.of(context).pop(),
           child: Text(context.l10n.commonCancel),
         ),
-        FilledButton.icon(
+        AppFilledButton.icon(
           onPressed: (!_ready || _exporting) ? null : _applyCrop,
           icon: _exporting
               ? const SizedBox(

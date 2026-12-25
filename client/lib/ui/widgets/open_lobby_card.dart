@@ -167,7 +167,7 @@ class OpenLobbyCard extends StatelessWidget {
               padding: const EdgeInsets.all(4),
             ),
           ),
-          IconButton.filled(
+          AppIconButton.filled(
             key: joinKey,
             onPressed: onJoin,
             icon: const Icon(Icons.login_rounded),

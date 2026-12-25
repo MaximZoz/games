@@ -701,7 +701,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
           ),
           const SizedBox(height: 12),
           Center(
-            child: OutlinedButton.icon(
+            child: AppOutlinedButton.icon(
               onPressed: () {
                 setSheetState(() => onVisibleCountChanged(_modalPageSize));
                 unawaited(refreshBlockedUsers(modalRef, force: true));
@@ -1412,7 +1412,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                       ),
                                       const SizedBox(height: 12),
                                       Center(
-                                        child: OutlinedButton.icon(
+                                        child: AppOutlinedButton.icon(
                                           onPressed: () {
                                             onVisibleCountChanged(_modalPageSize);
                                             onRefreshFriends();

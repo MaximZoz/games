@@ -1764,7 +1764,7 @@ class _InviteCard extends ConsumerWidget {
                   tooltip: context.l10n.commonDecline,
                   style: IconButton.styleFrom(foregroundColor: Colors.red),
                 ),
-                IconButton.filled(
+                AppIconButton.filled(
                   onPressed: () => onAcceptInvite(context, inv),
                   icon: const Icon(Icons.check_rounded),
                   tooltip: context.l10n.commonAccept,
