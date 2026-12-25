@@ -88,7 +88,7 @@ Future<Uint8List?> showAvatarCropDialog({
   required BuildContext context,
   required Uint8List sourceBytes,
 }) {
-  return showDialog<Uint8List>(
+  return showSeasonalDialog<Uint8List>(
     context: context,
     barrierDismissible: false,
     useRootNavigator: true,

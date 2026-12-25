@@ -178,7 +178,7 @@ Future<void> showBtPeerInfoDialog({
   String? messageReturnPath,
 }) {
   final hostContext = context;
-  final future = showDialog<void>(
+  final future = showSeasonalDialog<void>(
     context: context,
     builder: (dialogContext) {
       void close() {

@@ -156,3 +156,32 @@ Future<T?> showSeasonalDialog<T>({
     builder: (ctx) => SeasonalOverlayHost(child: builder(ctx)),
   );
 }
+
+/// `showGeneralDialog` с [SeasonalOverlayHost] (контекстные меню и т.п.).
+Future<T?> showSeasonalGeneralDialog<T>({
+  required BuildContext context,
+  required RoutePageBuilder pageBuilder,
+  bool barrierDismissible = false,
+  String? barrierLabel,
+  Color barrierColor = const Color(0x80000000),
+  Duration transitionDuration = const Duration(milliseconds: 200),
+  RouteTransitionsBuilder? transitionBuilder,
+  bool useRootNavigator = true,
+  RouteSettings? routeSettings,
+  Offset? anchorPoint,
+}) {
+  return showGeneralDialog<T>(
+    context: context,
+    pageBuilder: (ctx, animation, secondaryAnimation) => SeasonalOverlayHost(
+      child: pageBuilder(ctx, animation, secondaryAnimation),
+    ),
+    barrierDismissible: barrierDismissible,
+    barrierLabel: barrierLabel,
+    barrierColor: barrierColor,
+    transitionDuration: transitionDuration,
+    transitionBuilder: transitionBuilder,
+    useRootNavigator: useRootNavigator,
+    routeSettings: routeSettings,
+    anchorPoint: anchorPoint,
+  );
+}

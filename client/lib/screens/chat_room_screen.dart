@@ -752,7 +752,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
     if (entries.isEmpty) return;
 
     const menuWidth = 260.0;
-    final future = showGeneralDialog<_RoomAction>(
+    final future = showSeasonalGeneralDialog<_RoomAction>(
       context: context,
       barrierDismissible: true,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
@@ -1373,7 +1373,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
       left = 16;
     }
 
-    final future = showGeneralDialog<String>(
+    final future = showSeasonalGeneralDialog<String>(
       context: context,
       barrierDismissible: true,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,

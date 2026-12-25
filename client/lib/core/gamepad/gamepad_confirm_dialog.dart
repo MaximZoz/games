@@ -16,7 +16,7 @@ Future<bool> showGamepadConfirmDialog({
   required String confirmLabel,
   String? cancelLabel,
 }) async {
-  final result = await showDialog<bool>(
+  final result = await showSeasonalDialog<bool>(
     context: context,
     builder: (dialogContext) {
       var closed = false;
@@ -67,7 +67,7 @@ Future<bool> showGamepadChoiceDialog({
   required String confirmLabel,
   String? cancelLabel,
 }) async {
-  final future = showDialog<bool>(
+  final future = showSeasonalDialog<bool>(
     context: context,
     builder: (dialogContext) {
       var closed = false;
@@ -142,7 +142,7 @@ Future<void> showGamepadMessageDialog({
   required String title,
   required String message,
 }) {
-  return showDialog<void>(
+  return showSeasonalDialog<void>(
     context: context,
     builder: (dialogContext) {
       void close() {
@@ -177,7 +177,7 @@ Future<void> showGamepadOwnedDialog({
   required BuildContext context,
   String? message,
 }) {
-  return showDialog<void>(
+  return showSeasonalDialog<void>(
     context: context,
     builder: (dialogContext) {
       void close() {

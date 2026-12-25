@@ -64,7 +64,7 @@ Future<void> showUserProfileDialog({
     }
   }
 
-  final future = showDialog<void>(
+  final future = showSeasonalDialog<void>(
     context: context,
     builder: (dialogContext) {
       return GamepadScope(

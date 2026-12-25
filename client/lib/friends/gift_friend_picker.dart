@@ -26,7 +26,7 @@ import 'package:multigames_client/ui/widgets/ui_kit.dart';
 /// Список как во вкладке «Друзья»: аватар (клик → карточка), статус,
 /// «Дружите с», тот же порядок, поиск и подгрузка при скролле.
 Future<String?> showGiftFriendPicker(BuildContext context) {
-  return showDialog<String>(
+  return showSeasonalDialog<String>(
     context: context,
     builder: (_) => const GiftFriendPickerDialog(),
   );

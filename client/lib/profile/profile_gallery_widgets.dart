@@ -677,7 +677,7 @@ class _ProfileGalleryEditSlotsState
 
   Future<void> _delete(ProfilePhotoMeta photo) async {
     if (!widget.enabled || _busySlot != null) return;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSeasonalDialog<bool>(
       context: context,
       useRootNavigator: true,
       builder: (ctx) => AlertDialog(

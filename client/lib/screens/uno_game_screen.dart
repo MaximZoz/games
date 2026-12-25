@@ -731,7 +731,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
       UnoColor.green,
       UnoColor.blue,
     ];
-    final result = await showDialog<UnoColor>(
+    final result = await showSeasonalDialog<UnoColor>(
       context: context,
       builder: (dialogContext) {
         final compact = MediaQuery.sizeOf(dialogContext).width < 380;
