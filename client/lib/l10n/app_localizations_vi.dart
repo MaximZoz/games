@@ -3916,4 +3916,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String profileSeasonalBadge(int owned, int total) {
     return 'Seasonal rewards · $owned of $total';
   }
+
+  @override
+  String get seasonLoadFailed => 'Không tải được mùa giải';
 }

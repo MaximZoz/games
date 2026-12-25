@@ -35,6 +35,9 @@ class SeasonScreen extends ConsumerStatefulWidget {
 class _SeasonScreenState extends ConsumerState<SeasonScreen> {
   bool _busy = false;
 
+  /// Последний успешный статус: после invalidate не мигаем нулевыми победами.
+  SeasonState? _held;
+
   String _seasonName(AppLocalizations l10n, String id) {
     switch (id) {
       case 'winter':
@@ -213,7 +216,9 @@ class _SeasonScreenState extends ConsumerState<SeasonScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final async = ref.watch(seasonStateProvider);
-    final state = async.valueOrNull ?? SeasonState.localFallback();
+    final fresh = async.valueOrNull;
+    if (fresh != null) _held = fresh;
+    final state = fresh ?? _held;
     final narrow = isNarrow(context);
     void goBack() => context.pop();
 
@@ -243,185 +248,207 @@ class _SeasonScreenState extends ConsumerState<SeasonScreen> {
             title: Text(l10n.seasonScreenTitle),
           ),
           body: SafeArea(
-            child: GamepadScrollPager(
-              builder: (context, controller) {
-                return ListView(
-                  controller: controller,
-                  padding: EdgeInsets.fromLTRB(
-                    narrow ? 16 : 24,
-                    8,
-                    narrow ? 16 : 24,
-                    24,
-                  ),
-                  children: [
-                    Align(
-                      alignment: Alignment.topCenter,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: isWide(context) ? 640 : 520,
+            child: state == null
+                ? (async.hasError
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Text(
+                            l10n.seasonLoadFailed,
+                            style: TextStyle(color: AppColors.textSecondary),
+                            textAlign: TextAlign.center,
+                          ),
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            ContentCard(
-                              title: l10n.seasonStageLabel(
-                                _seasonName(l10n, state.season),
-                                state.stage,
-                                _monthName(l10n, state.month),
+                      )
+                    : const Center(child: CircularProgressIndicator()))
+                : GamepadScrollPager(
+                    builder: (context, controller) {
+                      return ListView(
+                        controller: controller,
+                        padding: EdgeInsets.fromLTRB(
+                          narrow ? 16 : 24,
+                          8,
+                          narrow ? 16 : 24,
+                          24,
+                        ),
+                        children: [
+                          Align(
+                            alignment: Alignment.topCenter,
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: isWide(context) ? 640 : 520,
                               ),
-                              subtitle: l10n.seasonDates(
-                                _shortDate(state.startsAt),
-                                _shortDate(state.endsAt, end: true),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    _countdown(l10n, state.endsAt),
-                                    style: TextStyle(
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    l10n.seasonWinsProgress(
-                                      state.wins,
-                                      state.targetWins,
-                                    ),
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  LinearProgressIndicator(
-                                    value: state.targetWins == 0
-                                        ? 0
-                                        : (state.wins / state.targetWins)
-                                            .clamp(0, 1),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            for (final m in state.milestones) ...[
-                              ContentCard(
-                                title: l10n.seasonMilestoneTitle(m.wins),
-                                subtitle: formatRewardBronze(m.rewardBronze),
-                                trailing: [
-                                  if (m.claimed)
-                                    Text(l10n.seasonClaimed)
-                                  else
-                                    FramedButton(
-                                      label: l10n.seasonClaimMilestone,
-                                      onPressed: (!_busy && m.reached)
-                                          ? () => unawaited(
-                                                _claimMilestone(state, m.wins),
-                                              )
-                                          : null,
-                                    ),
-                                ],
-                                child: const SizedBox.shrink(),
-                              ),
-                              const SizedBox(height: 8),
-                            ],
-                            ContentCard(
-                              title: l10n.seasonMainReward,
-                              subtitle: state.rewardOwned
-                                  ? l10n.seasonOwned
-                                  : l10n.seasonWinsProgress(
-                                      state.wins,
-                                      state.targetWins,
-                                    ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  if (state.canClaimReward)
-                                    FramedButton(
-                                      label: l10n.seasonClaimForWins,
-                                      expanded: true,
-                                      onPressed: _busy
-                                          ? null
-                                          : () =>
-                                              unawaited(_claimReward(state)),
-                                    )
-                                  else if (!state.rewardOwned)
-                                    FramedButton(
-                                      label: state.wins > 0
-                                          ? l10n.seasonTopUpGold
-                                          : l10n.seasonBuyGold,
-                                      expanded: true,
-                                      onPressed: _busy
-                                          ? null
-                                          : () => unawaited(_buyReward(state)),
+                                  ContentCard(
+                                    title: l10n.seasonStageLabel(
+                                      _seasonName(l10n, state.season),
+                                      state.stage,
+                                      _monthName(l10n, state.month),
                                     ),
-                                  if (!state.rewardOwned &&
-                                      !state.canClaimReward) ...[
+                                    subtitle: l10n.seasonDates(
+                                      _shortDate(state.startsAt),
+                                      _shortDate(state.endsAt, end: true),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          _countdown(l10n, state.endsAt),
+                                          style: TextStyle(
+                                            color: AppColors.textSecondary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Text(
+                                          l10n.seasonWinsProgress(
+                                            state.wins,
+                                            state.targetWins,
+                                          ),
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.textPrimary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        LinearProgressIndicator(
+                                          value: state.targetWins == 0
+                                              ? 0
+                                              : (state.wins / state.targetWins)
+                                                  .clamp(0, 1),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  for (final m in state.milestones) ...[
+                                    ContentCard(
+                                      title: l10n.seasonMilestoneTitle(m.wins),
+                                      subtitle:
+                                          formatRewardBronze(m.rewardBronze),
+                                      trailing: [
+                                        if (m.claimed)
+                                          Text(l10n.seasonClaimed)
+                                        else
+                                          FramedButton(
+                                            label: l10n.seasonClaimMilestone,
+                                            onPressed: (!_busy && m.reached)
+                                                ? () => unawaited(
+                                                      _claimMilestone(
+                                                          state, m.wins),
+                                                    )
+                                                : null,
+                                          ),
+                                      ],
+                                      child: const SizedBox.shrink(),
+                                    ),
                                     const SizedBox(height: 8),
-                                    BalanceDisplay(
-                                      bronze: state.topUpPriceBronze,
-                                      coinSize: 16,
-                                      fontSize: 14,
-                                    ),
                                   ],
+                                  ContentCard(
+                                    title: l10n.seasonMainReward,
+                                    subtitle: state.rewardOwned
+                                        ? l10n.seasonOwned
+                                        : l10n.seasonWinsProgress(
+                                            state.wins,
+                                            state.targetWins,
+                                          ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        if (state.canClaimReward)
+                                          FramedButton(
+                                            label: l10n.seasonClaimForWins,
+                                            expanded: true,
+                                            onPressed: _busy
+                                                ? null
+                                                : () => unawaited(
+                                                    _claimReward(state)),
+                                          )
+                                        else if (!state.rewardOwned)
+                                          FramedButton(
+                                            label: state.wins > 0
+                                                ? l10n.seasonTopUpGold
+                                                : l10n.seasonBuyGold,
+                                            expanded: true,
+                                            onPressed: _busy
+                                                ? null
+                                                : () => unawaited(
+                                                    _buyReward(state)),
+                                          ),
+                                        if (!state.rewardOwned &&
+                                            !state.canClaimReward) ...[
+                                          const SizedBox(height: 8),
+                                          BalanceDisplay(
+                                            bronze: state.topUpPriceBronze,
+                                            coinSize: 16,
+                                            fontSize: 14,
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                  if (state.unclaimedPast.isNotEmpty) ...[
+                                    const SizedBox(height: 16),
+                                    Text(
+                                      l10n.seasonUnclaimedPast,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    for (final item in state.unclaimedPast) ...[
+                                      GamepadFocusBlock(
+                                        radius: 16,
+                                        onActivate: () =>
+                                            unawaited(_claimPast(item)),
+                                        child: ContentCard(
+                                          title: l10n.seasonStageLabel(
+                                            _seasonName(
+                                              l10n,
+                                              SeasonCalendar.seasonIdForMonth(
+                                                item.month,
+                                              ),
+                                            ),
+                                            SeasonCalendar.stageForMonth(
+                                                item.month),
+                                            _monthName(l10n, item.month),
+                                          ),
+                                          subtitle: formatRewardBronze(
+                                              item.rewardBronze),
+                                          onTap: () =>
+                                              unawaited(_claimPast(item)),
+                                          child: FramedButton(
+                                            label: l10n.seasonClaimMilestone,
+                                            onPressed: _busy
+                                                ? null
+                                                : () =>
+                                                    unawaited(_claimPast(item)),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                    ],
+                                  ],
+                                  const SizedBox(height: 12),
+                                  FramedButton(
+                                    label: l10n.collectionSetSeasonal,
+                                    expanded: true,
+                                    onPressed: () => context.push(
+                                      '/shop/collections/seasonal',
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
-                            if (state.unclaimedPast.isNotEmpty) ...[
-                              const SizedBox(height: 16),
-                              Text(
-                                l10n.seasonUnclaimedPast,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              for (final item in state.unclaimedPast) ...[
-                                GamepadFocusBlock(
-                                  radius: 16,
-                                  onActivate: () => unawaited(_claimPast(item)),
-                                  child: ContentCard(
-                                    title: l10n.seasonStageLabel(
-                                      _seasonName(
-                                        l10n,
-                                        SeasonCalendar.seasonIdForMonth(
-                                          item.month,
-                                        ),
-                                      ),
-                                      SeasonCalendar.stageForMonth(item.month),
-                                      _monthName(l10n, item.month),
-                                    ),
-                                    subtitle:
-                                        formatRewardBronze(item.rewardBronze),
-                                    onTap: () => unawaited(_claimPast(item)),
-                                    child: FramedButton(
-                                      label: l10n.seasonClaimMilestone,
-                                      onPressed: _busy
-                                          ? null
-                                          : () => unawaited(_claimPast(item)),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                              ],
-                            ],
-                            const SizedBox(height: 12),
-                            FramedButton(
-                              label: l10n.collectionSetSeasonal,
-                              expanded: true,
-                              onPressed: () => context.push(
-                                '/shop/collections/seasonal',
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
           ),
         ),
       ),

@@ -3916,4 +3916,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String profileSeasonalBadge(int owned, int total) {
     return 'Seasonal rewards · $owned of $total';
   }
+
+  @override
+  String get seasonLoadFailed => '无法加载赛季';
 }

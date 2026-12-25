@@ -1765,5 +1765,6 @@
   "seasonRewardLocked": "This seasonal reward is not available yet",
   "collectionSetSeasonal": "Seasonal rewards",
   "collectionCardMetaSeasonal": "Seasonal reward · showcase · +{amount}",
-  "profileSeasonalBadge": "Seasonal rewards · {owned} of {total}"
+  "profileSeasonalBadge": "Seasonal rewards · {owned} of {total}",
+  "seasonLoadFailed": "시즌을 불러오지 못했습니다"
 }

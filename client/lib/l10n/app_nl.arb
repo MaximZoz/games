@@ -1765,5 +1765,6 @@
   "seasonRewardLocked": "This seasonal reward is not available yet",
   "collectionSetSeasonal": "Seasonal rewards",
   "collectionCardMetaSeasonal": "Seasonal reward · showcase · +{amount}",
-  "profileSeasonalBadge": "Seasonal rewards · {owned} of {total}"
+  "profileSeasonalBadge": "Seasonal rewards · {owned} of {total}",
+  "seasonLoadFailed": "Seizoen laden is mislukt"
 }

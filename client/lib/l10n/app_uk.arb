@@ -1765,5 +1765,6 @@
   "seasonRewardLocked": "Ця сезонна нагорода поки недоступна",
   "collectionSetSeasonal": "Сезонні нагороди",
   "collectionCardMetaSeasonal": "Сезонна нагорода · вітрина · +{amount}",
-  "profileSeasonalBadge": "Сезонні нагороди · {owned} з {total}"
+  "profileSeasonalBadge": "Сезонні нагороди · {owned} з {total}",
+  "seasonLoadFailed": "Не вдалося завантажити сезон"
 }

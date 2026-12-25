@@ -1765,5 +1765,6 @@
   "seasonRewardLocked": "This seasonal reward is not available yet",
   "collectionSetSeasonal": "Nagrody sezonowe",
   "collectionCardMetaSeasonal": "Seasonal reward · showcase · +{amount}",
-  "profileSeasonalBadge": "Nagrody sezonowe · {owned} z {total}"
+  "profileSeasonalBadge": "Nagrody sezonowe · {owned} z {total}",
+  "seasonLoadFailed": "Nie udało się wczytać sezonu"
 }

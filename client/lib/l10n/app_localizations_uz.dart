@@ -3916,4 +3916,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String profileSeasonalBadge(int owned, int total) {
     return 'Seasonal rewards · $owned of $total';
   }
+
+  @override
+  String get seasonLoadFailed => 'Mavsumni yuklab bo‘lmadi';
 }

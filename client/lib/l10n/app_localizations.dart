@@ -7156,6 +7156,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сезонные награды · {owned} из {total}'**
   String profileSeasonalBadge(int owned, int total);
+
+  /// No description provided for @seasonLoadFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить сезон'**
+  String get seasonLoadFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -9,21 +9,41 @@ final seasonRepositoryProvider = Provider<SeasonRepository>((ref) {
   return SeasonRepository(ref.watch(authRepositoryProvider));
 });
 
-final seasonStateProvider = FutureProvider<SeasonState>((ref) async {
-  final user = ref.watch(authStateProvider).valueOrNull;
-  if (user == null) return SeasonState.localFallback();
-  final offline = ref.watch(isOfflineProvider);
-  if (offline) {
-    return await OfflineDiskCache.loadSeasonProgress(user.id) ??
-        SeasonState.localFallback();
-  }
-  try {
-    final state = await ref.watch(seasonRepositoryProvider).fetch();
-    await OfflineDiskCache.saveSeasonProgress(user.id, state);
-    return state;
-  } catch (_) {
-    final cached = await OfflineDiskCache.loadSeasonProgress(user.id);
-    if (cached != null) return cached;
+/// Загрузка сезона: кеш при сбое, ошибка если кеша нет.
+/// Нулевой [SeasonState.localFallback] не подменяет неудачный онлайн-ответ.
+Future<SeasonState> loadSeasonProgress({
+  required String? userId,
+  required bool offline,
+  required Future<SeasonState> Function() fetch,
+  required Future<SeasonState?> Function(String userId) loadCache,
+  required Future<void> Function(String userId, SeasonState state) saveCache,
+}) async {
+  if (userId == null || userId.isEmpty) {
     return SeasonState.localFallback();
   }
+  if (offline) {
+    return await loadCache(userId) ?? SeasonState.localFallback();
+  }
+  try {
+    final state = await fetch();
+    await saveCache(userId, state);
+    return state;
+  } catch (_) {
+    final cached = await loadCache(userId);
+    if (cached != null) return cached;
+    rethrow;
+  }
+}
+
+final seasonStateProvider = FutureProvider<SeasonState>((ref) async {
+  final user = ref.watch(authStateProvider).valueOrNull;
+  final offline = ref.watch(isOfflineProvider);
+  final repo = ref.watch(seasonRepositoryProvider);
+  return loadSeasonProgress(
+    userId: user?.id,
+    offline: offline,
+    fetch: repo.fetch,
+    loadCache: OfflineDiskCache.loadSeasonProgress,
+    saveCache: OfflineDiskCache.saveSeasonProgress,
+  );
 });

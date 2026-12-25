@@ -3941,4 +3941,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String profileSeasonalBadge(int owned, int total) {
     return 'Nagrody sezonowe · $owned z $total';
   }
+
+  @override
+  String get seasonLoadFailed => 'Nie udało się wczytać sezonu';
 }

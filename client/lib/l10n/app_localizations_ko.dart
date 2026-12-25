@@ -3916,4 +3916,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String profileSeasonalBadge(int owned, int total) {
     return 'Seasonal rewards · $owned of $total';
   }
+
+  @override
+  String get seasonLoadFailed => '시즌을 불러오지 못했습니다';
 }
