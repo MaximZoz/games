@@ -3774,4 +3774,270 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onlineGoOnlineNoServer => '无法连接服务器。';
+
+  @override
+  String get petTitle => '宠物';
+
+  @override
+  String get petClassBase => '基础';
+
+  @override
+  String get petClassSmart => '聪明';
+
+  @override
+  String get petClassCheerful => '快乐';
+
+  @override
+  String get petClassCunning => '狡黠';
+
+  @override
+  String get petClassBold => '勇敢';
+
+  @override
+  String get petStageChick => '雏鸟';
+
+  @override
+  String get petStageAdult => '成年';
+
+  @override
+  String get petStageWise => '睿智';
+
+  @override
+  String petHealthValue(int health) {
+    return '健康：$health';
+  }
+
+  @override
+  String get petMoodHealthy => '宠物精神饱满、吃得很饱';
+
+  @override
+  String get petMoodTired => '宠物有些疲惫';
+
+  @override
+  String get petMoodWeak => '缺乏照料的宠物变得虚弱';
+
+  @override
+  String get petBonusTitle => '胜利加成';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return '对局：$progress/100（$games）';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return '金币：$progress/100（$gold）';
+  }
+
+  @override
+  String get petClassHint => '类别随常玩游戏变化：国际象棋和跳棋为聪明；井字棋和UNO为快乐；傻瓜牌和扑克为狡黠；海战、西洋双陆棋和多米诺为勇敢。';
+
+  @override
+  String get petFeedTitle => '喂食';
+
+  @override
+  String get petFeedBronze => '铜币';
+
+  @override
+  String get petFeedSilver => '银币';
+
+  @override
+  String get petFeedGold => '金币';
+
+  @override
+  String get petFeedAction => '喂食';
+
+  @override
+  String get petFeedConfirmTitle => '喂养宠物？';
+
+  @override
+  String get petFeedConfirmBronze => '花费1铜币并稍微恢复健康？';
+
+  @override
+  String get petFeedConfirmSilver => '花费1银币并恢复健康？';
+
+  @override
+  String get petFeedConfirmGold => '花费1金币：暂停饥饿并提升加成？';
+
+  @override
+  String get petFeedSuccess => '宠物已喂食';
+
+  @override
+  String get petFeedOffline => '离线时无法喂食';
+
+  @override
+  String get petPeerHint => '该玩家宠物的类别、阶段和外观';
+
+  @override
+  String petFindBronze(String amount) {
+    return '宠物找到了$amount';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return '宠物找到了$amount';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return '宠物找到了$amount';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return '宠物：+$amount';
+  }
+
+  @override
+  String get settingsSeasonalEffectsTitle => 'Seasonal background effects';
+
+  @override
+  String get settingsSeasonalEffectsSubtitle => 'Snow, petals, glints and leaves behind the interface';
+
+  @override
+  String get homeSeasonTitle => 'Season';
+
+  @override
+  String get homeSeasonSubtitle => 'Month wins and the seasonal reward';
+
+  @override
+  String get homeSeasonRewards => 'Season rewards ready to claim';
+
+  @override
+  String get seasonScreenTitle => 'Season';
+
+  @override
+  String get seasonWinter => 'Winter';
+
+  @override
+  String get seasonSpring => 'Spring';
+
+  @override
+  String get seasonSummer => 'Summer';
+
+  @override
+  String get seasonAutumn => 'Autumn';
+
+  @override
+  String get seasonMonthJanuary => 'January';
+
+  @override
+  String get seasonMonthFebruary => 'February';
+
+  @override
+  String get seasonMonthMarch => 'March';
+
+  @override
+  String get seasonMonthApril => 'April';
+
+  @override
+  String get seasonMonthMay => 'May';
+
+  @override
+  String get seasonMonthJune => 'June';
+
+  @override
+  String get seasonMonthJuly => 'July';
+
+  @override
+  String get seasonMonthAugust => 'August';
+
+  @override
+  String get seasonMonthSeptember => 'September';
+
+  @override
+  String get seasonMonthOctober => 'October';
+
+  @override
+  String get seasonMonthNovember => 'November';
+
+  @override
+  String get seasonMonthDecember => 'December';
+
+  @override
+  String seasonStageLabel(String season, int stage, String month) {
+    return '$season · stage $stage of 3 · $month';
+  }
+
+  @override
+  String seasonDates(String start, String end) {
+    return '$start — $end';
+  }
+
+  @override
+  String seasonCountdown(int days, int hours) {
+    return 'Stage ends in ${days}d ${hours}h';
+  }
+
+  @override
+  String seasonWinsProgress(int wins, int target) {
+    return '$wins of $target wins';
+  }
+
+  @override
+  String seasonMilestoneTitle(int wins) {
+    return '$wins wins';
+  }
+
+  @override
+  String get seasonClaimMilestone => 'Claim';
+
+  @override
+  String get seasonClaimed => 'Claimed';
+
+  @override
+  String get seasonClaimForWins => 'Claim for wins';
+
+  @override
+  String get seasonBuyGold => 'Buy with gold';
+
+  @override
+  String get seasonTopUpGold => 'Top up with gold';
+
+  @override
+  String get seasonBuyPast => 'Buy at the higher price';
+
+  @override
+  String get seasonOwned => 'Already in the collection';
+
+  @override
+  String get seasonNeedOnline => 'Season rewards can be claimed or bought only with a server connection';
+
+  @override
+  String get seasonBuyTitle => 'Seasonal reward';
+
+  @override
+  String seasonBuyConfirm(String price) {
+    return 'Spend $price?';
+  }
+
+  @override
+  String get seasonMainReward => 'Seasonal reward of the month';
+
+  @override
+  String get seasonUnclaimedPast => 'Unclaimed rewards from past months';
+
+  @override
+  String get seasonRewardLocked => 'This seasonal reward is not available yet';
+
+  @override
+  String get collectionSetSeasonal => 'Seasonal rewards';
+
+  @override
+  String collectionCardMetaSeasonal(String amount) {
+    return 'Seasonal reward · showcase · +$amount';
+  }
+
+  @override
+  String profileSeasonalBadge(int owned, int total) {
+    return 'Seasonal rewards · $owned of $total';
+  }
+
+  @override
+  String get seasonLoadFailed => '无法加载赛季';
 }

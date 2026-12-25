@@ -923,6 +923,7 @@ func (h *GamesHandler) onDominoGameFinished(ctx context.Context, gameID string, 
 	}
 	for _, userID := range humans {
 		_ = store.IncrementGamesFinished(ctx, h.Pool, userID)
+		_ = store.NotePetMatch(ctx, h.Pool, userID, "domino")
 		unlocked, _ := store.EvaluateAndUnlock(ctx, h.Pool, userID)
 		notifyAchievementUnlocks(h.Hub, h.Push, userID, unlocked)
 	}

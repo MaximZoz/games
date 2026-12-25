@@ -4489,6 +4489,7 @@ func (h *GamesHandler) onGameFinishedWithMap(
 		}
 		if u, err := uuid.Parse(uid); err == nil {
 			_ = store.IncrementGamesFinished(ctx, h.Pool, u)
+			_ = store.NotePetMatch(ctx, h.Pool, u, "tictactoe")
 			unlocked, _ := store.EvaluateAndUnlock(ctx, h.Pool, u)
 			notifyAchievementUnlocks(h.Hub, h.Push, u, unlocked)
 		}
@@ -4714,6 +4715,7 @@ func (h *GamesHandler) recordGameFinished(ctx context.Context, xUserID, oUserID 
 		if err := store.IncrementGamesFinished(ctx, h.Pool, uid); err != nil {
 			continue
 		}
+		_ = store.NotePetMatch(ctx, h.Pool, uid, "tictactoe")
 		unlocked, _ := store.EvaluateAndUnlock(ctx, h.Pool, uid)
 		notifyAchievementUnlocks(h.Hub, h.Push, uid, unlocked)
 	}
@@ -4742,7 +4744,7 @@ func (h *GamesHandler) settleGameCoins(ctx context.Context, xUserID, oUserID str
 		if winner == "" {
 			_ = store.AddCoins(ctx, h.Pool, humanUUID, stakeBronze)
 		} else if (winner == "x" && xUserID == humanID) || (winner == "o" && oUserID == humanID) {
-			_ = store.AddCoins(ctx, h.Pool, humanUUID, stakeBronze*2)
+			_ = store.CreditWinReward(ctx, h.Pool, humanUUID, stakeBronze*2)
 		}
 		return
 	}

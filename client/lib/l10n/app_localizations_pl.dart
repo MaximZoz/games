@@ -3799,4 +3799,270 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get onlineGoOnlineNoServer => 'Brak połączenia z serwerem.';
+
+  @override
+  String get petTitle => 'Pupil';
+
+  @override
+  String get petClassBase => 'Podstawowy';
+
+  @override
+  String get petClassSmart => 'Bystry';
+
+  @override
+  String get petClassCheerful => 'Wesoły';
+
+  @override
+  String get petClassCunning => 'Przebiegły';
+
+  @override
+  String get petClassBold => 'Śmiały';
+
+  @override
+  String get petStageChick => 'Pisklę';
+
+  @override
+  String get petStageAdult => 'Dorosły';
+
+  @override
+  String get petStageWise => 'Mądry';
+
+  @override
+  String petHealthValue(int health) {
+    return 'Zdrowie: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'Pupil jest żwawy i najedzony';
+
+  @override
+  String get petMoodTired => 'Pupil jest zmęczony';
+
+  @override
+  String get petMoodWeak => 'Pupil słabnie bez opieki';
+
+  @override
+  String get petBonusTitle => 'Bonus za wygraną';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'Partie: $progress ze 100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'Złoto: $progress ze 100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'Klasa zależy od ulubionych gier: szachy i warcaby — bystry; kółko i krzyżyk oraz UNO — wesoły; dureń i poker — przebiegły; statki, nardy i domino — śmiały.';
+
+  @override
+  String get petFeedTitle => 'Karmienie';
+
+  @override
+  String get petFeedBronze => 'Brąz';
+
+  @override
+  String get petFeedSilver => 'Srebro';
+
+  @override
+  String get petFeedGold => 'Złoto';
+
+  @override
+  String get petFeedAction => 'Nakarm';
+
+  @override
+  String get petFeedConfirmTitle => 'Nakarmić pupila?';
+
+  @override
+  String get petFeedConfirmBronze => 'Wydać 1 brąz i trochę podnieść zdrowie?';
+
+  @override
+  String get petFeedConfirmSilver => 'Wydać 1 srebro i przywrócić zdrowie?';
+
+  @override
+  String get petFeedConfirmGold => 'Wydać 1 złoto: pauza głodu i wzrost bonusu?';
+
+  @override
+  String get petFeedSuccess => 'Pupil został nakarmiony';
+
+  @override
+  String get petFeedOffline => 'Bez sieci nie można karmić';
+
+  @override
+  String get petPeerHint => 'Klasa, etap i wygląd pupila tego gracza';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'Pupil znalazł $amount';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'Pupil znalazł $amount';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'Pupil znalazł $amount';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'Pupil: +$amount';
+  }
+
+  @override
+  String get settingsSeasonalEffectsTitle => 'Sezonowe efekty tła';
+
+  @override
+  String get settingsSeasonalEffectsSubtitle => 'Snow, petals, glints and leaves behind the interface';
+
+  @override
+  String get homeSeasonTitle => 'Sezon';
+
+  @override
+  String get homeSeasonSubtitle => 'Month wins and the seasonal reward';
+
+  @override
+  String get homeSeasonRewards => 'Season rewards ready to claim';
+
+  @override
+  String get seasonScreenTitle => 'Sezon';
+
+  @override
+  String get seasonWinter => 'Zima';
+
+  @override
+  String get seasonSpring => 'Wiosna';
+
+  @override
+  String get seasonSummer => 'Lato';
+
+  @override
+  String get seasonAutumn => 'Jesień';
+
+  @override
+  String get seasonMonthJanuary => 'January';
+
+  @override
+  String get seasonMonthFebruary => 'February';
+
+  @override
+  String get seasonMonthMarch => 'March';
+
+  @override
+  String get seasonMonthApril => 'April';
+
+  @override
+  String get seasonMonthMay => 'May';
+
+  @override
+  String get seasonMonthJune => 'June';
+
+  @override
+  String get seasonMonthJuly => 'July';
+
+  @override
+  String get seasonMonthAugust => 'August';
+
+  @override
+  String get seasonMonthSeptember => 'September';
+
+  @override
+  String get seasonMonthOctober => 'October';
+
+  @override
+  String get seasonMonthNovember => 'November';
+
+  @override
+  String get seasonMonthDecember => 'December';
+
+  @override
+  String seasonStageLabel(String season, int stage, String month) {
+    return '$season · stage $stage of 3 · $month';
+  }
+
+  @override
+  String seasonDates(String start, String end) {
+    return '$start — $end';
+  }
+
+  @override
+  String seasonCountdown(int days, int hours) {
+    return 'Stage ends in ${days}d ${hours}h';
+  }
+
+  @override
+  String seasonWinsProgress(int wins, int target) {
+    return '$wins of $target wins';
+  }
+
+  @override
+  String seasonMilestoneTitle(int wins) {
+    return '$wins wins';
+  }
+
+  @override
+  String get seasonClaimMilestone => 'Claim';
+
+  @override
+  String get seasonClaimed => 'Claimed';
+
+  @override
+  String get seasonClaimForWins => 'Odbierz za zwycięstwa';
+
+  @override
+  String get seasonBuyGold => 'Buy with gold';
+
+  @override
+  String get seasonTopUpGold => 'Top up with gold';
+
+  @override
+  String get seasonBuyPast => 'Buy at the higher price';
+
+  @override
+  String get seasonOwned => 'Already in the collection';
+
+  @override
+  String get seasonNeedOnline => 'Season rewards can be claimed or bought only with a server connection';
+
+  @override
+  String get seasonBuyTitle => 'Seasonal reward';
+
+  @override
+  String seasonBuyConfirm(String price) {
+    return 'Spend $price?';
+  }
+
+  @override
+  String get seasonMainReward => 'Seasonal reward of the month';
+
+  @override
+  String get seasonUnclaimedPast => 'Unclaimed rewards from past months';
+
+  @override
+  String get seasonRewardLocked => 'This seasonal reward is not available yet';
+
+  @override
+  String get collectionSetSeasonal => 'Nagrody sezonowe';
+
+  @override
+  String collectionCardMetaSeasonal(String amount) {
+    return 'Seasonal reward · showcase · +$amount';
+  }
+
+  @override
+  String profileSeasonalBadge(int owned, int total) {
+    return 'Nagrody sezonowe · $owned z $total';
+  }
+
+  @override
+  String get seasonLoadFailed => 'Nie udało się wczytać sezonu';
 }

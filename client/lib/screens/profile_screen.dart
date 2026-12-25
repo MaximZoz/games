@@ -31,7 +31,9 @@ import 'package:multigames_client/core/gamepad/gamepad_ui.dart';
 import 'package:multigames_client/core/soft_keyboard.dart';
 import 'package:multigames_client/screens/profile_edit_back.dart';
 import 'package:multigames_client/ui/keyboard_inset.dart';
+import 'package:multigames_client/pets/pet_profile_block.dart';
 import 'package:multigames_client/shop/collection_widgets.dart';
+import 'package:multigames_client/season/season_provider.dart';
 import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
 import 'package:multigames_client/ui/app_theme.dart';
@@ -900,11 +902,46 @@ class _ProfileView extends ConsumerWidget {
             .where((e) =>
                 e.kind == 'collection' && !isRetiredCollectionItem(e.code))
             .toList();
-        if (collections.isEmpty) return const SizedBox.shrink();
+        final seasonOwned =
+            ref.watch(seasonStateProvider).valueOrNull?.ownedCount ??
+                collections
+                    .where((e) => isSeasonalCollectionItem(e.code))
+                    .length;
+        if (collections.isEmpty && seasonOwned == 0) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!phoneLandscape) SizedBox(height: gapSection + 2),
+              InkWell(
+                onTap: () => context.push('/season'),
+                child: Text(
+                  context.l10n.profileSeasonalBadge(seasonOwned, 12),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          );
+        }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (!phoneLandscape) SizedBox(height: gapSection + 2),
+            InkWell(
+              onTap: () => context.push('/season'),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  context.l10n.profileSeasonalBadge(seasonOwned, 12),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ),
             Align(
               alignment: Alignment.centerLeft,
               child: Text(
@@ -963,7 +1000,13 @@ class _ProfileView extends ConsumerWidget {
                 ],
                 Expanded(
                   child: SingleChildScrollView(
-                    child: collectionsBlock,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        collectionsBlock,
+                        const OwnPetProfileBlock(),
+                      ],
+                    ),
                   ),
                 ),
                 if (!offline) ...[
@@ -989,6 +1032,7 @@ class _ProfileView extends ConsumerWidget {
           aboutBlock,
         ],
         collectionsBlock,
+        const OwnPetProfileBlock(),
         if (!offline) ...[
           SizedBox(height: shortScreen ? 16 : 20),
           editButton,

@@ -3779,4 +3779,270 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onlineGoOnlineNoServer => 'لا يوجد اتصال بالخادم.';
+
+  @override
+  String get petTitle => 'الحيوان الأليف';
+
+  @override
+  String get petClassBase => 'أساسي';
+
+  @override
+  String get petClassSmart => 'ذكي';
+
+  @override
+  String get petClassCheerful => 'مرح';
+
+  @override
+  String get petClassCunning => 'ماكر';
+
+  @override
+  String get petClassBold => 'جريء';
+
+  @override
+  String get petStageChick => 'فرخ';
+
+  @override
+  String get petStageAdult => 'بالغ';
+
+  @override
+  String get petStageWise => 'حكيم';
+
+  @override
+  String petHealthValue(int health) {
+    return 'الصحة: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'الحيوان نشيط وشبعان';
+
+  @override
+  String get petMoodTired => 'الحيوان متعب';
+
+  @override
+  String get petMoodWeak => 'ضعف الحيوان بسبب الإهمال';
+
+  @override
+  String get petBonusTitle => 'مكافأة الفوز';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'المباريات: $progress من 100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'الذهب: $progress من 100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'يتغير الصف حسب الألعاب المفضلة: الشطرنج والداما ذكي، إكس أو وUNO مرح، دوراك والبوكر ماكر، معركة السفن والنرد والدومينو جريء.';
+
+  @override
+  String get petFeedTitle => 'الإطعام';
+
+  @override
+  String get petFeedBronze => 'برونز';
+
+  @override
+  String get petFeedSilver => 'فضة';
+
+  @override
+  String get petFeedGold => 'ذهب';
+
+  @override
+  String get petFeedAction => 'إطعام';
+
+  @override
+  String get petFeedConfirmTitle => 'إطعام الحيوان؟';
+
+  @override
+  String get petFeedConfirmBronze => 'إنفاق برونز واحد ورفع الصحة قليلاً؟';
+
+  @override
+  String get petFeedConfirmSilver => 'إنفاق فضة واحدة واستعادة الصحة؟';
+
+  @override
+  String get petFeedConfirmGold => 'إنفاق ذهب واحد: إيقاف الجوع وزيادة المكافأة؟';
+
+  @override
+  String get petFeedSuccess => 'تم إطعام الحيوان';
+
+  @override
+  String get petFeedOffline => 'لا يمكن الإطعام دون اتصال';
+
+  @override
+  String get petPeerHint => 'صف ومرحلة ومظهر حيوان هذا اللاعب';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'عثر الحيوان على $amount';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'عثر الحيوان على $amount';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'عثر الحيوان على $amount';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'الحيوان: +$amount';
+  }
+
+  @override
+  String get settingsSeasonalEffectsTitle => 'Seasonal background effects';
+
+  @override
+  String get settingsSeasonalEffectsSubtitle => 'Snow, petals, glints and leaves behind the interface';
+
+  @override
+  String get homeSeasonTitle => 'Season';
+
+  @override
+  String get homeSeasonSubtitle => 'Month wins and the seasonal reward';
+
+  @override
+  String get homeSeasonRewards => 'Season rewards ready to claim';
+
+  @override
+  String get seasonScreenTitle => 'Season';
+
+  @override
+  String get seasonWinter => 'Winter';
+
+  @override
+  String get seasonSpring => 'Spring';
+
+  @override
+  String get seasonSummer => 'Summer';
+
+  @override
+  String get seasonAutumn => 'Autumn';
+
+  @override
+  String get seasonMonthJanuary => 'January';
+
+  @override
+  String get seasonMonthFebruary => 'February';
+
+  @override
+  String get seasonMonthMarch => 'March';
+
+  @override
+  String get seasonMonthApril => 'April';
+
+  @override
+  String get seasonMonthMay => 'May';
+
+  @override
+  String get seasonMonthJune => 'June';
+
+  @override
+  String get seasonMonthJuly => 'July';
+
+  @override
+  String get seasonMonthAugust => 'August';
+
+  @override
+  String get seasonMonthSeptember => 'September';
+
+  @override
+  String get seasonMonthOctober => 'October';
+
+  @override
+  String get seasonMonthNovember => 'November';
+
+  @override
+  String get seasonMonthDecember => 'December';
+
+  @override
+  String seasonStageLabel(String season, int stage, String month) {
+    return '$season · stage $stage of 3 · $month';
+  }
+
+  @override
+  String seasonDates(String start, String end) {
+    return '$start — $end';
+  }
+
+  @override
+  String seasonCountdown(int days, int hours) {
+    return 'Stage ends in ${days}d ${hours}h';
+  }
+
+  @override
+  String seasonWinsProgress(int wins, int target) {
+    return '$wins of $target wins';
+  }
+
+  @override
+  String seasonMilestoneTitle(int wins) {
+    return '$wins wins';
+  }
+
+  @override
+  String get seasonClaimMilestone => 'Claim';
+
+  @override
+  String get seasonClaimed => 'Claimed';
+
+  @override
+  String get seasonClaimForWins => 'Claim for wins';
+
+  @override
+  String get seasonBuyGold => 'Buy with gold';
+
+  @override
+  String get seasonTopUpGold => 'Top up with gold';
+
+  @override
+  String get seasonBuyPast => 'Buy at the higher price';
+
+  @override
+  String get seasonOwned => 'Already in the collection';
+
+  @override
+  String get seasonNeedOnline => 'Season rewards can be claimed or bought only with a server connection';
+
+  @override
+  String get seasonBuyTitle => 'Seasonal reward';
+
+  @override
+  String seasonBuyConfirm(String price) {
+    return 'Spend $price?';
+  }
+
+  @override
+  String get seasonMainReward => 'Seasonal reward of the month';
+
+  @override
+  String get seasonUnclaimedPast => 'Unclaimed rewards from past months';
+
+  @override
+  String get seasonRewardLocked => 'This seasonal reward is not available yet';
+
+  @override
+  String get collectionSetSeasonal => 'Seasonal rewards';
+
+  @override
+  String collectionCardMetaSeasonal(String amount) {
+    return 'Seasonal reward · showcase · +$amount';
+  }
+
+  @override
+  String profileSeasonalBadge(int owned, int total) {
+    return 'Seasonal rewards · $owned of $total';
+  }
+
+  @override
+  String get seasonLoadFailed => 'تعذر تحميل الموسم';
 }

@@ -3775,4 +3775,270 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get onlineGoOnlineNoServer => 'Geen verbinding met de server.';
+
+  @override
+  String get petTitle => 'Huisdier';
+
+  @override
+  String get petClassBase => 'Basis';
+
+  @override
+  String get petClassSmart => 'Slim';
+
+  @override
+  String get petClassCheerful => 'Vrolijk';
+
+  @override
+  String get petClassCunning => 'Sluw';
+
+  @override
+  String get petClassBold => 'Moedig';
+
+  @override
+  String get petStageChick => 'Kuiken';
+
+  @override
+  String get petStageAdult => 'Volwassen';
+
+  @override
+  String get petStageWise => 'Wijs';
+
+  @override
+  String petHealthValue(int health) {
+    return 'Gezondheid: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'Het huisdier is fit en gevoed';
+
+  @override
+  String get petMoodTired => 'Het huisdier is moe';
+
+  @override
+  String get petMoodWeak => 'Het huisdier verzwakt zonder zorg';
+
+  @override
+  String get petBonusTitle => 'Winbonus';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'Partijen: $progress van 100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'Goud: $progress van 100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'De klasse volgt favoriete spellen: schaken en dammen — slim; boter-kaas-eieren en UNO — vrolijk; durak en poker — sluw; zeeslag, nardy en domino — moedig.';
+
+  @override
+  String get petFeedTitle => 'Voeren';
+
+  @override
+  String get petFeedBronze => 'Brons';
+
+  @override
+  String get petFeedSilver => 'Zilver';
+
+  @override
+  String get petFeedGold => 'Goud';
+
+  @override
+  String get petFeedAction => 'Voeren';
+
+  @override
+  String get petFeedConfirmTitle => 'Huisdier voeren?';
+
+  @override
+  String get petFeedConfirmBronze => '1 brons uitgeven en de gezondheid iets verhogen?';
+
+  @override
+  String get petFeedConfirmSilver => '1 zilver uitgeven en de gezondheid herstellen?';
+
+  @override
+  String get petFeedConfirmGold => '1 goud uitgeven: hongerpauze en bonusgroei?';
+
+  @override
+  String get petFeedSuccess => 'Het huisdier is gevoerd';
+
+  @override
+  String get petFeedOffline => 'Zonder netwerk kan niet worden gevoerd';
+
+  @override
+  String get petPeerHint => 'Klasse, fase en uiterlijk van het huisdier van deze speler';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'Het huisdier vond $amount';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'Het huisdier vond $amount';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'Het huisdier vond $amount';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'Huisdier: +$amount';
+  }
+
+  @override
+  String get settingsSeasonalEffectsTitle => 'Seasonal background effects';
+
+  @override
+  String get settingsSeasonalEffectsSubtitle => 'Snow, petals, glints and leaves behind the interface';
+
+  @override
+  String get homeSeasonTitle => 'Season';
+
+  @override
+  String get homeSeasonSubtitle => 'Month wins and the seasonal reward';
+
+  @override
+  String get homeSeasonRewards => 'Season rewards ready to claim';
+
+  @override
+  String get seasonScreenTitle => 'Season';
+
+  @override
+  String get seasonWinter => 'Winter';
+
+  @override
+  String get seasonSpring => 'Spring';
+
+  @override
+  String get seasonSummer => 'Summer';
+
+  @override
+  String get seasonAutumn => 'Autumn';
+
+  @override
+  String get seasonMonthJanuary => 'January';
+
+  @override
+  String get seasonMonthFebruary => 'February';
+
+  @override
+  String get seasonMonthMarch => 'March';
+
+  @override
+  String get seasonMonthApril => 'April';
+
+  @override
+  String get seasonMonthMay => 'May';
+
+  @override
+  String get seasonMonthJune => 'June';
+
+  @override
+  String get seasonMonthJuly => 'July';
+
+  @override
+  String get seasonMonthAugust => 'August';
+
+  @override
+  String get seasonMonthSeptember => 'September';
+
+  @override
+  String get seasonMonthOctober => 'October';
+
+  @override
+  String get seasonMonthNovember => 'November';
+
+  @override
+  String get seasonMonthDecember => 'December';
+
+  @override
+  String seasonStageLabel(String season, int stage, String month) {
+    return '$season · stage $stage of 3 · $month';
+  }
+
+  @override
+  String seasonDates(String start, String end) {
+    return '$start — $end';
+  }
+
+  @override
+  String seasonCountdown(int days, int hours) {
+    return 'Stage ends in ${days}d ${hours}h';
+  }
+
+  @override
+  String seasonWinsProgress(int wins, int target) {
+    return '$wins of $target wins';
+  }
+
+  @override
+  String seasonMilestoneTitle(int wins) {
+    return '$wins wins';
+  }
+
+  @override
+  String get seasonClaimMilestone => 'Claim';
+
+  @override
+  String get seasonClaimed => 'Claimed';
+
+  @override
+  String get seasonClaimForWins => 'Claim for wins';
+
+  @override
+  String get seasonBuyGold => 'Buy with gold';
+
+  @override
+  String get seasonTopUpGold => 'Top up with gold';
+
+  @override
+  String get seasonBuyPast => 'Buy at the higher price';
+
+  @override
+  String get seasonOwned => 'Already in the collection';
+
+  @override
+  String get seasonNeedOnline => 'Season rewards can be claimed or bought only with a server connection';
+
+  @override
+  String get seasonBuyTitle => 'Seasonal reward';
+
+  @override
+  String seasonBuyConfirm(String price) {
+    return 'Spend $price?';
+  }
+
+  @override
+  String get seasonMainReward => 'Seasonal reward of the month';
+
+  @override
+  String get seasonUnclaimedPast => 'Unclaimed rewards from past months';
+
+  @override
+  String get seasonRewardLocked => 'This seasonal reward is not available yet';
+
+  @override
+  String get collectionSetSeasonal => 'Seasonal rewards';
+
+  @override
+  String collectionCardMetaSeasonal(String amount) {
+    return 'Seasonal reward · showcase · +$amount';
+  }
+
+  @override
+  String profileSeasonalBadge(int owned, int total) {
+    return 'Seasonal rewards · $owned of $total';
+  }
+
+  @override
+  String get seasonLoadFailed => 'Seizoen laden is mislukt';
 }

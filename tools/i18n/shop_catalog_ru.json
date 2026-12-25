@@ -1213,5 +1213,65 @@
     "kind": "stake_unlock",
     "title_ru": "Ставка 50 золота",
     "description_ru": "Право ставить 50 золота в играх"
+  },
+  "coll_season_01": {
+    "kind": "collection",
+    "title_ru": "Январский иней",
+    "description_ru": "Сезонная награда · витрина · +1 серебро/день"
+  },
+  "coll_season_02": {
+    "kind": "collection",
+    "title_ru": "Февральский снегирь",
+    "description_ru": "Сезонная награда · витрина · +1 серебро/день"
+  },
+  "coll_season_03": {
+    "kind": "collection",
+    "title_ru": "Мартовский подснежник",
+    "description_ru": "Сезонная награда · витрина · +1 серебро/день"
+  },
+  "coll_season_04": {
+    "kind": "collection",
+    "title_ru": "Апрельский тюльпан",
+    "description_ru": "Сезонная награда · витрина · +1 серебро/день"
+  },
+  "coll_season_05": {
+    "kind": "collection",
+    "title_ru": "Майский ландыш",
+    "description_ru": "Сезонная награда · витрина · +1 серебро/день"
+  },
+  "coll_season_06": {
+    "kind": "collection",
+    "title_ru": "Июньское солнце",
+    "description_ru": "Сезонная награда · витрина · +1 серебро/день"
+  },
+  "coll_season_07": {
+    "kind": "collection",
+    "title_ru": "Июльский подсолнух",
+    "description_ru": "Сезонная награда · витрина · +1 серебро/день"
+  },
+  "coll_season_08": {
+    "kind": "collection",
+    "title_ru": "Августовский колос",
+    "description_ru": "Сезонная награда · витрина · +1 серебро/день"
+  },
+  "coll_season_09": {
+    "kind": "collection",
+    "title_ru": "Сентябрьский клён",
+    "description_ru": "Сезонная награда · витрина · +1 серебро/день"
+  },
+  "coll_season_10": {
+    "kind": "collection",
+    "title_ru": "Октябрьская тыква",
+    "description_ru": "Сезонная награда · витрина · +1 серебро/день"
+  },
+  "coll_season_11": {
+    "kind": "collection",
+    "title_ru": "Ноябрьский лист",
+    "description_ru": "Сезонная награда · витрина · +1 серебро/день"
+  },
+  "coll_season_12": {
+    "kind": "collection",
+    "title_ru": "Декабрьская ель",
+    "description_ru": "Сезонная награда · витрина · +1 серебро/день"
   }
 }

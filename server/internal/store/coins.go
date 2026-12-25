@@ -352,7 +352,7 @@ func SettleStakePot(
 	if err != nil {
 		return nil
 	}
-	return AddCoins(ctx, pool, u, stakeBronze*len(playerIDs))
+	return CreditWinReward(ctx, pool, u, stakeBronze*len(playerIDs))
 }
 
 // SettleGameCoins: winner gets 2*stake, loser gets 0. On draw both get stake back.
@@ -386,5 +386,14 @@ func SettleGameCoins(ctx context.Context, pool *pgxpool.Pool, xUserID, oUserID u
 			}
 		}
 	}
-	return tx.Commit(ctx)
+	if err := tx.Commit(ctx); err != nil {
+		return err
+	}
+	switch winner {
+	case "x":
+		_, _ = GrantPetWinBonus(ctx, pool, xUserID, stakeBronze*2)
+	case "o":
+		_, _ = GrantPetWinBonus(ctx, pool, oUserID, stakeBronze*2)
+	}
+	return nil
 }

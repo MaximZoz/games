@@ -1513,6 +1513,7 @@ func (h *GamesHandler) onPokerTableFinished(ctx context.Context, gameID string, 
 
 	for _, uid := range humans {
 		_ = store.IncrementGamesFinished(ctx, h.Pool, uid)
+		_ = store.NotePetMatch(ctx, h.Pool, uid, "poker")
 		unlocked, _ := store.EvaluateAndUnlock(ctx, h.Pool, uid)
 		notifyAchievementUnlocks(h.Hub, h.Push, uid, unlocked)
 	}
@@ -1558,12 +1559,22 @@ func (h *GamesHandler) settlePokerCoins(ctx context.Context, gameID string, m ma
 				credit += rem
 			}
 			h.pokerPayCreditDelta(ctx, gameID, wid, credit)
+			if i == 0 && !isBot(wid) {
+				if u, err := uuid.Parse(wid); err == nil {
+					_, _ = store.GrantPetWinBonus(ctx, h.Pool, u, credit)
+				}
+			}
 		}
 		return
 	}
 	for pid, place := range places {
 		credit := poker.PlaceCredit(stakeBronze, n, place)
 		h.pokerPayCreditDelta(ctx, gameID, pid, credit)
+		if place == 1 && credit > 0 && !isBot(pid) {
+			if u, err := uuid.Parse(pid); err == nil {
+				_, _ = store.GrantPetWinBonus(ctx, h.Pool, u, credit)
+			}
+		}
 	}
 }
 

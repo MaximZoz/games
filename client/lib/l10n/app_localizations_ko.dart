@@ -3774,4 +3774,270 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onlineGoOnlineNoServer => '서버에 연결되어 있지 않습니다.';
+
+  @override
+  String get petTitle => '펫';
+
+  @override
+  String get petClassBase => '기본';
+
+  @override
+  String get petClassSmart => '똑똑함';
+
+  @override
+  String get petClassCheerful => '명랑함';
+
+  @override
+  String get petClassCunning => '교활함';
+
+  @override
+  String get petClassBold => '대담함';
+
+  @override
+  String get petStageChick => '아기';
+
+  @override
+  String get petStageAdult => '성체';
+
+  @override
+  String get petStageWise => '현자';
+
+  @override
+  String petHealthValue(int health) {
+    return '체력: $health';
+  }
+
+  @override
+  String get petMoodHealthy => '펫이 활기차고 배가 부릅니다';
+
+  @override
+  String get petMoodTired => '펫이 지쳤습니다';
+
+  @override
+  String get petMoodWeak => '돌봄이 부족해 펫이 약해졌습니다';
+
+  @override
+  String get petBonusTitle => '승리 보너스';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return '대국: $progress/100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return '금화: $progress/100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => '클래스는 자주 하는 게임에 따라 바뀝니다. 체스와 체커는 똑똑함, 틱택토와 UNO는 명랑함, 두락과 포커는 교활함, 해전·나르디·도미노는 대담함입니다.';
+
+  @override
+  String get petFeedTitle => '먹이';
+
+  @override
+  String get petFeedBronze => '브론즈';
+
+  @override
+  String get petFeedSilver => '실버';
+
+  @override
+  String get petFeedGold => '골드';
+
+  @override
+  String get petFeedAction => '먹이 주기';
+
+  @override
+  String get petFeedConfirmTitle => '펫에게 먹이를 줄까요?';
+
+  @override
+  String get petFeedConfirmBronze => '브론즈 1개를 써서 체력을 조금 올릴까요?';
+
+  @override
+  String get petFeedConfirmSilver => '실버 1개를 써서 체력을 회복할까요?';
+
+  @override
+  String get petFeedConfirmGold => '골드 1개로 배고픔을 멈추고 보너스를 키울까요?';
+
+  @override
+  String get petFeedSuccess => '펫에게 먹이를 주었습니다';
+
+  @override
+  String get petFeedOffline => '오프라인에서는 먹이를 줄 수 없습니다';
+
+  @override
+  String get petPeerHint => '이 플레이어 펫의 클래스, 단계, 외형';
+
+  @override
+  String petFindBronze(String amount) {
+    return '펫이 $amount을(를) 찾았습니다';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return '펫이 $amount을(를) 찾았습니다';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return '펫이 $amount을(를) 찾았습니다';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return '펫: +$amount';
+  }
+
+  @override
+  String get settingsSeasonalEffectsTitle => 'Seasonal background effects';
+
+  @override
+  String get settingsSeasonalEffectsSubtitle => 'Snow, petals, glints and leaves behind the interface';
+
+  @override
+  String get homeSeasonTitle => 'Season';
+
+  @override
+  String get homeSeasonSubtitle => 'Month wins and the seasonal reward';
+
+  @override
+  String get homeSeasonRewards => 'Season rewards ready to claim';
+
+  @override
+  String get seasonScreenTitle => 'Season';
+
+  @override
+  String get seasonWinter => 'Winter';
+
+  @override
+  String get seasonSpring => 'Spring';
+
+  @override
+  String get seasonSummer => 'Summer';
+
+  @override
+  String get seasonAutumn => 'Autumn';
+
+  @override
+  String get seasonMonthJanuary => 'January';
+
+  @override
+  String get seasonMonthFebruary => 'February';
+
+  @override
+  String get seasonMonthMarch => 'March';
+
+  @override
+  String get seasonMonthApril => 'April';
+
+  @override
+  String get seasonMonthMay => 'May';
+
+  @override
+  String get seasonMonthJune => 'June';
+
+  @override
+  String get seasonMonthJuly => 'July';
+
+  @override
+  String get seasonMonthAugust => 'August';
+
+  @override
+  String get seasonMonthSeptember => 'September';
+
+  @override
+  String get seasonMonthOctober => 'October';
+
+  @override
+  String get seasonMonthNovember => 'November';
+
+  @override
+  String get seasonMonthDecember => 'December';
+
+  @override
+  String seasonStageLabel(String season, int stage, String month) {
+    return '$season · stage $stage of 3 · $month';
+  }
+
+  @override
+  String seasonDates(String start, String end) {
+    return '$start — $end';
+  }
+
+  @override
+  String seasonCountdown(int days, int hours) {
+    return 'Stage ends in ${days}d ${hours}h';
+  }
+
+  @override
+  String seasonWinsProgress(int wins, int target) {
+    return '$wins of $target wins';
+  }
+
+  @override
+  String seasonMilestoneTitle(int wins) {
+    return '$wins wins';
+  }
+
+  @override
+  String get seasonClaimMilestone => 'Claim';
+
+  @override
+  String get seasonClaimed => 'Claimed';
+
+  @override
+  String get seasonClaimForWins => 'Claim for wins';
+
+  @override
+  String get seasonBuyGold => 'Buy with gold';
+
+  @override
+  String get seasonTopUpGold => 'Top up with gold';
+
+  @override
+  String get seasonBuyPast => 'Buy at the higher price';
+
+  @override
+  String get seasonOwned => 'Already in the collection';
+
+  @override
+  String get seasonNeedOnline => 'Season rewards can be claimed or bought only with a server connection';
+
+  @override
+  String get seasonBuyTitle => 'Seasonal reward';
+
+  @override
+  String seasonBuyConfirm(String price) {
+    return 'Spend $price?';
+  }
+
+  @override
+  String get seasonMainReward => 'Seasonal reward of the month';
+
+  @override
+  String get seasonUnclaimedPast => 'Unclaimed rewards from past months';
+
+  @override
+  String get seasonRewardLocked => 'This seasonal reward is not available yet';
+
+  @override
+  String get collectionSetSeasonal => 'Seasonal rewards';
+
+  @override
+  String collectionCardMetaSeasonal(String amount) {
+    return 'Seasonal reward · showcase · +$amount';
+  }
+
+  @override
+  String profileSeasonalBadge(int owned, int total) {
+    return 'Seasonal rewards · $owned of $total';
+  }
+
+  @override
+  String get seasonLoadFailed => '시즌을 불러오지 못했습니다';
 }

@@ -22,6 +22,8 @@ export 'package:multigames_game_kit/theme/turn_timer_style.dart';
 import 'package:multigames_client/games/games_repository.dart'
     show formatStakeAmount, stakeCoinType;
 import 'package:multigames_client/l10n/l10n.dart';
+import 'package:multigames_client/pets/pet_win_bonus_line.dart';
+import 'package:multigames_client/pets/pets_provider.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/responsive.dart';
 import 'package:multigames_client/ui/avatar_memory_cache.dart';
@@ -2421,20 +2423,31 @@ Future<bool> playHeadToHeadFinish({
     return false;
   }
   final players = playerCount < 2 ? 2 : playerCount;
-  final credit = iWon
+  var credit = iWon
       ? stakeWinnerCredit(
           stake: stakeBronze,
           playerCount: players,
           winnerCount: 1,
         )
       : 0;
-  final display = iWon
+  var display = iWon
       ? stakeWinnerNetProfit(
           stake: stakeBronze,
           playerCount: players,
           winnerCount: 1,
         )
       : 0;
+  if (iWon) {
+    try {
+      ref.invalidate(myPetProvider);
+      final pet = await ref.read(myPetProvider.future);
+      if (pet.lastWinIsFresh) {
+        credit += pet.lastWinBonusBronze;
+        display += pet.lastWinBonusBronze;
+      }
+    } catch (_) {}
+  }
+  if (!context.mounted) return false;
   final lost = stakeLostOnFinish(
     stakeBronze: stakeBronze,
     isDraw: isDraw,
@@ -2598,7 +2611,16 @@ class GameStatusWithReward extends StatelessWidget {
       }
     }
     if (!outcome) return body;
-    return GameOutcomePanel(kind: outcomeKind, child: body);
+    final panelChild = outcomeKind == GameOutcomeKind.win
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              body,
+              const PetWinBonusLine(),
+            ],
+          )
+        : body;
+    return GameOutcomePanel(kind: outcomeKind, child: panelChild);
   }
 }
 

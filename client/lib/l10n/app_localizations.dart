@@ -6904,6 +6904,474 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Нет связи с сервером.'**
   String get onlineGoOnlineNoServer;
+
+  /// No description provided for @petTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Питомец'**
+  String get petTitle;
+
+  /// No description provided for @petClassBase.
+  ///
+  /// In ru, this message translates to:
+  /// **'Базовый'**
+  String get petClassBase;
+
+  /// No description provided for @petClassSmart.
+  ///
+  /// In ru, this message translates to:
+  /// **'Умный'**
+  String get petClassSmart;
+
+  /// No description provided for @petClassCheerful.
+  ///
+  /// In ru, this message translates to:
+  /// **'Весёлый'**
+  String get petClassCheerful;
+
+  /// No description provided for @petClassCunning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Хитрый'**
+  String get petClassCunning;
+
+  /// No description provided for @petClassBold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Смелый'**
+  String get petClassBold;
+
+  /// No description provided for @petStageChick.
+  ///
+  /// In ru, this message translates to:
+  /// **'Птенец'**
+  String get petStageChick;
+
+  /// No description provided for @petStageAdult.
+  ///
+  /// In ru, this message translates to:
+  /// **'Взрослый'**
+  String get petStageAdult;
+
+  /// No description provided for @petStageWise.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мудрый'**
+  String get petStageWise;
+
+  /// No description provided for @petHealthValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здоровье: {health}'**
+  String petHealthValue(int health);
+
+  /// No description provided for @petMoodHealthy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Питомец бодрый и сытый'**
+  String get petMoodHealthy;
+
+  /// No description provided for @petMoodTired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Питомец устал'**
+  String get petMoodTired;
+
+  /// No description provided for @petMoodWeak.
+  ///
+  /// In ru, this message translates to:
+  /// **'Питомец ослаб без ухода'**
+  String get petMoodWeak;
+
+  /// No description provided for @petBonusTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бонус к награде'**
+  String get petBonusTitle;
+
+  /// No description provided for @petBonusValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'+{percent}%'**
+  String petBonusValue(int percent);
+
+  /// No description provided for @petProgressGames.
+  ///
+  /// In ru, this message translates to:
+  /// **'Партии: {progress} из 100 ({games})'**
+  String petProgressGames(int progress, int games);
+
+  /// No description provided for @petProgressGold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Золото: {progress} из 100 ({gold})'**
+  String petProgressGold(int progress, int gold);
+
+  /// No description provided for @petClassHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Класс меняется от любимых игр: шахматы и шашки — умный, крестики-нолики и UNO — весёлый, дурак и покер — хитрый, морской бой, нарды и домино — смелый.'**
+  String get petClassHint;
+
+  /// No description provided for @petFeedTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кормление'**
+  String get petFeedTitle;
+
+  /// No description provided for @petFeedBronze.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бронза'**
+  String get petFeedBronze;
+
+  /// No description provided for @petFeedSilver.
+  ///
+  /// In ru, this message translates to:
+  /// **'Серебро'**
+  String get petFeedSilver;
+
+  /// No description provided for @petFeedGold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Золото'**
+  String get petFeedGold;
+
+  /// No description provided for @petFeedAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Покормить'**
+  String get petFeedAction;
+
+  /// No description provided for @petFeedConfirmTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Покормить питомца?'**
+  String get petFeedConfirmTitle;
+
+  /// No description provided for @petFeedConfirmBronze.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списать 1 бронзу и немного поднять здоровье?'**
+  String get petFeedConfirmBronze;
+
+  /// No description provided for @petFeedConfirmSilver.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списать 1 серебро и восстановить здоровье?'**
+  String get petFeedConfirmSilver;
+
+  /// No description provided for @petFeedConfirmGold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списать 1 золото: пауза голода и вклад в рост бонуса?'**
+  String get petFeedConfirmGold;
+
+  /// No description provided for @petFeedSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Питомец покормлен'**
+  String get petFeedSuccess;
+
+  /// No description provided for @petFeedOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без сети кормить питомца нельзя'**
+  String get petFeedOffline;
+
+  /// No description provided for @petPeerHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Класс, стадия и облик питомца этого игрока'**
+  String get petPeerHint;
+
+  /// No description provided for @petFindBronze.
+  ///
+  /// In ru, this message translates to:
+  /// **'Питомец нашёл {amount}'**
+  String petFindBronze(String amount);
+
+  /// No description provided for @petFindSilver.
+  ///
+  /// In ru, this message translates to:
+  /// **'Питомец нашёл {amount}'**
+  String petFindSilver(String amount);
+
+  /// No description provided for @petFindGold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Питомец нашёл {amount}'**
+  String petFindGold(String amount);
+
+  /// No description provided for @petWinBonusLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Питомец: +{amount}'**
+  String petWinBonusLine(String amount);
+
+  /// No description provided for @settingsSeasonalEffectsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сезонные эффекты фона'**
+  String get settingsSeasonalEffectsTitle;
+
+  /// No description provided for @settingsSeasonalEffectsSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Снег, лепестки, блики и листья за интерфейсом'**
+  String get settingsSeasonalEffectsSubtitle;
+
+  /// No description provided for @homeSeasonTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сезон'**
+  String get homeSeasonTitle;
+
+  /// No description provided for @homeSeasonSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Победы месяца и сезонная награда'**
+  String get homeSeasonSubtitle;
+
+  /// No description provided for @homeSeasonRewards.
+  ///
+  /// In ru, this message translates to:
+  /// **'Есть сезонные награды к получению'**
+  String get homeSeasonRewards;
+
+  /// No description provided for @seasonScreenTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сезон'**
+  String get seasonScreenTitle;
+
+  /// No description provided for @seasonWinter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зима'**
+  String get seasonWinter;
+
+  /// No description provided for @seasonSpring.
+  ///
+  /// In ru, this message translates to:
+  /// **'Весна'**
+  String get seasonSpring;
+
+  /// No description provided for @seasonSummer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лето'**
+  String get seasonSummer;
+
+  /// No description provided for @seasonAutumn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Осень'**
+  String get seasonAutumn;
+
+  /// No description provided for @seasonMonthJanuary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Январь'**
+  String get seasonMonthJanuary;
+
+  /// No description provided for @seasonMonthFebruary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Февраль'**
+  String get seasonMonthFebruary;
+
+  /// No description provided for @seasonMonthMarch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Март'**
+  String get seasonMonthMarch;
+
+  /// No description provided for @seasonMonthApril.
+  ///
+  /// In ru, this message translates to:
+  /// **'Апрель'**
+  String get seasonMonthApril;
+
+  /// No description provided for @seasonMonthMay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Май'**
+  String get seasonMonthMay;
+
+  /// No description provided for @seasonMonthJune.
+  ///
+  /// In ru, this message translates to:
+  /// **'Июнь'**
+  String get seasonMonthJune;
+
+  /// No description provided for @seasonMonthJuly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Июль'**
+  String get seasonMonthJuly;
+
+  /// No description provided for @seasonMonthAugust.
+  ///
+  /// In ru, this message translates to:
+  /// **'Август'**
+  String get seasonMonthAugust;
+
+  /// No description provided for @seasonMonthSeptember.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сентябрь'**
+  String get seasonMonthSeptember;
+
+  /// No description provided for @seasonMonthOctober.
+  ///
+  /// In ru, this message translates to:
+  /// **'Октябрь'**
+  String get seasonMonthOctober;
+
+  /// No description provided for @seasonMonthNovember.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ноябрь'**
+  String get seasonMonthNovember;
+
+  /// No description provided for @seasonMonthDecember.
+  ///
+  /// In ru, this message translates to:
+  /// **'Декабрь'**
+  String get seasonMonthDecember;
+
+  /// No description provided for @seasonStageLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'{season} · этап {stage} из 3 · {month}'**
+  String seasonStageLabel(String season, int stage, String month);
+
+  /// No description provided for @seasonDates.
+  ///
+  /// In ru, this message translates to:
+  /// **'{start} — {end}'**
+  String seasonDates(String start, String end);
+
+  /// No description provided for @seasonCountdown.
+  ///
+  /// In ru, this message translates to:
+  /// **'До конца этапа: {days} д {hours} ч'**
+  String seasonCountdown(int days, int hours);
+
+  /// No description provided for @seasonWinsProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'{wins} из {target} побед'**
+  String seasonWinsProgress(int wins, int target);
+
+  /// No description provided for @seasonMilestoneTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'{wins} побед'**
+  String seasonMilestoneTitle(int wins);
+
+  /// No description provided for @seasonClaimMilestone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Забрать'**
+  String get seasonClaimMilestone;
+
+  /// No description provided for @seasonClaimed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получено'**
+  String get seasonClaimed;
+
+  /// No description provided for @seasonClaimForWins.
+  ///
+  /// In ru, this message translates to:
+  /// **'Забрать за победы'**
+  String get seasonClaimForWins;
+
+  /// No description provided for @seasonBuyGold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Купить за золото'**
+  String get seasonBuyGold;
+
+  /// No description provided for @seasonTopUpGold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Докупить золотом'**
+  String get seasonTopUpGold;
+
+  /// No description provided for @seasonBuyPast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Купить по повышенной цене'**
+  String get seasonBuyPast;
+
+  /// No description provided for @seasonOwned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже в коллекции'**
+  String get seasonOwned;
+
+  /// No description provided for @seasonNeedOnline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получить или купить сезонную награду можно только при связи с сервером'**
+  String get seasonNeedOnline;
+
+  /// No description provided for @seasonBuyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сезонная награда'**
+  String get seasonBuyTitle;
+
+  /// No description provided for @seasonBuyConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списать {price}?'**
+  String seasonBuyConfirm(String price);
+
+  /// No description provided for @seasonMainReward.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сезонная награда месяца'**
+  String get seasonMainReward;
+
+  /// No description provided for @seasonUnclaimedPast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Незабранные награды прошлых месяцев'**
+  String get seasonUnclaimedPast;
+
+  /// No description provided for @seasonRewardLocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эта сезонная награда пока недоступна'**
+  String get seasonRewardLocked;
+
+  /// No description provided for @collectionSetSeasonal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сезонные награды'**
+  String get collectionSetSeasonal;
+
+  /// No description provided for @collectionCardMetaSeasonal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сезонная награда · витрина · +{amount}'**
+  String collectionCardMetaSeasonal(String amount);
+
+  /// No description provided for @profileSeasonalBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сезонные награды · {owned} из {total}'**
+  String profileSeasonalBadge(int owned, int total);
+
+  /// No description provided for @seasonLoadFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить сезон'**
+  String get seasonLoadFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

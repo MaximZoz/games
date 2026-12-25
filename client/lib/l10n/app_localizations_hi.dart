@@ -3775,4 +3775,270 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onlineGoOnlineNoServer => 'सर्वर से कनेक्शन नहीं है।';
+
+  @override
+  String get petTitle => 'पालतू';
+
+  @override
+  String get petClassBase => 'मूल';
+
+  @override
+  String get petClassSmart => 'समझदार';
+
+  @override
+  String get petClassCheerful => 'खुशमिज़ाज';
+
+  @override
+  String get petClassCunning => 'चालाक';
+
+  @override
+  String get petClassBold => 'साहसी';
+
+  @override
+  String get petStageChick => 'चूजा';
+
+  @override
+  String get petStageAdult => 'वयस्क';
+
+  @override
+  String get petStageWise => 'बुद्धिमान';
+
+  @override
+  String petHealthValue(int health) {
+    return 'स्वास्थ्य: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'पालतू चुस्त और पेट भरा है';
+
+  @override
+  String get petMoodTired => 'पालतू थका हुआ है';
+
+  @override
+  String get petMoodWeak => 'देखभाल के बिना पालतू कमज़ोर हो गया';
+
+  @override
+  String get petBonusTitle => 'जीत बोनस';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'मैच: $progress/100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'सोना: $progress/100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'वर्ग पसंदीदा खेलों से बदलता है: शतरंज और चेकर्स — समझदार; टिक-टैक-टो और UNO — खुशमिज़ाज; दुराक और पोकर — चालाक; बैटलशिप, नार्डी और डोमिनो — साहसी।';
+
+  @override
+  String get petFeedTitle => 'खिलाना';
+
+  @override
+  String get petFeedBronze => 'कांस्य';
+
+  @override
+  String get petFeedSilver => 'चाँदी';
+
+  @override
+  String get petFeedGold => 'सोना';
+
+  @override
+  String get petFeedAction => 'खिलाएँ';
+
+  @override
+  String get petFeedConfirmTitle => 'पालतू को खिलाएँ?';
+
+  @override
+  String get petFeedConfirmBronze => '1 कांस्य खर्च कर स्वास्थ्य थोड़ा बढ़ाएँ?';
+
+  @override
+  String get petFeedConfirmSilver => '1 चाँदी खर्च कर स्वास्थ्य बहाल करें?';
+
+  @override
+  String get petFeedConfirmGold => '1 सोना: भूख रोकें और बोनस बढ़ाएँ?';
+
+  @override
+  String get petFeedSuccess => 'पालतू को खिलाया गया';
+
+  @override
+  String get petFeedOffline => 'बिना नेटवर्क खिलाया नहीं जा सकता';
+
+  @override
+  String get petPeerHint => 'इस खिलाड़ी के पालतू का वर्ग, चरण और रूप';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'पालतू को $amount मिला';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'पालतू को $amount मिला';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'पालतू को $amount मिला';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'पालतू: +$amount';
+  }
+
+  @override
+  String get settingsSeasonalEffectsTitle => 'Seasonal background effects';
+
+  @override
+  String get settingsSeasonalEffectsSubtitle => 'Snow, petals, glints and leaves behind the interface';
+
+  @override
+  String get homeSeasonTitle => 'Season';
+
+  @override
+  String get homeSeasonSubtitle => 'Month wins and the seasonal reward';
+
+  @override
+  String get homeSeasonRewards => 'Season rewards ready to claim';
+
+  @override
+  String get seasonScreenTitle => 'Season';
+
+  @override
+  String get seasonWinter => 'Winter';
+
+  @override
+  String get seasonSpring => 'Spring';
+
+  @override
+  String get seasonSummer => 'Summer';
+
+  @override
+  String get seasonAutumn => 'Autumn';
+
+  @override
+  String get seasonMonthJanuary => 'January';
+
+  @override
+  String get seasonMonthFebruary => 'February';
+
+  @override
+  String get seasonMonthMarch => 'March';
+
+  @override
+  String get seasonMonthApril => 'April';
+
+  @override
+  String get seasonMonthMay => 'May';
+
+  @override
+  String get seasonMonthJune => 'June';
+
+  @override
+  String get seasonMonthJuly => 'July';
+
+  @override
+  String get seasonMonthAugust => 'August';
+
+  @override
+  String get seasonMonthSeptember => 'September';
+
+  @override
+  String get seasonMonthOctober => 'October';
+
+  @override
+  String get seasonMonthNovember => 'November';
+
+  @override
+  String get seasonMonthDecember => 'December';
+
+  @override
+  String seasonStageLabel(String season, int stage, String month) {
+    return '$season · stage $stage of 3 · $month';
+  }
+
+  @override
+  String seasonDates(String start, String end) {
+    return '$start — $end';
+  }
+
+  @override
+  String seasonCountdown(int days, int hours) {
+    return 'Stage ends in ${days}d ${hours}h';
+  }
+
+  @override
+  String seasonWinsProgress(int wins, int target) {
+    return '$wins of $target wins';
+  }
+
+  @override
+  String seasonMilestoneTitle(int wins) {
+    return '$wins wins';
+  }
+
+  @override
+  String get seasonClaimMilestone => 'Claim';
+
+  @override
+  String get seasonClaimed => 'Claimed';
+
+  @override
+  String get seasonClaimForWins => 'Claim for wins';
+
+  @override
+  String get seasonBuyGold => 'Buy with gold';
+
+  @override
+  String get seasonTopUpGold => 'Top up with gold';
+
+  @override
+  String get seasonBuyPast => 'Buy at the higher price';
+
+  @override
+  String get seasonOwned => 'Already in the collection';
+
+  @override
+  String get seasonNeedOnline => 'Season rewards can be claimed or bought only with a server connection';
+
+  @override
+  String get seasonBuyTitle => 'Seasonal reward';
+
+  @override
+  String seasonBuyConfirm(String price) {
+    return 'Spend $price?';
+  }
+
+  @override
+  String get seasonMainReward => 'Seasonal reward of the month';
+
+  @override
+  String get seasonUnclaimedPast => 'Unclaimed rewards from past months';
+
+  @override
+  String get seasonRewardLocked => 'This seasonal reward is not available yet';
+
+  @override
+  String get collectionSetSeasonal => 'Seasonal rewards';
+
+  @override
+  String collectionCardMetaSeasonal(String amount) {
+    return 'Seasonal reward · showcase · +$amount';
+  }
+
+  @override
+  String profileSeasonalBadge(int owned, int total) {
+    return 'Seasonal rewards · $owned of $total';
+  }
+
+  @override
+  String get seasonLoadFailed => 'सीज़न लोड नहीं हो सका';
 }

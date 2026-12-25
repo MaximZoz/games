@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:multigames_client/achievements/achievements_repository.dart';
 import 'package:multigames_client/auth/auth_repository.dart';
 import 'package:multigames_client/games/games_repository.dart';
+import 'package:multigames_client/pets/pets_repository.dart';
+import 'package:multigames_client/season/season_models.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -22,8 +24,12 @@ class OfflineDiskCache {
   static final Map<String, List<AchievementItem>> _memTasks = {};
   static final Map<String, CollectionIncomeInfo> _memCollectionIncome = {};
   static final Map<String, DailyRewardStatus> _memDailyReward = {};
+  static final Map<String, PetSnapshot> _memPet = {};
+  static final Map<String, PetPublicSnapshot> _memPeerPet = {};
+  static final Map<String, SeasonState> _memSeason = {};
 
-  static String _k(String userId, String name) => 'offline_cache_${userId}_$name';
+  static String _k(String userId, String name) =>
+      'offline_cache_${userId}_$name';
 
   static String _settingsCacheKey(String userId, String gameType) {
     final gt = gameType.trim().isEmpty ? 'tictactoe' : gameType.trim();
@@ -215,7 +221,8 @@ class OfflineDiskCache {
     }
     try {
       final prefs = await SharedPreferences.getInstance();
-      final loaded = _decodeRewardList(prefs.getString(_k(userId, 'achievements')));
+      final loaded =
+          _decodeRewardList(prefs.getString(_k(userId, 'achievements')));
       if (loaded == null) {
         return mem == null ? null : filterAchievementItems(mem);
       }
@@ -256,7 +263,8 @@ class OfflineDiskCache {
         return tasks;
       }
       // Старый кэш держал задания вместе с достижениями.
-      final legacy = _decodeRewardList(prefs.getString(_k(userId, 'achievements')));
+      final legacy =
+          _decodeRewardList(prefs.getString(_k(userId, 'achievements')));
       if (legacy == null) return mem;
       final extracted = filterTaskItems(legacy);
       if (extracted.isNotEmpty) _memTasks[userId] = extracted;
@@ -325,6 +333,90 @@ class OfflineDiskCache {
       if (map is! Map) return null;
       final loaded = DailyRewardStatus.fromJson(Map<String, dynamic>.from(map));
       _memDailyReward[userId] = loaded;
+      return loaded;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> savePet(String userId, PetSnapshot pet) async {
+    if (userId.trim().isEmpty) return;
+    _memPet[userId] = pet;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_k(userId, 'pet'), jsonEncode(pet.toJson()));
+    } catch (_) {}
+  }
+
+  static Future<PetSnapshot?> loadPet(String userId) async {
+    final mem = _memPet[userId];
+    if (mem != null) return mem;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_k(userId, 'pet'));
+      if (raw == null || raw.isEmpty) return mem;
+      final map = jsonDecode(raw);
+      if (map is! Map) return mem;
+      final loaded = PetSnapshot.fromJson(Map<String, dynamic>.from(map));
+      _memPet[userId] = loaded;
+      return loaded;
+    } catch (_) {
+      return mem;
+    }
+  }
+
+  static Future<void> savePeerPet(String userId, PetPublicSnapshot pet) async {
+    if (userId.trim().isEmpty) return;
+    _memPeerPet[userId] = pet;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_k(userId, 'peer_pet'), jsonEncode(pet.toJson()));
+    } catch (_) {}
+  }
+
+  static Future<PetPublicSnapshot?> loadPeerPet(String userId) async {
+    final mem = _memPeerPet[userId];
+    if (mem != null) return mem;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_k(userId, 'peer_pet'));
+      if (raw == null || raw.isEmpty) return mem;
+      final map = jsonDecode(raw);
+      if (map is! Map) return mem;
+      final loaded =
+          PetPublicSnapshot.fromJson(Map<String, dynamic>.from(map));
+      _memPeerPet[userId] = loaded;
+      return loaded;
+    } catch (_) {
+      return mem;
+    }
+  }
+
+  static Future<void> saveSeasonProgress(
+    String userId,
+    SeasonState state,
+  ) async {
+    _memSeason[userId] = state;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _k(userId, 'season_progress'),
+        jsonEncode(state.toJson()),
+      );
+    } catch (_) {}
+  }
+
+  static Future<SeasonState?> loadSeasonProgress(String userId) async {
+    final mem = _memSeason[userId];
+    if (mem != null) return mem;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_k(userId, 'season_progress'));
+      if (raw == null || raw.isEmpty) return null;
+      final map = jsonDecode(raw);
+      if (map is! Map) return null;
+      final loaded = SeasonState.fromJson(Map<String, dynamic>.from(map));
+      _memSeason[userId] = loaded;
       return loaded;
     } catch (_) {
       return null;

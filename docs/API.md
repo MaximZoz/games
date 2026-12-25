@@ -443,6 +443,22 @@ POST /api/coins/claim-daily          // получить награду
 
 ---
 
+## Питомец
+
+Все эндпоинты требуют `Authorization: Bearer <access_token>`.
+
+```
+GET  /api/pets/me              // свой питомец: класс, стадия, здоровье, бонус
+GET  /api/pets/user/:id        // чужой питомец: класс, стадия, облик, здоровье
+POST /api/pets/feed            // { "food": "bronze" | "silver" | "gold" }
+POST /api/pets/find-tick       // { "game_id": "..." } фоновая находка во время партии
+```
+
+Питомец выдаётся бесплатно при создании аккаунта и не продаётся в магазине.
+Бонус к награде за победу начисляется на сервере в момент выплаты банка.
+
+---
+
 ## Достижения
 
 ```
@@ -474,6 +490,11 @@ POST /api/inventory/gift                // подарок другу (созда
 GET  /api/inventory/collections?user_id=<uuid>      // витрина коллекций
 GET  /api/inventory/collection-income              // доход: предмет 100/60/40/100/200% по состоянию, винтажный набор 300% бонуса
 POST /api/inventory/claim-collection-income        // забрать дневной доход
+
+GET  /api/season                                   // текущий сезон, шкала побед, слоты коллекции
+POST /api/season/claim-milestone                   // { "year", "month", "wins" } — монеты вехи
+POST /api/season/claim-reward                      // { "year", "month" } — бесплатно за победы
+POST /api/season/buy-reward                        // { "year", "month" } — докуп или покупка золотом
 ```
 
 ---

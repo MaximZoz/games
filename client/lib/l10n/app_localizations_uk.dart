@@ -3799,4 +3799,270 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get onlineGoOnlineNoServer => 'Немає зв’язку з сервером.';
+
+  @override
+  String get petTitle => 'Улюбленець';
+
+  @override
+  String get petClassBase => 'Базовий';
+
+  @override
+  String get petClassSmart => 'Розумний';
+
+  @override
+  String get petClassCheerful => 'Веселий';
+
+  @override
+  String get petClassCunning => 'Хитрий';
+
+  @override
+  String get petClassBold => 'Сміливий';
+
+  @override
+  String get petStageChick => 'Пташеня';
+
+  @override
+  String get petStageAdult => 'Дорослий';
+
+  @override
+  String get petStageWise => 'Мудрий';
+
+  @override
+  String petHealthValue(int health) {
+    return 'Здоров\'я: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'Улюбленець бадьорий і ситий';
+
+  @override
+  String get petMoodTired => 'Улюбленець втомився';
+
+  @override
+  String get petMoodWeak => 'Улюбленець ослаб без догляду';
+
+  @override
+  String get petBonusTitle => 'Бонус до нагороди';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'Партії: $progress зі 100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'Золото: $progress зі 100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'Клас залежить від улюблених ігор: шахи й шашки — розумний, хрестики-нулики та UNO — веселий, дурень і покер — хитрий, морський бій, нарди й доміно — сміливий.';
+
+  @override
+  String get petFeedTitle => 'Годування';
+
+  @override
+  String get petFeedBronze => 'Бронза';
+
+  @override
+  String get petFeedSilver => 'Срібло';
+
+  @override
+  String get petFeedGold => 'Золото';
+
+  @override
+  String get petFeedAction => 'Погодувати';
+
+  @override
+  String get petFeedConfirmTitle => 'Погодувати улюбленця?';
+
+  @override
+  String get petFeedConfirmBronze => 'Списати 1 бронзу і трохи підняти здоров\'я?';
+
+  @override
+  String get petFeedConfirmSilver => 'Списати 1 срібло і відновити здоров\'я?';
+
+  @override
+  String get petFeedConfirmGold => 'Списати 1 золото: пауза голоду і внесок у бонус?';
+
+  @override
+  String get petFeedSuccess => 'Улюбленця погодовано';
+
+  @override
+  String get petFeedOffline => 'Без мережі годувати не можна';
+
+  @override
+  String get petPeerHint => 'Клас, стадія та вигляд улюбленця цього гравця';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'Улюбленець знайшов $amount';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'Улюбленець знайшов $amount';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'Улюбленець знайшов $amount';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'Улюбленець: +$amount';
+  }
+
+  @override
+  String get settingsSeasonalEffectsTitle => 'Сезонні ефекти фону';
+
+  @override
+  String get settingsSeasonalEffectsSubtitle => 'Сніг, пелюстки, відблиски і листя за інтерфейсом';
+
+  @override
+  String get homeSeasonTitle => 'Сезон';
+
+  @override
+  String get homeSeasonSubtitle => 'Перемоги місяця і сезонна нагорода';
+
+  @override
+  String get homeSeasonRewards => 'Є сезонні нагороди до отримання';
+
+  @override
+  String get seasonScreenTitle => 'Сезон';
+
+  @override
+  String get seasonWinter => 'Зима';
+
+  @override
+  String get seasonSpring => 'Весна';
+
+  @override
+  String get seasonSummer => 'Літо';
+
+  @override
+  String get seasonAutumn => 'Осінь';
+
+  @override
+  String get seasonMonthJanuary => 'Січень';
+
+  @override
+  String get seasonMonthFebruary => 'Лютий';
+
+  @override
+  String get seasonMonthMarch => 'Березень';
+
+  @override
+  String get seasonMonthApril => 'Квітень';
+
+  @override
+  String get seasonMonthMay => 'Травень';
+
+  @override
+  String get seasonMonthJune => 'Червень';
+
+  @override
+  String get seasonMonthJuly => 'Липень';
+
+  @override
+  String get seasonMonthAugust => 'Серпень';
+
+  @override
+  String get seasonMonthSeptember => 'Вересень';
+
+  @override
+  String get seasonMonthOctober => 'Жовтень';
+
+  @override
+  String get seasonMonthNovember => 'Листопад';
+
+  @override
+  String get seasonMonthDecember => 'Грудень';
+
+  @override
+  String seasonStageLabel(String season, int stage, String month) {
+    return '$season · етап $stage з 3 · $month';
+  }
+
+  @override
+  String seasonDates(String start, String end) {
+    return '$start — $end';
+  }
+
+  @override
+  String seasonCountdown(int days, int hours) {
+    return 'До кінця етапу: $days д $hours год';
+  }
+
+  @override
+  String seasonWinsProgress(int wins, int target) {
+    return '$wins з $target перемог';
+  }
+
+  @override
+  String seasonMilestoneTitle(int wins) {
+    return '$wins перемог';
+  }
+
+  @override
+  String get seasonClaimMilestone => 'Забрати';
+
+  @override
+  String get seasonClaimed => 'Отримано';
+
+  @override
+  String get seasonClaimForWins => 'Забрати за перемоги';
+
+  @override
+  String get seasonBuyGold => 'Купити за золото';
+
+  @override
+  String get seasonTopUpGold => 'Докупити золотом';
+
+  @override
+  String get seasonBuyPast => 'Купити за підвищеною ціною';
+
+  @override
+  String get seasonOwned => 'Вже в колекції';
+
+  @override
+  String get seasonNeedOnline => 'Отримати або купити сезонну нагороду можна лише зі звʼязком із сервером';
+
+  @override
+  String get seasonBuyTitle => 'Сезонна нагорода';
+
+  @override
+  String seasonBuyConfirm(String price) {
+    return 'Списати $price?';
+  }
+
+  @override
+  String get seasonMainReward => 'Сезонна нагорода місяця';
+
+  @override
+  String get seasonUnclaimedPast => 'Незабрані нагороди минулих місяців';
+
+  @override
+  String get seasonRewardLocked => 'Ця сезонна нагорода поки недоступна';
+
+  @override
+  String get collectionSetSeasonal => 'Сезонні нагороди';
+
+  @override
+  String collectionCardMetaSeasonal(String amount) {
+    return 'Сезонна нагорода · вітрина · +$amount';
+  }
+
+  @override
+  String profileSeasonalBadge(int owned, int total) {
+    return 'Сезонні нагороди · $owned з $total';
+  }
+
+  @override
+  String get seasonLoadFailed => 'Не вдалося завантажити сезон';
 }

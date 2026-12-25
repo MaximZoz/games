@@ -40,6 +40,7 @@ void main() {
       'settings-language-card',
       'settings-sound-card',
       'settings-theme-card',
+      'settings-seasonal-effects-card',
       'settings-haptics-card',
       'settings-gamepad-card',
       'settings-offline-card',

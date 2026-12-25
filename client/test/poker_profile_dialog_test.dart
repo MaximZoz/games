@@ -73,6 +73,7 @@ void main() {
     expect(find.byIcon(Icons.person_add_alt_1_rounded), findsOneWidget);
     expect(find.byIcon(Icons.chat_bubble_outline_rounded), findsOneWidget);
     expect(find.text('Коллекции'), findsOneWidget);
+    expect(find.text('Питомец'), findsOneWidget);
   });
 }
 

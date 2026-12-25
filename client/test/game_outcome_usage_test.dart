@@ -35,4 +35,10 @@ void main() {
           reason: '$name не должен оставлять свою короткую победу');
     }
   });
+
+  test('крестики-нолики показывают строку бонуса питомца в итоге победы', () {
+    final src =
+        File('lib/screens/tictactoe_game_screen.dart').readAsStringSync();
+    expect(src.contains('PetWinBonusLine'), isTrue);
+  });
 }

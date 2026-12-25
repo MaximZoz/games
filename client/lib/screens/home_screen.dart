@@ -6,6 +6,7 @@ import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/core/offline_mode_provider.dart';
 import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/shop/unread_gifted_collections.dart';
+import 'package:multigames_client/season/season_provider.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/responsive.dart';
 import 'package:multigames_client/ui/widgets/desktop_tile_grid.dart';
@@ -34,6 +35,8 @@ class HomeScreen extends ConsumerWidget {
     ref.watch(shopCatalogProvider);
     ref.watch(inventoryListProvider);
     ref.watch(collectionIncomeProvider);
+    final season = ref.watch(seasonStateProvider).valueOrNull;
+    final seasonBadge = season?.unclaimedCount ?? 0;
 
     final itemsBadge = (collectionIncomeAvailable ? 1 : 0) + unreadGifts;
     final itemsSubtitle = unreadGifts > 0
@@ -54,6 +57,15 @@ class HomeScreen extends ConsumerWidget {
             : l10n.homeAchievementsSubtitle,
         badgeCount: unclaimedAchievements,
         onTap: () => context.push('/achievements'),
+        dense: dense,
+      ),
+      HomeActionCard(
+        icon: Icons.ac_unit_rounded,
+        title: l10n.homeSeasonTitle,
+        subtitle:
+            seasonBadge > 0 ? l10n.homeSeasonRewards : l10n.homeSeasonSubtitle,
+        badgeCount: seasonBadge,
+        onTap: () => context.push('/season'),
         dense: dense,
       ),
       HomeActionCard(

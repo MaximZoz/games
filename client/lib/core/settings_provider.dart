@@ -56,6 +56,7 @@ const _keySoundNotificationsEnabled = 'sound_notifications_enabled';
 const _keySoundTurnEnabled = 'sound_turn_enabled';
 const _keyHapticsEnabled = 'haptics_enabled';
 const _keyGamepadEnabled = 'gamepad_enabled';
+const _keySeasonalBackgroundEffects = 'seasonal_background_effects_enabled';
 const _keyMessagesFriendsOnlyPrefix = 'messages_friends_only';
 
 /// Настройка: мастер звука (игры + уведомления + ход).
@@ -149,6 +150,12 @@ final hapticsEnabledProvider =
 final gamepadEnabledProvider =
     StateNotifierProvider<PrefBoolNotifier, bool>((ref) {
   return PrefBoolNotifier(_keyGamepadEnabled);
+});
+
+/// Сезонные эффекты фона: снег, лепестки, блики, листья.
+final seasonalBackgroundEffectsProvider =
+    StateNotifierProvider<PrefBoolNotifier, bool>((ref) {
+  return PrefBoolNotifier(_keySeasonalBackgroundEffects);
 });
 
 /// Настройка: не-друзья могут писать вам только смайликами.
