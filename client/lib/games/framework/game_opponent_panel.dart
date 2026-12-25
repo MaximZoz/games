@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_ids.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
-import 'package:multigames_client/chats/bt_offline_avatar.dart';
 import 'package:multigames_client/chats/bt_peer_info.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/core/presence_provider.dart';
@@ -90,7 +89,7 @@ void openGameOpponentProfile({
     final name = (live?.name.trim().isNotEmpty == true)
         ? live!.name
         : (displayName ?? opponent.displayName ?? '');
-    unawaited(showBtPeerInfoDialog(
+    unawaited(openBtPeerProfile(
       context: context,
       ref: ref,
       messageFrom: 'games',
@@ -337,26 +336,7 @@ class GameOpponentPanel extends ConsumerWidget {
         );
       },
       onInfoTap: openProfile,
-      onAvatarTap: bot
-          ? openProfile
-          : () {
-              final presence = ref.read(presenceMapProvider).valueOrNull;
-              final offline = peerOffline ||
-                  presence?[id]?.online == false;
-              if (!offline) {
-                openProfile();
-                return;
-              }
-              unawaited(openOfflinePeerPhotos(
-                context: context,
-                ref: ref,
-                name: resolvedName,
-                avatarKind: resolved.avatarKind,
-                avatarValue: resolved.avatarValue,
-                accountId: btAccount ?? (id.isEmpty ? null : id),
-                deviceId: btDevice,
-              ));
-            },
+      onAvatarTap: bot ? openProfile : openProfile,
       onMessageTap: bot
           ? null
           : btDevice != null
@@ -405,26 +385,7 @@ class GameOpponentPanel extends ConsumerWidget {
       child: GestureDetector(
         onTap: bot
             ? null
-            : () {
-                final bt = opponent.btDeviceId;
-                final presence =
-                    ref.read(presenceMapProvider).valueOrNull;
-                final offline = bt != null ||
-                    presence?[opponent.userId]?.online == false;
-                if (!offline) {
-                  onTap();
-                  return;
-                }
-                unawaited(openOfflinePeerPhotos(
-                  context: context,
-                  ref: ref,
-                  name: name,
-                  avatarKind: opponent.avatarKind,
-                  avatarValue: opponent.avatarValue,
-                  accountId: opponent.userId,
-                  deviceId: bt,
-                ));
-              },
+            : onTap,
         child: GamePlayerAvatar(
           displayName: name,
           avatarKind: opponent.avatarKind,

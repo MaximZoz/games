@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_lobby.dart';
+import 'package:multigames_client/bluetooth/bt_visible_lobbies.dart';
 import 'package:multigames_client/bluetooth/bt_nav.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/games/match_rules.dart';
@@ -13,6 +14,7 @@ import 'package:multigames_client/l10n/display_names.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/responsive.dart';
 import 'package:multigames_client/ui/widgets/open_lobby_card.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 import 'package:multigames_client/widgets/bt_status_panel.dart';
 
 /// Вкладка «Лобби» в офлайне: Bluetooth-столы рядом в той же карточке, что онлайн.
@@ -36,7 +38,7 @@ class OfflineBtLobbiesPage extends ConsumerWidget {
         child: BtStatusPanel(),
       );
     }
-    final lobbies = nearbyLobbiesOf(hub.mesh);
+    final lobbies = btVisibleLobbies(hub);
     return GamepadScrollPager(
       builder: (context, controller) {
         return ListView(
@@ -51,12 +53,9 @@ class OfflineBtLobbiesPage extends ConsumerWidget {
           ),
           children: [
             if (lobbies.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  context.l10n.btLobbySearching,
-                  textAlign: TextAlign.center,
-                ),
+              const Padding(
+                padding: EdgeInsets.all(48),
+                child: Center(child: ThemeGradientLoader()),
               )
             else
               _lobbyGrid(context, lobbies),
@@ -72,7 +71,7 @@ class OfflineBtLobbiesPage extends ConsumerWidget {
         Padding(
           padding: EdgeInsets.symmetric(vertical: isDesktop ? 8 : 6),
           child: GamepadFocusBlock(
-            onActivate: () => _join(context, lobby),
+            onActivate: () => _join(context, ref, lobby),
             child: OpenLobbyCard(
               gameType: lobby.game,
               creatorName: lobby.hostName,
@@ -81,7 +80,7 @@ class OfflineBtLobbiesPage extends ConsumerWidget {
               modeText: _modeText(context, lobby),
               isDesktop: isDesktop,
               joinKey: ValueKey('bt-lobby-section-join-${lobby.hostId}'),
-              onJoin: () => _join(context, lobby),
+              onJoin: () => _join(context, ref, lobby),
               onShowRules: () => _showRules(context, lobby),
             ),
           ),
@@ -144,14 +143,18 @@ class OfflineBtLobbiesPage extends ConsumerWidget {
     );
   }
 
-  void _join(BuildContext context, BtNearbyLobby lobby) {
+  void _join(BuildContext context, WidgetRef ref, BtNearbyLobby lobby) {
+    final hub = ref.read(btHubProvider);
+    final self =
+        hub.ready ? hub.mesh.identity.deviceId : '';
+    final settings = {
+      for (final entry in lobby.settings.entries)
+        entry.key.toString(): entry.value.toString(),
+    };
     context.go(btLobbyPath(
       lobby.game,
-      {
-        for (final entry in lobby.settings.entries)
-          entry.key.toString(): entry.value.toString(),
-      },
-      joinHostId: lobby.hostId,
+      settings,
+      joinHostId: self.isNotEmpty && lobby.hostId == self ? null : lobby.hostId,
     ));
   }
 

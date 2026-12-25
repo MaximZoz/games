@@ -295,12 +295,6 @@ class _LobbyBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final lobby = hub.lobby;
     final members = lobby.members;
-    if (members.length <= 1 && !opening) {
-      return const Center(
-        child: _ThemeLoadingIcon(key: ValueKey('bt-lobby-loading')),
-      );
-    }
-
     final me = hub.mesh.identity.deviceId;
     final players = [
       for (final member in members)
@@ -346,7 +340,7 @@ class _LobbyBody extends ConsumerWidget {
         ),
         if (opening) ...[
           const SizedBox(height: AppSpacing.lg),
-          const Center(child: _ThemeLoadingIcon()),
+          const Center(child: ThemeGradientLoader()),
         ],
       ],
     );
@@ -366,75 +360,14 @@ class _LobbyBody extends ConsumerWidget {
       }
     }
     if (seat == null) return;
-    unawaited(showBtPeerInfoDialog(
+    unawaited(openBtPeerProfile(
       context: context,
       ref: ref,
       entry: hub.chat.entry(seat.deviceId),
       messageFrom: 'games',
       messageReturnPath: '/games/$game/bluetooth',
+      showMessage: hub.lobby.maxPlayers > 2,
     ));
   }
 }
 
-class _ThemeLoadingIcon extends StatefulWidget {
-  const _ThemeLoadingIcon({super.key});
-
-  @override
-  State<_ThemeLoadingIcon> createState() => _ThemeLoadingIconState();
-}
-
-class _ThemeLoadingIconState extends State<_ThemeLoadingIcon>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 3),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.shimmerColors;
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        final t = _controller.value;
-        final shifted = [
-          for (var i = 0; i < colors.length; i++)
-            Color.lerp(
-              colors[i],
-              colors[(i + 1) % colors.length],
-              t,
-            )!,
-        ];
-        return ShaderMask(
-          blendMode: BlendMode.srcIn,
-          shaderCallback: (bounds) {
-            return SweepGradient(
-              colors: [...shifted, shifted.first],
-              transform: GradientRotation(t * 6.283185307179586),
-            ).createShader(bounds);
-          },
-          child: SizedBox(
-            width: 42,
-            height: 42,
-            child: CircularProgressIndicator(
-              strokeWidth: 3,
-              color: AppColors.textPrimary,
-            ),
-          ),
-        );
-      },
-    );
-  }
-}

@@ -35,7 +35,7 @@ class GradientBorder extends StatelessWidget {
   Widget build(BuildContext context) {
     dependOnAppTheme(context);
     final radius = borderRadius ?? BorderRadius.circular(AppRadius.card);
-    final fill = color ?? AppColors.surfaceCard;
+    final fill = color ?? AppColors.surfaceCardTranslucent;
     final fade = opacity.clamp(0.0, 1.0);
     final shared = BorderAnimationScope.of(context);
     final reduce = AppMotion.reduce(context);

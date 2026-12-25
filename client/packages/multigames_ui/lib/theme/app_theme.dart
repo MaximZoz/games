@@ -82,6 +82,10 @@ class AppPalette {
 
   /// Тонкая сетка и линии сканирования — только у киберпанк-темы.
   bool get scanlines => id == AppThemeId.neon;
+
+  /// Полупрозрачная заливка карточек и плашек — сквозь неё виден сезонный фон.
+  Color get surfaceCardTranslucent =>
+      surfaceCard.withValues(alpha: brightness == Brightness.light ? 0.78 : 0.72);
 }
 
 /// Подписка на [Theme]: статические [AppColors] сами кадр не перестраивают.
@@ -311,6 +315,7 @@ class AppColors {
 
   static Color get surfaceUnified => _palette.surfaceUnified;
   static Color get surfaceCard => _palette.surfaceCard;
+  static Color get surfaceCardTranslucent => _palette.surfaceCardTranslucent;
   static Color get textPrimary => _palette.textPrimary;
   static Color get textSecondary => _palette.textSecondary;
   static Color get accentStart => _palette.accentStart;
@@ -505,15 +510,22 @@ class AppDurations {
 /// Нативный `android:windowBackground` остаётся светлым `#E8ECF4` — это
 /// цвет до первого кадра. Дальше фон берётся из выбранной темы.
 class AppOpaqueSurface extends StatelessWidget {
-  const AppOpaqueSurface({super.key, required this.child});
+  const AppOpaqueSurface({
+    super.key,
+    required this.child,
+    this.transparent = false,
+  });
 
   final Widget child;
+
+  /// Прозрачный корень — сезонный слой из оболочки виден сквозь экран.
+  final bool transparent;
 
   @override
   Widget build(BuildContext context) {
     dependOnAppTheme(context);
     return ColoredBox(
-      color: AppColors.surfaceUnified,
+      color: transparent ? Colors.transparent : AppColors.surfaceUnified,
       child: child,
     );
   }

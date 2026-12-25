@@ -21,5 +21,6 @@ export 'widgets/message_banner.dart';
 export 'widgets/message_status_ticks.dart';
 export 'widgets/shimmer_animation_scope.dart';
 export 'widgets/shimmer_gradient.dart';
+export 'widgets/theme_gradient_loader.dart';
 export 'widgets/sliding_pill_bar.dart';
 export 'widgets/ui_shaders.dart';

@@ -96,7 +96,13 @@ class _SeasonPainter extends CustomPainter {
       final x = ((i * 0.6180339887) % 1.0) * size.width +
           math.sin((t + seed) * math.pi * 2) * 18;
       final y = drift * (size.height + 40) - 20;
-      final color = _particleColor(i).withValues(alpha: baseAlpha);
+      final onCard = (y / size.height) > 0.22 && (y / size.height) < 0.92;
+      final tone = onCard
+          ? (palette.brightness == Brightness.dark
+              ? palette.accentEnd
+              : palette.textPrimary)
+          : _particleColor(i);
+      final color = tone.withValues(alpha: baseAlpha * (onCard ? 1.15 : 1.0));
       switch (season) {
         case 'winter':
           _drawSnow(canvas, Offset(x, y), 3.4 + (i % 3), color);
@@ -132,8 +138,43 @@ class _SeasonPainter extends CustomPainter {
   }
 
   void _drawSnow(Canvas canvas, Offset c, double r, Color color) {
-    final paint = Paint()..color = color;
-    canvas.drawCircle(c, r, paint);
+    final stroke = Paint()
+      ..color = color.withValues(alpha: (color.a * 1.35).clamp(0.0, 1.0))
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = (r * 0.22).clamp(0.6, 1.4)
+      ..strokeCap = StrokeCap.round;
+    final fill = Paint()..color = color.withValues(alpha: color.a * 0.88);
+    canvas.drawCircle(c, r * 0.22, fill);
+    final arm = r * 0.95;
+    for (var i = 0; i < 6; i++) {
+      final angle = i * math.pi / 3;
+      final end = Offset(
+        c.dx + math.cos(angle) * arm,
+        c.dy + math.sin(angle) * arm,
+      );
+      canvas.drawLine(c, end, stroke);
+      final fork = arm * 0.38;
+      final base = Offset(
+        c.dx + math.cos(angle) * arm * 0.55,
+        c.dy + math.sin(angle) * arm * 0.55,
+      );
+      canvas.drawLine(
+        base,
+        Offset(
+          base.dx + math.cos(angle + 0.55) * fork,
+          base.dy + math.sin(angle + 0.55) * fork,
+        ),
+        stroke,
+      );
+      canvas.drawLine(
+        base,
+        Offset(
+          base.dx + math.cos(angle - 0.55) * fork,
+          base.dy + math.sin(angle - 0.55) * fork,
+        ),
+        stroke,
+      );
+    }
   }
 
   void _drawPetal(

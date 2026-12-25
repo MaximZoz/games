@@ -477,6 +477,7 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
                   physics: const PageScrollPhysics(),
                   children: [
                     AppOpaqueSurface(
+                      transparent: true,
                       child: RepaintBoundary(
                         key: const ValueKey('games-tab-content'),
                         child: _GamesPageContent(
@@ -508,6 +509,7 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
                       ),
                     ),
                     AppOpaqueSurface(
+                      transparent: true,
                       child: RepaintBoundary(
                         key: const ValueKey('lobbies-tab-content'),
                         child: isOffline
@@ -1947,9 +1949,18 @@ class _LobbiesPageContent extends ConsumerWidget {
               skipLoadingOnReload: true,
               skipLoadingOnRefresh: true,
               data: (lobbies) {
-                // Пустое лобби — без заглушки («Лобби» / refresh).
                 if (lobbies.isEmpty) {
-                  return const SizedBox.shrink();
+                  return LayoutBuilder(
+                    builder: (context, constraints) {
+                      final minH = constraints.maxHeight > 0
+                          ? constraints.maxHeight
+                          : MediaQuery.sizeOf(context).height * 0.45;
+                      return SizedBox(
+                        height: minH,
+                        child: const Center(child: ThemeGradientLoader()),
+                      );
+                    },
+                  );
                 }
                 final lobbyCards = lobbies.map(
                   (lobby) {
@@ -2026,14 +2037,16 @@ class _LobbiesPageContent extends ConsumerWidget {
                   children: lobbyCards,
                 );
               },
-              loading: () => Padding(
-                padding: EdgeInsets.all(isDesktop ? 32 : 24),
-                child: Center(
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppColors.accentStart,
-                  ),
-                ),
+              loading: () => LayoutBuilder(
+                builder: (context, constraints) {
+                  final minH = constraints.maxHeight > 0
+                      ? constraints.maxHeight
+                      : MediaQuery.sizeOf(context).height * 0.45;
+                  return SizedBox(
+                    height: minH,
+                    child: const Center(child: ThemeGradientLoader()),
+                  );
+                },
               ),
               error: (err, _) => Padding(
                 padding: const EdgeInsets.all(24),

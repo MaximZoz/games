@@ -27,6 +27,9 @@ class OfflineDiskCache {
   static final Map<String, PetSnapshot> _memPet = {};
   static final Map<String, PetPublicSnapshot> _memPeerPet = {};
   static final Map<String, SeasonState> _memSeason = {};
+  static final Map<String, GameStats> _memGameStats = {};
+  static final Map<String, GameStats> _memPeerGameStats = {};
+  static final Map<String, HeadToHead> _memPeerHeadToHead = {};
 
   static String _k(String userId, String name) =>
       'offline_cache_${userId}_$name';
@@ -405,6 +408,111 @@ class OfflineDiskCache {
       );
     } catch (_) {}
   }
+
+  static Future<void> saveGameStats(String userId, GameStats stats) async {
+    if (userId.trim().isEmpty) return;
+    _memGameStats[userId] = stats;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _k(userId, 'game_stats'),
+        jsonEncode(OfflineDiskCache._statsJson(stats)),
+      );
+    } catch (_) {}
+  }
+
+  static Future<GameStats?> loadGameStats(String userId) async {
+    final mem = _memGameStats[userId];
+    if (mem != null) return mem;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_k(userId, 'game_stats'));
+      if (raw == null || raw.isEmpty) return mem;
+      final map = jsonDecode(raw);
+      if (map is! Map) return mem;
+      final loaded = GameStats.fromJson(Map<String, dynamic>.from(map));
+      _memGameStats[userId] = loaded;
+      return loaded;
+    } catch (_) {
+      return mem;
+    }
+  }
+
+  static Future<void> savePeerGameStats(String userId, GameStats stats) async {
+    if (userId.trim().isEmpty) return;
+    _memPeerGameStats[userId] = stats;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _k(userId, 'peer_game_stats'),
+        jsonEncode(OfflineDiskCache._statsJson(stats)),
+      );
+    } catch (_) {}
+  }
+
+  static Future<GameStats?> loadPeerGameStats(String userId) async {
+    final mem = _memPeerGameStats[userId];
+    if (mem != null) return mem;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_k(userId, 'peer_game_stats'));
+      if (raw == null || raw.isEmpty) return mem;
+      final map = jsonDecode(raw);
+      if (map is! Map) return mem;
+      final loaded = GameStats.fromJson(Map<String, dynamic>.from(map));
+      _memPeerGameStats[userId] = loaded;
+      return loaded;
+    } catch (_) {
+      return mem;
+    }
+  }
+
+  static Future<void> savePeerHeadToHead(String userId, HeadToHead h2h) async {
+    if (userId.trim().isEmpty) return;
+    _memPeerHeadToHead[userId] = h2h;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _k(userId, 'peer_h2h'),
+        jsonEncode(OfflineDiskCache._h2hJson(h2h)),
+      );
+    } catch (_) {}
+  }
+
+  static Future<HeadToHead?> loadPeerHeadToHead(String userId) async {
+    final mem = _memPeerHeadToHead[userId];
+    if (mem != null) return mem;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_k(userId, 'peer_h2h'));
+      if (raw == null || raw.isEmpty) return mem;
+      final map = jsonDecode(raw);
+      if (map is! Map) return mem;
+      final loaded = HeadToHead.fromJson(Map<String, dynamic>.from(map));
+      _memPeerHeadToHead[userId] = loaded;
+      return loaded;
+    } catch (_) {
+      return mem;
+    }
+  }
+
+  static Map<String, dynamic> _statsJson(GameStats stats) => {
+        'wins': stats.wins,
+        'draws': stats.draws,
+        'losses': stats.losses,
+        'total_played': stats.totalPlayed,
+        'win_rate': stats.winRate,
+        'total_duration_sec': stats.totalDurationSec,
+      };
+
+  static Map<String, dynamic> _h2hJson(HeadToHead h2h) => {
+        'opponent_id': h2h.opponentId,
+        'display_name': h2h.displayName,
+        'won': h2h.won,
+        'drawn': h2h.drawn,
+        'lost': h2h.lost,
+        'show_stats_to_others': h2h.showStatsToOthers,
+      };
 
   static Future<SeasonState?> loadSeasonProgress(String userId) async {
     final mem = _memSeason[userId];

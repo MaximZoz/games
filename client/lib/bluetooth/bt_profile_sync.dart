@@ -1,0 +1,186 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:multigames_client/auth/auth_provider.dart';
+import 'package:multigames_client/bluetooth/bt_hub.dart';
+import 'package:multigames_client/bluetooth/bt_ids.dart';
+import 'package:multigames_client/bluetooth/bt_mesh.dart';
+import 'package:multigames_client/core/offline_disk_cache.dart';
+import 'package:multigames_client/games/games_repository.dart';
+import 'package:multigames_client/pets/pets_provider.dart';
+import 'package:multigames_client/pets/pets_repository.dart';
+import 'package:multigames_client/shop/shop_repository.dart';
+
+const String btProfileTopic = 'profile';
+
+/// Обмен снимками профиля по Bluetooth (статистика, питомец, рамка).
+class BtProfileSync {
+  BtProfileSync(this._hub);
+
+  final BtHub _hub;
+  StreamSubscription<BtMessage>? _sub;
+  final Set<String> _inFlight = {};
+
+  void attach() {
+  if (_sub != null) return;
+    final mesh = _mesh;
+    if (mesh == null) return;
+    _sub = mesh.on(btProfileTopic).listen(_onMessage);
+  }
+
+  void detach() {
+    unawaited(_sub?.cancel());
+    _sub = null;
+  }
+
+  BtMesh? get _mesh {
+    if (!_hub.ready) return null;
+    return _hub.mesh;
+  }
+
+  Future<void> request(String deviceId, {String? viewerAccountId}) async {
+    final mesh = _mesh;
+    if (mesh == null || deviceId.isEmpty) return;
+    if (!_inFlight.add(deviceId)) return;
+    try {
+      await mesh.send(deviceId, btProfileTopic, {
+        'k': 'req',
+        if (viewerAccountId != null && viewerAccountId.isNotEmpty)
+          'viewer': viewerAccountId,
+      });
+    } catch (_) {
+    } finally {
+      _inFlight.remove(deviceId);
+    }
+  }
+
+  Future<void> pushTo(String deviceId, {String? viewerAccountId}) async {
+    final mesh = _mesh;
+    if (mesh == null || deviceId.isEmpty) return;
+    final body = await _buildPayload(viewerAccountId: viewerAccountId);
+    if (body == null) return;
+    try {
+      await mesh.send(deviceId, btProfileTopic, {'k': 'snap', ...body});
+    } catch (_) {}
+  }
+
+  Future<void> _onMessage(BtMessage message) async {
+    final body = message.body;
+    final kind = (body['k'] ?? '').toString();
+    if (kind == 'req') {
+      final viewer = (body['viewer'] ?? '').toString();
+      await pushTo(
+        message.from,
+        viewerAccountId: viewer.isEmpty ? null : viewer,
+      );
+      return;
+    }
+    if (kind != 'snap') return;
+    await _applySnapshot(body);
+  }
+
+  Future<void> _applySnapshot(Map<String, dynamic> body) async {
+    final account = (body['uid'] ?? '').toString();
+    if (!btIsAccountId(account)) return;
+    final capsRaw = body['caps'];
+    if (capsRaw is Map) {
+      try {
+        final caps = InventoryCapabilities.fromJson(
+          Map<String, dynamic>.from(capsRaw),
+        );
+        await OfflineDiskCache.saveCapabilities(account, caps);
+      } catch (_) {}
+    }
+    final petRaw = body['pet'];
+    if (petRaw is Map) {
+      try {
+        final pet = PetPublicSnapshot.fromJson(
+          Map<String, dynamic>.from(petRaw),
+        );
+        await OfflineDiskCache.savePeerPet(account, pet);
+      } catch (_) {}
+    }
+    final statsRaw = body['stats'];
+    if (statsRaw is Map) {
+      try {
+        final stats = GameStats.fromJson(Map<String, dynamic>.from(statsRaw));
+        await OfflineDiskCache.savePeerGameStats(account, stats);
+      } catch (_) {}
+    }
+    final h2hRaw = body['h2h'];
+    if (h2hRaw is Map) {
+      try {
+        final theirs = HeadToHead.fromJson(Map<String, dynamic>.from(h2hRaw));
+        final mine = HeadToHead(
+          opponentId: account,
+          displayName: (body['name'] ?? '').toString(),
+          won: theirs.lost,
+          drawn: theirs.drawn,
+          lost: theirs.won,
+          games: theirs.games,
+          showStatsToOthers: theirs.showStatsToOthers,
+        );
+        await OfflineDiskCache.savePeerHeadToHead(account, mine);
+      } catch (_) {}
+    }
+  }
+
+  Future<Map<String, dynamic>?> _buildPayload({String? viewerAccountId}) async {
+    final profile = _hub.ready ? _hub.mesh.identity : null;
+    final account = profile?.accountId;
+    if (profile == null || !btIsAccountId(account)) return null;
+    final userId = account!;
+    final caps = await OfflineDiskCache.loadCapabilities(userId);
+    PetPublicSnapshot? pet;
+    final ownPet = await OfflineDiskCache.loadPet(userId);
+    if (ownPet != null) {
+      pet = PetPublicSnapshot.fromOwn(ownPet);
+    }
+    final stats = await OfflineDiskCache.loadGameStats(userId);
+    HeadToHead? h2h;
+    final viewer = viewerAccountId?.trim() ?? '';
+    if (btIsAccountId(viewer)) {
+      h2h = await OfflineDiskCache.loadPeerHeadToHead(viewer);
+    }
+    return {
+      'uid': userId,
+      if (caps != null) 'caps': caps.toJson(),
+      if (pet != null) 'pet': pet.toJson(),
+      if (stats != null && !stats.isEmpty) 'stats': _statsJson(stats),
+      if (h2h != null && !h2h.isEmpty) 'h2h': _h2hJson(h2h),
+      'name': profile.name,
+      'ak': profile.avatarKind,
+      if (profile.avatarValue != null) 'av': profile.avatarValue,
+      if (profile.frameCode != null) 'fc': profile.frameCode,
+      if (profile.frameColor != null) 'fl': profile.frameColor,
+    };
+  }
+
+  static Map<String, dynamic> _statsJson(GameStats stats) => {
+        'wins': stats.wins,
+        'draws': stats.draws,
+        'losses': stats.losses,
+        'total_played': stats.totalPlayed,
+        'win_rate': stats.winRate,
+        'total_duration_sec': stats.totalDurationSec,
+      };
+
+  static Map<String, dynamic> _h2hJson(HeadToHead h2h) => {
+        'opponent_id': h2h.opponentId,
+        'display_name': h2h.displayName,
+        'won': h2h.won,
+        'drawn': h2h.drawn,
+        'lost': h2h.lost,
+        'show_stats_to_others': h2h.showStatsToOthers,
+      };
+}
+
+/// Запросить профиль соседа и обновить кэш офлайна.
+Future<void> requestBtProfileSync(WidgetRef ref, String deviceId) async {
+  final hub = ref.read(btHubProvider);
+  if (!hub.ready) return;
+  hub.profileSync
+      .request(deviceId, viewerAccountId: ref.read(authStateProvider).valueOrNull?.id);
+  ref.invalidate(peerPetProvider);
+}

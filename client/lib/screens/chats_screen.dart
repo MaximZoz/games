@@ -11,6 +11,7 @@ import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/bt_offline_avatar.dart';
 import 'package:multigames_client/chats/bt_chat_bridge.dart';
+import 'package:multigames_client/chats/bt_peer_info.dart';
 import 'package:multigames_client/chats/bt_chats_merge.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/chats/chats_repository.dart';
@@ -1792,35 +1793,28 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
   }
 
   Future<void> _showUserInfoDialog(ChatUserItem user, {PresenceEntry? presence}) async {
-    if (presence?.online == false &&
-        !user.isSupport &&
-        !isSupportDisplayName(user.displayName)) {
-      final hub = ref.read(btHubProvider);
-      await openOfflinePeerPhotos(
-        context: context,
-        ref: ref,
-        name: _peerTitle(user),
-        avatarKind: user.avatarKind,
-        avatarValue: user.avatarValue,
-        accountId: user.id,
-        deviceId: hub.ready ? hub.chat.deviceIdForAccount(user.id) : null,
-      );
-      return;
-    }
     if (ref.read(btAvailableProvider)) {
       final hub = ref.read(btHubProvider);
       final live = hub.ready ? hub.chat.entry(user.id) : null;
       final name = (live?.name.trim().isNotEmpty == true)
           ? live!.name
           : (user.displayName ?? '');
-      await openOfflinePeerPhotos(
+      await openBtPeerProfile(
         context: context,
         ref: ref,
-        name: name,
-        avatarKind: live?.avatarKind ?? user.avatarKind,
-        avatarValue: live?.avatarValue ?? user.avatarValue,
-        accountId: hub.ready ? hub.chat.accountIdFor(user.id) : null,
-        deviceId: user.id,
+        entry: BtChatEntry(
+          deviceId: user.id,
+          name: name,
+          avatarKind: live?.avatarKind ?? user.avatarKind,
+          avatarValue: live?.avatarValue ?? user.avatarValue,
+          frameCode: live?.frameCode ?? user.frameCode,
+          frameColor: live?.frameColor ?? user.frameColor,
+          nearby: live?.nearby ?? user.isOnline,
+          linked: live?.linked ?? false,
+          unread: live?.unread ?? 0,
+          last: live?.last,
+        ),
+        messageFrom: 'chats',
       );
       return;
     }

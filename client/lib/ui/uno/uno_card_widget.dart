@@ -120,6 +120,10 @@ class UnoCardPainter extends CustomPainter {
         false,
       );
     }
+    canvas.drawRRect(
+      cardRRect,
+      Paint()..color = GamePalette.pieceFace,
+    );
     final base = Paint();
     if (faceDown) {
       base.shader = GamePalette.pieceBackGradient.createShader(cardRect);

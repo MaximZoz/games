@@ -1081,6 +1081,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     // альбоме у них остаётся заметно меньше: рейл слева и вырезы по краям —
     // отдаём им размер их собственной коробки, иначе стол уезжает вбок.
     final branchHost = AppOpaqueSurface(
+      transparent: true,
       child: RepaintBoundary(
         child: MediaQuery.removePadding(
           context: context,
@@ -1500,7 +1501,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         ScaffoldMessenger(
           child: Scaffold(
             // Тот же цвет, что чёлка и низ — без «шва» после splash.
-            backgroundColor: AppColors.surfaceUnified,
+            backgroundColor: Colors.transparent,
             resizeToAvoidBottomInset: shellOwnsKeyboardInset
                 ? false
                 : profileEditShellResizeToAvoidInset(
