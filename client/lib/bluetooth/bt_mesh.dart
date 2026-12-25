@@ -446,12 +446,17 @@ class BtMesh extends ChangeNotifier {
 
   List<BtWaiter> _waiters(DateTime now) {
     final list = <BtWaiter>[];
+    final lobbyPulse = _hints.lobbyPulse;
     for (final seen in _seenAt.entries) {
       if (now.difference(seen.value) > timing.inRangeFor) continue;
       final handle = seen.key;
       if (_banned.contains(handle) || _connecting.contains(handle)) continue;
       final retryAt = _retryAt[handle];
-      if (retryAt != null && now.isBefore(retryAt)) continue;
+      if (retryAt != null &&
+          now.isBefore(retryAt) &&
+          !lobbyPulse) {
+        continue;
+      }
       if (_sessions.any((s) => s.link.isOpen && s.link.handle == handle)) {
         continue;
       }
@@ -459,8 +464,9 @@ class BtMesh extends ChangeNotifier {
       if (device != null && isConnected(device)) continue;
       final heat = device == null ? null : _hints.heat[device];
       if (device != null && _awaitFresh.contains(device)) {
-        final urgent =
-            device == _hints.openDialog || (heat?.unsent ?? false);
+        final urgent = device == _hints.openDialog ||
+            (heat?.unsent ?? false) ||
+            lobbyPulse;
         if (!urgent) continue;
       }
       list.add(BtWaiter(
@@ -469,6 +475,7 @@ class BtMesh extends ChangeNotifier {
         rssi: _rssi[handle] ?? 0,
         unsent: heat?.unsent ?? false,
         opened: device != null && device == _hints.openDialog,
+        lobbyScan: lobbyPulse,
         lastLinkAt: device == null ? null : _lastLinkAt[device],
       ));
     }
@@ -480,7 +487,11 @@ class BtMesh extends ChangeNotifier {
     if (_sessions.any((s) => s.link.isOpen && s.link.handle == handle)) return;
     final now = DateTime.now();
     final retryAt = _retryAt[handle];
-    if (retryAt != null && now.isBefore(retryAt)) return;
+    if (retryAt != null &&
+        now.isBefore(retryAt) &&
+        !_hints.lobbyPulse) {
+      return;
+    }
     final known = _handleDevice[handle];
     if (known != null) {
       if (_primary[known]?.link.isOpen == true) return;
@@ -489,7 +500,8 @@ class BtMesh extends ChangeNotifier {
       // два канала, лишний закрывается — а на части телефонов вместе с ним
       // рвётся и основной, и всё начинается заново.
       final lostAt = _lostAt[known];
-      if (_identity.deviceId.compareTo(known) > 0 &&
+      if (!_hints.lobbyPulse &&
+          _identity.deviceId.compareTo(known) > 0 &&
           lostAt != null &&
           now.difference(lostAt) < yieldFor) {
         return;
@@ -543,7 +555,7 @@ class BtMesh extends ChangeNotifier {
         .toList()
       ..sort();
     final protected = hints.protected.toList()..sort();
-    return '${hints.gameActive}|${hints.openDialog}|${protected.join(',')}|${heat.join(',')}';
+    return '${hints.gameActive}|${hints.openDialog}|${hints.lobbyPulse}|${protected.join(',')}|${heat.join(',')}';
   }
 
   Future<void> _connect(String handle) async {

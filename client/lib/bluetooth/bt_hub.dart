@@ -318,6 +318,12 @@ class BtHub extends ChangeNotifier {
     if (mesh == null || chat == null || _disposed) return;
     final open = chat.openDeviceId;
     final heat = chat.heatMap();
+    final lobby = _lobby;
+    final lobbyPulse = !inTable &&
+        lobby != null &&
+        (mesh.status.containsKey('lobby') ||
+            !lobby.active ||
+            (lobby.active && lobby.members.length <= 1));
     mesh.setChannelHints(BtChannelHints(
       openDialog: open,
       protected: {
@@ -328,6 +334,7 @@ class BtHub extends ChangeNotifier {
       },
       gameActive: inTable,
       heat: heat,
+      lobbyPulse: lobbyPulse,
     ));
   }
 
