@@ -6,6 +6,7 @@ import 'package:multigames_client/bluetooth/bt_channels.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_game_list.dart';
 import 'package:multigames_client/bluetooth/bt_games.dart';
+import 'package:multigames_client/bluetooth/bt_group_chat.dart';
 import 'package:multigames_client/bluetooth/bt_lobby.dart';
 import 'package:multigames_client/bluetooth/bt_mesh.dart';
 import 'package:multigames_client/bluetooth/bt_radio.dart';
@@ -142,6 +143,7 @@ class BtHub extends ChangeNotifier {
 
   BtMesh? _mesh;
   BtChatController? _chat;
+  BtGroupChatController? _groupChat;
   BtLobby? _lobby;
   BtProfile _profile = const BtProfile();
   // Сохраняем последний флаг офлайна: радио больше от него не зависит.
@@ -149,6 +151,7 @@ class BtHub extends ChangeNotifier {
   bool _wanted = false;
   bool _starting = false;
   bool _disposed = false;
+  bool _wasInTable = false;
   Future<void>? _init;
 
   BtTableHost? _host;
@@ -162,7 +165,21 @@ class BtHub extends ChangeNotifier {
 
   BtMesh get mesh => _mesh!;
   BtChatController get chat => _chat!;
+  BtGroupChatController get groupChat => _groupChat!;
   BtLobby get lobby => _lobby!;
+
+  String? get groupChatId => btLiveGroupChatId;
+
+  /// Личные и групповые непрочитанные. Бейдж «Сообщения» и AlertSfx
+  /// в офлайне берут это число, как онлайн — весь список чатов.
+  int get totalUnread {
+    if (!ready) return 0;
+    var sum = _chat!.totalUnread;
+    for (final group in _groupChat!.chats) {
+      sum += group.unread;
+    }
+    return sum;
+  }
 
   /// Пользователь включил Bluetooth-режим (выбор переживает перезапуск).
   bool get wanted => _wanted;
@@ -221,11 +238,16 @@ class BtHub extends ChangeNotifier {
     }
     _mesh = mesh;
     _chat = chat;
-    _lobby = BtLobby(mesh: mesh, self: () => selfSeat, random: _random)
-      ..addListener(notifyListeners);
+    _groupChat = BtGroupChatController(
+      mesh: mesh,
+      selfId: () => mesh.identity.deviceId,
+    );
+    _lobby = BtLobby(mesh: mesh, self: () => selfSeat, random: _random);
     _gameSub = mesh.on(btGameTopic).listen(_onGameMessage);
     mesh.addListener(_onChild);
     chat.addListener(_onChild);
+    _groupChat!.addListener(_onChild);
+    _lobby!.addListener(_onChild);
     _publishHints();
     notifyListeners();
     await _sync();
@@ -233,7 +255,39 @@ class BtHub extends ChangeNotifier {
 
   void _onChild() {
     _publishHints();
+    final nowInTable = inTable;
+    final leftTable = _wasInTable && !nowInTable;
+    _wasInTable = nowInTable;
+    if (leftTable) {
+      _groupChat?.closeLive();
+    }
+    _syncLobbyGroupChat();
     if (!_disposed) notifyListeners();
+  }
+
+  /// Партия закончилась или игрок вышел — групповой чат больше не нужен.
+  void endLiveGroupChat() {
+    _groupChat?.closeLive();
+    if (!_disposed) notifyListeners();
+  }
+
+  void _syncLobbyGroupChat() {
+    final lobby = _lobby;
+    final group = _groupChat;
+    if (lobby == null || group == null || inTable) return;
+    if (!lobby.active || lobby.maxPlayers <= 2 || lobby.members.length < 2) {
+      final live = btLiveGroupChatId;
+      if (live != null && live.contains('lobby:')) {
+        group.closeLive();
+      }
+      return;
+    }
+    final id = 'lobby:${lobby.game}';
+    if (group.chat(id) == null) {
+      group.openLive(gameId: id, seats: lobby.members);
+    } else {
+      group.updateMembers(id, lobby.members);
+    }
   }
 
   void _publishHints() {
@@ -241,14 +295,17 @@ class BtHub extends ChangeNotifier {
     final chat = _chat;
     if (mesh == null || chat == null || _disposed) return;
     final open = chat.openDeviceId;
+    final heat = chat.heatMap();
     mesh.setChannelHints(BtChannelHints(
       openDialog: open,
       protected: {
         ..._gamePeerIds(),
+        ..._lobbyPeerIds(),
+        ..._unsentPeerIds(heat),
         if (open != null && open.isNotEmpty) open,
       },
       gameActive: inTable,
-      heat: chat.heatMap(),
+      heat: heat,
     ));
   }
 
@@ -263,6 +320,22 @@ class BtHub extends ChangeNotifier {
       ids.add(guest.hostDeviceId);
     }
     return ids;
+  }
+
+  Set<String> _lobbyPeerIds() {
+    final lobby = _lobby;
+    if (lobby == null || !lobby.active) return const {};
+    return {
+      for (final member in lobby.members)
+        if (member.deviceId != mesh.identity.deviceId) member.deviceId,
+    };
+  }
+
+  Set<String> _unsentPeerIds(Map<String, BtPeerHeat> heat) {
+    return {
+      for (final entry in heat.entries)
+        if (entry.value.unsent) entry.key,
+    };
   }
 
   String _newDeviceId() {
@@ -377,6 +450,9 @@ class BtHub extends ChangeNotifier {
     };
     _closeTables();
     _resetSessions();
+    if (start.seats.length > 2) {
+      _groupChat?.openLive(gameId: start.gameId, seats: start.seats);
+    }
     if (start.isHost) {
       final table = adapter.create(BtTableSetup(
         gameId: start.gameId,
@@ -406,9 +482,13 @@ class BtHub extends ChangeNotifier {
         first = await guest.firstView();
       } on TimeoutException {
         guest.leave();
+        _groupChat?.closeLive();
         return null;
       }
-      if (_disposed || guest.closed || _guest != guest) return null;
+      if (_disposed || guest.closed || _guest != guest) {
+        _groupChat?.closeLive();
+        return null;
+      }
       final table = adapter.create(BtTableSetup(
         gameId: start.gameId,
         seats: start.seats,
@@ -435,6 +515,7 @@ class BtHub extends ChangeNotifier {
     _host = null;
     _guest?.leave();
     _guest = null;
+    _groupChat?.closeLive();
     _publishHints();
   }
 
@@ -445,9 +526,12 @@ class BtHub extends ChangeNotifier {
     _closeTables();
     unawaited(_gameSub?.cancel());
     _lobby?.removeListener(notifyListeners);
+    _lobby?.removeListener(_onChild);
     _lobby?.dispose();
     _chat?.removeListener(_onChild);
     _chat?.dispose();
+    _groupChat?.removeListener(_onChild);
+    _groupChat?.dispose();
     final mesh = _mesh;
     if (mesh != null) {
       mesh.removeListener(_onChild);

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:multigames_client/bluetooth/bt_games.dart';
+import 'package:multigames_client/bluetooth/bt_group_chat.dart';
 import 'package:multigames_client/bluetooth/bt_table.dart';
 import 'package:multigames_client/games/durak/card.dart';
 import 'package:multigames_client/games/durak/durak_bot.dart';
@@ -228,7 +229,7 @@ class OfflineDurakSession extends ChangeNotifier with BtTableMixin {
       id: gameId,
       status: over ? 'finished' : 'active',
       lobbyId: '',
-      chatId: null,
+      chatId: isBtTable && _playerIds.length > 2 ? btLiveGroupChatId : null,
       mode: g.mode,
       deckSize: deckSize,
       playerIds: List.of(_playerIds),

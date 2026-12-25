@@ -104,82 +104,6 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String settingsGamepadConnected(String name) {
     return 'מחובר: $name';
-@override
-  String get petBonusTitle
-@override
-  String petBonusValue(int percent) {
-    return '+$percent%';
-@override
-  String get petClassBase
-@override
-  String get petClassBold
-@override
-  String get petClassCheerful
-@override
-  String get petClassCunning
-@override
-  String get petClassHint
-@override
-  String get petClassSmart
-@override
-  String get petFeedAction
-@override
-  String get petFeedBronze
-@override
-  String get petFeedConfirmBronze
-@override
-  String get petFeedConfirmGold
-@override
-  String get petFeedConfirmSilver
-@override
-  String get petFeedConfirmTitle
-@override
-  String get petFeedGold
-@override
-  String get petFeedOffline
-@override
-  String get petFeedSilver
-@override
-  String get petFeedSuccess
-@override
-  String get petFeedTitle
-@override
-  String petFindBronze(String amount) {
-    return 'חיית המחמד מצאה $amount';
-@override
-  String petFindGold(String amount) {
-    return 'חיית המחמד מצאה $amount';
-@override
-  String petFindSilver(String amount) {
-    return 'חיית המחמד מצאה $amount';
-@override
-  String petHealthValue(int health) {
-    return 'בריאות: $health';
-@override
-  String get petMoodHealthy
-@override
-  String get petMoodTired
-@override
-  String get petMoodWeak
-@override
-  String get petPeerHint
-@override
-  String petProgressGames(int progress, int games) {
-    return 'משחקים: $progress מתוך 100 ($games)';
-@override
-  String petProgressGold(int progress, int gold) {
-    return 'זהב: $progress מתוך 100 ($gold)';
-@override
-  String get petStageAdult
-@override
-  String get petStageChick
-@override
-  String get petStageWise
-@override
-  String get petTitle
-@override
-  String petWinBonusLine(String amount) {
-    return 'חיית מחמד: +$amount';
   }
 
   @override
@@ -3775,10 +3699,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get gameNewGame => 'משחק חדש';
 
   @override
-  String get onlineOfferTitle => 'Connection is back';
+  String get onlineOfferTitle => 'מצב לא מקוון';
 
   @override
-  String get onlineOfferBody => 'Internet is available again. You can go online or stay offline.';
+  String get onlineOfferBody => 'מצב לא מקוון פעיל: בלי אינטרנט זמינים רק Bluetooth ומשחקים מול בוטים.';
 
   @override
   String get onlineOfferGoOnline => 'Go online';
@@ -3849,6 +3773,127 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
+  }
+
+  @override
+  String get onlineGoOnlineNoServer => 'אין חיבור לשרת.';
+
+  @override
+  String get petTitle => 'חיית מחמד';
+
+  @override
+  String get petClassBase => 'בסיסי';
+
+  @override
+  String get petClassSmart => 'חכם';
+
+  @override
+  String get petClassCheerful => 'עליז';
+
+  @override
+  String get petClassCunning => 'ערמומי';
+
+  @override
+  String get petClassBold => 'נועז';
+
+  @override
+  String get petStageChick => 'גוזל';
+
+  @override
+  String get petStageAdult => 'בוגר';
+
+  @override
+  String get petStageWise => 'חכם ומנוסה';
+
+  @override
+  String petHealthValue(int health) {
+    return 'בריאות: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'חיית המחמד ערנית ושבעה';
+
+  @override
+  String get petMoodTired => 'חיית המחמד עייפה';
+
+  @override
+  String get petMoodWeak => 'חיית המחמד נחלשה בלי טיפול';
+
+  @override
+  String get petBonusTitle => 'בונוס ניצחון';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'משחקים: $progress מתוך 100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'זהב: $progress מתוך 100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'הסיווג לפי המשחקים האהובים: שחמט ודמקה — חכם; איקס עיגול ו-UNO — עליז; דוראק ופוקר — ערמומי; קרב ימי, שש-בש ודומינו — נועז.';
+
+  @override
+  String get petFeedTitle => 'האכלה';
+
+  @override
+  String get petFeedBronze => 'ארד';
+
+  @override
+  String get petFeedSilver => 'כסף';
+
+  @override
+  String get petFeedGold => 'זהב';
+
+  @override
+  String get petFeedAction => 'להאכיל';
+
+  @override
+  String get petFeedConfirmTitle => 'להאכיל את חיית המחמד?';
+
+  @override
+  String get petFeedConfirmBronze => 'להוציא ארד אחד ולהעלות מעט את הבריאות?';
+
+  @override
+  String get petFeedConfirmSilver => 'להוציא כסף אחד ולשקם את הבריאות?';
+
+  @override
+  String get petFeedConfirmGold => 'להוציא זהב אחד: הפסקת רעב והתקדמות הבונוס?';
+
+  @override
+  String get petFeedSuccess => 'חיית המחמד הואכלה';
+
+  @override
+  String get petFeedOffline => 'אי אפשר להאכיל בלי רשת';
+
+  @override
+  String get petPeerHint => 'סיווג, שלב ומראה של חיית המחמד של השחקן';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'חיית המחמד מצאה $amount';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'חיית המחמד מצאה $amount';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'חיית המחמד מצאה $amount';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'חיית מחמד: +$amount';
   }
 
   @override

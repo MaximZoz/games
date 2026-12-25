@@ -104,82 +104,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String settingsGamepadConnected(String name) {
     return 'Συνδεδεμένο: $name';
-@override
-  String get petBonusTitle
-@override
-  String petBonusValue(int percent) {
-    return '+$percent%';
-@override
-  String get petClassBase
-@override
-  String get petClassBold
-@override
-  String get petClassCheerful
-@override
-  String get petClassCunning
-@override
-  String get petClassHint
-@override
-  String get petClassSmart
-@override
-  String get petFeedAction
-@override
-  String get petFeedBronze
-@override
-  String get petFeedConfirmBronze
-@override
-  String get petFeedConfirmGold
-@override
-  String get petFeedConfirmSilver
-@override
-  String get petFeedConfirmTitle
-@override
-  String get petFeedGold
-@override
-  String get petFeedOffline
-@override
-  String get petFeedSilver
-@override
-  String get petFeedSuccess
-@override
-  String get petFeedTitle
-@override
-  String petFindBronze(String amount) {
-    return 'Το κατοικίδιο βρήκε $amount';
-@override
-  String petFindGold(String amount) {
-    return 'Το κατοικίδιο βρήκε $amount';
-@override
-  String petFindSilver(String amount) {
-    return 'Το κατοικίδιο βρήκε $amount';
-@override
-  String petHealthValue(int health) {
-    return 'Υγεία: $health';
-@override
-  String get petMoodHealthy
-@override
-  String get petMoodTired
-@override
-  String get petMoodWeak
-@override
-  String get petPeerHint
-@override
-  String petProgressGames(int progress, int games) {
-    return 'Παρτίδες: $progress από 100 ($games)';
-@override
-  String petProgressGold(int progress, int gold) {
-    return 'Χρυσός: $progress από 100 ($gold)';
-@override
-  String get petStageAdult
-@override
-  String get petStageChick
-@override
-  String get petStageWise
-@override
-  String get petTitle
-@override
-  String petWinBonusLine(String amount) {
-    return 'Κατοικίδιο: +$amount';
   }
 
   @override
@@ -3773,10 +3697,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get gameNewGame => 'Νέο παιχνίδι';
 
   @override
-  String get onlineOfferTitle => 'Connection is back';
+  String get onlineOfferTitle => 'Λειτουργία εκτός σύνδεσης';
 
   @override
-  String get onlineOfferBody => 'Internet is available again. You can go online or stay offline.';
+  String get onlineOfferBody => 'Η λειτουργία εκτός σύνδεσης είναι ενεργή: χωρίς ίντερνετ είναι διαθέσιμα μόνο το Bluetooth και παιχνίδια με μποτ.';
 
   @override
   String get onlineOfferGoOnline => 'Go online';
@@ -3847,6 +3771,127 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
+  }
+
+  @override
+  String get onlineGoOnlineNoServer => 'Δεν υπάρχει σύνδεση με τον διακομιστή.';
+
+  @override
+  String get petTitle => 'Κατοικίδιο';
+
+  @override
+  String get petClassBase => 'Βασικό';
+
+  @override
+  String get petClassSmart => 'Έξυπνο';
+
+  @override
+  String get petClassCheerful => 'Χαρούμενο';
+
+  @override
+  String get petClassCunning => 'Πονηρό';
+
+  @override
+  String get petClassBold => 'Τολμηρό';
+
+  @override
+  String get petStageChick => 'Νεοσσός';
+
+  @override
+  String get petStageAdult => 'Ενήλικο';
+
+  @override
+  String get petStageWise => 'Σοφό';
+
+  @override
+  String petHealthValue(int health) {
+    return 'Υγεία: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'Το κατοικίδιο είναι ζωηρό και χορτάτο';
+
+  @override
+  String get petMoodTired => 'Το κατοικίδιο είναι κουρασμένο';
+
+  @override
+  String get petMoodWeak => 'Το κατοικίδιο αδυνατίζει χωρίς φροντίδα';
+
+  @override
+  String get petBonusTitle => 'Μπόνους νίκης';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'Παρτίδες: $progress από 100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'Χρυσός: $progress από 100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'Η κλάση ακολουθεί τα αγαπημένα παιχνίδια: σκάκι και ντάμα — έξυπνο· τρίλιζα και UNO — χαρούμενο· ντουράκ και πόκερ — πονηρό· ναυμαχία, νάρντι και ντόμινο — τολμηρό.';
+
+  @override
+  String get petFeedTitle => 'Τάισμα';
+
+  @override
+  String get petFeedBronze => 'Χαλκός';
+
+  @override
+  String get petFeedSilver => 'Ασήμι';
+
+  @override
+  String get petFeedGold => 'Χρυσός';
+
+  @override
+  String get petFeedAction => 'Τάισε';
+
+  @override
+  String get petFeedConfirmTitle => 'Να ταΐσετε το κατοικίδιο;';
+
+  @override
+  String get petFeedConfirmBronze => 'Να ξοδέψετε 1 χαλκό και να ανεβάσετε λίγο την υγεία;';
+
+  @override
+  String get petFeedConfirmSilver => 'Να ξοδέψετε 1 ασήμι και να επαναφέρετε την υγεία;';
+
+  @override
+  String get petFeedConfirmGold => 'Να ξοδέψετε 1 χρυσό: παύση πείνας και αύξηση μπόνους;';
+
+  @override
+  String get petFeedSuccess => 'Το κατοικίδιο ταΐστηκε';
+
+  @override
+  String get petFeedOffline => 'Χωρίς δίκτυο δεν γίνεται τάισμα';
+
+  @override
+  String get petPeerHint => 'Κλάση, στάδιο και εμφάνιση του κατοικίδιου αυτού του παίκτη';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'Το κατοικίδιο βρήκε $amount';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'Το κατοικίδιο βρήκε $amount';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'Το κατοικίδιο βρήκε $amount';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'Κατοικίδιο: +$amount';
   }
 
   @override

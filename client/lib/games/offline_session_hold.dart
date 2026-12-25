@@ -25,6 +25,9 @@ void rememberGamesSessionPath(WidgetRef ref, String path) {
   }
 }
 
+/// Вызывается при выходе из партии: Bluetooth-хаб удаляет групповой чат.
+void Function()? onLeaveGamesSession;
+
 /// Крестик / сдача — забыть стол и снести локальных ботов.
 ///
 /// Каталог `/games` сам по себе этого не делает: при смене вкладки путь
@@ -34,10 +37,14 @@ void leaveGamesSession(WidgetRef ref) {
     ref.read(lastGamesSessionPathProvider.notifier).state = null;
   }
   disposeAllOfflineGameSessions();
+  onLeaveGamesSession?.call();
 }
 
 String? nextRememberedGamesSessionPath(String path, String? previous) {
   if (gameRegistry.isActiveGamePath(path)) return path;
+  final clean = path.split('?').first;
+  if (clean.startsWith('/games/') && clean.endsWith('/bluetooth')) return path;
+  if (clean == '/games' || clean.startsWith('/chats')) return previous;
   return previous;
 }
 

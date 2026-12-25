@@ -476,6 +476,7 @@ class GameOpponentCard extends StatelessWidget {
     this.messageUnread = 0,
     this.theirTurn = false,
     required this.onInfoTap,
+    this.onAvatarTap,
     this.onMessageTap,
     this.infoTooltip = '',
     this.messageTooltip = '',
@@ -502,6 +503,7 @@ class GameOpponentCard extends StatelessWidget {
   /// Ход этого соперника: иконка чата становится фиолетовой.
   final bool theirTurn;
   final VoidCallback onInfoTap;
+  final VoidCallback? onAvatarTap;
   final VoidCallback? onMessageTap;
   final String infoTooltip;
   final String messageTooltip;
@@ -538,7 +540,7 @@ class GameOpponentCard extends StatelessWidget {
             child: MouseRegion(
               cursor: SystemMouseCursors.click,
               child: GestureDetector(
-                onTap: onInfoTap,
+                onTap: onAvatarTap ?? onInfoTap,
                 behavior: HitTestBehavior.opaque,
                 child: GamePlayerAvatar(
                   displayName: displayName,

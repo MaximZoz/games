@@ -104,82 +104,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String settingsGamepadConnected(String name) {
     return 'Bağlı: $name';
-@override
-  String get petBonusTitle
-@override
-  String petBonusValue(int percent) {
-    return '+$percent%';
-@override
-  String get petClassBase
-@override
-  String get petClassBold
-@override
-  String get petClassCheerful
-@override
-  String get petClassCunning
-@override
-  String get petClassHint
-@override
-  String get petClassSmart
-@override
-  String get petFeedAction
-@override
-  String get petFeedBronze
-@override
-  String get petFeedConfirmBronze
-@override
-  String get petFeedConfirmGold
-@override
-  String get petFeedConfirmSilver
-@override
-  String get petFeedConfirmTitle
-@override
-  String get petFeedGold
-@override
-  String get petFeedOffline
-@override
-  String get petFeedSilver
-@override
-  String get petFeedSuccess
-@override
-  String get petFeedTitle
-@override
-  String petFindBronze(String amount) {
-    return 'Evcil hayvan $amount buldu';
-@override
-  String petFindGold(String amount) {
-    return 'Evcil hayvan $amount buldu';
-@override
-  String petFindSilver(String amount) {
-    return 'Evcil hayvan $amount buldu';
-@override
-  String petHealthValue(int health) {
-    return 'Sağlık: $health';
-@override
-  String get petMoodHealthy
-@override
-  String get petMoodTired
-@override
-  String get petMoodWeak
-@override
-  String get petPeerHint
-@override
-  String petProgressGames(int progress, int games) {
-    return 'Maçlar: $progress / 100 ($games)';
-@override
-  String petProgressGold(int progress, int gold) {
-    return 'Altın: $progress / 100 ($gold)';
-@override
-  String get petStageAdult
-@override
-  String get petStageChick
-@override
-  String get petStageWise
-@override
-  String get petTitle
-@override
-  String petWinBonusLine(String amount) {
-    return 'Evcil hayvan: +$amount';
   }
 
   @override
@@ -3772,10 +3696,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get gameNewGame => 'Yeni oyun';
 
   @override
-  String get onlineOfferTitle => 'Connection is back';
+  String get onlineOfferTitle => 'Çevrimdışı mod';
 
   @override
-  String get onlineOfferBody => 'Internet is available again. You can go online or stay offline.';
+  String get onlineOfferBody => 'Çevrimdışı mod açık: internet yokken yalnızca Bluetooth ve botlara karşı oyunlar kullanılabilir.';
 
   @override
   String get onlineOfferGoOnline => 'Go online';
@@ -3846,6 +3770,127 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
+  }
+
+  @override
+  String get onlineGoOnlineNoServer => 'Sunucuyla bağlantı yok.';
+
+  @override
+  String get petTitle => 'Evcil hayvan';
+
+  @override
+  String get petClassBase => 'Temel';
+
+  @override
+  String get petClassSmart => 'Zeki';
+
+  @override
+  String get petClassCheerful => 'Neşeli';
+
+  @override
+  String get petClassCunning => 'Kurnaz';
+
+  @override
+  String get petClassBold => 'Cesur';
+
+  @override
+  String get petStageChick => 'Yavru';
+
+  @override
+  String get petStageAdult => 'Yetişkin';
+
+  @override
+  String get petStageWise => 'Bilge';
+
+  @override
+  String petHealthValue(int health) {
+    return 'Sağlık: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'Evcil hayvan canlı ve tok';
+
+  @override
+  String get petMoodTired => 'Evcil hayvan yorgun';
+
+  @override
+  String get petMoodWeak => 'Bakımsız evcil hayvan zayıfladı';
+
+  @override
+  String get petBonusTitle => 'Galibiyet bonusu';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'Maçlar: $progress / 100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'Altın: $progress / 100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'Sınıf favori oyunlara göre değişir: satranç ve dama — zeki; XOX ve UNO — neşeli; durak ve poker — kurnaz; amiral battı, tavla ve domino — cesur.';
+
+  @override
+  String get petFeedTitle => 'Besleme';
+
+  @override
+  String get petFeedBronze => 'Bronz';
+
+  @override
+  String get petFeedSilver => 'Gümüş';
+
+  @override
+  String get petFeedGold => 'Altın';
+
+  @override
+  String get petFeedAction => 'Besle';
+
+  @override
+  String get petFeedConfirmTitle => 'Evcil hayvan beslensin mi?';
+
+  @override
+  String get petFeedConfirmBronze => '1 bronz harcayıp sağlığı biraz artırmak ister misiniz?';
+
+  @override
+  String get petFeedConfirmSilver => '1 gümüş harcayıp sağlığı yenilemek ister misiniz?';
+
+  @override
+  String get petFeedConfirmGold => '1 altın: açlık molası ve bonus artışı?';
+
+  @override
+  String get petFeedSuccess => 'Evcil hayvan beslendi';
+
+  @override
+  String get petFeedOffline => 'Ağ yokken beslenemez';
+
+  @override
+  String get petPeerHint => 'Bu oyuncunun evcil hayvanının sınıfı, evresi ve görünümü';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'Evcil hayvan $amount buldu';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'Evcil hayvan $amount buldu';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'Evcil hayvan $amount buldu';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'Evcil hayvan: +$amount';
   }
 
   @override

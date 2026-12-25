@@ -95,40 +95,6 @@ abstract class AppLocalizations {
 
   static AppLocalizations of(BuildContext context) {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
-  String get petBonusTitle;
-  String petBonusValue(int percent);
-  String get petClassBase;
-  String get petClassBold;
-  String get petClassCheerful;
-  String get petClassCunning;
-  String get petClassHint;
-  String get petClassSmart;
-  String get petFeedAction;
-  String get petFeedBronze;
-  String get petFeedConfirmBronze;
-  String get petFeedConfirmGold;
-  String get petFeedConfirmSilver;
-  String get petFeedConfirmTitle;
-  String get petFeedGold;
-  String get petFeedOffline;
-  String get petFeedSilver;
-  String get petFeedSuccess;
-  String get petFeedTitle;
-  String petFindBronze(String amount);
-  String petFindGold(String amount);
-  String petFindSilver(String amount);
-  String petHealthValue(int health);
-  String get petMoodHealthy;
-  String get petMoodTired;
-  String get petMoodWeak;
-  String get petPeerHint;
-  String petProgressGames(int progress, int games);
-  String petProgressGold(int progress, int gold);
-  String get petStageAdult;
-  String get petStageChick;
-  String get petStageWise;
-  String get petTitle;
-  String petWinBonusLine(String amount);
   }
 
   static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
@@ -6810,13 +6776,13 @@ abstract class AppLocalizations {
   /// No description provided for @onlineOfferTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Связь появилась'**
+  /// **'Офлайн режим'**
   String get onlineOfferTitle;
 
   /// No description provided for @onlineOfferBody.
   ///
   /// In ru, this message translates to:
-  /// **'Интернет снова есть. Можно перейти в онлайн или остаться в офлайне.'**
+  /// **'Сейчас включён офлайн: без интернета доступны только Bluetooth и игры с ботами.'**
   String get onlineOfferBody;
 
   /// No description provided for @onlineOfferGoOnline.
@@ -6932,6 +6898,216 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{name} приглашает в игру по Bluetooth'**
   String btInviteNotifyBody(String name);
+
+  /// No description provided for @onlineGoOnlineNoServer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи с сервером.'**
+  String get onlineGoOnlineNoServer;
+
+  /// No description provided for @petTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Питомец'**
+  String get petTitle;
+
+  /// No description provided for @petClassBase.
+  ///
+  /// In ru, this message translates to:
+  /// **'Базовый'**
+  String get petClassBase;
+
+  /// No description provided for @petClassSmart.
+  ///
+  /// In ru, this message translates to:
+  /// **'Умный'**
+  String get petClassSmart;
+
+  /// No description provided for @petClassCheerful.
+  ///
+  /// In ru, this message translates to:
+  /// **'Весёлый'**
+  String get petClassCheerful;
+
+  /// No description provided for @petClassCunning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Хитрый'**
+  String get petClassCunning;
+
+  /// No description provided for @petClassBold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Смелый'**
+  String get petClassBold;
+
+  /// No description provided for @petStageChick.
+  ///
+  /// In ru, this message translates to:
+  /// **'Птенец'**
+  String get petStageChick;
+
+  /// No description provided for @petStageAdult.
+  ///
+  /// In ru, this message translates to:
+  /// **'Взрослый'**
+  String get petStageAdult;
+
+  /// No description provided for @petStageWise.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мудрый'**
+  String get petStageWise;
+
+  /// No description provided for @petHealthValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здоровье: {health}'**
+  String petHealthValue(int health);
+
+  /// No description provided for @petMoodHealthy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Питомец бодрый и сытый'**
+  String get petMoodHealthy;
+
+  /// No description provided for @petMoodTired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Питомец устал'**
+  String get petMoodTired;
+
+  /// No description provided for @petMoodWeak.
+  ///
+  /// In ru, this message translates to:
+  /// **'Питомец ослаб без ухода'**
+  String get petMoodWeak;
+
+  /// No description provided for @petBonusTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бонус к награде'**
+  String get petBonusTitle;
+
+  /// No description provided for @petBonusValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'+{percent}%'**
+  String petBonusValue(int percent);
+
+  /// No description provided for @petProgressGames.
+  ///
+  /// In ru, this message translates to:
+  /// **'Партии: {progress} из 100 ({games})'**
+  String petProgressGames(int progress, int games);
+
+  /// No description provided for @petProgressGold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Золото: {progress} из 100 ({gold})'**
+  String petProgressGold(int progress, int gold);
+
+  /// No description provided for @petClassHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Класс меняется от любимых игр: шахматы и шашки — умный, крестики-нолики и UNO — весёлый, дурак и покер — хитрый, морской бой, нарды и домино — смелый.'**
+  String get petClassHint;
+
+  /// No description provided for @petFeedTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кормление'**
+  String get petFeedTitle;
+
+  /// No description provided for @petFeedBronze.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бронза'**
+  String get petFeedBronze;
+
+  /// No description provided for @petFeedSilver.
+  ///
+  /// In ru, this message translates to:
+  /// **'Серебро'**
+  String get petFeedSilver;
+
+  /// No description provided for @petFeedGold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Золото'**
+  String get petFeedGold;
+
+  /// No description provided for @petFeedAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Покормить'**
+  String get petFeedAction;
+
+  /// No description provided for @petFeedConfirmTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Покормить питомца?'**
+  String get petFeedConfirmTitle;
+
+  /// No description provided for @petFeedConfirmBronze.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списать 1 бронзу и немного поднять здоровье?'**
+  String get petFeedConfirmBronze;
+
+  /// No description provided for @petFeedConfirmSilver.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списать 1 серебро и восстановить здоровье?'**
+  String get petFeedConfirmSilver;
+
+  /// No description provided for @petFeedConfirmGold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списать 1 золото: пауза голода и вклад в рост бонуса?'**
+  String get petFeedConfirmGold;
+
+  /// No description provided for @petFeedSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Питомец покормлен'**
+  String get petFeedSuccess;
+
+  /// No description provided for @petFeedOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без сети кормить питомца нельзя'**
+  String get petFeedOffline;
+
+  /// No description provided for @petPeerHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Класс, стадия и облик питомца этого игрока'**
+  String get petPeerHint;
+
+  /// No description provided for @petFindBronze.
+  ///
+  /// In ru, this message translates to:
+  /// **'Питомец нашёл {amount}'**
+  String petFindBronze(String amount);
+
+  /// No description provided for @petFindSilver.
+  ///
+  /// In ru, this message translates to:
+  /// **'Питомец нашёл {amount}'**
+  String petFindSilver(String amount);
+
+  /// No description provided for @petFindGold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Питомец нашёл {amount}'**
+  String petFindGold(String amount);
+
+  /// No description provided for @petWinBonusLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Питомец: +{amount}'**
+  String petWinBonusLine(String amount);
 
   /// No description provided for @settingsSeasonalEffectsTitle.
   ///

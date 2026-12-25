@@ -353,6 +353,5 @@ lib/widgets/app_shell.dart	Colors.black	1
 lib/widgets/app_shell.dart	Colors.red	2
 lib/widgets/app_shell.dart	Colors.white	2
 lib/widgets/app_shell.dart	TextButton	1
-lib/widgets/bt_signal_button.dart	Color(0xFF1E88E5)	1
 lib/widgets/oauth_buttons.dart	OutlinedButton	1
 lib/widgets/open_in_app_banner.dart	FilledButton	1

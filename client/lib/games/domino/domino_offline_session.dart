@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:multigames_client/bluetooth/bt_games.dart';
+import 'package:multigames_client/bluetooth/bt_group_chat.dart';
 import 'package:multigames_client/bluetooth/bt_table.dart';
 import 'package:multigames_client/games/domino/domino_bot.dart';
 import 'package:multigames_client/games/domino/domino_engine.dart';
@@ -153,6 +154,7 @@ class OfflineDominoSession extends ChangeNotifier with BtTableMixin {
     return DominoGameView(
       id: gameId,
       lobbyId: '',
+      chatId: bt && _engine.players.length > 2 ? btLiveGroupChatId : null,
       players: [
         for (var i = 0; i < _engine.players.length; i++)
           DominoPlayerView(

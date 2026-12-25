@@ -1,35 +1,36 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multigames_client/bluetooth/bt_game_list.dart';
+import 'package:multigames_client/bluetooth/bt_group_chat.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_lobby.dart';
 import 'package:multigames_client/bluetooth/bt_lobby_settings.dart';
 import 'package:multigames_client/bluetooth/bt_nav.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/bluetooth/bt_table.dart';
-import 'package:multigames_client/core/api_config.dart';
+import 'package:multigames_client/chats/bt_peer_info.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
+import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/games/framework/game_gamepad.dart';
 import 'package:multigames_client/games/framework/game_registry.dart';
 import 'package:multigames_client/games/games_repository.dart';
+import 'package:multigames_client/games/match_rules.dart';
 import 'package:multigames_client/games/offline_session_hold.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/responsive.dart';
+import 'package:multigames_client/ui/widgets/game_card_widgets.dart';
 import 'package:multigames_client/ui/widgets/game_lobby_widgets.dart';
-import 'package:multigames_client/ui/widgets/game_screen_widgets.dart';
 import 'package:multigames_client/ui/widgets/game_type_icon.dart';
 import 'package:multigames_client/ui/widgets/ui_kit.dart';
 import 'package:multigames_client/widgets/bt_status_panel.dart';
 
-/// Лобби по Bluetooth: ждём соседей, которые открыли ту же игру. Партия на
-/// двоих начинается сама, стол на 3+ хост может начать раньше, чем он
-/// заполнится.
+/// Лобби по Bluetooth: ждём соседей с той же игрой. Партия начинается сама,
+/// когда собрались все места.
 class BtLobbyScreen extends ConsumerStatefulWidget {
   const BtLobbyScreen({super.key, required this.game, required this.settings});
 
@@ -49,7 +50,7 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
   StreamSubscription<BtLobbyInvite>? _inviteSub;
   bool _opening = false;
   bool _joinTried = false;
-  bool _linkCopied = false;
+  bool _heldLobby = false;
 
   Map<String, String> get _settings =>
       btLobbySettingsFromQuery(widget.settings);
@@ -64,8 +65,6 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      // Новый стол вместо прежнего: старую партию (с ботом или по
-      // Bluetooth) закрываем, иначе соседей не будет видно.
       leaveGamesSession(ref);
       _sync();
     });
@@ -75,6 +74,8 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
   void _sync() {
     if (!mounted || _opening) return;
     final hub = ref.read(btHubProvider);
+    if (hub.ready && hub.inTable) return;
+    if (_heldLobby && hub.ready && !hub.lobby.active) return;
     final adapter = btGameAdapter(widget.game);
     if (!hub.ready || adapter == null) return;
     _hub = hub;
@@ -90,6 +91,7 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
         maxPlayers: adapter.maxPlayers(settings),
       );
     }
+    if (hub.lobby.active) _heldLobby = true;
     final join = _joinHostId;
     if (join != null && !_joinTried) {
       _joinTried = true;
@@ -117,29 +119,6 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
     );
   }
 
-  Future<void> _copyLink() async {
-    final hub = _hub;
-    final host = hub?.mesh.identity.deviceId;
-    final link = Uri(
-      scheme: shareLinkBaseUri.scheme,
-      host: shareLinkBaseUri.host,
-      port: shareLinkBaseUri.hasPort ? shareLinkBaseUri.port : null,
-      path: '/games/${widget.game}/bluetooth',
-      queryParameters: {
-        ..._settings,
-        if (host != null && host.isNotEmpty) 'join': host,
-      },
-    ).toString();
-    await Clipboard.setData(ClipboardData(text: link));
-    if (!mounted) return;
-    setState(() => _linkCopied = true);
-    showAppSnackBar(
-      context,
-      message: context.l10n.lobbyLinkCopied,
-      kind: AppSnackKind.success,
-    );
-  }
-
   Future<void> _onStart(BtLobbyStart start) async {
     final hub = _hub;
     if (hub == null || !mounted || start.game != widget.game) return;
@@ -159,19 +138,22 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
     context.go(route);
   }
 
+  void _leaveToGames() {
+    playSfx(SfxId.uiTap);
+    final hub = _hub;
+    if (hub != null && hub.ready && hub.lobby.game == widget.game) {
+      hub.lobby.leave();
+      hub.endLiveGroupChat();
+    }
+    leaveGamesSession(ref);
+    context.go('/games');
+  }
+
   @override
   void dispose() {
     unawaited(_startSub?.cancel());
     unawaited(_inviteSub?.cancel());
-    // Ушли с экрана — место в лобби освобождаем. Если партия уже
-    // открывается, лобби закрылось само.
-    final hub = _hub;
-    if (hub != null && hub.ready && hub.lobby.game == widget.game) {
-      final lobby = hub.lobby;
-      // Слушатели лобби перестраивают экраны — во время разбора дерева
-      // этого делать нельзя.
-      scheduleMicrotask(lobby.leave);
-    }
+    // Смена вкладки не снимает лобби: место держит хаб, как онлайн.
     super.dispose();
   }
 
@@ -187,7 +169,7 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
     return GamepadScope(
       onAction: (action) {
         if (action == GamepadAction.cancel) {
-          context.go('/games?tab=lobbies');
+          _leaveToGames();
           return true;
         }
         return false;
@@ -210,7 +192,7 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
                       key: const ValueKey('bt-lobby-back'),
                       icon: Icons.arrow_back_rounded,
                       tooltip: l10n.commonBack,
-                      onPressed: () => context.go('/games?tab=lobbies'),
+                      onPressed: _leaveToGames,
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     GameTypeIcon(
@@ -220,30 +202,27 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            gameName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            l10n.btLobbyTitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        gameName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    gamepadFocusTarget(
+                      onActivate: () => _showRules(context),
+                      child: IconButton(
+                        key: const ValueKey('bt-lobby-rules'),
+                        tooltip: l10n.gamesRulesTitle,
+                        onPressed: () => _showRules(context),
+                        icon: Icon(
+                          Icons.rule_rounded,
+                          color: AppColors.accentStart,
+                        ),
                       ),
                     ),
                   ],
@@ -258,11 +237,7 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
                     : _LobbyBody(
                         hub: hub,
                         opening: _opening,
-                        linkCopied: _linkCopied,
-                        onCopyLink: _copyLink,
-                        gameNameOf: (game) =>
-                            gameRegistry.find(game)?.localizedName(l10n) ??
-                            game,
+                        game: widget.game,
                       ),
               ),
             ],
@@ -271,39 +246,62 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
       ),
     );
   }
+
+  void _showRules(BuildContext context) {
+    playSfx(SfxId.uiTap);
+    final settings = _settings;
+    final adapter = btGameAdapter(widget.game);
+    final maxPlayers = adapter?.maxPlayers(settings) ?? 2;
+    showGameRulesDialog(
+      context: context,
+      content: buildMatchRulesBody(
+        l10n: context.l10n,
+        isDurak: widget.game == 'durak',
+        isBattleship: widget.game == 'battleship',
+        isPoker: widget.game == 'poker',
+        isUno: widget.game == 'uno',
+        isDomino: widget.game == 'domino',
+        isNardy: widget.game == 'nardy',
+        isCheckers: widget.game == 'checkers',
+        isChess: widget.game == 'chess',
+        gameMode: settings['mode'] ?? settings['gameMode'] ?? '',
+        variant: settings['variant'] ?? '',
+        maxPlayers: maxPlayers,
+        deckSize: int.tryParse(settings['deck'] ?? settings['deckSize'] ?? '') ??
+            36,
+        turnTimeSec:
+            int.tryParse(settings['turn'] ?? settings['turnTime'] ?? '') ?? 0,
+        stakeBronze: 0,
+        gridSize: int.tryParse(settings['size'] ?? settings['grid'] ?? '') ?? 3,
+        swapRule: settings['swap'] == '1' || settings['swap'] == 'true',
+        firstMoveRestriction: settings['first'] == '1',
+      ),
+    );
+  }
 }
 
-class _LobbyBody extends StatelessWidget {
+class _LobbyBody extends ConsumerWidget {
   const _LobbyBody({
     required this.hub,
     required this.opening,
-    required this.gameNameOf,
-    required this.onCopyLink,
-    required this.linkCopied,
+    required this.game,
   });
 
   final BtHub hub;
   final bool opening;
-  final String Function(String game) gameNameOf;
-  final VoidCallback onCopyLink;
-  final bool linkCopied;
+  final String game;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
+  Widget build(BuildContext context, WidgetRef ref) {
     final lobby = hub.lobby;
     final members = lobby.members;
-    final me = hub.mesh.identity.deviceId;
-    final multi = lobby.maxPlayers > 2;
-    final waitingHost = !lobby.isHost && members.isNotEmpty;
-    final others = lobby.otherGames;
-    final mismatched = lobby.mismatchedLobbies;
-    final nearby = [
-      for (final peer in hub.peers)
-        if (lobby.members.every((m) => m.deviceId != peer.deviceId)) peer,
-    ];
-    final narrow = isNarrow(context);
+    if (members.length <= 1 && !opening) {
+      return const Center(
+        child: _ThemeLoadingIcon(key: ValueKey('bt-lobby-loading')),
+      );
+    }
 
+    final me = hub.mesh.identity.deviceId;
     final players = [
       for (final member in members)
         LobbyPlayer(
@@ -313,216 +311,130 @@ class _LobbyBody extends StatelessWidget {
           avatarValue: member.avatarValue,
         ),
     ];
-    return GameLobbyWaitingLayout(
-      maxPlayers: lobby.maxPlayers,
-      stakeBronze: 0,
-      stakeLabel: '',
-      searchBanner: Row(
-        children: [
-          SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: AppColors.accentStart,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              l10n.btLobbySearching,
-              key: const ValueKey('bt-lobby-status'),
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ),
+    final groupKey = btGroupChatKey(hub.groupChatId);
+    final unread =
+        groupKey == null ? 0 : (hub.groupChat.chat(groupKey)?.unread ?? 0);
+    final narrow = isNarrow(context);
+
+    return ListView(
+      padding: EdgeInsets.all(narrow ? AppSpacing.md : AppSpacing.lg),
+      children: [
+        LobbyMultiPlayersCard(
+          players: players,
+          maxPlayers: lobby.maxPlayers < 2 ? 2 : lobby.maxPlayers,
+          playersCount: members.length,
+          currentUserId: members
+              .where((m) => m.deviceId == me)
+              .map((m) => m.publicId)
+              .firstOrNull,
+          chatUnread: unread,
+          canOpenChat: lobby.maxPlayers > 2,
+          onOpenChat: () {
+            final id = hub.groupChatId;
+            if (id == null || id.isEmpty) {
+              showAppSnackBar(
+                context,
+                message: context.l10n.lobbyChatNotReady,
+                kind: AppSnackKind.info,
+              );
+              return;
+            }
+            context.push('/chats/$id');
+          },
+          onPlayerTap: (player) => _openProfile(context, ref, members, player),
+          profileReturnPath: '/games/$game/bluetooth',
+        ),
+        if (opening) ...[
+          const SizedBox(height: AppSpacing.lg),
+          const Center(child: _ThemeLoadingIcon()),
         ],
-      ),
-      multiPlayersCard: LobbyMultiPlayersCard(
-        players: players,
-        maxPlayers: lobby.maxPlayers,
-        playersCount: members.length,
-        currentUserId: members
-            .where((m) => m.deviceId == me)
-            .map((m) => m.publicId)
-            .firstOrNull,
-      ),
-      shareLinkCard: LobbyShareLinkCard(
-        key: const ValueKey('bt-lobby-copy-link'),
-        title: linkCopied ? l10n.lobbyLinkCopied : l10n.lobbyCopyLink,
-        hint: l10n.btLobbyHint,
-        copied: linkCopied,
-        onTap: onCopyLink,
-      ),
-      friendsCount: nearby.length,
-      friendsCardBuilder: (expand) {
-        return ListView(
-          shrinkWrap: !expand,
-          children: [
-            Text(
-              l10n.btLobbyPlayers(members.length, lobby.maxPlayers),
-              key: const ValueKey('bt-lobby-count'),
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            for (final member in members)
-              _MemberRow(seat: member, isMe: member.deviceId == me),
-            if (multi && lobby.isHost) ...[
-              const SizedBox(height: AppSpacing.md),
-              gamepadFocusTarget(
-                autofocus: true,
-                onActivate: lobby.canStart && !opening
-                    ? () => unawaited(lobby.start())
-                    : null,
-                child: FramedButton(
-                  key: const ValueKey('bt-lobby-start'),
-                  icon: Icons.play_arrow_rounded,
-                  label: l10n.btLobbyStart,
-                  expanded: true,
-                  loading: opening,
-                  onPressed: lobby.canStart && !opening
-                      ? () => unawaited(lobby.start())
-                      : null,
-                ),
-              ),
-            ],
-            if (waitingHost) ...[
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                l10n.btLobbyWaitHost(members.first.name),
-                key: const ValueKey('bt-lobby-wait-host'),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
-            if (lobby.isHost && nearby.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                l10n.btLobbyInviteNearby,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              for (final peer in nearby)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: gamepadFocusTarget(
-                    onActivate: () => unawaited(lobby.invite(peer.deviceId)),
-                    child: FramedButton(
-                      key: ValueKey('bt-lobby-invite-${peer.deviceId}'),
-                      icon: Icons.person_add_alt_1_rounded,
-                      label: narrow
-                          ? l10n.btLobbyInviteShort
-                          : l10n.btLobbyInvite(peer.name),
-                      expanded: true,
-                      onPressed: () => unawaited(lobby.invite(peer.deviceId)),
-                    ),
-                  ),
-                ),
-            ],
-            for (final lobbyInfo in mismatched.values)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.sm),
-                child: ContentCard(
-                  title: l10n.btLobbySettingsDiffer(lobbyInfo.hostName),
-                  subtitle: gameNameOf(lobbyInfo.game),
-                  trailing: [
-                    gamepadFocusTarget(
-                      onActivate: () => lobby.joinHost(lobbyInfo.hostId),
-                      child: FramedButton(
-                        key: ValueKey('bt-lobby-join-${lobbyInfo.hostId}'),
-                        label: l10n.btLobbyJoin,
-                        onPressed: () => lobby.joinHost(lobbyInfo.hostId),
-                      ),
-                    ),
-                  ],
-                  child: Text(
-                    l10n.btLobbySettingsDifferHint,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ),
-              ),
-            for (final entry in others.entries)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.sm),
-                child: Row(
-                  children: [
-                    GameTypeIcon(
-                      gameType: entry.value,
-                      size: 18,
-                      color: AppColors.textSecondary,
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        '${l10n.btLobbyOtherGame(hub.mesh.peer(entry.key)?.name ?? '')}'
-                        ' · ${gameNameOf(entry.value)}',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        );
-      },
+      ],
     );
+  }
+
+  void _openProfile(
+    BuildContext context,
+    WidgetRef ref,
+    List<BtSeat> members,
+    LobbyPlayer player,
+  ) {
+    BtSeat? seat;
+    for (final member in members) {
+      if (member.publicId == player.id) {
+        seat = member;
+        break;
+      }
+    }
+    if (seat == null) return;
+    unawaited(showBtPeerInfoDialog(
+      context: context,
+      ref: ref,
+      entry: hub.chat.entry(seat.deviceId),
+      messageFrom: 'games',
+      messageReturnPath: '/games/$game/bluetooth',
+    ));
   }
 }
 
-class _MemberRow extends StatelessWidget {
-  const _MemberRow({required this.seat, required this.isMe});
+class _ThemeLoadingIcon extends StatefulWidget {
+  const _ThemeLoadingIcon({super.key});
 
-  final BtSeat seat;
-  final bool isMe;
+  @override
+  State<_ThemeLoadingIcon> createState() => _ThemeLoadingIconState();
+}
+
+class _ThemeLoadingIconState extends State<_ThemeLoadingIcon>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        key: ValueKey('bt-lobby-member-${seat.deviceId}'),
-        children: [
-          GamePlayerAvatar(
-            displayName: seat.name,
-            avatarKind: seat.avatarKind,
-            avatarValue: seat.avatarValue,
-            compact: true,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              isMe ? '${seat.name} · ${context.l10n.btYou}' : seat.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
+    final colors = AppColors.shimmerColors;
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        final t = _controller.value;
+        final shifted = [
+          for (var i = 0; i < colors.length; i++)
+            Color.lerp(
+              colors[i],
+              colors[(i + 1) % colors.length],
+              t,
+            )!,
+        ];
+        return ShaderMask(
+          blendMode: BlendMode.srcIn,
+          shaderCallback: (bounds) {
+            return SweepGradient(
+              colors: [...shifted, shifted.first],
+              transform: GradientRotation(t * 6.283185307179586),
+            ).createShader(bounds);
+          },
+          child: SizedBox(
+            width: 42,
+            height: 42,
+            child: CircularProgressIndicator(
+              strokeWidth: 3,
+              color: AppColors.textPrimary,
             ),
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

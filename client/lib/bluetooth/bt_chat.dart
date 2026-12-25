@@ -1328,6 +1328,10 @@ class BtChatController extends ChangeNotifier {
         await _mesh.send(deviceId, btChatTopic, body);
       } on BtPeerUnreachable {
         return;
+      } catch (_) {
+        // Обрыв на большом фото не должен оставлять очередь без повтора:
+        // канал переподключится, [_onMeshChanged] снова вызовет отправку.
+        return;
       }
       _setState(deviceId, messageId, BtChatState.sent);
       // Только правку, уже ушедшую в этом chat (с ea); без ea — оставить pending.
@@ -1636,8 +1640,26 @@ class BtChatController extends ChangeNotifier {
       final thread = _threads[peer.deviceId];
       if (thread == null) continue;
       _rememberAccount(thread, peer.accountId);
+      if (thread.messages.any(
+        (m) => m.mine && m.state == BtChatState.waiting,
+      )) {
+        unawaited(_pushOutgoing(peer.deviceId));
+      }
     }
     notifyListeners();
+  }
+
+  /// Сосед с этим аккаунтом, если он уже встречался по Bluetooth.
+  String? deviceIdForAccount(String accountId) {
+    final id = accountId.trim();
+    if (!btIsAccountId(id)) return null;
+    for (final entry in entries) {
+      if (accountIdFor(entry.deviceId) == id) return entry.deviceId;
+    }
+    for (final thread in _threads.values) {
+      if (thread.accountId == id) return thread.deviceId;
+    }
+    return null;
   }
 
   void _changed() {

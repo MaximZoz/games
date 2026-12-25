@@ -9,6 +9,7 @@ import 'package:multigames_client/bluetooth/bt_radio.dart';
 import 'package:multigames_client/bluetooth/bt_table.dart';
 import 'package:multigames_client/core/offline_disk_cache.dart';
 import 'package:multigames_client/core/offline_mode_provider.dart';
+import 'package:multigames_client/games/offline_session_hold.dart';
 import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
 
@@ -77,8 +78,12 @@ final btHubProvider = ChangeNotifierProvider<BtHub>((ref) {
   offlineEmojiConsumed = (code) {
     if (hub.ready) hub.chat.queueEmoji(code);
   };
+  onLeaveGamesSession = () {
+    if (hub.ready) hub.endLiveGroupChat();
+  };
   ref.onDispose(() {
     if (offlineEmojiConsumed != null) offlineEmojiConsumed = null;
+    if (onLeaveGamesSession != null) onLeaveGamesSession = null;
   });
   unawaited(_syncBtProfile(hub, ref.read(authStateProvider).valueOrNull));
   unawaited(hub.init());
@@ -117,6 +122,7 @@ String btChatPath(String deviceId) => '/chats/$btChatPathPrefix$deviceId';
 
 String? btChatDeviceId(String? chatId) {
   if (chatId == null || !chatId.startsWith(btChatPathPrefix)) return null;
+  if (chatId.startsWith('bt-group-')) return null;
   final id = chatId.substring(btChatPathPrefix.length);
   return id.isEmpty ? null : id;
 }

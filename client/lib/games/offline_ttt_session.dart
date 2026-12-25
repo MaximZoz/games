@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:multigames_client/bluetooth/bt_games.dart';
+import 'package:multigames_client/bluetooth/bt_group_chat.dart';
 import 'package:multigames_client/bluetooth/bt_table.dart';
 import 'package:multigames_client/game_engine/game_engine.dart';
 import 'package:multigames_client/games/games_repository.dart';
@@ -287,7 +288,7 @@ class OfflineTttSession extends ChangeNotifier with BtTableMixin {
       oAvatarValue: avatarFor('o'),
       tAvatarValue: avatarFor('t'),
       sAvatarValue: avatarFor('s'),
-      chatId: null,
+      chatId: isBtTable && btSeats.length > 2 ? btLiveGroupChatId : null,
       eliminatedMarks: const [],
       winningCells: g.winningCells,
       nextBoard: g.nextBoard,

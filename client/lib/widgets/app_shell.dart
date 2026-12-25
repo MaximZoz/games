@@ -623,7 +623,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     final bluetooth = ref.watch(btAvailableProvider);
     if (bluetooth) {
       ref.listen<int>(
-        btHubProvider.select((h) => h.ready ? h.chat.totalUnread : 0),
+        btHubProvider.select((h) => h.ready ? h.totalUnread : 0),
         (prev, next) {
           if (AlertSfx.shouldPlayChatUnread(
             previous: prev,
@@ -661,7 +661,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     });
     final unreadChats = bluetooth
         ? ref.watch(
-            btHubProvider.select((h) => h.ready ? h.chat.totalUnread : 0),
+            btHubProvider.select((h) => h.ready ? h.totalUnread : 0),
           )
         : ref.watch(chatsUnreadCountProvider);
     ref.listen<AsyncValue<BtTableNotice>>(btNoticesProvider, (_, next) {

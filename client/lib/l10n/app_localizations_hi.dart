@@ -104,82 +104,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String settingsGamepadConnected(String name) {
     return 'जुड़ा: $name';
-@override
-  String get petBonusTitle
-@override
-  String petBonusValue(int percent) {
-    return '+$percent%';
-@override
-  String get petClassBase
-@override
-  String get petClassBold
-@override
-  String get petClassCheerful
-@override
-  String get petClassCunning
-@override
-  String get petClassHint
-@override
-  String get petClassSmart
-@override
-  String get petFeedAction
-@override
-  String get petFeedBronze
-@override
-  String get petFeedConfirmBronze
-@override
-  String get petFeedConfirmGold
-@override
-  String get petFeedConfirmSilver
-@override
-  String get petFeedConfirmTitle
-@override
-  String get petFeedGold
-@override
-  String get petFeedOffline
-@override
-  String get petFeedSilver
-@override
-  String get petFeedSuccess
-@override
-  String get petFeedTitle
-@override
-  String petFindBronze(String amount) {
-    return 'पालतू को $amount मिला';
-@override
-  String petFindGold(String amount) {
-    return 'पालतू को $amount मिला';
-@override
-  String petFindSilver(String amount) {
-    return 'पालतू को $amount मिला';
-@override
-  String petHealthValue(int health) {
-    return 'स्वास्थ्य: $health';
-@override
-  String get petMoodHealthy
-@override
-  String get petMoodTired
-@override
-  String get petMoodWeak
-@override
-  String get petPeerHint
-@override
-  String petProgressGames(int progress, int games) {
-    return 'मैच: $progress/100 ($games)';
-@override
-  String petProgressGold(int progress, int gold) {
-    return 'सोना: $progress/100 ($gold)';
-@override
-  String get petStageAdult
-@override
-  String get petStageChick
-@override
-  String get petStageWise
-@override
-  String get petTitle
-@override
-  String petWinBonusLine(String amount) {
-    return 'पालतू: +$amount';
   }
 
   @override
@@ -3773,10 +3697,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get gameNewGame => 'नया खेल';
 
   @override
-  String get onlineOfferTitle => 'Connection is back';
+  String get onlineOfferTitle => 'ऑफ़लाइन मोड';
 
   @override
-  String get onlineOfferBody => 'Internet is available again. You can go online or stay offline.';
+  String get onlineOfferBody => 'ऑफ़लाइन मोड चालू है: इंटरनेट के बिना केवल Bluetooth और बॉट के साथ खेल उपलब्ध हैं।';
 
   @override
   String get onlineOfferGoOnline => 'Go online';
@@ -3847,6 +3771,127 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
+  }
+
+  @override
+  String get onlineGoOnlineNoServer => 'सर्वर से कनेक्शन नहीं है।';
+
+  @override
+  String get petTitle => 'पालतू';
+
+  @override
+  String get petClassBase => 'मूल';
+
+  @override
+  String get petClassSmart => 'समझदार';
+
+  @override
+  String get petClassCheerful => 'खुशमिज़ाज';
+
+  @override
+  String get petClassCunning => 'चालाक';
+
+  @override
+  String get petClassBold => 'साहसी';
+
+  @override
+  String get petStageChick => 'चूजा';
+
+  @override
+  String get petStageAdult => 'वयस्क';
+
+  @override
+  String get petStageWise => 'बुद्धिमान';
+
+  @override
+  String petHealthValue(int health) {
+    return 'स्वास्थ्य: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'पालतू चुस्त और पेट भरा है';
+
+  @override
+  String get petMoodTired => 'पालतू थका हुआ है';
+
+  @override
+  String get petMoodWeak => 'देखभाल के बिना पालतू कमज़ोर हो गया';
+
+  @override
+  String get petBonusTitle => 'जीत बोनस';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'मैच: $progress/100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'सोना: $progress/100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'वर्ग पसंदीदा खेलों से बदलता है: शतरंज और चेकर्स — समझदार; टिक-टैक-टो और UNO — खुशमिज़ाज; दुराक और पोकर — चालाक; बैटलशिप, नार्डी और डोमिनो — साहसी।';
+
+  @override
+  String get petFeedTitle => 'खिलाना';
+
+  @override
+  String get petFeedBronze => 'कांस्य';
+
+  @override
+  String get petFeedSilver => 'चाँदी';
+
+  @override
+  String get petFeedGold => 'सोना';
+
+  @override
+  String get petFeedAction => 'खिलाएँ';
+
+  @override
+  String get petFeedConfirmTitle => 'पालतू को खिलाएँ?';
+
+  @override
+  String get petFeedConfirmBronze => '1 कांस्य खर्च कर स्वास्थ्य थोड़ा बढ़ाएँ?';
+
+  @override
+  String get petFeedConfirmSilver => '1 चाँदी खर्च कर स्वास्थ्य बहाल करें?';
+
+  @override
+  String get petFeedConfirmGold => '1 सोना: भूख रोकें और बोनस बढ़ाएँ?';
+
+  @override
+  String get petFeedSuccess => 'पालतू को खिलाया गया';
+
+  @override
+  String get petFeedOffline => 'बिना नेटवर्क खिलाया नहीं जा सकता';
+
+  @override
+  String get petPeerHint => 'इस खिलाड़ी के पालतू का वर्ग, चरण और रूप';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'पालतू को $amount मिला';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'पालतू को $amount मिला';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'पालतू को $amount मिला';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'पालतू: +$amount';
   }
 
   @override

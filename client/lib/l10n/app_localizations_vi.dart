@@ -104,82 +104,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String settingsGamepadConnected(String name) {
     return 'Đã kết nối: $name';
-@override
-  String get petBonusTitle
-@override
-  String petBonusValue(int percent) {
-    return '+$percent%';
-@override
-  String get petClassBase
-@override
-  String get petClassBold
-@override
-  String get petClassCheerful
-@override
-  String get petClassCunning
-@override
-  String get petClassHint
-@override
-  String get petClassSmart
-@override
-  String get petFeedAction
-@override
-  String get petFeedBronze
-@override
-  String get petFeedConfirmBronze
-@override
-  String get petFeedConfirmGold
-@override
-  String get petFeedConfirmSilver
-@override
-  String get petFeedConfirmTitle
-@override
-  String get petFeedGold
-@override
-  String get petFeedOffline
-@override
-  String get petFeedSilver
-@override
-  String get petFeedSuccess
-@override
-  String get petFeedTitle
-@override
-  String petFindBronze(String amount) {
-    return 'Thú cưng tìm thấy $amount';
-@override
-  String petFindGold(String amount) {
-    return 'Thú cưng tìm thấy $amount';
-@override
-  String petFindSilver(String amount) {
-    return 'Thú cưng tìm thấy $amount';
-@override
-  String petHealthValue(int health) {
-    return 'Sức khỏe: $health';
-@override
-  String get petMoodHealthy
-@override
-  String get petMoodTired
-@override
-  String get petMoodWeak
-@override
-  String get petPeerHint
-@override
-  String petProgressGames(int progress, int games) {
-    return 'Ván: $progress/100 ($games)';
-@override
-  String petProgressGold(int progress, int gold) {
-    return 'Vàng: $progress/100 ($gold)';
-@override
-  String get petStageAdult
-@override
-  String get petStageChick
-@override
-  String get petStageWise
-@override
-  String get petTitle
-@override
-  String petWinBonusLine(String amount) {
-    return 'Thú cưng: +$amount';
   }
 
   @override
@@ -3772,10 +3696,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get gameNewGame => 'Ván mới';
 
   @override
-  String get onlineOfferTitle => 'Connection is back';
+  String get onlineOfferTitle => 'Chế độ ngoại tuyến';
 
   @override
-  String get onlineOfferBody => 'Internet is available again. You can go online or stay offline.';
+  String get onlineOfferBody => 'Đang bật chế độ ngoại tuyến: khi không có mạng chỉ dùng được Bluetooth và chơi với máy.';
 
   @override
   String get onlineOfferGoOnline => 'Go online';
@@ -3846,6 +3770,127 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
+  }
+
+  @override
+  String get onlineGoOnlineNoServer => 'Không kết nối được với máy chủ.';
+
+  @override
+  String get petTitle => 'Thú cưng';
+
+  @override
+  String get petClassBase => 'Cơ bản';
+
+  @override
+  String get petClassSmart => 'Thông minh';
+
+  @override
+  String get petClassCheerful => 'Vui vẻ';
+
+  @override
+  String get petClassCunning => 'Láu cá';
+
+  @override
+  String get petClassBold => 'Dũng cảm';
+
+  @override
+  String get petStageChick => 'Chim non';
+
+  @override
+  String get petStageAdult => 'Trưởng thành';
+
+  @override
+  String get petStageWise => 'Khôn ngoan';
+
+  @override
+  String petHealthValue(int health) {
+    return 'Sức khỏe: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'Thú cưng khỏe và no';
+
+  @override
+  String get petMoodTired => 'Thú cưng mệt';
+
+  @override
+  String get petMoodWeak => 'Thú cưng yếu vì thiếu chăm sóc';
+
+  @override
+  String get petBonusTitle => 'Thưởng thắng';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'Ván: $progress/100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'Vàng: $progress/100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'Hạng đổi theo trò chơi yêu thích: cờ vua và cờ đam — thông minh; caro và UNO — vui vẻ; durak và poker — láu cá; tàu chiến, nardy và domino — dũng cảm.';
+
+  @override
+  String get petFeedTitle => 'Cho ăn';
+
+  @override
+  String get petFeedBronze => 'Đồng';
+
+  @override
+  String get petFeedSilver => 'Bạc';
+
+  @override
+  String get petFeedGold => 'Vàng';
+
+  @override
+  String get petFeedAction => 'Cho ăn';
+
+  @override
+  String get petFeedConfirmTitle => 'Cho thú cưng ăn?';
+
+  @override
+  String get petFeedConfirmBronze => 'Tiêu 1 đồng và tăng nhẹ sức khỏe?';
+
+  @override
+  String get petFeedConfirmSilver => 'Tiêu 1 bạc và hồi sức khỏe?';
+
+  @override
+  String get petFeedConfirmGold => 'Tiêu 1 vàng: tạm dừng đói và tăng thưởng?';
+
+  @override
+  String get petFeedSuccess => 'Đã cho thú cưng ăn';
+
+  @override
+  String get petFeedOffline => 'Không thể cho ăn khi ngoại tuyến';
+
+  @override
+  String get petPeerHint => 'Hạng, giai đoạn và diện mạo thú cưng của người chơi này';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'Thú cưng tìm thấy $amount';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'Thú cưng tìm thấy $amount';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'Thú cưng tìm thấy $amount';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'Thú cưng: +$amount';
   }
 
   @override

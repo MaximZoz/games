@@ -9,7 +9,7 @@ import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
-import 'package:multigames_client/chats/bt_peer_info.dart';
+import 'package:multigames_client/chats/bt_offline_avatar.dart';
 import 'package:multigames_client/chats/bt_chat_bridge.dart';
 import 'package:multigames_client/chats/bt_chats_merge.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
@@ -1792,27 +1792,35 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
   }
 
   Future<void> _showUserInfoDialog(ChatUserItem user, {PresenceEntry? presence}) async {
+    if (presence?.online == false &&
+        !user.isSupport &&
+        !isSupportDisplayName(user.displayName)) {
+      final hub = ref.read(btHubProvider);
+      await openOfflinePeerPhotos(
+        context: context,
+        ref: ref,
+        name: _peerTitle(user),
+        avatarKind: user.avatarKind,
+        avatarValue: user.avatarValue,
+        accountId: user.id,
+        deviceId: hub.ready ? hub.chat.deviceIdForAccount(user.id) : null,
+      );
+      return;
+    }
     if (ref.read(btAvailableProvider)) {
       final hub = ref.read(btHubProvider);
       final live = hub.ready ? hub.chat.entry(user.id) : null;
       final name = (live?.name.trim().isNotEmpty == true)
           ? live!.name
           : (user.displayName ?? '');
-      await showBtPeerInfoDialog(
+      await openOfflinePeerPhotos(
         context: context,
         ref: ref,
-        entry: BtChatEntry(
-          deviceId: user.id,
-          name: name,
-          avatarKind: live?.avatarKind ?? user.avatarKind,
-          avatarValue: live?.avatarValue ?? user.avatarValue,
-          frameCode: live?.frameCode ?? user.frameCode,
-          frameColor: live?.frameColor ?? user.frameColor,
-          nearby: live?.nearby ?? false,
-          linked: live?.linked ?? false,
-          unread: live?.unread ?? 0,
-          last: live?.last,
-        ),
+        name: name,
+        avatarKind: live?.avatarKind ?? user.avatarKind,
+        avatarValue: live?.avatarValue ?? user.avatarValue,
+        accountId: hub.ready ? hub.chat.accountIdFor(user.id) : null,
+        deviceId: user.id,
       );
       return;
     }
@@ -1841,7 +1849,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (btMode || ref.watch(btSupportedProvider))
+        if (btMode)
           Padding(
             padding: const EdgeInsets.only(right: 4),
             child: BtSignalButton(enabled: !actionBusy),

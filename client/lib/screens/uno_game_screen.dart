@@ -1574,7 +1574,10 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
     }
     final groupChatId = (game?.chatId ?? '').trim();
     final showGroupChat =
-        !_isOffline && game != null && groupChatId.isNotEmpty && !game.isOver;
+        game != null &&
+        groupChatId.isNotEmpty &&
+        !game.isOver &&
+        (!_isOffline || groupChatId.startsWith('bt-group-'));
     final groupUnread = !showGroupChat
         ? 0
         : ref.watch(chatsListProvider.select((async) {

@@ -132,6 +132,13 @@ void main() {
         ),
         '/games/battleship/offline',
       );
+      expect(
+        resolveGamesTabPath(
+          currentPath: '/chats',
+          lastSessionPath: '/games/checkers/bluetooth?mode=russian',
+        ),
+        '/games/checkers/bluetooth?mode=russian',
+      );
     });
 
     test('уже на офлайн-столе — не уходим в каталог', () {
@@ -308,6 +315,20 @@ void main() {
       expect(
         nextRememberedGamesSessionPath('/games', '/games/durak/offline'),
         '/games/durak/offline',
+      );
+      expect(
+        nextRememberedGamesSessionPath(
+          '/games/checkers/bluetooth?mode=russian',
+          null,
+        ),
+        '/games/checkers/bluetooth?mode=russian',
+      );
+      expect(
+        nextRememberedGamesSessionPath(
+          '/chats',
+          '/games/checkers/bluetooth?mode=russian',
+        ),
+        '/games/checkers/bluetooth?mode=russian',
       );
     });
   });

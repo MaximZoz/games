@@ -104,82 +104,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String settingsGamepadConnected(String name) {
     return '연결됨: $name';
-@override
-  String get petBonusTitle
-@override
-  String petBonusValue(int percent) {
-    return '+$percent%';
-@override
-  String get petClassBase
-@override
-  String get petClassBold
-@override
-  String get petClassCheerful
-@override
-  String get petClassCunning
-@override
-  String get petClassHint
-@override
-  String get petClassSmart
-@override
-  String get petFeedAction
-@override
-  String get petFeedBronze
-@override
-  String get petFeedConfirmBronze
-@override
-  String get petFeedConfirmGold
-@override
-  String get petFeedConfirmSilver
-@override
-  String get petFeedConfirmTitle
-@override
-  String get petFeedGold
-@override
-  String get petFeedOffline
-@override
-  String get petFeedSilver
-@override
-  String get petFeedSuccess
-@override
-  String get petFeedTitle
-@override
-  String petFindBronze(String amount) {
-    return '펫이 $amount을(를) 찾았습니다';
-@override
-  String petFindGold(String amount) {
-    return '펫이 $amount을(를) 찾았습니다';
-@override
-  String petFindSilver(String amount) {
-    return '펫이 $amount을(를) 찾았습니다';
-@override
-  String petHealthValue(int health) {
-    return '체력: $health';
-@override
-  String get petMoodHealthy
-@override
-  String get petMoodTired
-@override
-  String get petMoodWeak
-@override
-  String get petPeerHint
-@override
-  String petProgressGames(int progress, int games) {
-    return '대국: $progress/100 ($games)';
-@override
-  String petProgressGold(int progress, int gold) {
-    return '금화: $progress/100 ($gold)';
-@override
-  String get petStageAdult
-@override
-  String get petStageChick
-@override
-  String get petStageWise
-@override
-  String get petTitle
-@override
-  String petWinBonusLine(String amount) {
-    return '펫: +$amount';
   }
 
   @override
@@ -3772,10 +3696,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get gameNewGame => '새 게임';
 
   @override
-  String get onlineOfferTitle => 'Connection is back';
+  String get onlineOfferTitle => '오프라인 모드';
 
   @override
-  String get onlineOfferBody => 'Internet is available again. You can go online or stay offline.';
+  String get onlineOfferBody => '오프라인 모드입니다. 인터넷이 없으면 Bluetooth와 봇 대전만 사용할 수 있습니다.';
 
   @override
   String get onlineOfferGoOnline => 'Go online';
@@ -3846,6 +3770,127 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
+  }
+
+  @override
+  String get onlineGoOnlineNoServer => '서버에 연결되어 있지 않습니다.';
+
+  @override
+  String get petTitle => '펫';
+
+  @override
+  String get petClassBase => '기본';
+
+  @override
+  String get petClassSmart => '똑똑함';
+
+  @override
+  String get petClassCheerful => '명랑함';
+
+  @override
+  String get petClassCunning => '교활함';
+
+  @override
+  String get petClassBold => '대담함';
+
+  @override
+  String get petStageChick => '아기';
+
+  @override
+  String get petStageAdult => '성체';
+
+  @override
+  String get petStageWise => '현자';
+
+  @override
+  String petHealthValue(int health) {
+    return '체력: $health';
+  }
+
+  @override
+  String get petMoodHealthy => '펫이 활기차고 배가 부릅니다';
+
+  @override
+  String get petMoodTired => '펫이 지쳤습니다';
+
+  @override
+  String get petMoodWeak => '돌봄이 부족해 펫이 약해졌습니다';
+
+  @override
+  String get petBonusTitle => '승리 보너스';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return '대국: $progress/100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return '금화: $progress/100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => '클래스는 자주 하는 게임에 따라 바뀝니다. 체스와 체커는 똑똑함, 틱택토와 UNO는 명랑함, 두락과 포커는 교활함, 해전·나르디·도미노는 대담함입니다.';
+
+  @override
+  String get petFeedTitle => '먹이';
+
+  @override
+  String get petFeedBronze => '브론즈';
+
+  @override
+  String get petFeedSilver => '실버';
+
+  @override
+  String get petFeedGold => '골드';
+
+  @override
+  String get petFeedAction => '먹이 주기';
+
+  @override
+  String get petFeedConfirmTitle => '펫에게 먹이를 줄까요?';
+
+  @override
+  String get petFeedConfirmBronze => '브론즈 1개를 써서 체력을 조금 올릴까요?';
+
+  @override
+  String get petFeedConfirmSilver => '실버 1개를 써서 체력을 회복할까요?';
+
+  @override
+  String get petFeedConfirmGold => '골드 1개로 배고픔을 멈추고 보너스를 키울까요?';
+
+  @override
+  String get petFeedSuccess => '펫에게 먹이를 주었습니다';
+
+  @override
+  String get petFeedOffline => '오프라인에서는 먹이를 줄 수 없습니다';
+
+  @override
+  String get petPeerHint => '이 플레이어 펫의 클래스, 단계, 외형';
+
+  @override
+  String petFindBronze(String amount) {
+    return '펫이 $amount을(를) 찾았습니다';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return '펫이 $amount을(를) 찾았습니다';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return '펫이 $amount을(를) 찾았습니다';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return '펫: +$amount';
   }
 
   @override

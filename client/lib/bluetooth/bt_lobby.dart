@@ -130,7 +130,7 @@ class BtLobby extends ChangeNotifier {
   /// Мы ведём лобби (в том числе пока сидим в нём одни).
   bool get isHost => active && _hostId == null;
   bool get canStart =>
-      isHost && !_starting && _members.length >= _minPlayers;
+      isHost && !_starting && _members.length >= _maxPlayers;
 
   /// Событие «партия собрана» — у хоста и у каждого гостя.
   Stream<BtLobbyStart> get starts => _starts.stream;

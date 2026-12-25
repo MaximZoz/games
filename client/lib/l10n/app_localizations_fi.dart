@@ -104,82 +104,6 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String settingsGamepadConnected(String name) {
     return 'Yhdistetty: $name';
-@override
-  String get petBonusTitle
-@override
-  String petBonusValue(int percent) {
-    return '+$percent%';
-@override
-  String get petClassBase
-@override
-  String get petClassBold
-@override
-  String get petClassCheerful
-@override
-  String get petClassCunning
-@override
-  String get petClassHint
-@override
-  String get petClassSmart
-@override
-  String get petFeedAction
-@override
-  String get petFeedBronze
-@override
-  String get petFeedConfirmBronze
-@override
-  String get petFeedConfirmGold
-@override
-  String get petFeedConfirmSilver
-@override
-  String get petFeedConfirmTitle
-@override
-  String get petFeedGold
-@override
-  String get petFeedOffline
-@override
-  String get petFeedSilver
-@override
-  String get petFeedSuccess
-@override
-  String get petFeedTitle
-@override
-  String petFindBronze(String amount) {
-    return 'Lemmikki löysi $amount';
-@override
-  String petFindGold(String amount) {
-    return 'Lemmikki löysi $amount';
-@override
-  String petFindSilver(String amount) {
-    return 'Lemmikki löysi $amount';
-@override
-  String petHealthValue(int health) {
-    return 'Terveys: $health';
-@override
-  String get petMoodHealthy
-@override
-  String get petMoodTired
-@override
-  String get petMoodWeak
-@override
-  String get petPeerHint
-@override
-  String petProgressGames(int progress, int games) {
-    return 'Pelit: $progress/100 ($games)';
-@override
-  String petProgressGold(int progress, int gold) {
-    return 'Kulta: $progress/100 ($gold)';
-@override
-  String get petStageAdult
-@override
-  String get petStageChick
-@override
-  String get petStageWise
-@override
-  String get petTitle
-@override
-  String petWinBonusLine(String amount) {
-    return 'Lemmikki: +$amount';
   }
 
   @override
@@ -3773,10 +3697,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get gameNewGame => 'Uusi peli';
 
   @override
-  String get onlineOfferTitle => 'Connection is back';
+  String get onlineOfferTitle => 'Offline-tila';
 
   @override
-  String get onlineOfferBody => 'Internet is available again. You can go online or stay offline.';
+  String get onlineOfferBody => 'Offline-tila on päällä: ilman internetiä käytössä ovat vain Bluetooth ja pelit botteja vastaan.';
 
   @override
   String get onlineOfferGoOnline => 'Go online';
@@ -3847,6 +3771,127 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
+  }
+
+  @override
+  String get onlineGoOnlineNoServer => 'Ei yhteyttä palvelimeen.';
+
+  @override
+  String get petTitle => 'Lemmikki';
+
+  @override
+  String get petClassBase => 'Perus';
+
+  @override
+  String get petClassSmart => 'Älykäs';
+
+  @override
+  String get petClassCheerful => 'Iloinen';
+
+  @override
+  String get petClassCunning => 'Ovela';
+
+  @override
+  String get petClassBold => 'Rohkea';
+
+  @override
+  String get petStageChick => 'Poikanen';
+
+  @override
+  String get petStageAdult => 'Aikuinen';
+
+  @override
+  String get petStageWise => 'Viisas';
+
+  @override
+  String petHealthValue(int health) {
+    return 'Terveys: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'Lemmikki on virkeä ja kylläinen';
+
+  @override
+  String get petMoodTired => 'Lemmikki on väsynyt';
+
+  @override
+  String get petMoodWeak => 'Lemmikki heikkenee ilman hoitoa';
+
+  @override
+  String get petBonusTitle => 'Voittbonus';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'Pelit: $progress/100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'Kulta: $progress/100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'Luokka seuraa lempipelejä: shakki ja tammi — älykäs; ristinolla ja UNO — iloinen; durak ja pokeri — ovela; laivanupotus, nardy ja domino — rohkea.';
+
+  @override
+  String get petFeedTitle => 'Ruokkiminen';
+
+  @override
+  String get petFeedBronze => 'Pronssi';
+
+  @override
+  String get petFeedSilver => 'Hopea';
+
+  @override
+  String get petFeedGold => 'Kulta';
+
+  @override
+  String get petFeedAction => 'Ruoki';
+
+  @override
+  String get petFeedConfirmTitle => 'Ruokitaanko lemmikki?';
+
+  @override
+  String get petFeedConfirmBronze => 'Käytetäänkö 1 pronssi ja nostetaan terveyttä hieman?';
+
+  @override
+  String get petFeedConfirmSilver => 'Käytetäänkö 1 hopea ja palautetaan terveys?';
+
+  @override
+  String get petFeedConfirmGold => 'Käytetäänkö 1 kulta: nälkätauko ja bonuksen kasvu?';
+
+  @override
+  String get petFeedSuccess => 'Lemmikki on ruokittu';
+
+  @override
+  String get petFeedOffline => 'Ilman verkkoa ei voi ruokkia';
+
+  @override
+  String get petPeerHint => 'Tämän pelaajan lemmikin luokka, vaihe ja ulkonäkö';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'Lemmikki löysi $amount';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'Lemmikki löysi $amount';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'Lemmikki löysi $amount';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'Lemmikki: +$amount';
   }
 
   @override

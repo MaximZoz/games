@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:multigames_client/chats/bt_offline_avatar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
@@ -215,10 +218,19 @@ Future<void> showBtPeerInfoDialog({
                     return Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        BtPeerAvatar(
-                          entry: shown,
-                          radius: 22,
-                          showNearby: shown.linked,
+                        GestureDetector(
+                          onTap: () {
+                            unawaited(openBtEntryPhotos(
+                              context: context,
+                              ref: dialogRef,
+                              entry: shown,
+                            ));
+                          },
+                          child: BtPeerAvatar(
+                            entry: shown,
+                            radius: 22,
+                            showNearby: shown.linked,
+                          ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(

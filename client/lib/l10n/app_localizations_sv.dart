@@ -104,82 +104,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String settingsGamepadConnected(String name) {
     return 'Ansluten: $name';
-@override
-  String get petBonusTitle
-@override
-  String petBonusValue(int percent) {
-    return '+$percent%';
-@override
-  String get petClassBase
-@override
-  String get petClassBold
-@override
-  String get petClassCheerful
-@override
-  String get petClassCunning
-@override
-  String get petClassHint
-@override
-  String get petClassSmart
-@override
-  String get petFeedAction
-@override
-  String get petFeedBronze
-@override
-  String get petFeedConfirmBronze
-@override
-  String get petFeedConfirmGold
-@override
-  String get petFeedConfirmSilver
-@override
-  String get petFeedConfirmTitle
-@override
-  String get petFeedGold
-@override
-  String get petFeedOffline
-@override
-  String get petFeedSilver
-@override
-  String get petFeedSuccess
-@override
-  String get petFeedTitle
-@override
-  String petFindBronze(String amount) {
-    return 'Husdjuret hittade $amount';
-@override
-  String petFindGold(String amount) {
-    return 'Husdjuret hittade $amount';
-@override
-  String petFindSilver(String amount) {
-    return 'Husdjuret hittade $amount';
-@override
-  String petHealthValue(int health) {
-    return 'Hälsa: $health';
-@override
-  String get petMoodHealthy
-@override
-  String get petMoodTired
-@override
-  String get petMoodWeak
-@override
-  String get petPeerHint
-@override
-  String petProgressGames(int progress, int games) {
-    return 'Partier: $progress av 100 ($games)';
-@override
-  String petProgressGold(int progress, int gold) {
-    return 'Guld: $progress av 100 ($gold)';
-@override
-  String get petStageAdult
-@override
-  String get petStageChick
-@override
-  String get petStageWise
-@override
-  String get petTitle
-@override
-  String petWinBonusLine(String amount) {
-    return 'Husdjuret: +$amount';
   }
 
   @override
@@ -3773,10 +3697,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get gameNewGame => 'Nytt spel';
 
   @override
-  String get onlineOfferTitle => 'Connection is back';
+  String get onlineOfferTitle => 'Offlineläge';
 
   @override
-  String get onlineOfferBody => 'Internet is available again. You can go online or stay offline.';
+  String get onlineOfferBody => 'Offlineläget är på: utan internet finns bara Bluetooth och spel mot bottar.';
 
   @override
   String get onlineOfferGoOnline => 'Go online';
@@ -3847,6 +3771,127 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
+  }
+
+  @override
+  String get onlineGoOnlineNoServer => 'Ingen anslutning till servern.';
+
+  @override
+  String get petTitle => 'Husdjuret';
+
+  @override
+  String get petClassBase => 'Bas';
+
+  @override
+  String get petClassSmart => 'Klok';
+
+  @override
+  String get petClassCheerful => 'Glad';
+
+  @override
+  String get petClassCunning => 'Listig';
+
+  @override
+  String get petClassBold => 'Modig';
+
+  @override
+  String get petStageChick => 'Kyckling';
+
+  @override
+  String get petStageAdult => 'Vuxen';
+
+  @override
+  String get petStageWise => 'Vis';
+
+  @override
+  String petHealthValue(int health) {
+    return 'Hälsa: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'Husdjuret är piggt och mätt';
+
+  @override
+  String get petMoodTired => 'Husdjuret är trött';
+
+  @override
+  String get petMoodWeak => 'Husdjuret försvagas utan omsorg';
+
+  @override
+  String get petBonusTitle => 'Vinstbonus';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'Partier: $progress av 100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'Guld: $progress av 100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'Klassen följer favoritspelen: schack och dam — klok; tre i rad och UNO — glad; durak och poker — listig; sänka skepp, nardy och domino — modig.';
+
+  @override
+  String get petFeedTitle => 'Matning';
+
+  @override
+  String get petFeedBronze => 'Brons';
+
+  @override
+  String get petFeedSilver => 'Silver';
+
+  @override
+  String get petFeedGold => 'Guld';
+
+  @override
+  String get petFeedAction => 'Mata';
+
+  @override
+  String get petFeedConfirmTitle => 'Mata husdjuret?';
+
+  @override
+  String get petFeedConfirmBronze => 'Spendera 1 brons och höj hälsan lite?';
+
+  @override
+  String get petFeedConfirmSilver => 'Spendera 1 silver och återställ hälsan?';
+
+  @override
+  String get petFeedConfirmGold => 'Spendera 1 guld: hungerpaus och bonusökning?';
+
+  @override
+  String get petFeedSuccess => 'Husdjuret har matats';
+
+  @override
+  String get petFeedOffline => 'Utan nätverk går det inte att mata';
+
+  @override
+  String get petPeerHint => 'Klass, stadium och utseende för den här spelarens husdjur';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'Husdjuret hittade $amount';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'Husdjuret hittade $amount';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'Husdjuret hittade $amount';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'Husdjuret: +$amount';
   }
 
   @override
