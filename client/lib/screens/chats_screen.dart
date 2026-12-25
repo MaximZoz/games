@@ -1592,6 +1592,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                           ),
                                         ),
                                       ),
+                                    ),
                                     );
                                   },
                                 );
@@ -2234,13 +2235,17 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                       highlighted: _isGamepadChat(item) &&
                                           _gamepadActionIndex == null,
                                       radius: 24,
-                                      child: Material(
-                                      color: Colors.transparent,
-                                      child: InkWell(
-                                        key: btDeviceId != null
-                                            ? ValueKey('bt-chat-$btDeviceId')
-                                            : null,
-                                        onTap: _isNavigatingToChat
+                                      child: AppMagnifySurface(
+                                        fillColor: Colors.transparent,
+                                        child: Material(
+                                          color: Colors.transparent,
+                                          child: InkWell(
+                                            key: btDeviceId != null
+                                                ? ValueKey(
+                                                    'bt-chat-$btDeviceId',
+                                                  )
+                                                : null,
+                                            onTap: _isNavigatingToChat
                                             ? null
                                             : () {
                                                 FocusManager.instance.primaryFocus
@@ -2302,6 +2307,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                                 ),
                                               ),
                                           ],
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -2538,16 +2544,21 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                     child: GradientCard(
                                       margin: EdgeInsets.zero,
                                       animate: false,
-                                      child: InkWell(
-                                        onTap: _isNavigatingToChat || itemBusy
-                                            ? null
-                                            : () => _openChatRoute(
-                                                  chatID: item.chatID,
-                                                  peerName: _chatTitle(item),
-                                                ),
-                                        borderRadius:
-                                            BorderRadius.circular(AppRadius.card),
-                                        child: Row(
+                                      child: AppMagnifySurface(
+                                        fillColor: Colors.transparent,
+                                        child: InkWell(
+                                          onTap: _isNavigatingToChat ||
+                                                  itemBusy
+                                              ? null
+                                              : () => _openChatRoute(
+                                                    chatID: item.chatID,
+                                                    peerName:
+                                                        _chatTitle(item),
+                                                  ),
+                                          borderRadius: BorderRadius.circular(
+                                            AppRadius.card,
+                                          ),
+                                          child: Row(
                                           children: [
                                             item.isGroup
                                                 ? _GroupChatLeading(
@@ -2783,6 +2794,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                           ],
                                         ),
                                       ),
+                                    ),
                                     ),
                                   ),
                                   ),

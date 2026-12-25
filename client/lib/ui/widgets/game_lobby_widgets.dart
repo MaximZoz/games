@@ -435,16 +435,18 @@ class LobbyMultiPlayersCard extends ConsumerWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     for (final player in players)
-                      Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(20),
-                          onTap: () => _openPlayerProfile(
-                            context,
-                            ref,
-                            player,
-                          ),
-                          child: Padding(
+                      AppMagnifySurface(
+                        fillColor: Colors.transparent,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(20),
+                            onTap: () => _openPlayerProfile(
+                              context,
+                              ref,
+                              player,
+                            ),
+                            child: Padding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 2,
                               vertical: 2,
@@ -473,6 +475,7 @@ class LobbyMultiPlayersCard extends ConsumerWidget {
                               ],
                             ),
                           ),
+                        ),
                         ),
                       ),
                     for (var i = players.length; i < seats; i++)

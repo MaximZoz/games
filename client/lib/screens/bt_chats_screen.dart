@@ -1087,14 +1087,16 @@ class _BtChatTile extends StatelessWidget {
       child: GradientCard(
         margin: EdgeInsets.zero,
         animate: false,
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          child: InkWell(
-            key: ValueKey('bt-chat-${entry.deviceId}'),
-            onTap: onTap,
+        child: AppMagnifySurface(
+          fillColor: Colors.transparent,
+          child: Material(
+            color: Colors.transparent,
             borderRadius: BorderRadius.circular(AppRadius.card),
-            child: Row(
+            child: InkWell(
+              key: ValueKey('bt-chat-${entry.deviceId}'),
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              child: Row(
               children: [
                 Tooltip(
                   message: l10n.userInfoTitle,
@@ -1185,6 +1187,7 @@ class _BtChatTile extends StatelessWidget {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

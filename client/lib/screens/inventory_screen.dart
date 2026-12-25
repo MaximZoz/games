@@ -1089,17 +1089,20 @@ class _CollectionSetFrame extends StatelessWidget {
             radius: 10,
             onActivate: onOpenShop,
             child: onOpenShop != null
-                ? Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: onOpenShop,
-                      borderRadius: BorderRadius.circular(10),
-                      child: Padding(
+                ? AppMagnifySurface(
+                    fillColor: Colors.transparent,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: onOpenShop,
+                        borderRadius: BorderRadius.circular(10),
+                        child: Padding(
                         padding: const EdgeInsets.symmetric(
                           vertical: 4,
                           horizontal: 2,
                         ),
                         child: header,
+                        ),
                       ),
                     ),
                   )
@@ -1187,16 +1190,18 @@ class _CollectionInvTile extends StatelessWidget {
                 child: GamepadFocusBlock(
                   radius: 12,
                   onActivate: onOpen,
-                  child: InkWell(
-                    onTap: onOpen,
-                    borderRadius: BorderRadius.circular(12),
-                    child: Row(
-                      children: [
-                        Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            ShopAnimatedEmoji(
-                              animatedName: item.animatedName ?? 'sparkles',
+                  child: AppMagnifySurface(
+                    fillColor: Colors.transparent,
+                    child: InkWell(
+                      onTap: onOpen,
+                      borderRadius: BorderRadius.circular(12),
+                      child: Row(
+                        children: [
+                          Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              ShopAnimatedEmoji(
+                                animatedName: item.animatedName ?? 'sparkles',
                               size: 36,
                               fallback: item.emoji,
                             ),
@@ -1277,6 +1282,7 @@ class _CollectionInvTile extends StatelessWidget {
                           ),
                         ),
                       ],
+                    ),
                     ),
                   ),
                 ),

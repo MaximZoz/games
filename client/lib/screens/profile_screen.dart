@@ -912,14 +912,17 @@ class _ProfileView extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (!phoneLandscape) SizedBox(height: gapSection + 2),
-              InkWell(
-                onTap: () => context.push('/season'),
-                child: Text(
-                  context.l10n.profileSeasonalBadge(seasonOwned, 12),
+              AppMagnifySurface(
+                fillColor: Colors.transparent,
+                child: InkWell(
+                  onTap: () => context.push('/season'),
+                  child: Text(
+                    context.l10n.profileSeasonalBadge(seasonOwned, 12),
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: AppColors.textSecondary,
                   ),
+                ),
                 ),
               ),
             ],
@@ -929,16 +932,19 @@ class _ProfileView extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (!phoneLandscape) SizedBox(height: gapSection + 2),
-            InkWell(
-              onTap: () => context.push('/season'),
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  context.l10n.profileSeasonalBadge(seasonOwned, 12),
+            AppMagnifySurface(
+              fillColor: Colors.transparent,
+              child: InkWell(
+                onTap: () => context.push('/season'),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    context.l10n.profileSeasonalBadge(seasonOwned, 12),
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: AppColors.textSecondary,
                   ),
+                ),
                 ),
               ),
             ),

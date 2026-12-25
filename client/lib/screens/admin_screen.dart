@@ -441,16 +441,18 @@ class _UserCard extends ConsumerWidget {
     return GradientCard(
       animate: false,
       padding: EdgeInsets.zero,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          onTap: () => _showActions(context, ref),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                _buildAvatar(user),
+      child: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            onTap: () => _showActions(context, ref),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  _buildAvatar(user),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -521,6 +523,7 @@ class _UserCard extends ConsumerWidget {
               ],
             ),
           ),
+        ),
         ),
       ),
     );
