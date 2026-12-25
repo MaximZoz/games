@@ -174,7 +174,13 @@ Uint8List? _decode(String raw) {
 Future<int> _cachedPhotoCount(String userId) async {
   try {
     final metas = await OfflineDiskCache.loadPeerProfilePhotos(userId);
-    if (metas != null && metas.isNotEmpty) return metas.length;
+    if (metas == null || metas.isEmpty) return 0;
+    var withBytes = 0;
+    for (final meta in metas) {
+      final bytes = await OfflineDiskCache.loadProfilePhotoBytes(meta.id);
+      if (bytes != null && bytes.isNotEmpty) withBytes++;
+    }
+    return withBytes > 0 ? metas.length : 0;
   } catch (_) {}
   return 0;
 }

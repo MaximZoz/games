@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -982,6 +984,26 @@ class _ProfilePhotoImageState extends ConsumerState<ProfilePhotoImage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<int>(
+      btHubProvider.select((BtHub h) => h.profileSnapSeq),
+      (prev, next) {
+        if (prev == next) return;
+        if (_bytes != null && !_failed) return;
+        unawaited(_load());
+      },
+    );
+    ref.listen<Map<String, Uint8List>>(
+      profilePhotoBytesCacheProvider,
+      (prev, next) {
+        final bytes = next[widget.photoId];
+        if (bytes == null || bytes == _bytes) return;
+        setState(() {
+          _bytes = bytes;
+          _loading = false;
+          _failed = false;
+        });
+      },
+    );
     if (_loading) {
       return const Center(
         child: SizedBox(

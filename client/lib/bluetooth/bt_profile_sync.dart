@@ -15,6 +15,7 @@ import 'package:multigames_client/pets/pets_provider.dart';
 import 'package:multigames_client/pets/pets_repository.dart';
 import 'package:multigames_client/profile/profile_photos.dart';
 import 'package:multigames_client/shop/shop_provider.dart';
+import 'package:multigames_client/ui/avatar_memory_cache.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
 
 const String btProfileTopic = 'profile';
@@ -460,12 +461,14 @@ void scheduleBtProfileSyncForVisiblePeers(WidgetRef ref) {
   }
 }
 
-/// Есть что показать в галерее: file-аватар или метаданные/байты фото с snap.
+/// Есть что показать в галерее: декодируемый file-аватар или байты pb хотя бы для одного слота.
 Future<bool> btPeerGalleryContentReady(WidgetRef ref, String deviceId) async {
   final hub = ref.read(btHubProvider);
   if (!hub.ready || deviceId.isEmpty) return false;
   final entry = hub.chat.entry(deviceId);
-  if (btIsFileAvatar(entry.avatarKind, entry.avatarValue)) return true;
+  if (btIsFileAvatar(entry.avatarKind, entry.avatarValue)) {
+    return AvatarMemoryCache.fromAvatarValue(entry.avatarValue) != null;
+  }
   final account = hub.chat.accountIdFor(deviceId);
   if (!btIsAccountId(account)) return false;
   final metas = await OfflineDiskCache.loadPeerProfilePhotos(account!);
@@ -474,7 +477,7 @@ Future<bool> btPeerGalleryContentReady(WidgetRef ref, String deviceId) async {
     final bytes = await OfflineDiskCache.loadProfilePhotoBytes(meta.id);
     if (bytes != null && bytes.isNotEmpty) return true;
   }
-  return true;
+  return false;
 }
 
 /// Дождаться snap/av/pb перед открытием лупы или галереи.
