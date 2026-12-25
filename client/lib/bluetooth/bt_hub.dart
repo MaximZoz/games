@@ -320,7 +320,8 @@ class BtHub extends ChangeNotifier {
     final heat = chat.heatMap();
     final lobby = _lobby;
     final inChatFocus = open != null && open.isNotEmpty;
-    final hasUnsent = heat.values.any((h) => h.unsent);
+    final hasUnsent =
+        inChatFocus && (heat[open]?.unsent ?? false);
     final seekingLobbies = lobby != null &&
         (mesh.status.containsKey('lobby') ||
             !lobby.active ||

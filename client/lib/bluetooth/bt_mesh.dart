@@ -444,6 +444,13 @@ class BtMesh extends ChangeNotifier {
     ];
   }
 
+  bool _dialUrgentFor(String? deviceId) {
+    if (_hints.lobbyPulse) return true;
+    if (deviceId == null || deviceId.isEmpty) return false;
+    if (deviceId == _hints.openDialog) return true;
+    return _hints.heat[deviceId]?.unsent ?? false;
+  }
+
   List<BtWaiter> _waiters(DateTime now) {
     final list = <BtWaiter>[];
     final lobbyPulse = _hints.lobbyPulse;
@@ -451,16 +458,16 @@ class BtMesh extends ChangeNotifier {
       if (now.difference(seen.value) > timing.inRangeFor) continue;
       final handle = seen.key;
       if (_banned.contains(handle) || _connecting.contains(handle)) continue;
+      final device = _handleDevice[handle];
       final retryAt = _retryAt[handle];
       if (retryAt != null &&
           now.isBefore(retryAt) &&
-          !lobbyPulse) {
+          !_dialUrgentFor(device)) {
         continue;
       }
       if (_sessions.any((s) => s.link.isOpen && s.link.handle == handle)) {
         continue;
       }
-      final device = _handleDevice[handle];
       if (device != null && isConnected(device)) continue;
       final heat = device == null ? null : _hints.heat[device];
       if (device != null && _awaitFresh.contains(device)) {
@@ -486,13 +493,12 @@ class BtMesh extends ChangeNotifier {
     if (_connecting.contains(handle) || _banned.contains(handle)) return;
     if (_sessions.any((s) => s.link.isOpen && s.link.handle == handle)) return;
     final now = DateTime.now();
+    final known = _handleDevice[handle];
+    final urgent = _dialUrgentFor(known);
     final retryAt = _retryAt[handle];
-    if (retryAt != null &&
-        now.isBefore(retryAt) &&
-        !_hints.lobbyPulse) {
+    if (retryAt != null && now.isBefore(retryAt) && !urgent) {
       return;
     }
-    final known = _handleDevice[handle];
     if (known != null) {
       if (_primary[known]?.link.isOpen == true) return;
       // Знакомого соседа после разрыва переподключает устройство с меньшим
@@ -500,7 +506,7 @@ class BtMesh extends ChangeNotifier {
       // два канала, лишний закрывается — а на части телефонов вместе с ним
       // рвётся и основной, и всё начинается заново.
       final lostAt = _lostAt[known];
-      if (!_hints.lobbyPulse &&
+      if (!urgent &&
           _identity.deviceId.compareTo(known) > 0 &&
           lostAt != null &&
           now.difference(lostAt) < yieldFor) {
