@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:multigames_client/achievements/achievements_repository.dart';
+import 'package:multigames_client/profile/profile_photos.dart';
 import 'package:multigames_client/auth/auth_repository.dart';
 import 'package:multigames_client/games/games_repository.dart';
 import 'package:multigames_client/pets/pets_repository.dart';
@@ -30,6 +31,8 @@ class OfflineDiskCache {
   static final Map<String, GameStats> _memGameStats = {};
   static final Map<String, GameStats> _memPeerGameStats = {};
   static final Map<String, HeadToHead> _memPeerHeadToHead = {};
+  static final Map<String, List<InventoryItem>> _memPeerShowcase = {};
+  static final Map<String, List<ProfilePhotoMeta>> _memPeerPhotos = {};
 
   static String _k(String userId, String name) =>
       'offline_cache_${userId}_$name';
@@ -513,6 +516,89 @@ class OfflineDiskCache {
         'lost': h2h.lost,
         'show_stats_to_others': h2h.showStatsToOthers,
       };
+
+  static Future<void> savePeerShowcase(
+    String userId,
+    List<InventoryItem> items,
+  ) async {
+    if (userId.trim().isEmpty) return;
+    _memPeerShowcase[userId] = List<InventoryItem>.from(items);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _k(userId, 'peer_showcase'),
+        jsonEncode(items.map((e) => e.toJson()).toList()),
+      );
+    } catch (_) {}
+  }
+
+  static Future<List<InventoryItem>?> loadPeerShowcase(String userId) async {
+    final mem = _memPeerShowcase[userId];
+    if (mem != null && mem.isNotEmpty) {
+      return List<InventoryItem>.from(mem);
+    }
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_k(userId, 'peer_showcase'));
+      if (raw == null || raw.isEmpty) return mem;
+      final list = jsonDecode(raw);
+      if (list is! List) return mem;
+      final loaded = list
+          .whereType<Map>()
+          .map((e) => InventoryItem.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+      if (loaded.isNotEmpty) _memPeerShowcase[userId] = loaded;
+      return loaded;
+    } catch (_) {
+      return mem;
+    }
+  }
+
+  static Future<void> savePeerProfilePhotos(
+    String userId,
+    List<ProfilePhotoMeta> photos,
+  ) async {
+    if (userId.trim().isEmpty) return;
+    _memPeerPhotos[userId] = List<ProfilePhotoMeta>.from(photos);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _k(userId, 'peer_profile_photos'),
+        jsonEncode(photos
+            .map((e) => {
+                  'id': e.id,
+                  'user_id': e.userId,
+                  'slot': e.slot,
+                  'image_mime': e.imageMime,
+                })
+            .toList()),
+      );
+    } catch (_) {}
+  }
+
+  static Future<List<ProfilePhotoMeta>?> loadPeerProfilePhotos(
+    String userId,
+  ) async {
+    final mem = _memPeerPhotos[userId];
+    if (mem != null && mem.isNotEmpty) {
+      return List<ProfilePhotoMeta>.from(mem);
+    }
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_k(userId, 'peer_profile_photos'));
+      if (raw == null || raw.isEmpty) return mem;
+      final list = jsonDecode(raw);
+      if (list is! List) return mem;
+      final loaded = list
+          .whereType<Map>()
+          .map((e) => ProfilePhotoMeta.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+      if (loaded.isNotEmpty) _memPeerPhotos[userId] = loaded;
+      return loaded;
+    } catch (_) {
+      return mem;
+    }
+  }
 
   static Future<SeasonState?> loadSeasonProgress(String userId) async {
     final mem = _memSeason[userId];

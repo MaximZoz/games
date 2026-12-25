@@ -2604,8 +2604,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
     if (linked) return const SizedBox.shrink();
     final inRange =
         device != null && hub.ready && hub.mesh.isInRange(device);
+    if (inRange) return const SizedBox.shrink(key: ValueKey('bt-room-nearby'));
     return Container(
-      key: ValueKey(inRange ? 'bt-room-queued' : 'bt-room-away'),
+      key: const ValueKey('bt-room-away'),
       width: double.infinity,
       color: AppColors.accentSoft,
       padding: const EdgeInsets.symmetric(
@@ -2613,7 +2614,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
         vertical: 6,
       ),
       child: Text(
-        inRange ? l10n.btRoomQueued : l10n.btRoomAway,
+        l10n.btRoomAway,
         textAlign: TextAlign.center,
         style: TextStyle(
           fontSize: 12,

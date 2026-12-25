@@ -295,6 +295,15 @@ class BtHub extends ChangeNotifier {
     }
   }
 
+  /// Профиль соседа пришёл по Bluetooth — обновить чат и список соседей.
+  void applyPeerProfileSnap(String deviceId, Map<String, dynamic> body) {
+    final chat = _chat;
+    final mesh = _mesh;
+    if (chat != null) chat.applyProfileSnap(deviceId, body);
+    mesh?.applyProfileSnap(deviceId, body);
+    if (!_disposed) notifyListeners();
+  }
+
   void _publishHints() {
     final mesh = _mesh;
     final chat = _chat;

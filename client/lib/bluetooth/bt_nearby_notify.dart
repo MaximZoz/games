@@ -61,12 +61,14 @@ final btNearbyNotifyProvider = Provider<void>((ref) {
     seenPeers.removeWhere((id) => !nearbyNow.contains(id));
 
     final lobbies = nearbyLobbiesOf(hub.mesh);
-    final lobbyIds = {for (final lobby in lobbies) lobby.hostId};
+    String lobbyKey(BtNearbyLobby lobby) => '${lobby.hostId}:${lobby.nonce}';
+    final lobbyIds = {for (final lobby in lobbies) lobbyKey(lobby)};
     if (!primed) {
       seenLobbies.addAll(lobbyIds);
     } else {
       for (final lobby in lobbies) {
-        if (!seenLobbies.add(lobby.hostId)) continue;
+        final key = lobbyKey(lobby);
+        if (!seenLobbies.add(key)) continue;
         if (kIsWeb || !localNotificationsSupported()) continue;
         final settings = <String, String>{
           for (final entry in lobby.settings.entries)
@@ -76,7 +78,7 @@ final btNearbyNotifyProvider = Provider<void>((ref) {
         if (pathsMatch(path, url.split('?').first)) continue;
         final gameName =
             gameRegistry.find(lobby.game)?.localizedName(l10n) ?? lobby.game;
-        final tag = 'bt_lobby_${lobby.hostId}';
+        final tag = 'bt_lobby_$key';
         unawaited(
           showLocalNotification(
             title: l10n.btLobbyNotifyTitle,

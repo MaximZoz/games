@@ -198,6 +198,27 @@ class BtMesh extends ChangeNotifier {
   bool isInRange(String deviceId) => _inRangeNow(deviceId);
 
   /// Чат и партия говорят, кого не снимать и у кого лежит неотправленное.
+  void applyProfileSnap(String deviceId, Map<String, dynamic> body) {
+    final peer = _peers[deviceId];
+    if (peer == null) return;
+    final name = (body['name'] ?? '').toString().trim();
+    final uid = (body['uid'] ?? peer.accountId)?.toString();
+    _peers[deviceId] = BtPeer(
+      deviceId: deviceId,
+      name: name.isEmpty ? peer.name : name,
+      avatarKind: (body['ak'] ?? peer.avatarKind).toString(),
+      avatarValue:
+          body.containsKey('av') ? body['av']?.toString() : peer.avatarValue,
+      frameCode:
+          body.containsKey('fc') ? body['fc']?.toString() : peer.frameCode,
+      frameColor:
+          body.containsKey('fl') ? body['fl']?.toString() : peer.frameColor,
+      accountId: uid,
+      status: peer.status,
+    );
+    notifyListeners();
+  }
+
   void setChannelHints(BtChannelHints hints) {
     final sig = _hintSignature(hints);
     if (sig == _hintSig) return;

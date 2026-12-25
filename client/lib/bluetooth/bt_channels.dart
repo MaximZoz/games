@@ -225,9 +225,10 @@ BtChoice btChooseLink({
   if (gameActive || maxPeers <= 0) {
     return BtChoice(schedule: schedule);
   }
+  final urgent = _pickUrgent(waiters);
   final gap = schedule.lastStep != null &&
       now.difference(schedule.lastStep!) < timing.step;
-  if (gap) return BtChoice(schedule: schedule);
+  if (gap && urgent == null) return BtChoice(schedule: schedule);
 
   final occupied = slots.length;
   final pending = schedule.pendingHandle;
@@ -244,7 +245,6 @@ BtChoice btChooseLink({
     }
   }
 
-  final urgent = _pickUrgent(waiters);
   if (urgent != null) {
     if (occupied < maxPeers) {
       return BtChoice(

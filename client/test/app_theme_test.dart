@@ -31,7 +31,8 @@ void main() {
     expect(light.danger, const Color(0xFFE53935));
     expect(light.success, const Color(0xFF2E7D32));
     expect(light.buttonBorder, const Color(0xFFB3B3E6));
-    expect(light.buttonFill, light.surfaceUnified);
+    expect(light.buttonFillOpaque, light.surfaceUnified);
+    expect(light.buttonFill.a, lessThan(1.0));
     expect(light.brightness, Brightness.light);
     expect(AppColors.surfaceUnified, light.surfaceUnified);
     expect(AppColors.buttonBorder, light.buttonBorder);

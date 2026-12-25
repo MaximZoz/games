@@ -3,6 +3,7 @@ import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
 import 'package:multigames_ui/widgets/gradient_border.dart';
 
 import '../app_theme.dart';
+import 'seasonal_glass_scope.dart';
 
 /// Карточка с градиентной рамкой: цвета темы едут по контуру.
 class GradientCard extends StatefulWidget {
@@ -78,7 +79,7 @@ class _GradientCardState extends State<GradientCard>
   @override
   Widget build(BuildContext context) {
     dependOnAppTheme(context);
-    final card = _buildCard();
+    final card = SeasonalGlassReporter(child: _buildCard());
     if (!widget.animate) {
       return widget.margin != null
           ? Container(margin: widget.margin, child: card)

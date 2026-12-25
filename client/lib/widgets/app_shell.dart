@@ -51,6 +51,8 @@ import 'package:multigames_client/ui/widgets/game_fly_overlay.dart';
 import 'package:multigames_client/ui/widgets/coin_icon.dart';
 import 'package:multigames_client/ui/widgets/gradient_background.dart';
 import 'package:multigames_client/ui/widgets/seasonal_background.dart';
+import 'package:multigames_client/ui/widgets/seasonal_foreground.dart';
+import 'package:multigames_client/ui/widgets/seasonal_glass_scope.dart';
 import 'package:multigames_client/season/season_provider.dart';
 import 'package:multigames_client/ui/widgets/keyboard_inset_hud.dart';
 import 'package:multigames_client/shop/pending_purchases.dart';
@@ -339,6 +341,7 @@ class AppShell extends ConsumerStatefulWidget {
 class _AppShellState extends ConsumerState<AppShell> {
   /// Слот левой иконки тулбара переживает смену Flexible/Expanded.
   final GlobalKey _toolbarSlotKey = GlobalKey();
+  final SeasonalGlassScopeData _seasonalGlass = SeasonalGlassScopeData();
 
   Widget _shellToolbarLeading({
     required bool narrow,
@@ -1123,7 +1126,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       children: [
         // Одна заливка: status bar (чёлка) + тулбар — тот же цвет, что низ.
         ColoredBox(
-          color: AppColors.surfaceUnified,
+          color: Colors.transparent,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1447,7 +1450,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         child: IgnorePointer(
           ignoring: navCollapsed,
           child: ColoredBox(
-            color: AppColors.surfaceUnified,
+            color: Colors.transparent,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1487,15 +1490,17 @@ class _AppShellState extends ConsumerState<AppShell> {
         updateState.deferredUntilGameEnd &&
         !updateState.bannerDismissed;
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        const Positioned.fill(
-          child: GradientBackground(
-            cloudIntensity: 0.7,
-            child: SizedBox.expand(),
+    return SeasonalGlassScope(
+      notifier: _seasonalGlass,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Positioned.fill(
+            child: GradientBackground(
+              cloudIntensity: 0.7,
+              child: SizedBox.expand(),
+            ),
           ),
-        ),
         // Свой Messenger: SnackBar привязан к этому Scaffold с bottom nav,
         // а не к корневому на весь экран.
         ScaffoldMessenger(
@@ -1557,7 +1562,9 @@ class _AppShellState extends ConsumerState<AppShell> {
             top: topInset,
             child: const KeyboardInsetHud(),
           ),
-      ],
+          const Positioned.fill(child: SeasonalForegroundLayer()),
+        ],
+      ),
     );
   }
 }
@@ -1589,7 +1596,7 @@ class _AppUpdateBanner extends StatelessWidget {
       color: Colors.transparent,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColors.surfaceCard.withValues(alpha: 0.96),
+          color: AppColors.surfaceCardTranslucent,
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(

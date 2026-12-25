@@ -1162,7 +1162,7 @@ class _CollectionInvTile extends StatelessWidget {
     final title =
         catalogTitle(item.code, fallback: item.title, l10n: context.l10n);
     return Material(
-      color: AppColors.surfaceCard,
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(14),
       child: Container(
         decoration: BoxDecoration(

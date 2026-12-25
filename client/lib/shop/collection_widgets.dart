@@ -8,6 +8,7 @@ import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/shop/animated_emoji_util.dart';
 import 'package:multigames_client/shop/collection_condition.dart';
 import 'package:multigames_client/shop/collection_condition_scale.dart';
+import 'package:multigames_client/core/offline_disk_cache.dart';
 import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
@@ -592,6 +593,20 @@ class _CollectionFullscreenState extends State<_CollectionFullscreen> {
 
 /// Секция коллекций в карточке пользователя (по клику на аватар).
 /// Загружает витрину по [userId]; если пусто — ничего не рисует.
+Future<List<InventoryItem>> _peerShowcase(WidgetRef ref, String userId) async {
+  final id = userId.trim();
+  if (id.isEmpty) return const [];
+  try {
+    final online =
+        await ref.read(shopRepositoryProvider).listCollectionsShowcase(id);
+    if (online.isNotEmpty) {
+      await OfflineDiskCache.savePeerShowcase(id, online);
+      return online;
+    }
+  } catch (_) {}
+  return await OfflineDiskCache.loadPeerShowcase(id) ?? const [];
+}
+
 class PeerCollectionsSection extends ConsumerWidget {
   const PeerCollectionsSection({
     super.key,
@@ -606,7 +621,7 @@ class PeerCollectionsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (userId.trim().isEmpty) return const SizedBox.shrink();
     return FutureBuilder<List<InventoryItem>>(
-      future: ref.read(shopRepositoryProvider).listCollectionsShowcase(userId),
+      future: _peerShowcase(ref, userId),
       builder: (context, snap) {
         final items = snap.data ?? const <InventoryItem>[];
         if (items.isEmpty) return const SizedBox.shrink();

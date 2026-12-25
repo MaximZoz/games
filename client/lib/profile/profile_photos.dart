@@ -8,6 +8,7 @@ import 'package:multigames_client/auth/auth_repository.dart';
 import 'package:multigames_client/core/api_client.dart';
 import 'package:multigames_client/core/api_config.dart';
 import 'package:multigames_client/core/locale_provider.dart';
+import 'package:multigames_client/core/offline_disk_cache.dart';
 
 const int maxProfilePhotos = 3;
 
@@ -186,6 +187,15 @@ final profilePhotosRepositoryProvider = Provider<ProfilePhotosRepository>((ref) 
 
 final profilePhotosProvider = FutureProvider.autoDispose
     .family<List<ProfilePhotoMeta>, String>((ref, userId) async {
-  if (userId.trim().isEmpty) return const [];
-  return ref.watch(profilePhotosRepositoryProvider).listPhotos(userId);
+  final id = userId.trim();
+  if (id.isEmpty) return const [];
+  try {
+    final online =
+        await ref.watch(profilePhotosRepositoryProvider).listPhotos(id);
+    if (online.isNotEmpty) {
+      await OfflineDiskCache.savePeerProfilePhotos(id, online);
+      return online;
+    }
+  } catch (_) {}
+  return await OfflineDiskCache.loadPeerProfilePhotos(id) ?? const [];
 });

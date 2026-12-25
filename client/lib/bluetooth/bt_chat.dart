@@ -1215,6 +1215,28 @@ class BtChatController extends ChangeNotifier {
     }
   }
 
+  void applyProfileSnap(String deviceId, Map<String, dynamic> body) {
+    final thread = _threads[deviceId];
+    if (thread != null) {
+      final name = (body['name'] ?? '').toString().trim();
+      if (name.isNotEmpty) thread.name = name;
+      final ak = (body['ak'] ?? '').toString();
+      if (ak.isNotEmpty) thread.avatarKind = ak;
+      if (body.containsKey('av')) {
+        thread.avatarValue = body['av']?.toString();
+      }
+      if (body.containsKey('fc')) {
+        thread.frameCode = body['fc']?.toString();
+      }
+      if (body.containsKey('fl')) {
+        thread.frameColor = body['fl']?.toString();
+      }
+      final uid = (body['uid'] ?? '').toString();
+      if (btIsAccountId(uid)) thread.accountId = uid.trim();
+      _changed();
+    }
+  }
+
   /// Скрыть соседа, стереть локальную переписку и отбрасывать входящие.
   void block(String deviceId) {
     final snap = _entry(deviceId);

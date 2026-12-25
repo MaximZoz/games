@@ -11,6 +11,7 @@ import 'package:multigames_client/core/offline_disk_cache.dart';
 import 'package:multigames_client/games/games_repository.dart';
 import 'package:multigames_client/pets/pets_provider.dart';
 import 'package:multigames_client/pets/pets_repository.dart';
+import 'package:multigames_client/profile/profile_photos.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
 
 const String btProfileTopic = 'profile';
@@ -78,10 +79,10 @@ class BtProfileSync {
       return;
     }
     if (kind != 'snap') return;
-    await _applySnapshot(body);
+    await _applySnapshot(message.from, body);
   }
 
-  Future<void> _applySnapshot(Map<String, dynamic> body) async {
+  Future<void> _applySnapshot(String deviceId, Map<String, dynamic> body) async {
     final account = (body['uid'] ?? '').toString();
     if (!btIsAccountId(account)) return;
     final capsRaw = body['caps'];
@@ -125,6 +126,42 @@ class BtProfileSync {
         await OfflineDiskCache.savePeerHeadToHead(account, mine);
       } catch (_) {}
     }
+    final showcaseRaw = body['showcase'];
+    if (showcaseRaw is List) {
+      try {
+        final items = showcaseRaw
+            .whereType<Map>()
+            .map((e) => InventoryItem.fromJson(Map<String, dynamic>.from(e)))
+            .where((e) => e.code.isNotEmpty)
+            .toList();
+        if (items.isNotEmpty) {
+          await OfflineDiskCache.savePeerShowcase(account, items);
+        }
+      } catch (_) {}
+    }
+    final photosRaw = body['photos'];
+    if (photosRaw is List) {
+      try {
+        final metas = <ProfilePhotoMeta>[];
+        for (final raw in photosRaw.whereType<Map>()) {
+          final map = Map<String, dynamic>.from(raw);
+          final id = (map['id'] ?? '').toString();
+          if (id.isEmpty) continue;
+          metas.add(
+            ProfilePhotoMeta(
+              id: id,
+              userId: account,
+              slot: (map['slot'] as num?)?.toInt() ?? 0,
+              imageMime: (map['m'] ?? 'image/jpeg').toString(),
+            ),
+          );
+        }
+        if (metas.isNotEmpty) {
+          await OfflineDiskCache.savePeerProfilePhotos(account, metas);
+        }
+      } catch (_) {}
+    }
+    _hub.applyPeerProfileSnap(deviceId, body);
   }
 
   Future<Map<String, dynamic>?> _buildPayload({String? viewerAccountId}) async {
@@ -139,6 +176,13 @@ class BtProfileSync {
       pet = PetPublicSnapshot.fromOwn(ownPet);
     }
     final stats = await OfflineDiskCache.loadGameStats(userId);
+    List<InventoryItem>? showcase =
+        await OfflineDiskCache.loadPeerShowcase(userId);
+    showcase ??= (await OfflineDiskCache.loadInventory(userId))
+        ?.where((e) => e.kind == 'collection')
+        .take(12)
+        .toList();
+    final photos = await OfflineDiskCache.loadPeerProfilePhotos(userId);
     HeadToHead? h2h;
     final viewer = viewerAccountId?.trim() ?? '';
     if (btIsAccountId(viewer)) {
@@ -150,6 +194,17 @@ class BtProfileSync {
       if (pet != null) 'pet': pet.toJson(),
       if (stats != null && !stats.isEmpty) 'stats': _statsJson(stats),
       if (h2h != null && !h2h.isEmpty) 'h2h': _h2hJson(h2h),
+      if (showcase != null && showcase.isNotEmpty)
+        'showcase': showcase.map((e) => e.toJson()).toList(),
+      if (photos != null && photos.isNotEmpty)
+        'photos': [
+          for (final p in photos)
+            {
+              'id': p.id,
+              'slot': p.slot,
+              'm': p.imageMime,
+            },
+        ],
       'name': profile.name,
       'ak': profile.avatarKind,
       if (profile.avatarValue != null) 'av': profile.avatarValue,
@@ -181,7 +236,11 @@ class BtProfileSync {
 Future<void> requestBtProfileSync(WidgetRef ref, String deviceId) async {
   final hub = ref.read(btHubProvider);
   if (!hub.ready) return;
-  hub.profileSync
-      .request(deviceId, viewerAccountId: ref.read(authStateProvider).valueOrNull?.id);
+  final viewerId = ref.read(authStateProvider).valueOrNull?.id;
+  hub.profileSync.request(deviceId, viewerAccountId: viewerId);
   ref.invalidate(peerPetProvider);
+  final account = hub.chat.accountIdFor(deviceId);
+  if (account != null && account.isNotEmpty) {
+    ref.invalidate(profilePhotosProvider(account));
+  }
 }
