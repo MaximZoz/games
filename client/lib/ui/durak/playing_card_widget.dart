@@ -181,6 +181,10 @@ class _PlayingCardFacePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = GamePalette.cardFace,
+    );
     final cornerW = size.width * kPlayingCardCornerWidthFactor;
     final cornerH = size.height * kPlayingCardCornerHeightFactor;
     final padX = size.width * 0.04;

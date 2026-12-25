@@ -867,13 +867,63 @@ class UserGameSettingsNotifier
 /// Параметр — userId статистики: null/пусто = своя статистика.
 final gameStatsProvider =
     FutureProvider.autoDispose.family<GameStats, String?>((ref, userId) async {
+  final offline = ref.watch(isOfflineProvider);
+  final resolved = userId?.trim();
+  final me = ref.watch(authStateProvider).valueOrNull?.id;
+  final target = (resolved == null || resolved.isEmpty) ? me : resolved;
+  if (target == null || target.isEmpty) {
+    return const GameStats(
+      wins: 0,
+      draws: 0,
+      losses: 0,
+      totalPlayed: 0,
+      winRate: 0,
+      totalDurationSec: 0,
+      topWon: [],
+      topDrawn: [],
+      topLost: [],
+    );
+  }
+  if (offline) {
+    final cached = target == me
+        ? await OfflineDiskCache.loadGameStats(target)
+        : await OfflineDiskCache.loadPeerGameStats(target);
+    if (cached != null) return cached;
+  }
   final repo = ref.watch(gamesRepositoryProvider);
-  return repo.getStats(userId: userId);
+  try {
+    final stats = await repo.getStats(userId: resolved);
+    if (target == me) {
+      await OfflineDiskCache.saveGameStats(target, stats);
+    } else {
+      await OfflineDiskCache.savePeerGameStats(target, stats);
+    }
+    return stats;
+  } catch (_) {
+    final cached = target == me
+        ? await OfflineDiskCache.loadGameStats(target)
+        : await OfflineDiskCache.loadPeerGameStats(target);
+    if (cached != null) return cached;
+    rethrow;
+  }
 });
 
 /// Счёт head-to-head между текущим игроком и указанным соперником.
 final headToHeadProvider = FutureProvider.autoDispose
     .family<HeadToHead, String>((ref, opponentId) async {
+  final offline = ref.watch(isOfflineProvider);
+  if (offline) {
+    final cached = await OfflineDiskCache.loadPeerHeadToHead(opponentId);
+    if (cached != null) return cached;
+  }
   final repo = ref.watch(gamesRepositoryProvider);
-  return repo.getHeadToHead(opponentId);
+  try {
+    final h2h = await repo.getHeadToHead(opponentId);
+    await OfflineDiskCache.savePeerHeadToHead(opponentId, h2h);
+    return h2h;
+  } catch (_) {
+    final cached = await OfflineDiskCache.loadPeerHeadToHead(opponentId);
+    if (cached != null) return cached;
+    rethrow;
+  }
 });

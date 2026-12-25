@@ -10,6 +10,7 @@ import 'package:multigames_client/bluetooth/bt_group_chat.dart';
 import 'package:multigames_client/bluetooth/bt_lobby.dart';
 import 'package:multigames_client/bluetooth/bt_mesh.dart';
 import 'package:multigames_client/bluetooth/bt_radio.dart';
+import 'package:multigames_client/bluetooth/bt_profile_sync.dart';
 import 'package:multigames_client/bluetooth/bt_table.dart';
 import 'package:multigames_client/games/offline_session_hold.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -145,6 +146,7 @@ class BtHub extends ChangeNotifier {
   BtChatController? _chat;
   BtGroupChatController? _groupChat;
   BtLobby? _lobby;
+  BtProfileSync? _profileSync;
   BtProfile _profile = const BtProfile();
   // Сохраняем последний флаг офлайна: радио больше от него не зависит.
   bool _offline = false;
@@ -167,6 +169,8 @@ class BtHub extends ChangeNotifier {
   BtChatController get chat => _chat!;
   BtGroupChatController get groupChat => _groupChat!;
   BtLobby get lobby => _lobby!;
+
+  BtProfileSync get profileSync => _profileSync!;
 
   String? get groupChatId => btLiveGroupChatId;
 
@@ -243,6 +247,7 @@ class BtHub extends ChangeNotifier {
       selfId: () => mesh.identity.deviceId,
     );
     _lobby = BtLobby(mesh: mesh, self: () => selfSeat, random: _random);
+    _profileSync = BtProfileSync(this)..attach();
     _gameSub = mesh.on(btGameTopic).listen(_onGameMessage);
     mesh.addListener(_onChild);
     chat.addListener(_onChild);
@@ -527,6 +532,7 @@ class BtHub extends ChangeNotifier {
     unawaited(_gameSub?.cancel());
     _lobby?.removeListener(notifyListeners);
     _lobby?.removeListener(_onChild);
+    _profileSync?.detach();
     _lobby?.dispose();
     _chat?.removeListener(_onChild);
     _chat?.dispose();

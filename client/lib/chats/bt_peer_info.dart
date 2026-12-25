@@ -5,6 +5,8 @@ import 'package:multigames_client/chats/bt_offline_avatar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
+import 'package:multigames_client/bluetooth/bt_ids.dart';
+import 'package:multigames_client/bluetooth/bt_profile_sync.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/friends/friends_provider.dart';
@@ -18,6 +20,7 @@ import 'package:multigames_client/ui/avatar_memory_cache.dart';
 import 'package:multigames_client/ui/widgets/framed_avatar.dart';
 import 'package:multigames_client/ui/widgets/presence_avatar_badge.dart';
 import 'package:multigames_client/ui/widgets/ui_kit.dart';
+import 'package:multigames_client/ui/widgets/user_profile_dialog.dart';
 
 const List<IconData> _btPresetAvatarIcons = [
   Icons.face_rounded,
@@ -122,6 +125,45 @@ String btPeerChatLocation({
   }
   if (back.isNotEmpty) params['game'] = back;
   return Uri(path: btChatPath(deviceId), queryParameters: params).toString();
+}
+
+/// Полный профиль соседа по Bluetooth, если известен аккаунт; иначе компактная карточка.
+Future<void> openBtPeerProfile({
+  required BuildContext context,
+  required WidgetRef ref,
+  required BtChatEntry entry,
+  bool showMessage = true,
+  String messageFrom = 'chats',
+  String? messageReturnPath,
+}) async {
+  final hub = ref.read(btHubProvider);
+  final account =
+      hub.ready ? hub.chat.accountIdFor(entry.deviceId) : null;
+  unawaited(requestBtProfileSync(ref, entry.deviceId));
+  if (btIsAccountId(account)) {
+    await showUserProfileDialog(
+      context: context,
+      ref: ref,
+      userId: account!,
+      displayName: entry.name,
+      avatarKind: entry.avatarKind,
+      avatarValue: entry.avatarValue,
+      frameCode: entry.frameCode,
+      frameColor: entry.frameColor,
+      messageFrom: messageFrom,
+      messageReturnPath: messageReturnPath,
+      showMessageButton: showMessage,
+    );
+    return;
+  }
+  await showBtPeerInfoDialog(
+    context: context,
+    ref: ref,
+    entry: entry,
+    showMessage: showMessage,
+    messageFrom: messageFrom,
+    messageReturnPath: messageReturnPath,
+  );
 }
 
 /// Карточка соседа — как профиль в онлайн-чате, без серверных разделов.

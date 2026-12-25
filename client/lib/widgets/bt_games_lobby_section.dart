@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_lobby.dart';
+import 'package:multigames_client/bluetooth/bt_visible_lobbies.dart';
 import 'package:multigames_client/bluetooth/bt_nav.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/games/framework/game_registry.dart';
@@ -23,7 +24,7 @@ class BtGamesLobbySection extends ConsumerWidget {
     if (!hub.ready || hub.phase != BtHubPhase.on) {
       return const SizedBox.shrink();
     }
-    final lobbies = nearbyLobbiesOf(hub.mesh);
+    final lobbies = btVisibleLobbies(hub);
     if (lobbies.isEmpty) return const SizedBox.shrink();
     final l10n = context.l10n;
     final narrow = isNarrow(context);
@@ -60,13 +61,16 @@ class BtGamesLobbySection extends ConsumerWidget {
                     key: ValueKey('bt-lobby-section-join-${lobby.hostId}'),
                     label: l10n.btLobbyJoin,
                     onPressed: () {
+                      final self = hub.mesh.identity.deviceId;
+                      final settings = {
+                        for (final entry in lobby.settings.entries)
+                          entry.key.toString(): entry.value.toString(),
+                      };
                       context.go(btLobbyPath(
                         lobby.game,
-                        {
-                          for (final entry in lobby.settings.entries)
-                            entry.key.toString(): entry.value.toString(),
-                        },
-                        joinHostId: lobby.hostId,
+                        settings,
+                        joinHostId:
+                            lobby.hostId == self ? null : lobby.hostId,
                       ));
                     },
                   ),

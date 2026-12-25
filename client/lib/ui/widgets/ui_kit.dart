@@ -8,6 +8,7 @@ export 'framed_button.dart';
 export 'framed_icon_button.dart';
 export 'gradient_background.dart';
 export 'gradient_card.dart';
+export 'package:multigames_ui/widgets/theme_gradient_loader.dart';
 export 'package:multigames_ui/widgets/gradient_border.dart';
 export 'package:multigames_ui/widgets/border_animation_scope.dart';
 export 'message_banner.dart';
