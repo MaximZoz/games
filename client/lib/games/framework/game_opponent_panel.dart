@@ -18,6 +18,7 @@ import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/widgets/app_snack_bar.dart';
 import 'package:multigames_client/ui/widgets/game_screen_widgets.dart';
 import 'package:multigames_client/ui/widgets/user_profile_dialog.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Соперник, каким его знает партия.
 class GameOpponent {
@@ -382,11 +383,11 @@ class GameOpponentPanel extends ConsumerWidget {
       borderWidth: _frameWidth,
       radius: 999,
       onExpired: onTurnExpired,
-      child: GestureDetector(
-        onTap: bot
-            ? null
-            : onTap,
-        child: GamePlayerAvatar(
+      child: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: GestureDetector(
+          onTap: bot ? null : onTap,
+          child: GamePlayerAvatar(
           displayName: name,
           avatarKind: opponent.avatarKind,
           avatarValue: opponent.avatarValue,
@@ -394,6 +395,7 @@ class GameOpponentPanel extends ConsumerWidget {
           frameCode: opponent.frameCode,
           frameColor: opponent.frameColor,
           compact: true,
+          ),
         ),
       ),
     );
@@ -401,10 +403,12 @@ class GameOpponentPanel extends ConsumerWidget {
       message: bot ? '' : context.l10n.userInfoTitle,
       child: MouseRegion(
         cursor: bot ? MouseCursor.defer : SystemMouseCursors.click,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: bot ? null : onTap,
-          child: ConstrainedBox(
+        child: AppMagnifySurface(
+          fillColor: Colors.transparent,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: bot ? null : onTap,
+            child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: maxWidth),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -428,6 +432,7 @@ class GameOpponentPanel extends ConsumerWidget {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

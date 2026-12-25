@@ -2760,11 +2760,15 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                         message: context.l10n.userInfoTitle,
                         child: MouseRegion(
                           cursor: SystemMouseCursors.click,
-                          child: GestureDetector(
-                            onTap: () =>
-                                unawaited(_showGroupParticipantsSheet(chat)),
-                            behavior: HitTestBehavior.opaque,
-                            child: _buildGroupAvatarStack(chat, radius: 18),
+                          child: AppMagnifySurface(
+                            fillColor: Colors.transparent,
+                            child: GestureDetector(
+                              onTap: () => unawaited(
+                                _showGroupParticipantsSheet(chat),
+                              ),
+                              behavior: HitTestBehavior.opaque,
+                              child: _buildGroupAvatarStack(chat, radius: 18),
+                            ),
                           ),
                         ),
                       )
@@ -2774,25 +2778,30 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                           cursor: infoUser == null
                               ? SystemMouseCursors.basic
                               : SystemMouseCursors.click,
-                          child: GestureDetector(
-                            key: _isBtRoom
-                                ? const ValueKey('bt-room-avatar')
-                                : null,
-                            onTap: infoUser == null
-                                ? null
-                                : () {
-                                    final user = infoUser;
-                                    unawaited(
-                                      _showUserInfoDialog(user,
-                                          presence: presence),
-                                    );
-                                  },
-                            behavior: HitTestBehavior.opaque,
-                            child: _buildPeerAvatar(
-                              user: peerUser,
-                              fallbackTitle: title,
-                              radius: 18,
-                              isOnline: presence?.online,
+                          child: AppMagnifySurface(
+                            fillColor: Colors.transparent,
+                            child: GestureDetector(
+                              key: _isBtRoom
+                                  ? const ValueKey('bt-room-avatar')
+                                  : null,
+                              onTap: infoUser == null
+                                  ? null
+                                  : () {
+                                      final user = infoUser;
+                                      unawaited(
+                                        _showUserInfoDialog(
+                                          user,
+                                          presence: presence,
+                                        ),
+                                      );
+                                    },
+                              behavior: HitTestBehavior.opaque,
+                              child: _buildPeerAvatar(
+                                user: peerUser,
+                                fallbackTitle: title,
+                                radius: 18,
+                                isOnline: presence?.online,
+                              ),
                             ),
                           ),
                         ),
@@ -2803,16 +2812,19 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                 child: isGroup
                     ? MouseRegion(
                         cursor: SystemMouseCursors.click,
-                        child: GestureDetector(
-                          onTap: () =>
-                              unawaited(_showGroupParticipantsSheet(chat)),
-                          behavior: HitTestBehavior.opaque,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                title,
+                        child: AppMagnifySurface(
+                          fillColor: Colors.transparent,
+                          child: GestureDetector(
+                            onTap: () => unawaited(
+                              _showGroupParticipantsSheet(chat),
+                            ),
+                            behavior: HitTestBehavior.opaque,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: Theme.of(context)
@@ -2835,39 +2847,57 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                 ),
                               ),
                             ],
+                            ),
                           ),
                         ),
                       )
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleLarge
-                                ?.copyWith(
-                                  color: AppColors.textPrimary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                          ),
-                          if (statusText != null && statusText.isNotEmpty)
-                            Text(
-                              statusText,
-                              key: _isBtRoom
-                                  ? const ValueKey('bt-room-status')
-                                  : null,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 12,
+                    : AppMagnifySurface(
+                        fillColor: Colors.transparent,
+                        child: GestureDetector(
+                          onTap: infoUser == null
+                              ? null
+                              : () {
+                                  final user = infoUser;
+                                  unawaited(
+                                    _showUserInfoDialog(
+                                      user,
+                                      presence: presence,
+                                    ),
+                                  );
+                                },
+                          behavior: HitTestBehavior.opaque,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleLarge
+                                    ?.copyWith(
+                                      color: AppColors.textPrimary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                               ),
-                            ),
-                        ],
+                              if (statusText != null && statusText.isNotEmpty)
+                                Text(
+                                  statusText,
+                                  key: _isBtRoom
+                                      ? const ValueKey('bt-room-status')
+                                      : null,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
                       ),
               ),
               if (!widget.hidePeerActions)
@@ -5092,45 +5122,40 @@ class _ChatCoinsCreditCardState extends ConsumerState<_ChatCoinsCreditCard> {
 
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 280),
-      child: Material(
-        color: Colors.transparent,
-        child: Ink(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: AppColors.accentStart.withValues(alpha: 0.35),
-              width: 1.5,
+      child: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: Material(
+          color: Colors.transparent,
+          child: Ink(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: AppColors.accentStart.withValues(alpha: 0.35),
+                width: 1.5,
+              ),
+              color: Colors.transparent,
             ),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                AppColors.surfaceCard,
-                AppColors.accentSoft.withValues(alpha: 0.55),
-              ],
-            ),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [AppColors.accentStart, AppColors.accentEnd],
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [AppColors.accentStart, AppColors.accentEnd],
+                        ),
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.monetization_on_rounded,
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.monetization_on_rounded,
                       color: Colors.white,
                       size: 26,
                     ),
@@ -5234,6 +5259,7 @@ class _ChatCoinsCreditCardState extends ConsumerState<_ChatCoinsCreditCard> {
                 ),
             ],
           ),
+        ),
         ),
       ),
     );

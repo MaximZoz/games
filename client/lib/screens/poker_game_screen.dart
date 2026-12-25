@@ -2395,26 +2395,31 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
           AnimatedOpacity(
             duration: const Duration(milliseconds: 220),
             opacity: dim ? 0.35 : 1,
-            child: GestureDetector(
-              onTap: () => unawaited(_showPlayerCard(p)),
-              behavior: HitTestBehavior.opaque,
-              child: GamePlayerAvatar(
-                userId: p.id,
-                displayName: _playerName(p),
-                avatarKind: p.avatarKind,
-                avatarValue: p.avatarValue,
-                frameCode: p.frameCode,
-                frameColor: p.frameColor,
-                compact: true,
+            child: AppMagnifySurface(
+              fillColor: Colors.transparent,
+              child: GestureDetector(
+                onTap: () => unawaited(_showPlayerCard(p)),
+                behavior: HitTestBehavior.opaque,
+                child: GamePlayerAvatar(
+                  userId: p.id,
+                  displayName: _playerName(p),
+                  avatarKind: p.avatarKind,
+                  avatarValue: p.avatarValue,
+                  frameCode: p.frameCode,
+                  frameColor: p.frameColor,
+                  compact: true,
+                ),
               ),
             ),
           ),
         const SizedBox(height: 4),
         // Рамка только на ход — idle без обводки, padding стабильный.
-        GestureDetector(
-          onTap: () => unawaited(_showPlayerCard(p)),
-          behavior: HitTestBehavior.opaque,
-          child: TurnTimerBorder(
+        AppMagnifySurface(
+          fillColor: Colors.transparent,
+          child: GestureDetector(
+            onTap: () => unawaited(_showPlayerCard(p)),
+            behavior: HitTestBehavior.opaque,
+            child: TurnTimerBorder(
             key: ValueKey('poker-seat-${p.seat}-${game.turnDeadline}'),
             // 1×1: время хода показывает рамка карточки соперника.
             active: acting && !duel,
@@ -2424,6 +2429,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
             radius: 10,
             showIdleBorder: false,
             child: namePlate,
+          ),
           ),
         ),
       ],
@@ -2856,17 +2862,20 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
           AnimatedOpacity(
             duration: const Duration(milliseconds: 220),
             opacity: dim ? 0.35 : 1,
-            child: GestureDetector(
-              onTap: () => unawaited(_showPlayerCard(me)),
-              behavior: HitTestBehavior.opaque,
-              child: GamePlayerAvatar(
-                userId: me.id,
-                displayName: _playerName(me),
-                avatarKind: heroAvatar.kind,
-                avatarValue: heroAvatar.value,
-                frameCode: me.frameCode,
-                frameColor: me.frameColor,
-                compact: true,
+            child: AppMagnifySurface(
+              fillColor: Colors.transparent,
+              child: GestureDetector(
+                onTap: () => unawaited(_showPlayerCard(me)),
+                behavior: HitTestBehavior.opaque,
+                child: GamePlayerAvatar(
+                  userId: me.id,
+                  displayName: _playerName(me),
+                  avatarKind: heroAvatar.kind,
+                  avatarValue: heroAvatar.value,
+                  frameCode: me.frameCode,
+                  frameColor: me.frameColor,
+                  compact: true,
+                ),
               ),
             ),
           ),
@@ -2879,19 +2888,22 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              GestureDetector(
-                onTap: () => unawaited(_showPlayerCard(me)),
-                behavior: HitTestBehavior.opaque,
-                child: RepaintBoundary(
-                  child: TurnTimerBorder(
-                    key: ValueKey('poker-hero-${game.turnDeadline}'),
-                    active: acting,
-                    turnDeadline: game.turnDeadline,
-                    turnTimeSec: game.turnTimeSec,
-                    borderWidth: borderW,
-                    radius: 10,
-                    showIdleBorder: false,
-                    child: namePlate,
+              AppMagnifySurface(
+                fillColor: Colors.transparent,
+                child: GestureDetector(
+                  onTap: () => unawaited(_showPlayerCard(me)),
+                  behavior: HitTestBehavior.opaque,
+                  child: RepaintBoundary(
+                    child: TurnTimerBorder(
+                      key: ValueKey('poker-hero-${game.turnDeadline}'),
+                      active: acting,
+                      turnDeadline: game.turnDeadline,
+                      turnTimeSec: game.turnTimeSec,
+                      borderWidth: borderW,
+                      radius: 10,
+                      showIdleBorder: false,
+                      child: namePlate,
+                    ),
                   ),
                 ),
               ),

@@ -560,13 +560,16 @@ class ProfilePhotosGalleryBody extends StatelessWidget {
                   color: AppColors.accentSoft,
                   borderRadius: BorderRadius.circular(14),
                   clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    key: ValueKey('profile-photo-thumb-${photos[i].id}'),
-                    onTap: () => onOpenPhoto(i),
-                    child: SizedBox(
+                  child: AppMagnifySurface(
+                    fillColor: AppColors.accentSoft,
+                    child: InkWell(
+                      key: ValueKey('profile-photo-thumb-${photos[i].id}'),
+                      onTap: () => onOpenPhoto(i),
+                      child: SizedBox(
                       width: cardW,
                       height: cardW,
                       child: imageBuilder(photos[i]),
+                      ),
                     ),
                   ),
                 ),

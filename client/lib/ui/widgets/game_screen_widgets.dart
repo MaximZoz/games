@@ -37,6 +37,7 @@ import 'package:multigames_client/ui/widgets/framed_icon_button.dart';
 import 'package:multigames_client/ui/widgets/game_fly_overlay.dart';
 import 'package:multigames_client/ui/widgets/game_outcome_panel.dart';
 import 'package:multigames_client/ui/widgets/gradient_card.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 import 'package:multigames_game_kit/theme/turn_timer_style.dart';
 
 /// Салют при победе — общий для всех игр.
@@ -542,10 +543,12 @@ class GameOpponentCard extends StatelessWidget {
             message: infoTooltip,
             child: MouseRegion(
               cursor: SystemMouseCursors.click,
-              child: GestureDetector(
-                onTap: onAvatarTap ?? onInfoTap,
-                behavior: HitTestBehavior.opaque,
-                child: GamePlayerAvatar(
+              child: AppMagnifySurface(
+                fillColor: Colors.transparent,
+                child: GestureDetector(
+                  onTap: onAvatarTap ?? onInfoTap,
+                  behavior: HitTestBehavior.opaque,
+                  child: GamePlayerAvatar(
                   displayName: displayName,
                   avatarKind: avatarKind,
                   avatarValue: avatarValue,
@@ -553,6 +556,7 @@ class GameOpponentCard extends StatelessWidget {
                   frameCode: frameCode,
                   frameColor: frameColor,
                   compact: compact,
+                  ),
                 ),
               ),
             ),
@@ -563,10 +567,12 @@ class GameOpponentCard extends StatelessWidget {
               message: infoTooltip,
               child: MouseRegion(
                 cursor: SystemMouseCursors.click,
-                child: GestureDetector(
-                  onTap: onInfoTap,
-                  behavior: HitTestBehavior.opaque,
-                  child: Text(
+                child: AppMagnifySurface(
+                  fillColor: Colors.transparent,
+                  child: GestureDetector(
+                    onTap: onInfoTap,
+                    behavior: HitTestBehavior.opaque,
+                    child: Text(
                     displayName,
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
@@ -574,6 +580,7 @@ class GameOpponentCard extends StatelessWidget {
                       color: AppColors.textPrimary,
                     ),
                     overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ),
