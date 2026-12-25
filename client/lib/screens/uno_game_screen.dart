@@ -778,31 +778,34 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
                           Semantics(
                             label: _colorName(colors[i]),
                             button: true,
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(18),
-                              onTap: () =>
-                                  Navigator.of(dialogContext).pop(colors[i]),
-                              child: Container(
-                                width: compact ? 88 : 112,
-                                height: compact ? 58 : 70,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: _colorValue(colors[i]),
-                                  borderRadius: BorderRadius.circular(18),
-                                  border: Border.all(
-                                    color: i == _gamepadColorIndex
-                                        ? Colors.white
-                                        : Colors.white70,
-                                    width: i == _gamepadColorIndex ? 4 : 2,
+                            child: AppMagnifySurface(
+                              fillColor: _colorValue(colors[i]),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(18),
+                                onTap: () =>
+                                    Navigator.of(dialogContext).pop(colors[i]),
+                                child: Container(
+                                  width: compact ? 88 : 112,
+                                  height: compact ? 58 : 70,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: _colorValue(colors[i]),
+                                    borderRadius: BorderRadius.circular(18),
+                                    border: Border.all(
+                                      color: i == _gamepadColorIndex
+                                          ? Colors.white
+                                          : Colors.white70,
+                                      width: i == _gamepadColorIndex ? 4 : 2,
+                                    ),
                                   ),
-                                ),
-                                child: Text(
-                                  _colorName(colors[i]),
-                                  style: TextStyle(
-                                    color: colors[i] == UnoColor.yellow
-                                        ? Colors.black
-                                        : Colors.white,
-                                    fontWeight: FontWeight.w800,
+                                  child: Text(
+                                    _colorName(colors[i]),
+                                    style: TextStyle(
+                                      color: colors[i] == UnoColor.yellow
+                                          ? Colors.black
+                                          : Colors.white,
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
                                 ),
                               ),

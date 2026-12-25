@@ -488,28 +488,31 @@ class StatsIconButton extends StatelessWidget {
     return GamepadFocusBlock(
       radius: 12,
       onActivate: onTap,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          canRequestFocus: false,
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: Tooltip(
-            message: context.l10n.statsTitle,
-            child: Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: AppColors.accentSoft,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: AppColors.accentStart.withValues(alpha: 0.35),
+      child: AppMagnifySurface(
+        fillColor: AppColors.accentSoft,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            canRequestFocus: false,
+            borderRadius: BorderRadius.circular(12),
+            onTap: onTap,
+            child: Tooltip(
+              message: context.l10n.statsTitle,
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.accentSoft,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.accentStart.withValues(alpha: 0.35),
+                  ),
                 ),
-              ),
-              child: Icon(
-                Icons.bar_chart_rounded,
-                size: 22,
-                color: AppColors.accentStart,
+                child: Icon(
+                  Icons.bar_chart_rounded,
+                  size: 22,
+                  color: AppColors.accentStart,
+                ),
               ),
             ),
           ),

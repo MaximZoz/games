@@ -3,6 +3,7 @@ export 'app_button.dart';
 export 'app_icon_button.dart';
 export 'app_outlined_button.dart';
 export 'app_filled_button.dart';
+export 'app_magnify_surface.dart';
 export 'app_text_link_button.dart';
 export 'app_sheet.dart';
 export 'app_snack_bar.dart';

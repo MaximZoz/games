@@ -285,38 +285,43 @@ class LobbySearchAction extends StatelessWidget {
             message: searching ? context.l10n.lobbySearchingOpponent : label,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Material(
-                color: AppColors.surfaceCard,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  side: BorderSide(
-                    color: AppColors.accentStart.withValues(
-                      alpha: active || showLoading ? 0.7 : 0.35,
+              child: AppMagnifySurface(
+                fillColor: AppColors.surfaceCard,
+                child: Material(
+                  color: AppColors.surfaceCard,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    side: BorderSide(
+                      color: AppColors.accentStart.withValues(
+                        alpha: active || showLoading ? 0.7 : 0.35,
+                      ),
                     ),
                   ),
-                ),
-                child: InkWell(
-                  onTap: onTap,
-                  splashColor: apiActionSplash,
-                  highlightColor: apiActionSplash,
-                  borderRadius: BorderRadius.circular(10),
-                  child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        leading,
-                        const SizedBox(width: 4),
-                        Text(
-                          label,
-                          style: TextStyle(
-                            color: AppColors.accentStart,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 12,
+                  child: InkWell(
+                    onTap: onTap,
+                    splashColor: apiActionSplash,
+                    highlightColor: apiActionSplash,
+                    borderRadius: BorderRadius.circular(10),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 5,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          leading,
+                          const SizedBox(width: 4),
+                          Text(
+                            label,
+                            style: TextStyle(
+                              color: AppColors.accentStart,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -1242,41 +1247,45 @@ class LobbyInviteActionButton extends StatelessWidget {
         loading: busy,
         builder: (context, showLoading, onTap) {
           final active = onTap != null;
-          return Material(
-            color: AppColors.surfaceCard,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-              side: BorderSide(
-                color: AppColors.accentStart
-                    .withValues(alpha: active || showLoading ? 0.7 : 0.35),
+          return AppMagnifySurface(
+            fillColor: AppColors.surfaceCard,
+            child: Material(
+              color: AppColors.surfaceCard,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+                side: BorderSide(
+                  color: AppColors.accentStart
+                      .withValues(alpha: active || showLoading ? 0.7 : 0.35),
+                ),
               ),
-            ),
-            child: InkWell(
-              onTap: onTap,
-              splashColor: apiActionSplash,
-              highlightColor: apiActionSplash,
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                child: showLoading
-                    ? SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.accentStart,
-                        ),
-                      )
-                    : Text(
-                        label,
-                        style: TextStyle(
-                          color: AppColors.accentStart.withValues(
-                            alpha: enabled ? 1 : 0.45,
+              child: InkWell(
+                onTap: onTap,
+                splashColor: apiActionSplash,
+                highlightColor: apiActionSplash,
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                  child: showLoading
+                      ? SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.accentStart,
                           ),
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
+                        )
+                      : Text(
+                          label,
+                          style: TextStyle(
+                            color: AppColors.accentStart.withValues(
+                              alpha: enabled ? 1 : 0.45,
+                            ),
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
                         ),
-                      ),
+                ),
               ),
             ),
           );
