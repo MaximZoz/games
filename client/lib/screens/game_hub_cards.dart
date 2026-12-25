@@ -1,4 +1,3 @@
-import 'package:multigames_client/ui/widgets/ui_kit.dart';
 part of 'games_screen.dart';
 
 /// Карточка «Дурак» — визуально идентична `_TictactoeGameCard`, использует

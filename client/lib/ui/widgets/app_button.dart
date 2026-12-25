@@ -13,7 +13,7 @@ class AppButton extends StatelessWidget {
     required this.onPressed,
     required this.label,
     this.padding,
-    this.style = AppButtonStyle.normal,
+    this.style = ui.AppButtonStyle.normal,
     this.isLoading = false,
     this.expanded = false,
     this.animateBorder = true,
@@ -22,7 +22,7 @@ class AppButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final String label;
   final EdgeInsetsGeometry? padding;
-  final AppButtonStyle style;
+  final ui.AppButtonStyle style;
   final bool isLoading;
   final bool expanded;
   final bool animateBorder;

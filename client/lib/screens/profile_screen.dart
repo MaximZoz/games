@@ -2129,7 +2129,6 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
           ),
         ),
       ),
-    ),
     );
   }
 
