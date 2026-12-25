@@ -106,14 +106,30 @@ class BtProfileSync {
   }
 
   Future<void> pushTo(String deviceId, {String? viewerAccountId}) async {
+    if (deviceId.isEmpty) return;
+    final plan = await _buildPushPlan(viewerAccountId: viewerAccountId);
+    if (plan == null) return;
+    await _sendPart(deviceId, {'k': 'snap', ...plan.core});
+    final avatar = plan.avatar;
+    if (avatar != null) {
+      await _sendPart(deviceId, {'k': 'av', ...avatar});
+    }
+    for (final photo in plan.photoBins) {
+      await _sendPart(deviceId, {'k': 'pb', ...photo});
+    }
+  }
+
+  Future<void> _sendPart(String deviceId, Map<String, dynamic> body) async {
     final mesh = _mesh;
-    if (mesh == null || deviceId.isEmpty) return;
-    final body = await _buildPayload(viewerAccountId: viewerAccountId);
-    if (body == null) return;
+    if (mesh == null || !mesh.isConnected(deviceId)) return;
+    if (_encodedBytes(body) > btMaxMessageBytes) return;
     try {
-      await mesh.send(deviceId, btProfileTopic, {'k': 'snap', ...body});
+      await mesh.send(deviceId, btProfileTopic, body);
     } catch (_) {}
   }
+
+  static int _encodedBytes(Map<String, dynamic> body) =>
+      utf8.encode(jsonEncode(body)).length;
 
   Future<void> _onMessage(BtMessage message) async {
     final body = message.body;
@@ -126,8 +142,40 @@ class BtProfileSync {
       );
       return;
     }
-    if (kind != 'snap') return;
-    await _applySnapshot(message.from, body);
+    if (kind == 'snap') {
+      await _applySnapshot(message.from, body);
+      return;
+    }
+    if (kind == 'pb') {
+      await _applyPhotoBytes(message.from, body);
+      return;
+    }
+    if (kind == 'av') {
+      await _applyAvatarPart(message.from, body);
+    }
+  }
+
+  Future<void> _applyPhotoBytes(String deviceId, Map<String, dynamic> body) async {
+    final account = (body['uid'] ?? '').toString();
+    if (!btIsAccountId(account)) return;
+    final id = (body['id'] ?? '').toString();
+    final bRaw = (body['b'] ?? '').toString();
+    if (id.isEmpty || bRaw.isEmpty) return;
+    try {
+      final bytes = base64Decode(bRaw);
+      if (bytes.isNotEmpty) {
+        await OfflineDiskCache.saveProfilePhotoBytes(id, bytes);
+      }
+    } catch (_) {
+      return;
+    }
+    _hub.applyPeerProfileSnap(deviceId, {'uid': account});
+  }
+
+  Future<void> _applyAvatarPart(String deviceId, Map<String, dynamic> body) async {
+    final account = (body['uid'] ?? '').toString();
+    if (!btIsAccountId(account)) return;
+    _hub.applyPeerProfileSnap(deviceId, body);
   }
 
   Future<void> _applySnapshot(String deviceId, Map<String, dynamic> body) async {
@@ -221,7 +269,7 @@ class BtProfileSync {
     _hub.applyPeerProfileSnap(deviceId, body);
   }
 
-  Future<Map<String, dynamic>?> _buildPayload({String? viewerAccountId}) async {
+  Future<_BtProfilePushPlan?> _buildPushPlan({String? viewerAccountId}) async {
     if (!_hub.ready) return null;
     final prof = _hub.profile;
     final account = btIsAccountId(prof.authId)
@@ -253,21 +301,43 @@ class BtProfileSync {
         : _hub.mesh.identity.name;
     final snapAvatar = _snapAvatarValue(prof);
     final photoMaps = <Map<String, dynamic>>[];
+    final photoBins = <Map<String, dynamic>>[];
     if (photos != null) {
       for (final p in photos) {
-        final map = <String, dynamic>{
+        photoMaps.add({
           'id': p.id,
           'slot': p.slot,
           'm': p.imageMime,
-        };
+        });
         final bytes = await OfflineDiskCache.loadProfilePhotoBytes(p.id);
-        if (bytes != null && bytes.isNotEmpty) {
-          map['b'] = base64Encode(bytes);
+        if (bytes == null || bytes.isEmpty) continue;
+        final bin = {
+          'uid': userId,
+          'id': p.id,
+          'b': base64Encode(bytes),
+        };
+        if (_encodedBytes({'k': 'pb', ...bin}) <= _btProfileSnapBudgetBytes) {
+          photoBins.add(bin);
         }
-        photoMaps.add(map);
       }
     }
-    var payload = <String, dynamic>{
+    Map<String, dynamic>? avatarPart;
+    final kind = prof.avatarKind.trim().toLowerCase();
+    if (kind == 'file' && snapAvatar != null) {
+      final part = {
+        'uid': userId,
+        'ak': prof.avatarKind,
+        'av': snapAvatar,
+        if (prof.frameCode != null && prof.frameCode!.trim().isNotEmpty)
+          'fc': prof.frameCode!.trim(),
+        if (prof.frameColor != null && prof.frameColor!.trim().isNotEmpty)
+          'fl': prof.frameColor!.trim(),
+      };
+      if (_encodedBytes({'k': 'av', ...part}) <= _btProfileSnapBudgetBytes) {
+        avatarPart = part;
+      }
+    }
+    var core = <String, dynamic>{
       'uid': userId,
       if (caps != null) 'caps': caps.toJson(),
       if (pet != null) 'pet': pet.toJson(),
@@ -278,14 +348,16 @@ class BtProfileSync {
       if (photoMaps.isNotEmpty) 'photos': photoMaps,
       'name': displayName,
       'ak': prof.avatarKind,
-      if (snapAvatar != null) 'av': snapAvatar,
-      if (prof.frameCode != null && prof.frameCode!.trim().isNotEmpty)
-        'fc': prof.frameCode!.trim(),
-      if (prof.frameColor != null && prof.frameColor!.trim().isNotEmpty)
-        'fl': prof.frameColor!.trim(),
+      if (avatarPart == null && snapAvatar != null) 'av': snapAvatar,
+      if (avatarPart == null) ...{
+        if (prof.frameCode != null && prof.frameCode!.trim().isNotEmpty)
+          'fc': prof.frameCode!.trim(),
+        if (prof.frameColor != null && prof.frameColor!.trim().isNotEmpty)
+          'fl': prof.frameColor!.trim(),
+      },
     };
-    payload = _fitProfileSnapPayload(payload);
-    return payload;
+    core = _fitCoreSnap(core);
+    return _BtProfilePushPlan(core: core, avatar: avatarPart, photoBins: photoBins);
   }
 
   static String? _snapAvatarValue(BtProfile prof) {
@@ -299,30 +371,27 @@ class BtProfileSync {
     return prof.avatarValue;
   }
 
-  static Map<String, dynamic> _fitProfileSnapPayload(
-    Map<String, dynamic> payload,
-  ) {
+  static Map<String, dynamic> _fitCoreSnap(Map<String, dynamic> payload) {
     var body = Map<String, dynamic>.from(payload);
-    int size() => utf8.encode(jsonEncode(body)).length;
+    int size() => _encodedBytes({'k': 'snap', ...body});
 
     while (size() > _btProfileSnapBudgetBytes) {
-      final photos = body['photos'];
-      if (photos is List && photos.isNotEmpty) {
-        var stripped = false;
-        for (var i = photos.length - 1; i >= 0; i--) {
-          final raw = photos[i];
-          if (raw is Map && raw.containsKey('b')) {
-            final next = Map<String, dynamic>.from(raw)..remove('b');
-            photos[i] = next;
-            stripped = true;
-            break;
-          }
-        }
-        if (stripped) continue;
+      final showcase = body['showcase'];
+      if (showcase is List && showcase.isNotEmpty) {
+        showcase.removeLast();
+        if (showcase.isEmpty) body.remove('showcase');
+        continue;
       }
-      if (body.containsKey('av')) {
-        body.remove('av');
-        body['ak'] = 'letter';
+      if (body.containsKey('h2h')) {
+        body.remove('h2h');
+        continue;
+      }
+      if (body.containsKey('stats')) {
+        body.remove('stats');
+        continue;
+      }
+      if (body.containsKey('pet')) {
+        body.remove('pet');
         continue;
       }
       break;
@@ -347,6 +416,18 @@ class BtProfileSync {
         'lost': h2h.lost,
         'show_stats_to_others': h2h.showStatsToOthers,
       };
+}
+
+class _BtProfilePushPlan {
+  const _BtProfilePushPlan({
+    required this.core,
+    this.avatar,
+    this.photoBins = const [],
+  });
+
+  final Map<String, dynamic> core;
+  final Map<String, dynamic>? avatar;
+  final List<Map<String, dynamic>> photoBins;
 }
 
 /// Запросить профиль соседа и обновить кэш офлайна.
