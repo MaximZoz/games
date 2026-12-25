@@ -1760,6 +1760,8 @@
   "petWinBonusLine": "Гадаванец: +{amount}",
   "settingsSeasonalEffectsTitle": "Сезонныя эфекты фону",
   "settingsSeasonalEffectsSubtitle": "Snow, petals, glints and leaves behind the interface",
+  "settingsSimplifiedGraphicsTitle": "Спрошчаная графіка",
+  "settingsSimplifiedGraphicsSubtitle": "Без часцінак, лупы і цяжкіх эфектаў. На слабых прыладах уключаецца сама",
   "homeSeasonTitle": "Сезон",
   "homeSeasonSubtitle": "Month wins and the seasonal reward",
   "homeSeasonRewards": "Season rewards ready to claim",

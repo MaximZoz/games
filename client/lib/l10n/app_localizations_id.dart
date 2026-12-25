@@ -3900,6 +3900,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsSeasonalEffectsSubtitle => 'Snow, petals, glints and leaves behind the interface';
 
   @override
+  String get settingsSimplifiedGraphicsTitle => 'Grafis sederhana';
+
+  @override
+  String get settingsSimplifiedGraphicsSubtitle => 'Tanpa partikel, kaca pembesar, dan efek berat. Menyala sendiri di perangkat lemah';
+
+  @override
   String get homeSeasonTitle => 'Season';
 
   @override

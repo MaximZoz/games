@@ -3903,6 +3903,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settingsSeasonalEffectsSubtitle => 'Snow, petals, glints and leaves behind the interface';
 
   @override
+  String get settingsSimplifiedGraphicsTitle => 'גרפיקה פשוטה';
+
+  @override
+  String get settingsSimplifiedGraphicsSubtitle => 'בלי חלקיקים, זכוכית מגדלת ואפקטים כבדים. נדלק לבד במכשירים חלשים';
+
+  @override
   String get homeSeasonTitle => 'Season';
 
   @override

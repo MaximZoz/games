@@ -2301,6 +2301,8 @@
   },
   "settingsSeasonalEffectsTitle": "Сезонные эффекты фона",
   "settingsSeasonalEffectsSubtitle": "Снег, лепестки, блики и листья за интерфейсом",
+  "settingsSimplifiedGraphicsTitle": "Упрощённая графика",
+  "settingsSimplifiedGraphicsSubtitle": "Без частиц, лупы и тяжёлых эффектов. На слабых устройствах включается сама",
   "homeSeasonTitle": "Сезон",
   "homeSeasonSubtitle": "Победы месяца и сезонная награда",
   "homeSeasonRewards": "Есть сезонные награды к получению",

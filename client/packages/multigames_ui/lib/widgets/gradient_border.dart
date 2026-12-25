@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import 'border_animation_scope.dart';
 
 /// Рамка с градиентом темы: цвета едут по контуру, пока включена анимация.
+/// Градиент рисуется только кольцом рамки, внутрь карточки не заливается.
 class GradientBorder extends StatelessWidget {
   const GradientBorder({
     super.key,
@@ -54,29 +55,48 @@ class GradientBorder extends StatelessWidget {
       final painted = RepaintBoundary(
         child: Container(
           margin: margin,
-          padding: EdgeInsets.all(borderWidth),
-          decoration: BoxDecoration(
-            shape: shape,
-            borderRadius: shape == BoxShape.circle ? null : radius,
-            gradient:
-                fade <= 0 ? null : AppGradients.borderSweep(t, opacity: fade),
-            color: fade <= 0 ? Colors.transparent : null,
-          ),
-          child: Container(
-            padding: padding,
-            clipBehavior: Clip.antiAlias,
-            alignment: expand ? Alignment.center : null,
-            decoration: BoxDecoration(
-              color: fill,
-              shape: shape,
-              borderRadius: shape == BoxShape.circle ? null : innerRadius,
-            ),
-            child: child,
+          child: Stack(
+            fit: StackFit.passthrough,
+            children: [
+              if (fade > 0)
+                Positioned.fill(
+                  child: ClipPath(
+                    clipper: _GradientBorderRingClipper(
+                      borderWidth: borderWidth,
+                      borderRadius: radius,
+                      shape: shape,
+                    ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        shape: shape,
+                        borderRadius: shape == BoxShape.circle ? null : radius,
+                        gradient: AppGradients.borderSweep(t, opacity: fade),
+                      ),
+                    ),
+                  ),
+                ),
+              Padding(
+                padding: EdgeInsets.all(borderWidth),
+                child: Container(
+                  padding: padding,
+                  clipBehavior: Clip.antiAlias,
+                  alignment: expand ? Alignment.center : null,
+                  decoration: BoxDecoration(
+                    color: fill,
+                    shape: shape,
+                    borderRadius: shape == BoxShape.circle ? null : innerRadius,
+                  ),
+                  child: child,
+                ),
+              ),
+            ],
           ),
         ),
       );
       // Без LayoutBuilder: AlertDialog считает intrinsic-ширину кнопок.
-      return expand ? SizedBox(width: double.infinity, child: painted) : painted;
+      return expand
+          ? SizedBox(width: double.infinity, child: painted)
+          : painted;
     }
 
     if (!live) return frame(shared?.value ?? 0);
@@ -84,5 +104,48 @@ class GradientBorder extends StatelessWidget {
       animation: shared,
       builder: (context, _) => frame(shared.value),
     );
+  }
+}
+
+/// Кольцо рамки: внешний контур минус внутренность, чтобы градиент не заливал карточку.
+class _GradientBorderRingClipper extends CustomClipper<Path> {
+  const _GradientBorderRingClipper({
+    required this.borderWidth,
+    required this.borderRadius,
+    required this.shape,
+  });
+
+  final double borderWidth;
+  final BorderRadius borderRadius;
+  final BoxShape shape;
+
+  @override
+  Path getClip(Size size) {
+    final outerRect = Offset.zero & size;
+    final innerRect = outerRect.deflate(borderWidth);
+    final path = Path()..fillType = PathFillType.evenOdd;
+    if (shape == BoxShape.circle) {
+      path.addOval(outerRect);
+      if (innerRect.width > 0 && innerRect.height > 0) {
+        path.addOval(innerRect);
+      }
+      return path;
+    }
+    path.addRRect(borderRadius.toRRect(outerRect));
+    if (innerRect.width > 0 && innerRect.height > 0) {
+      final innerRadius = BorderRadius.circular(
+        (borderRadius.topLeft.x - borderWidth)
+            .clamp(0.0, borderRadius.topLeft.x),
+      );
+      path.addRRect(innerRadius.toRRect(innerRect));
+    }
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant _GradientBorderRingClipper oldClipper) {
+    return oldClipper.borderWidth != borderWidth ||
+        oldClipper.borderRadius != borderRadius ||
+        oldClipper.shape != shape;
   }
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 /// Общий набор движения интерфейса: появление, нажатие, переход.
 ///
 /// Одинаковые длительности и кривые на главной, в лобби, чатах, профиле
@@ -23,8 +25,9 @@ class AppMotion {
   static const double appearScale = 0.96;
   static const double appearSlide = 10;
 
-  /// Системное «уменьшить движение» или выключенные анимации.
+  /// Системное «уменьшить движение», выключенные анимации или упрощённая графика.
   static bool reduce(BuildContext context) {
+    if (AppGraphicsBinding.simplified) return true;
     final media = MediaQuery.maybeOf(context);
     if (media == null) return false;
     return media.disableAnimations || media.accessibleNavigation;

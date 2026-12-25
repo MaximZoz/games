@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:multigames_client/core/settings_provider.dart';
+import 'package:multigames_client/core/graphics_quality.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/widgets/seasonal_glass_scope.dart';
 import 'package:multigames_client/ui/widgets/seasonal_particles.dart';
@@ -15,7 +15,8 @@ class SeasonalForegroundLayer extends ConsumerStatefulWidget {
       _SeasonalForegroundLayerState();
 }
 
-class _SeasonalForegroundLayerState extends ConsumerState<SeasonalForegroundLayer>
+class _SeasonalForegroundLayerState
+    extends ConsumerState<SeasonalForegroundLayer>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
@@ -25,7 +26,7 @@ class _SeasonalForegroundLayerState extends ConsumerState<SeasonalForegroundLaye
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 48),
-    )..repeat();
+    );
   }
 
   @override
@@ -37,10 +38,12 @@ class _SeasonalForegroundLayerState extends ConsumerState<SeasonalForegroundLaye
   @override
   Widget build(BuildContext context) {
     dependOnAppTheme(context);
-    final enabled = ref.watch(seasonalBackgroundEffectsProvider);
+    final enabled = watchSeasonalLayersEnabled(ref, context);
     if (!enabled || AppMotion.reduce(context)) {
+      if (_controller.isAnimating) _controller.stop();
       return const SizedBox.expand();
     }
+    if (!_controller.isAnimating) _controller.repeat();
     final scope = SeasonalGlassScope.of(context);
     final season = SeasonalParticles.seasonForNow();
     final palette = AppThemeBinding.current;

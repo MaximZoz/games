@@ -16,6 +16,7 @@ import 'package:multigames_client/core/locale_provider.dart';
 import 'package:multigames_client/core/offline_mode_provider.dart';
 import 'package:multigames_client/core/haptics.dart';
 import 'package:multigames_client/core/app_theme_provider.dart';
+import 'package:multigames_client/core/graphics_quality.dart';
 import 'package:multigames_client/core/settings_provider.dart';
 import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/core/web_push_provider.dart';
@@ -93,6 +94,10 @@ class SettingsScreen extends ConsumerWidget {
       await ref.read(seasonalBackgroundEffectsProvider.notifier).set(v);
     }
 
+    Future<void> toggleSimplifiedGraphics(bool v) async {
+      await ref.read(simplifiedGraphicsPreferenceProvider.notifier).set(v);
+    }
+
     Future<void> toggleOffline(bool v) async {
       final notifier = ref.read(offlineModeProvider.notifier);
       if (v) {
@@ -154,10 +159,17 @@ class SettingsScreen extends ConsumerWidget {
       await ref.read(appUpdateProvider.notifier).applyUpdate();
     }
 
+    final seasonalOn = seasonalEffectsActive(
+      seasonalEnabled: ref.watch(seasonalBackgroundEffectsProvider),
+      simplified: ref.watch(simplifiedGraphicsEnabledProvider),
+      context: context,
+    );
+
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor:
+          seasonalOn ? Colors.transparent : AppColors.surfaceUnified,
       body: AppOpaqueSurface(
-        transparent: true,
+        transparent: seasonalOn,
         child: SafeArea(
           child: GamepadScrollPager(
           builder: (context, controller) {
@@ -376,6 +388,34 @@ class SettingsScreen extends ConsumerWidget {
                             'settings-seasonal-effects-switch',
                           ),
                           onChanged: toggleSeasonalEffects,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _PadSettingsCard(
+                        group: 'settings-simplified-graphics',
+                        debugKey: const ValueKey(
+                          'settings-simplified-graphics-card',
+                        ),
+                        onActivate: autoSimplifiedGraphics()
+                            ? () {}
+                            : () => toggleSimplifiedGraphics(
+                                  !ref.read(
+                                    simplifiedGraphicsPreferenceProvider,
+                                  ),
+                                ),
+                        child: _SwitchRow(
+                          title: l10n.settingsSimplifiedGraphicsTitle,
+                          subtitle: l10n.settingsSimplifiedGraphicsSubtitle,
+                          value: ref.watch(
+                                simplifiedGraphicsPreferenceProvider,
+                              ) ||
+                              autoSimplifiedGraphics(),
+                          controlKey: const ValueKey(
+                            'settings-simplified-graphics-switch',
+                          ),
+                          onChanged: autoSimplifiedGraphics()
+                              ? null
+                              : toggleSimplifiedGraphics,
                         ),
                       ),
                       const SizedBox(height: 12),

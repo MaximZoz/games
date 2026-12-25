@@ -486,7 +486,7 @@ void main() {
     final bar = tester.widget<Material>(
       find.byKey(const Key('stats-game-select')),
     );
-    expect(bar.color, AppPalettes.night.surfaceCard);
+    expect(bar.color, AppPalettes.night.surfaceCardTranslucent);
     expect(bar.color, isNot(const Color(0xFFFFFFFF)));
 
     await tester.tap(find.byKey(const Key('stats-game-select')));

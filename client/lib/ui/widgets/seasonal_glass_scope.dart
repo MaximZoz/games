@@ -144,6 +144,15 @@ class _SeasonalGlassReporterState extends State<SeasonalGlassReporter> {
 
   @override
   Widget build(BuildContext context) {
+    if (!AppGraphicsBinding.seasonalGlass) {
+      final id = _reporterId;
+      final scope = _scope;
+      if (id != null && scope != null) {
+        scope.removeReporter(id);
+        _reporterId = null;
+      }
+      return widget.child;
+    }
     _scheduleReport();
     return KeyedSubtree(key: _key, child: widget.child);
   }

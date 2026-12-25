@@ -1760,6 +1760,8 @@
   "petWinBonusLine": "Huisdier: +{amount}",
   "settingsSeasonalEffectsTitle": "Seasonal background effects",
   "settingsSeasonalEffectsSubtitle": "Snow, petals, glints and leaves behind the interface",
+  "settingsSimplifiedGraphicsTitle": "Vereenvoudigde graphics",
+  "settingsSimplifiedGraphicsSubtitle": "Zonder deeltjes, loep en zware effecten. Gaat vanzelf aan op zwakke apparaten",
   "homeSeasonTitle": "Season",
   "homeSeasonSubtitle": "Month wins and the seasonal reward",
   "homeSeasonRewards": "Season rewards ready to claim",

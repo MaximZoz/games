@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
+import 'package:multigames_client/core/graphics_quality.dart';
 import 'package:multigames_client/core/gamepad/gamepad_dispatcher.dart';
 import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
 import 'package:multigames_client/core/gamepad/gamepad_host.dart';
@@ -572,6 +573,25 @@ void main() {
           .backgroundColor,
       AppPalettes.dusk.surfaceUnified,
     );
+  });
+
+  testWidgets('автоупрощение не даёт геймпаду переключить скрытую настройку',
+      (tester) async {
+    debugAutoSimplifiedGraphics = true;
+    addTearDown(() => debugAutoSimplifiedGraphics = null);
+    await _pumpSettings(tester);
+    final card = find.byKey(const ValueKey('settings-simplified-graphics-card'));
+    expect(card, findsOneWidget);
+    final focus = tester.widget<Focus>(
+      find.descendant(of: card, matching: find.byType(Focus)).first,
+    );
+    focus.focusNode?.requestFocus();
+    await tester.pump();
+    _pad(tester, GamepadAction.confirm);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('simplified_graphics_enabled'), isNot(true));
   });
 }
 

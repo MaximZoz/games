@@ -1760,6 +1760,8 @@
   "petWinBonusLine": "Lemmikki: +{amount}",
   "settingsSeasonalEffectsTitle": "Seasonal background effects",
   "settingsSeasonalEffectsSubtitle": "Snow, petals, glints and leaves behind the interface",
+  "settingsSimplifiedGraphicsTitle": "Yksinkertaistettu grafiikka",
+  "settingsSimplifiedGraphicsSubtitle": "Ei hiukkasia, suurennusta eikä raskaita tehosteita. Käynnistyy itsestään heikoilla laitteilla",
   "homeSeasonTitle": "Season",
   "homeSeasonSubtitle": "Month wins and the seasonal reward",
   "homeSeasonRewards": "Season rewards ready to claim",

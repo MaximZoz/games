@@ -3925,6 +3925,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get settingsSeasonalEffectsSubtitle => 'Сніг, пелюстки, відблиски і листя за інтерфейсом';
 
   @override
+  String get settingsSimplifiedGraphicsTitle => 'Спрощена графіка';
+
+  @override
+  String get settingsSimplifiedGraphicsSubtitle => 'Без частинок, лупи й важких ефектів. На слабких пристроях вмикається сама';
+
+  @override
   String get homeSeasonTitle => 'Сезон';
 
   @override

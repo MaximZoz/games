@@ -1760,6 +1760,8 @@
   "petWinBonusLine": "Үй жануары: +{amount}",
   "settingsSeasonalEffectsTitle": "Seasonal background effects",
   "settingsSeasonalEffectsSubtitle": "Snow, petals, glints and leaves behind the interface",
+  "settingsSimplifiedGraphicsTitle": "Жеңілдетілген графика",
+  "settingsSimplifiedGraphicsSubtitle": "Бөлшектерсіз, лупасыз және ауыр әсерлерсіз. Әлсіз құрылғыларда өзі қосылады",
   "homeSeasonTitle": "Season",
   "homeSeasonSubtitle": "Month wins and the seasonal reward",
   "homeSeasonRewards": "Season rewards ready to claim",

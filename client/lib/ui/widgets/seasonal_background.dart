@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:multigames_client/core/settings_provider.dart';
+import 'package:multigames_client/core/graphics_quality.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/widgets/seasonal_particles.dart';
 import 'package:multigames_ui/motion/app_motion.dart';
@@ -25,7 +25,7 @@ class _SeasonalBackgroundLayerState
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 48),
-    )..repeat();
+    );
   }
 
   @override
@@ -37,10 +37,12 @@ class _SeasonalBackgroundLayerState
   @override
   Widget build(BuildContext context) {
     dependOnAppTheme(context);
-    final enabled = ref.watch(seasonalBackgroundEffectsProvider);
+    final enabled = watchSeasonalLayersEnabled(ref, context);
     if (!enabled || AppMotion.reduce(context)) {
+      if (_controller.isAnimating) _controller.stop();
       return const SizedBox.expand();
     }
+    if (!_controller.isAnimating) _controller.repeat();
     final season = SeasonalParticles.seasonForNow();
     return SizedBox.expand(
       child: IgnorePointer(

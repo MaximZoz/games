@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../motion/app_motion.dart';
 import '../theme/app_theme.dart';
 
 /// Загруженные фрагментные шейдеры интерфейса.
@@ -89,7 +90,11 @@ class _ButtonSheenState extends State<ButtonSheen>
   @override
   Widget build(BuildContext context) {
     dependOnAppTheme(context);
-    if (!widget.enabled) return widget.child;
+    if (!widget.enabled ||
+        AppMotion.reduce(context) ||
+        AppGraphicsBinding.simplified) {
+      return widget.child;
+    }
     final radius =
         widget.borderRadius ?? BorderRadius.circular(AppRadius.button);
     final dark = AppThemeBinding.current.brightness == Brightness.dark;
@@ -186,14 +191,19 @@ class _AccentGlowState extends State<AccentGlow>
   @override
   Widget build(BuildContext context) {
     dependOnAppTheme(context);
-    if (!widget.enabled) return widget.child;
+    if (!widget.enabled ||
+        AppMotion.reduce(context) ||
+        AppGraphicsBinding.simplified) {
+      return widget.child;
+    }
     final dark = AppThemeBinding.current.brightness == Brightness.dark;
     final controller = _controller;
     final glow = controller == null || UiShaders.glow == null
         ? DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.card),
-              color: AppColors.accentStart.withValues(alpha: dark ? 0.16 : 0.22),
+              color:
+                  AppColors.accentStart.withValues(alpha: dark ? 0.16 : 0.22),
             ),
           )
         : AnimatedBuilder(
@@ -310,7 +320,8 @@ class _FallbackGrainPainter extends CustomPainter {
       ..strokeWidth = 1;
     const step = 7.0;
     for (var x = -size.height; x < size.width; x += step) {
-      canvas.drawLine(Offset(x, 0), Offset(x + size.height, size.height), paint);
+      canvas.drawLine(
+          Offset(x, 0), Offset(x + size.height, size.height), paint);
     }
   }
 

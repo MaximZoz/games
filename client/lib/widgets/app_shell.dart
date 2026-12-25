@@ -1496,10 +1496,11 @@ class _AppShellState extends ConsumerState<AppShell> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const Positioned.fill(
+          Positioned.fill(
             child: GradientBackground(
+              key: ValueKey(ref.watch(appThemeIdProvider)),
               cloudIntensity: 0.7,
-              child: SizedBox.expand(),
+              child: const SizedBox.expand(),
             ),
           ),
         // Свой Messenger: SnackBar привязан к этому Scaffold с bottom nav,
@@ -1597,7 +1598,7 @@ class _AppUpdateBanner extends StatelessWidget {
       color: Colors.transparent,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColors.surfaceCardTranslucent,
+          color: AppColors.surfaceCard,
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
