@@ -1946,6 +1946,7 @@ class _LobbiesPageContent extends ConsumerWidget {
               const SizedBox(height: 16),
             ],
             _invitesSection(context),
+            const BtGamesLobbySection(),
             lobbiesAsync.when(
               skipLoadingOnReload: true,
               skipLoadingOnRefresh: true,
