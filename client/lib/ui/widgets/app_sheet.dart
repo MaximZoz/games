@@ -29,6 +29,9 @@ class AppSheet extends StatelessWidget {
   final double heightFactor;
   final double? maxWidth;
 
+  /// Ширина рамки как у [AppButton] / текстовой кнопки с градиентом.
+  static const double borderWidth = ui.AppSheet.borderWidth;
+
   @override
   Widget build(BuildContext context) {
     return ui.AppSheet(

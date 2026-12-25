@@ -9,7 +9,7 @@ import 'support/bt_test_kit.dart';
 
 void main() {
   test('btVisibleLobbies включает своё активное лобби', () async {
-    final radio = BtMemoryRadio();
+    final radio = BtMemoryAir().join('addr-visible');
     final hub = BtHub(
       radio: radio,
       supported: true,
