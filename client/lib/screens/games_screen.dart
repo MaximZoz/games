@@ -69,6 +69,7 @@ import 'package:multigames_client/l10n/display_names.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/widgets/game_type_icon.dart';
 import 'package:multigames_client/ui/widgets/open_lobby_card.dart';
+import 'package:multigames_client/widgets/bt_games_lobby_section.dart';
 import 'package:multigames_client/widgets/offline_bt_lobbies_page.dart';
 
 part 'game_hub_cards.dart';
