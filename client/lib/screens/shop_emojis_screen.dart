@@ -282,7 +282,8 @@ class _ShopEmojisScreenState extends ConsumerState<ShopEmojisScreen> {
             );
           },
         ),
-      ),
+          ),
+        ),
       ),
     );
   }
@@ -729,6 +730,7 @@ class _EmojiBuyTile extends StatelessWidget {
       );
         },
       ),
+        ),
       ),
     );
   }
