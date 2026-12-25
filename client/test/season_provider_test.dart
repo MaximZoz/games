@@ -55,6 +55,22 @@ void main() {
     expect(state.wins, 7);
   });
 
+  test('офлайн-кеш прошлого месяца показывает текущий сезон и даты', () async {
+    final cached = SeasonState.localFallback(DateTime.utc(2026, 11, 20));
+    final state = await loadSeasonProgress(
+      userId: 'u1',
+      offline: true,
+      fetch: () async => throw Exception('offline'),
+      loadCache: (_) async => cached,
+      saveCache: (_, __) async {},
+    );
+    final now = DateTime.now().toUtc();
+    expect(cached.month, 11);
+    expect(state.month, now.month);
+    expect(state.year, now.year);
+    expect(state.wins, 0);
+  });
+
   test('успешный ответ пишется в кеш', () async {
     SeasonState? saved;
     final fresh = _wins(4);

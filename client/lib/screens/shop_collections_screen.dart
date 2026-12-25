@@ -420,10 +420,11 @@ class _ShopCollectionGroupScreenState
               month: slot.month,
             );
       } else {
-        await ref.read(seasonRepositoryProvider).buyReward(
+        final balance = await ref.read(seasonRepositoryProvider).buyReward(
               year: slot.year,
               month: slot.month,
             );
+        await ref.read(authStateProvider.notifier).applyBalance(balance);
       }
       playSfx(SfxId.coins);
       if (!mounted) return false;

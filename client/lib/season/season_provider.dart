@@ -22,7 +22,8 @@ Future<SeasonState> loadSeasonProgress({
     return SeasonState.localFallback();
   }
   if (offline) {
-    return await loadCache(userId) ?? SeasonState.localFallback();
+    final cached = await loadCache(userId);
+    return cached?.alignToNow() ?? SeasonState.localFallback();
   }
   try {
     final state = await fetch();
@@ -30,7 +31,7 @@ Future<SeasonState> loadSeasonProgress({
     return state;
   } catch (_) {
     final cached = await loadCache(userId);
-    if (cached != null) return cached;
+    if (cached != null) return cached.alignToNow();
     rethrow;
   }
 }

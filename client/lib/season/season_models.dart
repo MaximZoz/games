@@ -244,6 +244,68 @@ class SeasonState {
     return null;
   }
 
+  /// Офлайн-кеш прошлого месяца: календарь и даты берём с текущей даты UTC,
+  /// собранные награды и незабранные вехи прошлого месяца сохраняем.
+  SeasonState alignToNow([DateTime? now]) {
+    final current = SeasonState.localFallback(now);
+    if (year == current.year && month == current.month) return this;
+
+    final past = <SeasonUnclaimed>[
+      ...unclaimedPast,
+      for (final milestone in milestones)
+        if (milestone.reached && !milestone.claimed)
+          SeasonUnclaimed(
+            year: year,
+            month: month,
+            wins: milestone.wins,
+            rewardBronze: milestone.rewardBronze,
+          ),
+    ];
+    final currentSlot = slotForMonth(current.month);
+    final ownedNow = currentSlot?.owned ?? false;
+    return SeasonState(
+      year: current.year,
+      month: current.month,
+      season: current.season,
+      stage: current.stage,
+      stageCount: current.stageCount,
+      startsAt: current.startsAt,
+      endsAt: current.endsAt,
+      wins: 0,
+      targetWins: targetWins,
+      ownedCount: ownedCount,
+      ownedTotal: ownedTotal,
+      rewardOwned: ownedNow,
+      canClaimReward: false,
+      topUpPriceBronze: basePriceBronze,
+      basePriceBronze: basePriceBronze,
+      pastPriceBronze: pastPriceBronze,
+      launchedAt: launchedAt,
+      milestones: current.milestones,
+      slots: [
+        for (final slot in slots)
+          SeasonSlot(
+            year: slot.month == current.month ? current.year : slot.year,
+            month: slot.month,
+            season: slot.season,
+            stage: slot.stage,
+            code: slot.code,
+            owned: slot.owned,
+            wins: slot.month == current.month ? 0 : slot.wins,
+            targetWins: slot.targetWins,
+            opened: slot.opened || slot.month == current.month,
+            current: slot.month == current.month,
+            canClaimWins: false,
+            canBuy: false,
+            priceBronze: 0,
+            pastPrice: false,
+          ),
+      ],
+      unclaimedPast: past,
+      unclaimedCount: past.length,
+    );
+  }
+
   static SeasonState localFallback([DateTime? now]) {
     final u = (now ?? DateTime.now()).toUtc();
     final start = DateTime.utc(u.year, u.month, 1);

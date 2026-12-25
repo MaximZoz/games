@@ -26,6 +26,16 @@ void main() {
     );
   });
 
+  test('кеш ноября в декабре показывает текущий этап', () {
+    final november = SeasonState.localFallback(DateTime.utc(2026, 11, 2));
+    final december = november.alignToNow(DateTime.utc(2026, 12, 24));
+    expect(december.month, 12);
+    expect(december.season, 'winter');
+    expect(december.stage, 1);
+    expect(december.startsAt.startsWith('2026-12-01'), isTrue);
+    expect(december.endsAt.startsWith('2027-01-01'), isTrue);
+  });
+
   test('локальный запасной сезон берётся из даты UTC', () {
     final state = SeasonState.localFallback(DateTime.utc(2026, 12, 24));
     expect(state.season, 'winter');

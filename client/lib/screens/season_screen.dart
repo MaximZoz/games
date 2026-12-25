@@ -194,10 +194,11 @@ class _SeasonScreenState extends ConsumerState<SeasonScreen> {
     if (!ok || !mounted) return;
     setState(() => _busy = true);
     try {
-      await ref.read(seasonRepositoryProvider).buyReward(
+      final balance = await ref.read(seasonRepositoryProvider).buyReward(
             year: state.year,
             month: state.month,
           );
+      await ref.read(authStateProvider.notifier).applyBalance(balance);
       playSfx(SfxId.coins);
       await _refreshAfterAction();
     } catch (e) {
