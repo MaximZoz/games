@@ -23,7 +23,7 @@ final btNearbyNotifyProvider = Provider<void>((ref) {
   final seenLobbies = <String>{};
   var primed = false;
 
-  void scan({required bool trayOnly}) {
+  void scan({required bool trayOnly, bool lobbySnapshotOnly = false}) {
     if (ref.read(authStateProvider).valueOrNull == null) return;
     if (hub.phase != BtHubPhase.on) return;
     final l10n = LocaleService.l10n;
@@ -63,7 +63,7 @@ final btNearbyNotifyProvider = Provider<void>((ref) {
     final lobbies = nearbyLobbiesOf(hub.mesh);
     String lobbyKey(BtNearbyLobby lobby) => '${lobby.hostId}:${lobby.nonce}';
     final lobbyIds = {for (final lobby in lobbies) lobbyKey(lobby)};
-  // Лобби не глушим на первом scan: статус мог прийти в hello до primed.
+    // Лобби не глушим на первом scan: статус мог прийти в hello до primed.
     for (final lobby in lobbies) {
       final key = lobbyKey(lobby);
       if (!seenLobbies.add(key)) continue;
