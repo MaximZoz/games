@@ -13,6 +13,7 @@ import 'package:multigames_client/chats/chat_image_widgets.dart';
 import 'package:multigames_client/chats/chat_room_gamepad.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
+import 'package:multigames_client/bluetooth/bt_profile_sync.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/chats/chats_repository.dart';
@@ -313,6 +314,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _syncBtThreadWithShell();
+      unawaited(requestBtProfileSync(ref, deviceId));
     });
     void onChanged() {
       if (!mounted || _leavingToChats) return;

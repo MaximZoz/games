@@ -78,6 +78,14 @@ class _ProfilePhotoViewerPageState extends ConsumerState<ProfilePhotoViewerPage>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<int>(
+      btHubProvider.select((BtHub h) => h.profileSnapSeq),
+      (prev, next) {
+        if (prev != next) {
+          ref.invalidate(profilePhotosProvider(widget.userId));
+        }
+      },
+    );
     final async = ref.watch(profilePhotosProvider(widget.userId));
     if (async.isLoading && !async.hasValue) {
       return const Scaffold(
