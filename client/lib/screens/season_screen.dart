@@ -103,6 +103,7 @@ class _SeasonScreenState extends ConsumerState<SeasonScreen> {
     ref.invalidate(seasonStateProvider);
     ref.invalidate(shopCatalogProvider);
     ref.invalidate(inventoryListProvider);
+    ref.invalidate(collectionIncomeProvider);
     try {
       await ref.read(authStateProvider.notifier).refresh();
     } catch (_) {}
