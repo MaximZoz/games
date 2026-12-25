@@ -308,6 +308,12 @@ class BtMesh extends ChangeNotifier {
     for (final session in _primary.values) {
       _write(session, {'t': _statusTopic, 'st': _status});
     }
+    if (status.containsKey('lobby')) {
+      scheduleMicrotask(() {
+        if (_disposed || !_running) return;
+        nudgeLinks();
+      });
+    }
   }
 
   /// Завершается, когда сообщение ушло в канал. Бросает
