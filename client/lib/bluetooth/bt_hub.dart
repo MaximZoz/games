@@ -319,11 +319,14 @@ class BtHub extends ChangeNotifier {
     final open = chat.openDeviceId;
     final heat = chat.heatMap();
     final lobby = _lobby;
-    final lobbyPulse = !inTable &&
-        lobby != null &&
+    final inChatFocus = open != null && open.isNotEmpty;
+    final hasUnsent = heat.values.any((h) => h.unsent);
+    final seekingLobbies = lobby != null &&
         (mesh.status.containsKey('lobby') ||
             !lobby.active ||
             (lobby.active && lobby.members.length <= 1));
+    final lobbyPulse =
+        !inTable && !inChatFocus && !hasUnsent && seekingLobbies;
     mesh.setChannelHints(BtChannelHints(
       openDialog: open,
       protected: {
