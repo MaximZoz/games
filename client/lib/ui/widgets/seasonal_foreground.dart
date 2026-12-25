@@ -43,7 +43,7 @@ class _SeasonalForegroundLayerState extends ConsumerState<SeasonalForegroundLaye
     }
     final scope = SeasonalGlassScope.of(context);
     final season = SeasonalParticles.seasonForNow();
-  final palette = AppThemeBinding.current;
+    final palette = AppThemeBinding.current;
     return SizedBox.expand(
       child: IgnorePointer(
         child: RepaintBoundary(
