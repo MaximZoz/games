@@ -97,9 +97,13 @@ final btNearbyNotifyProvider = Provider<void>((ref) {
   void onHub() => scan(trayOnly: true);
   hub.addListener(onHub);
   hub.chat.addListener(onHub);
+  hub.mesh.addListener(onHub);
+  hub.lobby.addListener(onHub);
   ref.onDispose(() {
     hub.removeListener(onHub);
     hub.chat.removeListener(onHub);
+    hub.mesh.removeListener(onHub);
+    hub.lobby.removeListener(onHub);
   });
 
   StreamSubscription<BtLobbyInvite>? inviteSub;

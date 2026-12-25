@@ -67,17 +67,18 @@ final btChatLocalNotifyProvider = Provider<void>((ref) {
   }
   if (kIsWeb || !localNotificationsSupported()) return;
 
+  final hub = ref.watch(btHubProvider);
+  if (!hub.ready) return;
+
   final lifecycle = _BtNotifyLifecycle();
   WidgetsBinding.instance.addObserver(lifecycle);
   ref.onDispose(() => WidgetsBinding.instance.removeObserver(lifecycle));
 
-  final hub = ref.read(btHubProvider);
   final chat = hub.chat;
   final lastNotifiedMessageId = <String, String>{};
 
   void scan({required bool trayOnly}) {
     if (ref.read(authStateProvider).valueOrNull == null) return;
-    if (!ref.read(webPushEnabledProvider)) return;
     if (!ref.read(webPushCategoriesProvider).chat) return;
 
     final ios = defaultTargetPlatform == TargetPlatform.iOS;
