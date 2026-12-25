@@ -817,14 +817,17 @@ class _LanguagePickerSheet extends StatelessWidget {
       key: key,
       radius: 12,
       onActivate: onSelect,
-      child: ListTile(
-        leading: leading,
-        title: title,
-        subtitle: subtitle,
-        trailing: checked
-            ? Icon(Icons.check_rounded, color: AppColors.accentStart)
-            : null,
-        onTap: onSelect,
+      child: AppMagnifySurface(
+        fillColor: AppColors.surfaceCard,
+        child: ListTile(
+          leading: leading,
+          title: title,
+          subtitle: subtitle,
+          trailing: checked
+              ? Icon(Icons.check_rounded, color: AppColors.accentStart)
+              : null,
+          onTap: onSelect,
+        ),
       ),
     );
   }
@@ -980,52 +983,55 @@ class _SwitchRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final subtitleText = subtitle;
-    return InkWell(
-      canRequestFocus: false,
-      onTap: onChanged == null ? null : () => onChanged!(!value),
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                  if (subtitleText != null && subtitleText.isNotEmpty) ...[
-                    const SizedBox(height: 4),
+    return AppMagnifySurface(
+      fillColor: AppColors.surfaceCard,
+      child: InkWell(
+        canRequestFocus: false,
+        onTap: onChanged == null ? null : () => onChanged!(!value),
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      subtitleText,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.textSecondary,
+                      title,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w600,
                           ),
                     ),
+                    if (subtitleText != null && subtitleText.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        subtitleText,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                      ),
+                    ],
                   ],
-                ],
-              ),
-            ),
-            GamepadFocusBlock(
-              key: controlKey,
-              includeInEdgeFocus: false,
-              radius: 18,
-              onActivate: onChanged == null ? null : () => onChanged!(!value),
-              child: ExcludeFocus(
-                child: Switch(
-                  value: value,
-                  onChanged: onChanged,
-                  activeTrackColor: AppColors.accentStart,
                 ),
               ),
-            ),
-          ],
+              GamepadFocusBlock(
+                key: controlKey,
+                includeInEdgeFocus: false,
+                radius: 18,
+                onActivate: onChanged == null ? null : () => onChanged!(!value),
+                child: ExcludeFocus(
+                  child: Switch(
+                    value: value,
+                    onChanged: onChanged,
+                    activeTrackColor: AppColors.accentStart,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1052,35 +1058,38 @@ class _CategoryCheck extends StatelessWidget {
       includeInEdgeFocus: false,
       radius: 10,
       onActivate: () => onChanged(!value),
-      child: InkWell(
-        canRequestFocus: false,
-        onTap: () => onChanged(!value),
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ExcludeFocus(
-                // IgnorePointer: на iOS Checkbox и InkWell делят жест, и тап
-                // пропадает. Галочку переключает только строка.
-                child: IgnorePointer(
-                  child: Checkbox(
-                    value: value,
-                    onChanged: (v) => onChanged(v ?? false),
-                    activeColor: AppColors.accentStart,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    visualDensity: VisualDensity.compact,
+      child: AppMagnifySurface(
+        fillColor: AppColors.surfaceCard,
+        child: InkWell(
+          canRequestFocus: false,
+          onTap: () => onChanged(!value),
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ExcludeFocus(
+                  // IgnorePointer: на iOS Checkbox и InkWell делят жест, и тап
+                  // пропадает. Галочку переключает только строка.
+                  child: IgnorePointer(
+                    child: Checkbox(
+                      value: value,
+                      onChanged: (v) => onChanged(v ?? false),
+                      activeColor: AppColors.accentStart,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                    ),
                   ),
                 ),
-              ),
-              Text(
-                title,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textPrimary,
-                    ),
-              ),
-            ],
+                Text(
+                  title,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

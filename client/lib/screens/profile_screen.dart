@@ -1713,33 +1713,37 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
                       _ProfileGamepadTarget(
                         autofocus: i == 0,
                         onActivate: () => _selectGender(_genderOptions[i], ctx),
-                        child: InkWell(
-                          key: ValueKey('gender_option_$i'),
-                          canRequestFocus: false,
-                          onTap: () => _selectGender(_genderOptions[i], ctx),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 12,
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    localizeGender(
-                                      _genderOptions[i],
-                                      context.l10n,
-                                    ),
-                                    style: TextStyle(
-                                      color: AppColors.textPrimary,
-                                      fontSize: 15,
-                                      fontWeight: _gender == _genderOptions[i]
-                                          ? FontWeight.w600
-                                          : FontWeight.normal,
+                        child: AppMagnifySurface(
+                          fillColor: AppColors.surfaceCard,
+                          child: InkWell(
+                            key: ValueKey('gender_option_$i'),
+                            canRequestFocus: false,
+                            onTap: () => _selectGender(_genderOptions[i], ctx),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      localizeGender(
+                                        _genderOptions[i],
+                                        context.l10n,
+                                      ),
+                                      style: TextStyle(
+                                        color: AppColors.textPrimary,
+                                        fontSize: 15,
+                                        fontWeight:
+                                            _gender == _genderOptions[i]
+                                                ? FontWeight.w600
+                                                : FontWeight.normal,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -2574,19 +2578,21 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
       child: _ProfileGamepadTarget(
       radius: AppRadius.input,
       onActivate: () => setState(() => _showStatsToOthers = !checked),
-      child: Material(
-        key: const ValueKey('compact_show_stats'),
-        color: Colors.transparent,
-        child: InkWell(
-          canRequestFocus: false,
-          onTap: () => setState(() => _showStatsToOthers = !checked),
-          borderRadius: BorderRadius.circular(AppRadius.input),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                AnimatedContainer(
+      child: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: Material(
+          key: const ValueKey('compact_show_stats'),
+          color: Colors.transparent,
+          child: InkWell(
+            canRequestFocus: false,
+            onTap: () => setState(() => _showStatsToOthers = !checked),
+            borderRadius: BorderRadius.circular(AppRadius.input),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  AnimatedContainer(
                   duration: const Duration(milliseconds: 140),
                   width: 22,
                   height: 22,
@@ -2620,6 +2626,7 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
             ),
           ),
         ),
+      ),
       ),
     ),
     );

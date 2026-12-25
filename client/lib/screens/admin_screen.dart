@@ -588,79 +588,96 @@ class _UserCard extends ConsumerWidget {
                   ),
                 ),
               ),
-              ListTile(
-                leading: Icon(Icons.shield_rounded,
-                    color: AppColors.accentStart),
-                title: Text(user.isAdmin
-                    ? context.l10n.adminRevokeAdmin
-                    : context.l10n.adminGrantAdmin),
-                enabled: !(isSelf && user.isAdmin),
-                onTap: () async {
-                  Navigator.pop(ctx);
-                  await _doAction(
-                    context,
-                    () => repo.setAdmin(user.id, !user.isAdmin),
-                    success: user.isAdmin
-                        ? context.l10n.adminAdminRevoked
-                        : context.l10n.adminAdminGranted,
-                  );
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.monetization_on_outlined,
-                    color: AppColors.accentStart),
-                title: Text(context.l10n.adminGrantCoins),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _showGrantCoinsDialog(context);
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.support_agent_rounded,
-                    color: AppColors.accentStart),
-                title: Text(context.l10n.adminWriteSupport),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  final name = user.displayName?.trim().isNotEmpty == true
-                      ? user.displayName!.trim()
-                      : user.email;
-                  ref.read(adminOpenSupportChatProvider.notifier).state =
-                      AdminOpenSupportChat(
-                    userId: user.id,
-                    peerName: name,
-                    avatarKind: user.avatarKind,
-                    avatarValue: user.avatarValue,
-                  );
-                },
-              ),
-              ListTile(
-                leading: Icon(
-                  user.isFrozen ? Icons.lock_open_rounded : Icons.ac_unit_rounded,
-                  color: user.isFrozen ? Colors.green : Colors.blueGrey,
+              AppMagnifySurface(
+                fillColor: AppColors.surfaceCard,
+                child: ListTile(
+                  leading: Icon(Icons.shield_rounded,
+                      color: AppColors.accentStart),
+                  title: Text(user.isAdmin
+                      ? context.l10n.adminRevokeAdmin
+                      : context.l10n.adminGrantAdmin),
+                  enabled: !(isSelf && user.isAdmin),
+                  onTap: () async {
+                    Navigator.pop(ctx);
+                    await _doAction(
+                      context,
+                      () => repo.setAdmin(user.id, !user.isAdmin),
+                      success: user.isAdmin
+                          ? context.l10n.adminAdminRevoked
+                          : context.l10n.adminAdminGranted,
+                    );
+                  },
                 ),
-                title: Text(user.isFrozen
-                    ? context.l10n.adminUnfreeze
-                    : context.l10n.adminFreeze),
-                enabled: !isSelf,
-                onTap: () async {
-                  Navigator.pop(ctx);
-                  await _doAction(
-                    context,
-                    () => repo.freezeUser(user.id, !user.isFrozen),
-                    success: user.isFrozen
-                        ? context.l10n.adminUnfrozen
-                        : context.l10n.adminFrozenDone,
-                  );
-                },
               ),
-              ListTile(
-                leading: Icon(Icons.lock_reset_rounded,
-                    color: AppColors.accentStart),
-                title: Text(context.l10n.adminResetPassword),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _showResetPasswordDialog(context);
-                },
+              AppMagnifySurface(
+                fillColor: AppColors.surfaceCard,
+                child: ListTile(
+                  leading: Icon(Icons.monetization_on_outlined,
+                      color: AppColors.accentStart),
+                  title: Text(context.l10n.adminGrantCoins),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _showGrantCoinsDialog(context);
+                  },
+                ),
+              ),
+              AppMagnifySurface(
+                fillColor: AppColors.surfaceCard,
+                child: ListTile(
+                  leading: Icon(Icons.support_agent_rounded,
+                      color: AppColors.accentStart),
+                  title: Text(context.l10n.adminWriteSupport),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    final name = user.displayName?.trim().isNotEmpty == true
+                        ? user.displayName!.trim()
+                        : user.email;
+                    ref.read(adminOpenSupportChatProvider.notifier).state =
+                        AdminOpenSupportChat(
+                      userId: user.id,
+                      peerName: name,
+                      avatarKind: user.avatarKind,
+                      avatarValue: user.avatarValue,
+                    );
+                  },
+                ),
+              ),
+              AppMagnifySurface(
+                fillColor: AppColors.surfaceCard,
+                child: ListTile(
+                  leading: Icon(
+                    user.isFrozen
+                        ? Icons.lock_open_rounded
+                        : Icons.ac_unit_rounded,
+                    color: user.isFrozen ? Colors.green : Colors.blueGrey,
+                  ),
+                  title: Text(user.isFrozen
+                      ? context.l10n.adminUnfreeze
+                      : context.l10n.adminFreeze),
+                  enabled: !isSelf,
+                  onTap: () async {
+                    Navigator.pop(ctx);
+                    await _doAction(
+                      context,
+                      () => repo.freezeUser(user.id, !user.isFrozen),
+                      success: user.isFrozen
+                          ? context.l10n.adminUnfrozen
+                          : context.l10n.adminFrozenDone,
+                    );
+                  },
+                ),
+              ),
+              AppMagnifySurface(
+                fillColor: AppColors.surfaceCard,
+                child: ListTile(
+                  leading: Icon(Icons.lock_reset_rounded,
+                      color: AppColors.accentStart),
+                  title: Text(context.l10n.adminResetPassword),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _showResetPasswordDialog(context);
+                  },
+                ),
               ),
               const SizedBox(height: 8),
             ],

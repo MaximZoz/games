@@ -425,13 +425,16 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                       autofocus: i == 0,
                       radius: 12,
                       onActivate: () => Navigator.of(ctx).pop(targets[i]),
-                      child: ListTile(
-                        onTap: () => Navigator.of(ctx).pop(targets[i]),
-                        title: Text(
-                          catalogTitle(
-                            targets[i].code,
-                            fallback: targets[i].title,
-                            l10n: l10n,
+                      child: AppMagnifySurface(
+                        fillColor: AppColors.surfaceCard,
+                        child: ListTile(
+                          onTap: () => Navigator.of(ctx).pop(targets[i]),
+                          title: Text(
+                            catalogTitle(
+                              targets[i].code,
+                              fallback: targets[i].title,
+                              l10n: l10n,
+                            ),
                           ),
                         ),
                       ),

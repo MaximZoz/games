@@ -835,13 +835,13 @@ class _EditSlotCard extends StatelessWidget {
                       ? null
                       : (filled ? onReplace : onAdd),
                   child: DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: AppColors.accentStart.withValues(alpha: 0.35),
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Stack(
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: AppColors.accentStart.withValues(alpha: 0.35),
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Stack(
                   fit: StackFit.expand,
                   children: [
                     if (filled) imageBuilder(photo!) else const SizedBox.shrink(),
@@ -890,11 +890,10 @@ class _EditSlotCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ),
             ),
           ),
         ),
