@@ -232,6 +232,12 @@ class BtMesh extends ChangeNotifier {
     });
   }
 
+  /// Сразу пересчитать каналы (отправка в очереди, открытый диалог).
+  void nudgeLinks() {
+    if (!_running || _disposed) return;
+    _steer();
+  }
+
   Stream<BtMessage> get messages => _messages.stream;
 
   /// Сообщения одной темы.
@@ -445,8 +451,12 @@ class BtMesh extends ChangeNotifier {
       }
       final device = _handleDevice[handle];
       if (device != null && isConnected(device)) continue;
-      if (device != null && _awaitFresh.contains(device)) continue;
       final heat = device == null ? null : _hints.heat[device];
+      if (device != null && _awaitFresh.contains(device)) {
+        final urgent =
+            device == _hints.openDialog || (heat?.unsent ?? false);
+        if (!urgent) continue;
+      }
       list.add(BtWaiter(
         handle: handle,
         deviceId: device,

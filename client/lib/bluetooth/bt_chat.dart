@@ -1331,6 +1331,15 @@ class BtChatController extends ChangeNotifier {
 
   /// Шлёт всё, что ещё не подтверждено, строго по порядку.
   Future<void> _flush(String deviceId) async {
+    if (!_mesh.isConnected(deviceId)) {
+      if (_threads[deviceId]?.messages.any(
+            (m) => m.mine && m.state == BtChatState.waiting,
+          ) ==
+          true) {
+        _mesh.nudgeLinks();
+      }
+      return;
+    }
     while (!_disposed &&
         !_blocked.containsKey(deviceId) &&
         _mesh.isConnected(deviceId)) {
