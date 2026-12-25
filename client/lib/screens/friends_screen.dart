@@ -472,10 +472,13 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
       message: LocaleService.l10n.userInfoTitle,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
-        child: GestureDetector(
-          onTap: onTap,
-          behavior: HitTestBehavior.opaque,
-          child: avatar,
+        child: AppMagnifySurface(
+          fillColor: Colors.transparent,
+          child: GestureDetector(
+            onTap: onTap,
+            behavior: HitTestBehavior.opaque,
+            child: avatar,
+          ),
         ),
       ),
     );
@@ -1073,13 +1076,15 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
           Row(
             children: [
               Expanded(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => _showRequestInfoDialog(
-                    user: user,
-                    presence: presence,
-                  ),
-                  child: Row(
+                child: AppMagnifySurface(
+                  fillColor: Colors.transparent,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => _showRequestInfoDialog(
+                      user: user,
+                      presence: presence,
+                    ),
+                    child: Row(
                     children: [
                       _buildAvatar(
                         user,
@@ -1121,6 +1126,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
                       ),
                     ],
                   ),
+                ),
                 ),
               ),
               if (trailing != null) ...[

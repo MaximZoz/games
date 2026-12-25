@@ -4924,14 +4924,7 @@ class _ChatInviteCard extends StatelessWidget {
                   color: AppColors.accentStart.withValues(alpha: 0.35),
                   width: 1.5,
                 ),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    AppColors.surfaceCard,
-                    AppColors.accentSoft.withValues(alpha: 0.55),
-                  ],
-                ),
+                color: Colors.transparent,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -5289,14 +5282,7 @@ class _ChatGiftCard extends StatelessWidget {
                   color: AppColors.accentStart.withValues(alpha: 0.35),
                   width: 1.5,
                 ),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    AppColors.surfaceCard,
-                    AppColors.accentSoft.withValues(alpha: 0.55),
-                  ],
-                ),
+                color: Colors.transparent,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,

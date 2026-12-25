@@ -7926,11 +7926,13 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
           }
         }
 
-        final body = Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: noProfile
+        final body = AppMagnifySurface(
+          fillColor: Colors.transparent,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: noProfile
                 ? null
                 : () => unawaited(showUserProfileDialog(
                       context: context,
@@ -7958,6 +7960,7 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
                 theirTurn: theirTurn,
               ),
             ),
+          ),
           ),
         );
 

@@ -2622,12 +2622,14 @@ class UnoOpponentHand extends StatelessWidget {
           );
     return Opacity(
       opacity: left ? 0.45 : 1,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onProfileTap,
-          borderRadius: BorderRadius.circular(16),
-          child: Container(
+      child: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onProfileTap,
+            borderRadius: BorderRadius.circular(16),
+            child: Container(
             padding: EdgeInsets.symmetric(
               horizontal: vertical ? 8 : (narrow ? 8 : 10),
               vertical: vertical ? 6 : (narrow ? 5 : 6),
@@ -2638,6 +2640,7 @@ class UnoOpponentHand extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
             ),
             child: body,
+            ),
           ),
         ),
       ),

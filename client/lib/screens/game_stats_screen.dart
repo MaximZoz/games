@@ -651,12 +651,14 @@ class _RecentPlayerChip extends ConsumerWidget {
       ],
     );
     if (!openable) return chip;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        key: ValueKey('recent-player-$id'),
-        borderRadius: BorderRadius.circular(20),
-        onTap: () {
+    return AppMagnifySurface(
+      fillColor: Colors.transparent,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: ValueKey('recent-player-$id'),
+          borderRadius: BorderRadius.circular(20),
+          onTap: () {
           unawaited(showUserProfileDialog(
             context: context,
             ref: ref,
@@ -669,9 +671,10 @@ class _RecentPlayerChip extends ConsumerWidget {
             messageFrom: 'stats',
           ));
         },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-          child: chip,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+            child: chip,
+          ),
         ),
       ),
     );

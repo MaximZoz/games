@@ -888,11 +888,13 @@ class _SupportTabState extends ConsumerState<_SupportTab> {
               child: GradientCard(
                 animate: false,
                 padding: EdgeInsets.zero,
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(AppRadius.card),
-                    onTap: c.peerId.isEmpty
+                child: AppMagnifySurface(
+                  fillColor: Colors.transparent,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(AppRadius.card),
+                      onTap: c.peerId.isEmpty
                         ? null
                         : () {
                             if (c.chatId.trim().isNotEmpty) {
@@ -969,6 +971,7 @@ class _SupportTabState extends ConsumerState<_SupportTab> {
                       ),
                     ),
                   ),
+                ),
                 ),
               ),
             );
