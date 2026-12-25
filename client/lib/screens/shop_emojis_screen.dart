@@ -221,14 +221,16 @@ class _ShopEmojisScreenState extends ConsumerState<ShopEmojisScreen> {
     return GamepadFocusBlock(
       radius: 16,
       onActivate: () => context.push('/shop/emojis/$group'),
-      child: Material(
-      color: AppColors.surfaceCard,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        canRequestFocus: false,
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => context.push('/shop/emojis/$group'),
-        child: Builder(
+      child: AppMagnifySurface(
+        fillColor: AppColors.surfaceCard,
+        child: Material(
+          color: AppColors.surfaceCard,
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            canRequestFocus: false,
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => context.push('/shop/emojis/$group'),
+            child: Builder(
           builder: (inner) {
             return Container(
           padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
@@ -617,12 +619,14 @@ class _EmojiBuyTile extends StatelessWidget {
     return GamepadFocusBlock(
       radius: 18,
       onActivate: onPreview,
-      child: Material(
-      color: AppColors.surfaceCard,
-      borderRadius: BorderRadius.circular(18),
-      // Не клипаем жёстко содержимое: Lottie/emoji часто чуть выходят за бокс.
-      clipBehavior: Clip.none,
-      child: Builder(
+      child: AppMagnifySurface(
+        fillColor: AppColors.surfaceCard,
+        child: Material(
+          color: AppColors.surfaceCard,
+          borderRadius: BorderRadius.circular(18),
+          // Не клипаем жёстко содержимое: Lottie/emoji часто чуть выходят за бокс.
+          clipBehavior: Clip.none,
+          child: Builder(
         builder: (inner) {
           return Container(
         padding: const EdgeInsets.fromLTRB(6, 6, 6, 5),

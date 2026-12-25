@@ -1554,13 +1554,15 @@ class _InvTile extends StatelessWidget {
     return GamepadFocusBlock(
       radius: 14,
       onActivate: onTap,
-      child: Material(
-        color: AppColors.surfaceCard,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          onTap: onTap,
+      child: AppMagnifySurface(
+        fillColor: AppColors.surfaceCard,
+        child: Material(
+          color: AppColors.surfaceCard,
           borderRadius: BorderRadius.circular(14),
-          child: Container(
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(14),
+            child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
@@ -1595,6 +1597,7 @@ class _InvTile extends StatelessWidget {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

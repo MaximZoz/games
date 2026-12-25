@@ -170,12 +170,14 @@ class LobbyShareLinkCard extends StatelessWidget {
       child: GradientCard(
         animate: false,
         padding: EdgeInsets.zero,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            child: Padding(
+        child: AppMagnifySurface(
+          fillColor: Colors.transparent,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
               child: Row(
                 children: [
@@ -223,6 +225,7 @@ class LobbyShareLinkCard extends StatelessWidget {
               ),
             ),
           ),
+        ),
         ),
       ),
     );

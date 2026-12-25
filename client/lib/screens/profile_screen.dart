@@ -1818,15 +1818,17 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
     final empty = text.isEmpty;
     return _ProfileGamepadTarget(
       onActivate: _isSaving ? null : _openAboutField,
-      child: Material(
-      key: key,
-      color: AppColors.surfaceCard,
-      borderRadius: BorderRadius.circular(AppRadius.input),
-      child: InkWell(
-        canRequestFocus: false,
-        onTap: _isSaving ? null : _openAboutField,
-        borderRadius: BorderRadius.circular(AppRadius.input),
-        child: Container(
+      child: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: Material(
+          key: key,
+          color: AppColors.surfaceCard,
+          borderRadius: BorderRadius.circular(AppRadius.input),
+          child: InkWell(
+            canRequestFocus: false,
+            onTap: _isSaving ? null : _openAboutField,
+            borderRadius: BorderRadius.circular(AppRadius.input),
+            child: Container(
           constraints: const BoxConstraints(minHeight: 56),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
@@ -1872,8 +1874,8 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
             ],
           ),
         ),
+        ),
       ),
-    ),
     );
   }
 
@@ -2090,15 +2092,17 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
     return _ProfileGamepadTarget(
       autofocus: field == ProfileEditField.name,
       onActivate: _isSaving ? null : () => _openField(field),
-      child: Material(
-      key: key,
-      color: AppColors.surfaceCard,
-      borderRadius: BorderRadius.circular(AppRadius.input),
-      child: InkWell(
-        canRequestFocus: false,
-        onTap: _isSaving ? null : () => _openField(field),
-        borderRadius: BorderRadius.circular(AppRadius.input),
-        child: InputDecorator(
+      child: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: Material(
+          key: key,
+          color: AppColors.surfaceCard,
+          borderRadius: BorderRadius.circular(AppRadius.input),
+          child: InkWell(
+            canRequestFocus: false,
+            onTap: _isSaving ? null : () => _openField(field),
+            borderRadius: BorderRadius.circular(AppRadius.input),
+            child: InputDecorator(
           decoration: InputDecoration(
             labelText: label,
             prefixIcon: Icon(icon),
@@ -2113,6 +2117,8 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
               height: 1.25,
               color: AppColors.textPrimary,
             ),
+          ),
+        ),
           ),
         ),
       ),
