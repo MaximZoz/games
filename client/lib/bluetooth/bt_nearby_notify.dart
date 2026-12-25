@@ -63,10 +63,11 @@ final btNearbyNotifyProvider = Provider<void>((ref) {
     final lobbies = nearbyLobbiesOf(hub.mesh);
     String lobbyKey(BtNearbyLobby lobby) => '${lobby.hostId}:${lobby.nonce}';
     final lobbyIds = {for (final lobby in lobbies) lobbyKey(lobby)};
-    // Лобби не глушим на первом scan: статус мог прийти в hello до primed.
+    // Снимок при старте — только запомнить; новые host:nonce после — баннер.
     for (final lobby in lobbies) {
       final key = lobbyKey(lobby);
       if (!seenLobbies.add(key)) continue;
+      if (lobbySnapshotOnly) continue;
       if (kIsWeb || !localNotificationsSupported()) continue;
       final settings = <String, String>{
         for (final entry in lobby.settings.entries)
@@ -129,5 +130,5 @@ final btNearbyNotifyProvider = Provider<void>((ref) {
   }
   ref.onDispose(() => unawaited(inviteSub?.cancel()));
 
-  scan(trayOnly: true);
+  scan(trayOnly: true, lobbySnapshotOnly: true);
 });
