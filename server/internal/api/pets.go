@@ -3,9 +3,11 @@ package api
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
+	"multigames/server/internal/i18n"
 	"multigames/server/internal/store"
 
 	"github.com/google/uuid"
@@ -17,6 +19,7 @@ import (
 type PetsHandler struct {
 	Pool *pgxpool.Pool
 	Rdb  *redis.Client
+	Push *WebPushSender
 }
 
 func (h *PetsHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -165,6 +168,67 @@ func (h *PetsHandler) FindTick(w http.ResponseWriter, r *http.Request) {
 		WriteErr(w, r, http.StatusInternalServerError, "server error")
 		return
 	}
+	if find != nil && find.Found {
+		gameType := "tictactoe"
+		if h.Rdb != nil && gameID != "" {
+			if gt, err := h.Rdb.HGet(r.Context(), "game:"+gameID, "game_type").Result(); err == nil {
+				if trimmed := strings.TrimSpace(gt); trimmed != "" {
+					gameType = trimmed
+				}
+			}
+		}
+		h.notifyPetFind(userID, gameID, gameType, i18n.LangFromRequest(r), *find)
+	}
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(find)
+}
+
+// notifyPetFind шлёт тот же серверный push, что и ход: на вебе локальный
+// баннер — пустая заглушка, а в фоне уведомление доходит через Web Push.
+func (h *PetsHandler) notifyPetFind(userID uuid.UUID, gameID, gameType, lang string, find store.PetFind) {
+	if h == nil || h.Push == nil || userID == uuid.Nil || !find.Found {
+		return
+	}
+	h.Push.NotifyUsers([]uuid.UUID{userID}, store.WebPushCategoryGames, petFindPushPayload(lang, gameID, gameType, find))
+}
+
+func petFindPushPayload(lang, gameID, gameType string, find store.PetFind) PushPayload {
+	gt := strings.TrimSpace(gameType)
+	if gt == "" {
+		gt = "tictactoe"
+	}
+	id := strings.TrimSpace(gameID)
+	url := "/games"
+	tag := "pet-find"
+	if id != "" {
+		url = "/games/" + gt + "/game/" + id
+		tag = "pet-find-" + id
+	}
+	amount := petFindPushAmount(find)
+	return PushPayload{
+		Title:    i18n.Content(lang, "push.pet_find_title"),
+		Body:     i18n.Contentf(lang, "push.pet_find_body", map[string]string{"amount": amount}),
+		URL:      url,
+		Tag:      tag,
+		Kind:     "pet_find",
+		GameType: gt,
+	}
+}
+
+func petFindPushAmount(find store.PetFind) string {
+	n := find.AmountBronze
+	switch strings.TrimSpace(find.Coin) {
+	case store.PetFoodSilver:
+		if n >= store.PetSilverCost {
+			n = n / store.PetSilverCost
+		}
+	case store.PetFoodGold:
+		if n >= store.PetGoldCost {
+			n = n / store.PetGoldCost
+		}
+	}
+	if n <= 0 {
+		n = find.AmountBronze
+	}
+	return strconv.Itoa(n)
 }

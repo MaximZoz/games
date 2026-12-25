@@ -495,7 +495,7 @@ func main() {
 	coinsHandler := &api.CoinsHandler{Pool: pool, Hub: realtimeHub}
 	achievementsHandler := &api.AchievementsHandler{Pool: pool}
 	shopHandler := &api.ShopHandler{Pool: pool, Hub: realtimeHub, Push: pushSender}
-	petsHandler := &api.PetsHandler{Pool: pool, Rdb: rdb}
+	petsHandler := &api.PetsHandler{Pool: pool, Rdb: rdb, Push: pushSender}
 	if rdb != nil {
 		go gamesBroadcaster.Start(ctx)
 	}
