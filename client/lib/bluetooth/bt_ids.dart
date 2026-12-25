@@ -26,3 +26,34 @@ String? btDeviceIdOf(String playerId) {
 /// За столом есть сосед по Bluetooth: сервер о такой партии не знает,
 /// поэтому серверные действия (например, предложение ничьей) недоступны.
 bool hasBtPlayer(Iterable<String> ids) => ids.any(isBtPlayerId);
+
+/// Загруженное фото профиля (не буква из BLE hello).
+bool btIsFileAvatar(String kind, String? value) {
+  if (kind.trim().toLowerCase() != 'file') return false;
+  return value != null && value.trim().isNotEmpty;
+}
+
+/// Hello и реклама отдают букву; snap и тред могут хранить file — не затирать.
+({String kind, String? value}) btRicherAvatar({
+  required String kindA,
+  String? valueA,
+  required String kindB,
+  String? valueB,
+}) {
+  if (btIsFileAvatar(kindA, valueA)) {
+    return (kind: kindA, value: valueA);
+  }
+  if (btIsFileAvatar(kindB, valueB)) {
+    return (kind: kindB, value: valueB);
+  }
+  final b = kindB.trim();
+  if (b.isNotEmpty) return (kind: kindB, value: valueB);
+  return (kind: kindA, value: valueA);
+}
+
+String? btRicherOptionalField(String? incoming, String? stored) {
+  final trimmed = incoming?.trim() ?? '';
+  if (trimmed.isNotEmpty) return trimmed;
+  final keep = stored?.trim() ?? '';
+  return keep.isEmpty ? null : keep;
+}

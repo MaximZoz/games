@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:multigames_client/bluetooth/bt_channels.dart';
 import 'package:multigames_client/bluetooth/bt_codec.dart';
+import 'package:multigames_client/bluetooth/bt_ids.dart';
 import 'package:multigames_client/bluetooth/bt_radio.dart';
 
 /// Версия протокола. Сосед с другой версией в список не попадает:
@@ -662,13 +663,28 @@ class BtMesh extends ChangeNotifier {
     _failures.remove(session.link.handle);
     _retryAt.remove(session.link.handle);
     final status = message['st'];
+    final existing = _peers[peerId];
+    final helloKind = (message['ak'] ?? 'letter').toString();
+    final helloValue = message['av']?.toString();
+    final avatar = btRicherAvatar(
+      kindA: existing?.avatarKind ?? 'letter',
+      valueA: existing?.avatarValue,
+      kindB: helloKind,
+      valueB: helloValue,
+    );
     final peer = BtPeer(
       deviceId: peerId,
       name: (message['n'] ?? '').toString(),
-      avatarKind: (message['ak'] ?? 'letter').toString(),
-      avatarValue: message['av']?.toString(),
-      frameCode: message['fc']?.toString(),
-      frameColor: message['fl']?.toString(),
+      avatarKind: avatar.kind,
+      avatarValue: avatar.value,
+      frameCode: btRicherOptionalField(
+        message['fc']?.toString(),
+        existing?.frameCode,
+      ),
+      frameColor: btRicherOptionalField(
+        message['fl']?.toString(),
+        existing?.frameColor,
+      ),
       accountId: _accountOf(message['uid']),
       status: status is Map ? Map<String, dynamic>.from(status) : const {},
     );
