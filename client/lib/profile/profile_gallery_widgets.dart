@@ -902,6 +902,7 @@ class _EditSlotCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ],
     );
   }
