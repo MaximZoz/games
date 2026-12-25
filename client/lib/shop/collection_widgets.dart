@@ -215,7 +215,7 @@ Future<void> showCollectionFullscreen(
   List<CollectionElixirButton> elixirActions = const [],
   Widget? artwork,
 }) {
-  return showDialog<void>(
+  return showSeasonalDialog<void>(
     context: context,
     barrierColor: Colors.black.withValues(alpha: 0.92),
     builder: (dialogContext) {

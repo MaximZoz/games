@@ -20,3 +20,4 @@ export 'message_banner.dart';
 export 'app_empty_state.dart';
 export 'game_outcome_panel.dart';
 export 'rive_scene.dart';
+export 'seasonal_foreground.dart';

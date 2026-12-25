@@ -107,3 +107,52 @@ class _ForegroundPainter extends CustomPainter {
       oldDelegate.palette.id != palette.id ||
       oldDelegate.glass.length != glass.length;
 }
+
+/// Маршрут или диалог поверх [AppShell]: свой glass scope и передние снежинки.
+class SeasonalOverlayHost extends StatefulWidget {
+  const SeasonalOverlayHost({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<SeasonalOverlayHost> createState() => _SeasonalOverlayHostState();
+}
+
+class _SeasonalOverlayHostState extends State<SeasonalOverlayHost> {
+  final SeasonalGlassScopeData _glassScope = SeasonalGlassScopeData();
+
+  @override
+  Widget build(BuildContext context) {
+    return SeasonalGlassScope(
+      notifier: _glassScope,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(child: widget.child),
+          const Positioned.fill(child: SeasonalForegroundLayer()),
+        ],
+      ),
+    );
+  }
+}
+
+/// `showDialog` с [SeasonalOverlayHost] — лупа на кнопках поверх оболочки.
+Future<T?> showSeasonalDialog<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool barrierDismissible = true,
+  Color? barrierColor,
+  bool useRootNavigator = true,
+  RouteSettings? routeSettings,
+  String? barrierLabel,
+}) {
+  return showDialog<T>(
+    context: context,
+    barrierDismissible: barrierDismissible,
+    barrierColor: barrierColor,
+    useRootNavigator: useRootNavigator,
+    routeSettings: routeSettings,
+    barrierLabel: barrierLabel,
+    builder: (ctx) => SeasonalOverlayHost(child: builder(ctx)),
+  );
+}

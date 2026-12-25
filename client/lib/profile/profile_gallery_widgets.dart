@@ -42,12 +42,14 @@ Future<void> showProfilePhotosGallery({
       opaque: true,
       fullscreenDialog: true,
       barrierColor: Colors.black,
-      pageBuilder: (_, __, ___) => ProfilePhotoViewerPage(
-        userId: userId,
-        canManage: canManage,
-        avatarKind: avatarKind,
-        avatarValue: avatarValue,
-        letter: letter,
+      pageBuilder: (_, __, ___) => SeasonalOverlayHost(
+        child: ProfilePhotoViewerPage(
+          userId: userId,
+          canManage: canManage,
+          avatarKind: avatarKind,
+          avatarValue: avatarValue,
+          letter: letter,
+        ),
       ),
       transitionsBuilder: (_, animation, __, child) {
         return FadeTransition(opacity: animation, child: child);
@@ -1058,9 +1060,11 @@ class ProfilePhotoFullscreenViewer extends StatefulWidget {
         opaque: true,
         fullscreenDialog: true,
         barrierColor: Colors.black,
-        pageBuilder: (_, __, ___) => ProfilePhotoFullscreenViewer(
-          photos: photos,
-          initialIndex: initialIndex.clamp(0, photos.length - 1),
+        pageBuilder: (_, __, ___) => SeasonalOverlayHost(
+          child: ProfilePhotoFullscreenViewer(
+            photos: photos,
+            initialIndex: initialIndex.clamp(0, photos.length - 1),
+          ),
         ),
         transitionsBuilder: (_, animation, __, child) {
           return FadeTransition(opacity: animation, child: child);

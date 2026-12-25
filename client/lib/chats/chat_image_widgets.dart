@@ -149,7 +149,9 @@ class ChatImageFullscreenViewer extends StatefulWidget {
         opaque: true,
         fullscreenDialog: true,
         barrierColor: Colors.black,
-        pageBuilder: (_, __, ___) => ChatImageFullscreenViewer(bytes: bytes),
+        pageBuilder: (_, __, ___) => SeasonalOverlayHost(
+          child: ChatImageFullscreenViewer(bytes: bytes),
+        ),
         transitionsBuilder: (_, animation, __, child) {
           return FadeTransition(opacity: animation, child: child);
         },

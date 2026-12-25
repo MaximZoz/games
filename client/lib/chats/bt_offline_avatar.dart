@@ -16,6 +16,7 @@ import 'package:multigames_client/profile/profile_gallery_widgets.dart';
 import 'package:multigames_client/profile/profile_photos.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/avatar_memory_cache.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Открыть картинку офлайн-человека. Несколько фото листаются.
 Future<void> openOfflinePeerPhotos({
@@ -87,7 +88,7 @@ Future<void> openOfflinePeerPhotos({
   }
   if (!context.mounted) return;
   if (images.isEmpty) {
-    await showDialog<void>(
+    await showSeasonalDialog<void>(
       context: context,
       builder: (ctx) => GamepadScope(
         exclusive: true,
@@ -131,7 +132,9 @@ Future<void> openOfflinePeerPhotos({
       opaque: true,
       fullscreenDialog: true,
       barrierColor: AppColors.surfaceUnified,
-      pageBuilder: (_, __, ___) => _OfflinePhotoPager(images: images),
+      pageBuilder: (_, __, ___) => SeasonalOverlayHost(
+        child: _OfflinePhotoPager(images: images),
+      ),
     ),
   );
 }
