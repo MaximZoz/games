@@ -2218,35 +2218,46 @@ Widget _navIcon(
     badgeValue = homeBadgeCount;
   }
 
+  final Widget content;
   if (badgeValue <= 0) {
-    return baseIcon;
-  }
-  // Кружок чуть выше иконки. Высоту панели не увеличиваем — иначе меню
-  // толще. Родитель открытой панели этот выступ не клипует.
-  return Stack(
-    clipBehavior: Clip.none,
-    children: [
-      baseIcon,
-      Positioned(
-        right: -6,
-        top: -4,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-          decoration: BoxDecoration(
-            color: Colors.red.shade600,
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Text(
-            badgeValue > 99 ? '99+' : '$badgeValue',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
+    content = baseIcon;
+  } else {
+    // Кружок чуть выше иконки. Высоту панели не увеличиваем — иначе меню
+    // толще. Родитель открытой панели этот выступ не клипует.
+    content = Stack(
+      clipBehavior: Clip.none,
+      children: [
+        baseIcon,
+        Positioned(
+          right: -6,
+          top: -4,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+            decoration: BoxDecoration(
+              color: Colors.red.shade600,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              badgeValue > 99 ? '99+' : '$badgeValue',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ),
-      ),
-    ],
+      ],
+    );
+  }
+  return SeasonalGlassReporter(
+    magnify: true,
+    fillColor: AppColors.navPill,
+    child: SizedBox(
+      width: _navIconSize + 12,
+      height: _navIconBandHeight,
+      child: Center(child: content),
+    ),
   );
 }
 

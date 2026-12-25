@@ -236,7 +236,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               email: _emailController.text.trim(),
                             ),
                           ),
-                          child: TextButton(
+                          child: AppTextLinkButton(
                             style: TextButton.styleFrom(
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               visualDensity: VisualDensity.compact,
@@ -281,7 +281,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ref: _ref,
                           ),
                         ),
-                        child: TextButton(
+                        child: AppTextLinkButton(
                           style: TextButton.styleFrom(
                             foregroundColor: AppColors.textSecondary,
                             textStyle: const TextStyle(
