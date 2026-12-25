@@ -41,6 +41,8 @@ func TestCollectionSetBonusBronze(t *testing.T) {
 		CollectionSetBonusBronze("adventure") != 2000 ||
 		CollectionSetBonusBronze("legends") != 5000 ||
 		CollectionSetBonusBronze("jewels") != 50000 ||
+		CollectionSetBonusBronze("seasonal") != 3000 ||
+		CollectionSeasonGroupBonusBronze("winter") != 800 ||
 		CollectionSetBonusBronze("other") != 0 {
 		t.Fatal("set bonuses")
 	}
@@ -128,6 +130,29 @@ func TestCalcCollectionWeeklyIncomeByCondition(t *testing.T) {
 	items, bonus, _, sets = calcCollectionWeeklyIncome(catalog, owned, vintage)
 	if items != 40 || bonus != 500 || sets != 1 {
 		t.Fatalf("mixed items=%d bonus=%d sets=%d", items, bonus, sets)
+	}
+}
+
+func TestCalcCollectionWeeklyIncomeSeasonalBonuses(t *testing.T) {
+	now := time.Date(2026, 12, 24, 0, 0, 0, 0, time.UTC)
+	catalog := []collectionCatalogRow{
+		{Code: "coll_season_12", Set: "seasonal", Season: "winter", WeeklyBronze: 100},
+		{Code: "coll_season_01", Set: "seasonal", Season: "winter", WeeklyBronze: 100},
+		{Code: "coll_season_02", Set: "seasonal", Season: "winter", WeeklyBronze: 100},
+	}
+	owned := map[string]ownedCollectionState{
+		"coll_season_12": {Acquired: now},
+		"coll_season_01": {Acquired: now},
+	}
+	_, bonus, _, sets := calcCollectionWeeklyIncome(catalog, owned, now)
+	if bonus != 0 || sets != 0 {
+		t.Fatalf("partial winter: bonus=%d sets=%d", bonus, sets)
+	}
+	owned["coll_season_02"] = ownedCollectionState{Acquired: now}
+	_, bonus, _, sets = calcCollectionWeeklyIncome(catalog, owned, now)
+	// 3/3 зимы: бонус сезона 800, полный набор seasonal из 3 предметов каталога тоже закрыт (+3000).
+	if bonus != 3800 || sets != 2 {
+		t.Fatalf("winter complete: bonus=%d sets=%d", bonus, sets)
 	}
 }
 

@@ -9,6 +9,7 @@ void main() {
     expect(collectionSetBonusBronze('adventure'), 2000);
     expect(collectionSetBonusBronze('legends'), 5000);
     expect(collectionSetBonusBronze('jewels'), 50000);
+    expect(collectionSetBonusBronze('seasonal'), 3000);
     expect(collectionSetBonusBronze('other'), 0);
   });
 
@@ -21,6 +22,7 @@ void main() {
       'nature',
       'cosmic',
       'adventure',
+      'seasonal',
       'legends',
       'jewels',
     ]);

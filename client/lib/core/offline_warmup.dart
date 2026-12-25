@@ -11,6 +11,7 @@ import 'package:multigames_client/games/games_provider.dart';
 import 'package:multigames_client/shop/emoji_asset_catalog.dart';
 import 'package:multigames_client/shop/flag_asset_cache.dart';
 import 'package:multigames_client/shop/flag_emojis.dart';
+import 'package:multigames_client/season/season_provider.dart';
 import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
 import 'package:multigames_client/ui/avatar_memory_cache.dart';
@@ -74,6 +75,7 @@ class OfflineWarmup {
       ref.invalidate(tasksUnclaimedCountProvider);
       ref.invalidate(collectionIncomeProvider);
       ref.invalidate(dailyRewardStatusProvider);
+      ref.invalidate(seasonStateProvider);
 
       await Future.wait<void>([
         _awaitIgnore(ref.read(shopCatalogProvider.future)),
@@ -88,6 +90,7 @@ class OfflineWarmup {
         _awaitIgnore(ref.read(tasksUnclaimedCountProvider.future)),
         _awaitIgnore(ref.read(collectionIncomeProvider.future)),
         _awaitIgnore(ref.read(dailyRewardStatusProvider.future)),
+        _awaitIgnore(ref.read(seasonStateProvider.future)),
       ]);
 
       shop ??= ref.read(shopCatalogProvider).valueOrNull;
@@ -140,6 +143,10 @@ class OfflineWarmup {
         await OfflineDiskCache.saveCollectionIncome(uid, income);
       }
       if (daily != null) await OfflineDiskCache.saveDailyReward(uid, daily);
+      final season = ref.read(seasonStateProvider).valueOrNull;
+      if (season != null) {
+        await OfflineDiskCache.saveSeasonProgress(uid, season);
+      }
 
       await _precacheEmojiAssets(shop: shop, inventory: inv);
     } finally {

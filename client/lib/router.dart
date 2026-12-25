@@ -10,6 +10,9 @@ import 'package:flutter/material.dart'
         Offset,
         RouteObserver,
         SlideTransition,
+        Positioned,
+        Stack,
+        StackFit,
         Tween;
 import 'package:flutter/widgets.dart' show Widget;
 import 'package:multigames_client/ui/app_theme.dart';
@@ -40,6 +43,8 @@ import 'package:multigames_client/screens/login_screen.dart';
 import 'package:multigames_client/screens/oauth_callback_screen.dart';
 import 'package:multigames_client/screens/profile_screen.dart';
 import 'package:multigames_client/screens/register_screen.dart';
+import 'package:multigames_client/screens/season_screen.dart';
+import 'package:multigames_client/ui/widgets/seasonal_background.dart';
 import 'package:multigames_client/screens/settings_screen.dart';
 import 'package:multigames_client/screens/shop_collections_screen.dart';
 import 'package:multigames_client/screens/shop_elixirs_screen.dart';
@@ -101,7 +106,15 @@ CustomTransitionPage<void> _noTransitionPage(
     GoRouterState state, Widget child) {
   return CustomTransitionPage<void>(
     key: state.pageKey,
-    child: AppOpaqueSurface(child: child),
+    child: AppOpaqueSurface(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Positioned.fill(child: SeasonalBackgroundLayer()),
+          child,
+        ],
+      ),
+    ),
     opaque: true,
     barrierColor: AppColors.surfaceUnified,
     transitionDuration: const Duration(milliseconds: 200),
@@ -382,6 +395,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
                     path: 'achievements',
                     pageBuilder: (_, state) =>
                         _noTransitionPage(state, const AchievementsScreen()),
+                  ),
+                  GoRoute(
+                    path: 'season',
+                    pageBuilder: (_, state) =>
+                        _noTransitionPage(state, const SeasonScreen()),
                   ),
                   GoRoute(
                     path: 'shop',

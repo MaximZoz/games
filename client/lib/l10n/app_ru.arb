@@ -2201,5 +2201,123 @@
         "type": "String"
       }
     }
-  }
+  },
+  "settingsSeasonalEffectsTitle": "Сезонные эффекты фона",
+  "settingsSeasonalEffectsSubtitle": "Снег, лепестки, блики и листья за интерфейсом",
+  "homeSeasonTitle": "Сезон",
+  "homeSeasonSubtitle": "Победы месяца и сезонная награда",
+  "homeSeasonRewards": "Есть сезонные награды к получению",
+  "seasonScreenTitle": "Сезон",
+  "seasonWinter": "Зима",
+  "seasonSpring": "Весна",
+  "seasonSummer": "Лето",
+  "seasonAutumn": "Осень",
+  "seasonMonthJanuary": "Январь",
+  "seasonMonthFebruary": "Февраль",
+  "seasonMonthMarch": "Март",
+  "seasonMonthApril": "Апрель",
+  "seasonMonthMay": "Май",
+  "seasonMonthJune": "Июнь",
+  "seasonMonthJuly": "Июль",
+  "seasonMonthAugust": "Август",
+  "seasonMonthSeptember": "Сентябрь",
+  "seasonMonthOctober": "Октябрь",
+  "seasonMonthNovember": "Ноябрь",
+  "seasonMonthDecember": "Декабрь",
+  "seasonStageLabel": "{season} · этап {stage} из 3 · {month}",
+  "@seasonStageLabel": {
+    "placeholders": {
+      "season": {
+        "type": "String"
+      },
+      "stage": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "seasonDates": "{start} — {end}",
+  "@seasonDates": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "seasonCountdown": "До конца этапа: {days} д {hours} ч",
+  "@seasonCountdown": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "seasonWinsProgress": "{wins} из {target} побед",
+  "@seasonWinsProgress": {
+    "placeholders": {
+      "wins": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "seasonMilestoneTitle": "{wins} побед",
+  "@seasonMilestoneTitle": {
+    "placeholders": {
+      "wins": {
+        "type": "int"
+      }
+    }
+  },
+  "seasonClaimMilestone": "Забрать",
+  "seasonClaimed": "Получено",
+  "seasonClaimForWins": "Забрать за победы",
+  "seasonBuyGold": "Купить за золото",
+  "seasonTopUpGold": "Докупить золотом",
+  "seasonBuyPast": "Купить по повышенной цене",
+  "seasonOwned": "Уже в коллекции",
+  "seasonNeedOnline": "Получить или купить сезонную награду можно только при связи с сервером",
+  "seasonBuyTitle": "Сезонная награда",
+  "seasonBuyConfirm": "Списать {price}?",
+  "@seasonBuyConfirm": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "seasonMainReward": "Сезонная награда месяца",
+  "seasonUnclaimedPast": "Незабранные награды прошлых месяцев",
+  "seasonRewardLocked": "Эта сезонная награда пока недоступна",
+  "collectionSetSeasonal": "Сезонные награды",
+  "collectionCardMetaSeasonal": "Сезонная награда · витрина · +{amount}",
+  "@collectionCardMetaSeasonal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSeasonalBadge": "Сезонные награды · {owned} из {total}",
+  "@profileSeasonalBadge": {
+    "placeholders": {
+      "owned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "seasonLoadFailed": "Не удалось загрузить сезон"
 }
