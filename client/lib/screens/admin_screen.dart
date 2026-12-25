@@ -71,8 +71,14 @@ class _AdminScreenState extends ConsumerState<AdminScreen>
       body: TabBarView(
         controller: _tabController,
         children: const [
-          _UsersTab(),
-          _SupportTab(),
+          AppOpaqueSurface(
+            transparent: true,
+            child: _UsersTab(),
+          ),
+          AppOpaqueSurface(
+            transparent: true,
+            child: _SupportTab(),
+          ),
         ],
       ),
     );

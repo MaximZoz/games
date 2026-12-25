@@ -11,7 +11,7 @@ import 'package:multigames_client/core/android_notify_map.dart';
 import 'package:multigames_client/core/locale_provider.dart';
 import 'package:multigames_client/core/local_notify.dart';
 import 'package:multigames_client/core/push_nav_paths.dart';
-import 'package:multigames_client/core/settings_provider.dart';
+import 'package:multigames_client/core/web_push_provider.dart';
 import 'package:multigames_client/l10n/display_names.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/shop/animated_emoji_util.dart';
@@ -30,6 +30,15 @@ class _BtNotifyLifecycle with WidgetsBindingObserver {
 
 /// Как онлайн-баннер (`mapAndroidNotifyEvent`): только непрочитанный входящий
 /// и не на экране этого чата; повторно то же сообщение не шлём.
+@visibleForTesting
+bool btChatTrayNotifyAllowed({
+  required bool webPushEnabled,
+  required bool chatCategory,
+}) {
+  if (webPushEnabled && !chatCategory) return false;
+  return true;
+}
+
 @visibleForTesting
 bool shouldShowBtChatTrayNotification({
   required BtChatEntry entry,
@@ -81,7 +90,12 @@ final btChatLocalNotifyProvider = Provider<void>((ref) {
   void scan({required bool trayOnly}) {
     if (ref.read(authStateProvider).valueOrNull == null) return;
     if (hub.phase != BtHubPhase.on) return;
-    if (!ref.read(soundNotificationsEnabledProvider)) return;
+    if (!btChatTrayNotifyAllowed(
+      webPushEnabled: ref.read(webPushEnabledProvider),
+      chatCategory: ref.read(webPushCategoriesProvider).chat,
+    )) {
+      return;
+    }
 
     final ios = defaultTargetPlatform == TargetPlatform.iOS;
     if (trayOnly &&

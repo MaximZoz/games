@@ -72,7 +72,10 @@ class GameStatsScreen extends ConsumerWidget {
             ),
           ),
         ),
-        body: GameStatsBody(userId: userId),
+        body: AppOpaqueSurface(
+          transparent: true,
+          child: GameStatsBody(userId: userId),
+        ),
       ),
     );
   }

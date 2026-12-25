@@ -9,6 +9,21 @@ import 'package:multigames_client/l10n/app_localizations.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('баннер BT-чата не зависит от звука, только от категории chat', () {
+    expect(
+      btChatTrayNotifyAllowed(webPushEnabled: false, chatCategory: false),
+      isTrue,
+    );
+    expect(
+      btChatTrayNotifyAllowed(webPushEnabled: true, chatCategory: true),
+      isTrue,
+    );
+    expect(
+      btChatTrayNotifyAllowed(webPushEnabled: true, chatCategory: false),
+      isFalse,
+    );
+  });
+
   test('баннер не показываем для прочитанного диалога', () {
     final entry = BtChatEntry(
       deviceId: 'peer-1',

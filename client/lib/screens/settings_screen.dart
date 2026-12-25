@@ -155,8 +155,10 @@ class SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: SafeArea(
-        child: GamepadScrollPager(
+      body: AppOpaqueSurface(
+        transparent: true,
+        child: SafeArea(
+          child: GamepadScrollPager(
           builder: (context, controller) {
             return SingleChildScrollView(
               controller: controller,
@@ -711,6 +713,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
             );
           },
+        ),
         ),
       ),
     );
