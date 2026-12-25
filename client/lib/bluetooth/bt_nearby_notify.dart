@@ -63,32 +63,29 @@ final btNearbyNotifyProvider = Provider<void>((ref) {
     final lobbies = nearbyLobbiesOf(hub.mesh);
     String lobbyKey(BtNearbyLobby lobby) => '${lobby.hostId}:${lobby.nonce}';
     final lobbyIds = {for (final lobby in lobbies) lobbyKey(lobby)};
-    if (!primed) {
-      seenLobbies.addAll(lobbyIds);
-    } else {
-      for (final lobby in lobbies) {
-        final key = lobbyKey(lobby);
-        if (!seenLobbies.add(key)) continue;
-        if (kIsWeb || !localNotificationsSupported()) continue;
-        final settings = <String, String>{
-          for (final entry in lobby.settings.entries)
-            entry.key.toString(): entry.value.toString(),
-        };
-        final url = btLobbyPath(lobby.game, settings, joinHostId: lobby.hostId);
-        if (pathsMatch(path, url.split('?').first)) continue;
-        final gameName =
-            gameRegistry.find(lobby.game)?.localizedName(l10n) ?? lobby.game;
-        final tag = 'bt_lobby_$key';
-        unawaited(
-          showLocalNotification(
-            title: l10n.btLobbyNotifyTitle,
-            body: l10n.btLobbyNotifyBody(lobby.hostName, gameName),
-            tag: tag,
-            id: notificationIdForTag(tag),
-            payload: encodeNotificationPayload(url: url, tag: tag),
-          ),
-        );
-      }
+  // Лобби не глушим на первом scan: статус мог прийти в hello до primed.
+    for (final lobby in lobbies) {
+      final key = lobbyKey(lobby);
+      if (!seenLobbies.add(key)) continue;
+      if (kIsWeb || !localNotificationsSupported()) continue;
+      final settings = <String, String>{
+        for (final entry in lobby.settings.entries)
+          entry.key.toString(): entry.value.toString(),
+      };
+      final url = btLobbyPath(lobby.game, settings, joinHostId: lobby.hostId);
+      if (pathsMatch(path, url.split('?').first)) continue;
+      final gameName =
+          gameRegistry.find(lobby.game)?.localizedName(l10n) ?? lobby.game;
+      final tag = 'bt_lobby_$key';
+      unawaited(
+        showLocalNotification(
+          title: l10n.btLobbyNotifyTitle,
+          body: l10n.btLobbyNotifyBody(lobby.hostName, gameName),
+          tag: tag,
+          id: notificationIdForTag(tag),
+          payload: encodeNotificationPayload(url: url, tag: tag),
+        ),
+      );
     }
     seenLobbies.removeWhere((id) => !lobbyIds.contains(id));
     primed = true;
