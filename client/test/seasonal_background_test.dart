@@ -1,0 +1,67 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:multigames_client/core/settings_provider.dart';
+import 'package:multigames_client/ui/widgets/seasonal_background.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('сезонный фон скрыт при уменьшении движения', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: const MaterialApp(
+            home: SeasonalBackgroundLayer(),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(
+      find.descendant(
+        of: find.byType(SeasonalBackgroundLayer),
+        matching: find.byType(CustomPaint),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('сезонный фон скрыт выключенной настройкой', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'seasonal_background_effects_enabled': false,
+    });
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          home: SeasonalBackgroundLayer(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(
+      find.descendant(
+        of: find.byType(SeasonalBackgroundLayer),
+        matching: find.byType(CustomPaint),
+      ),
+      findsNothing,
+    );
+  });
+
+  test('настройка сезонных эффектов по умолчанию включена', () async {
+    SharedPreferences.setMockInitialValues({});
+    final notifier = PrefBoolNotifier('seasonal_background_effects_enabled');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(notifier.state, isTrue);
+    await notifier.set(false);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('seasonal_background_effects_enabled'), isFalse);
+  });
+}

@@ -104,6 +104,82 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String settingsGamepadConnected(String name) {
     return 'Connectée : $name';
+@override
+  String get petBonusTitle
+@override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+@override
+  String get petClassBase
+@override
+  String get petClassBold
+@override
+  String get petClassCheerful
+@override
+  String get petClassCunning
+@override
+  String get petClassHint
+@override
+  String get petClassSmart
+@override
+  String get petFeedAction
+@override
+  String get petFeedBronze
+@override
+  String get petFeedConfirmBronze
+@override
+  String get petFeedConfirmGold
+@override
+  String get petFeedConfirmSilver
+@override
+  String get petFeedConfirmTitle
+@override
+  String get petFeedGold
+@override
+  String get petFeedOffline
+@override
+  String get petFeedSilver
+@override
+  String get petFeedSuccess
+@override
+  String get petFeedTitle
+@override
+  String petFindBronze(String amount) {
+    return 'Le familier a trouvé $amount';
+@override
+  String petFindGold(String amount) {
+    return 'Le familier a trouvé $amount';
+@override
+  String petFindSilver(String amount) {
+    return 'Le familier a trouvé $amount';
+@override
+  String petHealthValue(int health) {
+    return 'Santé : $health';
+@override
+  String get petMoodHealthy
+@override
+  String get petMoodTired
+@override
+  String get petMoodWeak
+@override
+  String get petPeerHint
+@override
+  String petProgressGames(int progress, int games) {
+    return 'Parties : $progress sur 100 ($games)';
+@override
+  String petProgressGold(int progress, int gold) {
+    return 'Or : $progress sur 100 ($gold)';
+@override
+  String get petStageAdult
+@override
+  String get petStageChick
+@override
+  String get petStageWise
+@override
+  String get petTitle
+@override
+  String petWinBonusLine(String amount) {
+    return 'Familier : +$amount';
   }
 
   @override
@@ -3774,120 +3850,150 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get petTitle => 'Familier';
+  String get settingsSeasonalEffectsTitle => 'Effets de fond saisonniers';
 
   @override
-  String get petClassBase => 'Basique';
+  String get settingsSeasonalEffectsSubtitle => 'Snow, petals, glints and leaves behind the interface';
 
   @override
-  String get petClassSmart => 'Malin';
+  String get homeSeasonTitle => 'Saison';
 
   @override
-  String get petClassCheerful => 'Joyeux';
+  String get homeSeasonSubtitle => 'Month wins and the seasonal reward';
 
   @override
-  String get petClassCunning => 'Rusé';
+  String get homeSeasonRewards => 'Season rewards ready to claim';
 
   @override
-  String get petClassBold => 'Audacieux';
+  String get seasonScreenTitle => 'Saison';
 
   @override
-  String get petStageChick => 'Poussin';
+  String get seasonWinter => 'Hiver';
 
   @override
-  String get petStageAdult => 'Adulte';
+  String get seasonSpring => 'Printemps';
 
   @override
-  String get petStageWise => 'Sage';
+  String get seasonSummer => 'Été';
 
   @override
-  String petHealthValue(int health) {
-    return 'Santé : $health';
+  String get seasonAutumn => 'Automne';
+
+  @override
+  String get seasonMonthJanuary => 'January';
+
+  @override
+  String get seasonMonthFebruary => 'February';
+
+  @override
+  String get seasonMonthMarch => 'March';
+
+  @override
+  String get seasonMonthApril => 'April';
+
+  @override
+  String get seasonMonthMay => 'May';
+
+  @override
+  String get seasonMonthJune => 'June';
+
+  @override
+  String get seasonMonthJuly => 'July';
+
+  @override
+  String get seasonMonthAugust => 'August';
+
+  @override
+  String get seasonMonthSeptember => 'September';
+
+  @override
+  String get seasonMonthOctober => 'October';
+
+  @override
+  String get seasonMonthNovember => 'November';
+
+  @override
+  String get seasonMonthDecember => 'December';
+
+  @override
+  String seasonStageLabel(String season, int stage, String month) {
+    return '$season · stage $stage of 3 · $month';
   }
 
   @override
-  String get petMoodHealthy => 'Le familier est vif et bien nourri';
-
-  @override
-  String get petMoodTired => 'Le familier est fatigué';
-
-  @override
-  String get petMoodWeak => 'Le familier s\'affaiblit sans soins';
-
-  @override
-  String get petBonusTitle => 'Bonus de victoire';
-
-  @override
-  String petBonusValue(int percent) {
-    return '+$percent%';
+  String seasonDates(String start, String end) {
+    return '$start — $end';
   }
 
   @override
-  String petProgressGames(int progress, int games) {
-    return 'Parties : $progress sur 100 ($games)';
+  String seasonCountdown(int days, int hours) {
+    return 'Stage ends in ${days}d ${hours}h';
   }
 
   @override
-  String petProgressGold(int progress, int gold) {
-    return 'Or : $progress sur 100 ($gold)';
+  String seasonWinsProgress(int wins, int target) {
+    return '$wins of $target wins';
   }
 
   @override
-  String get petClassHint => 'La classe suit les jeux favoris : échecs et dames — malin ; morpion et UNO — joyeux ; durak et poker — rusé ; bataille navale, nardy et dominos — audacieux.';
-
-  @override
-  String get petFeedTitle => 'Nourrir';
-
-  @override
-  String get petFeedBronze => 'Bronze';
-
-  @override
-  String get petFeedSilver => 'Argent';
-
-  @override
-  String get petFeedGold => 'Or';
-
-  @override
-  String get petFeedAction => 'Nourrir';
-
-  @override
-  String get petFeedConfirmTitle => 'Nourrir le familier ?';
-
-  @override
-  String get petFeedConfirmBronze => 'Dépenser 1 bronze et augmenter un peu la santé ?';
-
-  @override
-  String get petFeedConfirmSilver => 'Dépenser 1 argent et restaurer la santé ?';
-
-  @override
-  String get petFeedConfirmGold => 'Dépenser 1 or : pause de faim et progression du bonus ?';
-
-  @override
-  String get petFeedSuccess => 'Le familier a été nourri';
-
-  @override
-  String get petFeedOffline => 'Impossible de nourrir hors ligne';
-
-  @override
-  String get petPeerHint => 'Classe, stade et apparence du familier de ce joueur';
-
-  @override
-  String petFindBronze(String amount) {
-    return 'Le familier a trouvé $amount';
+  String seasonMilestoneTitle(int wins) {
+    return '$wins wins';
   }
 
   @override
-  String petFindSilver(String amount) {
-    return 'Le familier a trouvé $amount';
+  String get seasonClaimMilestone => 'Claim';
+
+  @override
+  String get seasonClaimed => 'Claimed';
+
+  @override
+  String get seasonClaimForWins => 'Récupérer pour les victoires';
+
+  @override
+  String get seasonBuyGold => 'Buy with gold';
+
+  @override
+  String get seasonTopUpGold => 'Top up with gold';
+
+  @override
+  String get seasonBuyPast => 'Buy at the higher price';
+
+  @override
+  String get seasonOwned => 'Already in the collection';
+
+  @override
+  String get seasonNeedOnline => 'Season rewards can be claimed or bought only with a server connection';
+
+  @override
+  String get seasonBuyTitle => 'Seasonal reward';
+
+  @override
+  String seasonBuyConfirm(String price) {
+    return 'Spend $price?';
   }
 
   @override
-  String petFindGold(String amount) {
-    return 'Le familier a trouvé $amount';
+  String get seasonMainReward => 'Seasonal reward of the month';
+
+  @override
+  String get seasonUnclaimedPast => 'Unclaimed rewards from past months';
+
+  @override
+  String get seasonRewardLocked => 'This seasonal reward is not available yet';
+
+  @override
+  String get collectionSetSeasonal => 'Récompenses de saison';
+
+  @override
+  String collectionCardMetaSeasonal(String amount) {
+    return 'Seasonal reward · showcase · +$amount';
   }
 
   @override
-  String petWinBonusLine(String amount) {
-    return 'Familier : +$amount';
+  String profileSeasonalBadge(int owned, int total) {
+    return 'Récompenses de saison · $owned sur $total';
   }
+
+  @override
+  String get seasonLoadFailed => 'Impossible de charger la saison';
 }

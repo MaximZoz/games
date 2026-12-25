@@ -78,7 +78,7 @@ docker exec -it multigames-postgres psql -U multigames -d multigames -c "\dt"
 
 ### Таблицы
 
-Схема формируется миграциями `001`–`066`. Ниже — актуальный список таблиц и
+Схема формируется миграциями `001`–`067`. Ниже — актуальный список таблиц и
 их назначение. Пары «низший/высший ID» (`user_low`/`user_high`) используются
 в `friendships`, `chats`, `user_blocks` для канонического хранения
 неориентированных связей (`CHECK user_low < user_high`).
@@ -134,6 +134,10 @@ docker exec -it multigames-postgres psql -U multigames -d multigames -c "\dt"
   Платная тема `theme_neon` стоит 100 бронзы (1 серебро), покупается один раз и хранится в `user_inventory`. Смена цены не снимает уже купленную тему.
 - **`user_inventory`** — инвентарь покупок: `user_id`, `item_code`,
   `quantity`, `acquired_at`. PK `(user_id, item_code)`.
+- **`season_meta`** — дата запуска сезонов (`launched_at`).
+- **`season_month_progress`** — победы и маска полученных вех за календарный месяц UTC.
+- **`season_win_credits`** — идемпотентный зачёт партии в сезон.
+- **`season_opponent_daily`** — суточный лимит зачётных побед против одного соперника.
 - **`user_game_settings`** — настройки игр: `user_id`, `game_type`
   (`tictactoe`), `turn_time_sec`, `grid_size` (`CHECK 3..8`), `swap_rule`,
   `first_move_restriction`, `stake_bronze`. PK `(user_id, game_type)`.

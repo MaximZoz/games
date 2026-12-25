@@ -104,6 +104,82 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String settingsGamepadConnected(String name) {
     return 'Připojeno: $name';
+@override
+  String get petBonusTitle
+@override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+@override
+  String get petClassBase
+@override
+  String get petClassBold
+@override
+  String get petClassCheerful
+@override
+  String get petClassCunning
+@override
+  String get petClassHint
+@override
+  String get petClassSmart
+@override
+  String get petFeedAction
+@override
+  String get petFeedBronze
+@override
+  String get petFeedConfirmBronze
+@override
+  String get petFeedConfirmGold
+@override
+  String get petFeedConfirmSilver
+@override
+  String get petFeedConfirmTitle
+@override
+  String get petFeedGold
+@override
+  String get petFeedOffline
+@override
+  String get petFeedSilver
+@override
+  String get petFeedSuccess
+@override
+  String get petFeedTitle
+@override
+  String petFindBronze(String amount) {
+    return 'Mazlíček našel $amount';
+@override
+  String petFindGold(String amount) {
+    return 'Mazlíček našel $amount';
+@override
+  String petFindSilver(String amount) {
+    return 'Mazlíček našel $amount';
+@override
+  String petHealthValue(int health) {
+    return 'Zdraví: $health';
+@override
+  String get petMoodHealthy
+@override
+  String get petMoodTired
+@override
+  String get petMoodWeak
+@override
+  String get petPeerHint
+@override
+  String petProgressGames(int progress, int games) {
+    return ' partie: $progress ze 100 ($games)';
+@override
+  String petProgressGold(int progress, int gold) {
+    return 'Zlato: $progress ze 100 ($gold)';
+@override
+  String get petStageAdult
+@override
+  String get petStageChick
+@override
+  String get petStageWise
+@override
+  String get petTitle
+@override
+  String petWinBonusLine(String amount) {
+    return 'Mazlíček: +$amount';
   }
 
   @override
@@ -3787,120 +3863,150 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get petTitle => 'Mazlíček';
+  String get settingsSeasonalEffectsTitle => 'Seasonal background effects';
 
   @override
-  String get petClassBase => 'Základní';
+  String get settingsSeasonalEffectsSubtitle => 'Snow, petals, glints and leaves behind the interface';
 
   @override
-  String get petClassSmart => 'Chytrý';
+  String get homeSeasonTitle => 'Season';
 
   @override
-  String get petClassCheerful => 'Veselý';
+  String get homeSeasonSubtitle => 'Month wins and the seasonal reward';
 
   @override
-  String get petClassCunning => 'Lstivý';
+  String get homeSeasonRewards => 'Season rewards ready to claim';
 
   @override
-  String get petClassBold => 'Odvážný';
+  String get seasonScreenTitle => 'Season';
 
   @override
-  String get petStageChick => 'Mládě';
+  String get seasonWinter => 'Winter';
 
   @override
-  String get petStageAdult => 'Dospělý';
+  String get seasonSpring => 'Spring';
 
   @override
-  String get petStageWise => 'Moudrý';
+  String get seasonSummer => 'Summer';
 
   @override
-  String petHealthValue(int health) {
-    return 'Zdraví: $health';
+  String get seasonAutumn => 'Autumn';
+
+  @override
+  String get seasonMonthJanuary => 'January';
+
+  @override
+  String get seasonMonthFebruary => 'February';
+
+  @override
+  String get seasonMonthMarch => 'March';
+
+  @override
+  String get seasonMonthApril => 'April';
+
+  @override
+  String get seasonMonthMay => 'May';
+
+  @override
+  String get seasonMonthJune => 'June';
+
+  @override
+  String get seasonMonthJuly => 'July';
+
+  @override
+  String get seasonMonthAugust => 'August';
+
+  @override
+  String get seasonMonthSeptember => 'September';
+
+  @override
+  String get seasonMonthOctober => 'October';
+
+  @override
+  String get seasonMonthNovember => 'November';
+
+  @override
+  String get seasonMonthDecember => 'December';
+
+  @override
+  String seasonStageLabel(String season, int stage, String month) {
+    return '$season · stage $stage of 3 · $month';
   }
 
   @override
-  String get petMoodHealthy => 'Mazlíček je čilý a sytý';
-
-  @override
-  String get petMoodTired => 'Mazlíček je unavený';
-
-  @override
-  String get petMoodWeak => 'Mazlíček slábne bez péče';
-
-  @override
-  String get petBonusTitle => 'Bonus za výhru';
-
-  @override
-  String petBonusValue(int percent) {
-    return '+$percent%';
+  String seasonDates(String start, String end) {
+    return '$start — $end';
   }
 
   @override
-  String petProgressGames(int progress, int games) {
-    return ' partie: $progress ze 100 ($games)';
+  String seasonCountdown(int days, int hours) {
+    return 'Stage ends in ${days}d ${hours}h';
   }
 
   @override
-  String petProgressGold(int progress, int gold) {
-    return 'Zlato: $progress ze 100 ($gold)';
+  String seasonWinsProgress(int wins, int target) {
+    return '$wins of $target wins';
   }
 
   @override
-  String get petClassHint => 'Třída se mění podle oblíbených her: šachy a dáma — chytrý; piškvorky a UNO — veselý; durak a poker — lstivý; lodě, nardy a domino — odvážný.';
-
-  @override
-  String get petFeedTitle => 'Krmení';
-
-  @override
-  String get petFeedBronze => 'Bronz';
-
-  @override
-  String get petFeedSilver => 'Stříbro';
-
-  @override
-  String get petFeedGold => 'Zlato';
-
-  @override
-  String get petFeedAction => 'Nakrmit';
-
-  @override
-  String get petFeedConfirmTitle => 'Nakrmit mazlíčka?';
-
-  @override
-  String get petFeedConfirmBronze => 'Utratit 1 bronz a trochu zvednout zdraví?';
-
-  @override
-  String get petFeedConfirmSilver => 'Utratit 1 stříbro a obnovit zdraví?';
-
-  @override
-  String get petFeedConfirmGold => 'Utratit 1 zlato: pauza hladu a růst bonusu?';
-
-  @override
-  String get petFeedSuccess => 'Mazlíček byl nakrmen';
-
-  @override
-  String get petFeedOffline => 'Bez sítě nelze krmit';
-
-  @override
-  String get petPeerHint => 'Třída, fáze a vzhled mazlíčka tohoto hráče';
-
-  @override
-  String petFindBronze(String amount) {
-    return 'Mazlíček našel $amount';
+  String seasonMilestoneTitle(int wins) {
+    return '$wins wins';
   }
 
   @override
-  String petFindSilver(String amount) {
-    return 'Mazlíček našel $amount';
+  String get seasonClaimMilestone => 'Claim';
+
+  @override
+  String get seasonClaimed => 'Claimed';
+
+  @override
+  String get seasonClaimForWins => 'Claim for wins';
+
+  @override
+  String get seasonBuyGold => 'Buy with gold';
+
+  @override
+  String get seasonTopUpGold => 'Top up with gold';
+
+  @override
+  String get seasonBuyPast => 'Buy at the higher price';
+
+  @override
+  String get seasonOwned => 'Already in the collection';
+
+  @override
+  String get seasonNeedOnline => 'Season rewards can be claimed or bought only with a server connection';
+
+  @override
+  String get seasonBuyTitle => 'Seasonal reward';
+
+  @override
+  String seasonBuyConfirm(String price) {
+    return 'Spend $price?';
   }
 
   @override
-  String petFindGold(String amount) {
-    return 'Mazlíček našel $amount';
+  String get seasonMainReward => 'Seasonal reward of the month';
+
+  @override
+  String get seasonUnclaimedPast => 'Unclaimed rewards from past months';
+
+  @override
+  String get seasonRewardLocked => 'This seasonal reward is not available yet';
+
+  @override
+  String get collectionSetSeasonal => 'Seasonal rewards';
+
+  @override
+  String collectionCardMetaSeasonal(String amount) {
+    return 'Seasonal reward · showcase · +$amount';
   }
 
   @override
-  String petWinBonusLine(String amount) {
-    return 'Mazlíček: +$amount';
+  String profileSeasonalBadge(int owned, int total) {
+    return 'Seasonal rewards · $owned of $total';
   }
+
+  @override
+  String get seasonLoadFailed => 'Sezónu se nepodařilo načíst';
 }

@@ -50,6 +50,8 @@ import 'package:multigames_client/ui/widgets/balance_gain_animation.dart';
 import 'package:multigames_client/ui/widgets/game_fly_overlay.dart';
 import 'package:multigames_client/ui/widgets/coin_icon.dart';
 import 'package:multigames_client/ui/widgets/gradient_background.dart';
+import 'package:multigames_client/ui/widgets/seasonal_background.dart';
+import 'package:multigames_client/season/season_provider.dart';
 import 'package:multigames_client/ui/widgets/keyboard_inset_hud.dart';
 import 'package:multigames_client/shop/pending_purchases.dart';
 import 'package:multigames_client/shop/shop_provider.dart';
@@ -690,12 +692,15 @@ class _AppShellState extends ConsumerState<AppShell> {
         ref.watch(collectionIncomeAvailableProvider);
     final unreadGiftedCollections =
         ref.watch(unreadGiftedCollectionsCountProvider);
+    final seasonUnclaimed =
+        ref.watch(seasonStateProvider).valueOrNull?.unclaimedCount ?? 0;
     // На «Главной» суммируем daily + достижения + доход + подарки коллекций.
     final homeBadgeCount = dailyRewardCount +
         achievementsUnclaimed +
         tasksUnclaimed +
         (collectionIncomeAvailable ? 1 : 0) +
-        unreadGiftedCollections;
+        unreadGiftedCollections +
+        seasonUnclaimed;
     final media = MediaQuery.of(context);
     // Как и для нижней панели: Scaffold может обнулять padding — для
     // челки/status bar берём viewPadding, чтобы цвет шёл full-bleed.
@@ -1506,16 +1511,22 @@ class _AppShellState extends ConsumerState<AppShell> {
             // пересоздавался под пальцем, жест умирал и дальше одной вкладки
             // не шёл. Нижнее меню в портрете живёт в bottomNavigationBar и
             // этого скачка не видит.
-            body: KeyboardInsetScope(
-              handled: shellOwnsKeyboardInset,
-              child: Padding(
-                padding: EdgeInsets.only(
-                  bottom: shellOwnsKeyboardInset ? shellKeyboardInset : 0,
+            body: Stack(
+              fit: StackFit.expand,
+              children: [
+                const Positioned.fill(child: SeasonalBackgroundLayer()),
+                KeyboardInsetScope(
+                  handled: shellOwnsKeyboardInset,
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      bottom: shellOwnsKeyboardInset ? shellKeyboardInset : 0,
+                    ),
+                    child: ServerUnreachableGate(
+                      child: shellBody,
+                    ),
+                  ),
                 ),
-                child: ServerUnreachableGate(
-                  child: shellBody,
-                ),
-              ),
+              ],
             ),
             bottomNavigationBar: bottomNav,
           ),
