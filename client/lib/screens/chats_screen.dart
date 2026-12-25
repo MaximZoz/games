@@ -8,6 +8,7 @@ import 'package:multigames_client/router.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
+import 'package:multigames_client/bluetooth/bt_profile_sync.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/bt_offline_avatar.dart';
 import 'package:multigames_client/chats/bt_chat_bridge.dart';
@@ -231,6 +232,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
             _isLoadingChats = false;
           });
         }
+        scheduleBtProfileSyncForVisiblePeers(ref);
         unawaited(_loadChats(showLoading: false));
       }
       _btChatListChanged = onChanged;

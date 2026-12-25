@@ -11,6 +11,7 @@ import 'package:multigames_client/achievements/achievements_provider.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
+import 'package:multigames_client/bluetooth/bt_profile_sync.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/bt_offline_avatar.dart';
 import 'package:multigames_client/chats/chat_image_pick.dart';
@@ -449,6 +450,16 @@ class _BtChatListState extends ConsumerState<_BtChatList>
   /// Кэш до dispose: в Flutter 3.27 `ref` уже закрыт в dispose.
   late final StateController<Widget?> _toolbarLeading;
   Widget? _publishedToolbar;
+  String _profileSyncPeerSig = '';
+
+  void _scheduleProfileSyncForEntries(List<BtChatEntry> entries) {
+    final sig = entries
+        .map((e) => '${e.deviceId}:${e.linked}:${e.avatarKind}')
+        .join('|');
+    if (sig == _profileSyncPeerSig) return;
+    _profileSyncPeerSig = sig;
+    scheduleBtProfileSyncForVisiblePeers(ref);
+  }
 
   @override
   void initState() {
@@ -660,6 +671,10 @@ class _BtChatListState extends ConsumerState<_BtChatList>
             listenable: hub.chat,
             builder: (context, _) {
               final liveEntries = hub.chat.entries;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (!mounted) return;
+                _scheduleProfileSyncForEntries(liveEntries);
+              });
               return SlidableAutoCloseBehavior(
                 child: ListView(
                   // Как онлайн: запас сверху под тень GradientCard.
@@ -1504,7 +1519,9 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
     // open() снимает непрочитанные и оповещает слушателей — во время
     // построения дерева этого делать нельзя.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _chat.open(widget.deviceId);
+      if (!mounted) return;
+      _chat.open(widget.deviceId);
+      unawaited(requestBtProfileSync(ref, widget.deviceId));
     });
     _focus.addListener(_onComposerFocusChanged);
     _input.addListener(_onInput);

@@ -28,6 +28,8 @@ class BtProfileSync {
   final BtHub _hub;
   StreamSubscription<BtMessage>? _sub;
   final Set<String> _inFlight = {};
+  final Map<String, DateTime> _lastRequestAt = {};
+  static const Duration _requestCooldown = Duration(seconds: 25);
 
   void attach() {
   if (_sub != null) return;
@@ -46,11 +48,23 @@ class BtProfileSync {
     return _hub.mesh;
   }
 
-  Future<void> request(String deviceId, {String? viewerAccountId}) async {
+  Future<void> request(
+    String deviceId, {
+    String? viewerAccountId,
+    bool force = false,
+  }) async {
     final mesh = _mesh;
     if (mesh == null || deviceId.isEmpty) return;
     if (!_inFlight.add(deviceId)) return;
     try {
+      if (!force) {
+        final last = _lastRequestAt[deviceId];
+        if (last != null &&
+            DateTime.now().difference(last) < _requestCooldown) {
+          return;
+        }
+      }
+      _lastRequestAt[deviceId] = DateTime.now();
       await mesh.send(deviceId, btProfileTopic, {
         'k': 'req',
         if (viewerAccountId != null && viewerAccountId.isNotEmpty)
@@ -307,15 +321,32 @@ class BtProfileSync {
 }
 
 /// Запросить профиль соседа и обновить кэш офлайна.
-Future<void> requestBtProfileSync(WidgetRef ref, String deviceId) async {
+Future<void> requestBtProfileSync(
+  WidgetRef ref,
+  String deviceId, {
+  bool force = false,
+}) async {
   final hub = ref.read(btHubProvider);
   if (!hub.ready) return;
   final viewerId = ref.read(authStateProvider).valueOrNull?.id;
-  hub.profileSync.request(deviceId, viewerAccountId: viewerId);
+  await hub.profileSync.request(
+    deviceId,
+    viewerAccountId: viewerId,
+    force: force,
+  );
   ref.invalidate(peerPetProvider);
   final account = hub.chat.accountIdFor(deviceId);
   if (account != null && account.isNotEmpty) {
     ref.invalidate(profilePhotosProvider(account));
     ref.invalidate(peerCollectionsShowcaseProvider(account));
+  }
+}
+
+/// Снимок для всех соседей в списке чатов (с cooldown в [BtProfileSync.request]).
+void scheduleBtProfileSyncForVisiblePeers(WidgetRef ref) {
+  final hub = ref.read(btHubProvider);
+  if (!hub.ready) return;
+  for (final entry in hub.chat.entries) {
+    unawaited(requestBtProfileSync(ref, entry.deviceId));
   }
 }

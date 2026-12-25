@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
+import 'package:multigames_client/bluetooth/bt_profile_sync.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/chat_image_widgets.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
@@ -120,10 +122,13 @@ Future<void> openBtEntryPhotos({
   required BuildContext context,
   required WidgetRef ref,
   required BtChatEntry entry,
-}) {
+}) async {
+  unawaited(
+    requestBtProfileSync(ref, entry.deviceId, force: true),
+  );
   final hub = ref.read(btHubProvider);
   final account = hub.ready ? hub.chat.accountIdFor(entry.deviceId) : null;
-  return openOfflinePeerPhotos(
+  await openOfflinePeerPhotos(
     context: context,
     ref: ref,
     name: entry.name,
