@@ -461,21 +461,31 @@ void scheduleBtProfileSyncForVisiblePeers(WidgetRef ref) {
   }
 }
 
-/// Есть что показать в галерее: декодируемый file-аватар или байты pb хотя бы для одного слота.
+/// Все слоты из snap имеют байты на диске (или список слотов пуст).
+Future<bool> _btPeerPhotoSlotsComplete(String account) async {
+  final metas = await OfflineDiskCache.loadPeerProfilePhotos(account);
+  if (metas == null || metas.isEmpty) return true;
+  for (final meta in metas) {
+    final bytes = await OfflineDiskCache.loadProfilePhotoBytes(meta.id);
+    if (bytes == null || bytes.isEmpty) return false;
+  }
+  return true;
+}
+
+/// Галерея готова к открытию: слоты с байтами pb и/или декодируемый file-аватар.
 Future<bool> btPeerGalleryContentReady(WidgetRef ref, String deviceId) async {
   final hub = ref.read(btHubProvider);
   if (!hub.ready || deviceId.isEmpty) return false;
   final entry = hub.chat.entry(deviceId);
+  final account = hub.chat.accountIdFor(deviceId);
+  if (btIsAccountId(account)) {
+    final slotsOk = await _btPeerPhotoSlotsComplete(account!);
+    if (!slotsOk) return false;
+    final metas = await OfflineDiskCache.loadPeerProfilePhotos(account);
+    if (metas != null && metas.isNotEmpty) return true;
+  }
   if (btIsFileAvatar(entry.avatarKind, entry.avatarValue)) {
     return AvatarMemoryCache.fromAvatarValue(entry.avatarValue) != null;
-  }
-  final account = hub.chat.accountIdFor(deviceId);
-  if (!btIsAccountId(account)) return false;
-  final metas = await OfflineDiskCache.loadPeerProfilePhotos(account!);
-  if (metas == null || metas.isEmpty) return false;
-  for (final meta in metas) {
-    final bytes = await OfflineDiskCache.loadProfilePhotoBytes(meta.id);
-    if (bytes != null && bytes.isNotEmpty) return true;
   }
   return false;
 }

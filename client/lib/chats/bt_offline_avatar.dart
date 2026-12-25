@@ -175,12 +175,11 @@ Future<int> _cachedPhotoCount(String userId) async {
   try {
     final metas = await OfflineDiskCache.loadPeerProfilePhotos(userId);
     if (metas == null || metas.isEmpty) return 0;
-    var withBytes = 0;
     for (final meta in metas) {
       final bytes = await OfflineDiskCache.loadProfilePhotoBytes(meta.id);
-      if (bytes != null && bytes.isNotEmpty) withBytes++;
+      if (bytes == null || bytes.isEmpty) return 0;
     }
-    return withBytes > 0 ? metas.length : 0;
+    return metas.length;
   } catch (_) {}
   return 0;
 }
