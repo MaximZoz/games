@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
+import 'package:multigames_client/bluetooth/bt_ids.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/auth/profile_extra.dart';
 import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
@@ -98,14 +99,67 @@ class _ProfilePhotoViewerPageState extends ConsumerState<ProfilePhotoViewerPage>
     final photos = async.valueOrNull ?? const <ProfilePhotoMeta>[];
     final me = ref.watch(authStateProvider).valueOrNull;
     final liveSelf = me != null && me.id == widget.userId;
-    final avatarKind = liveSelf ? me.avatarKind : widget.avatarKind;
-    final avatarValue = liveSelf ? me.avatarValue : widget.avatarValue;
+    var avatarKind = liveSelf ? me.avatarKind : widget.avatarKind;
+    var avatarValue = liveSelf ? me.avatarValue : widget.avatarValue;
+    if (!liveSelf) {
+      final hub = ref.watch(btHubProvider);
+      if (hub.ready) {
+        final deviceId = hub.chat.deviceIdForAccount(widget.userId);
+        if (deviceId != null) {
+          final entry = hub.chat.entry(deviceId);
+          final avatar = btRicherAvatar(
+            kindA: avatarKind,
+            valueA: avatarValue,
+            kindB: entry.avatarKind,
+            valueB: entry.avatarValue,
+          );
+          avatarKind = avatar.kind;
+          avatarValue = avatar.value;
+        }
+      }
+    }
     final showAvatar = isProfileFileAvatar(avatarKind, avatarValue);
+    final btPeerLinked = !liveSelf &&
+        ref.watch(
+          btHubProvider.select(
+            (BtHub h) =>
+                h.ready && h.chat.deviceIdForAccount(widget.userId) != null,
+          ),
+        );
     if (!showAvatar && photos.isEmpty) {
       void closeEmpty() {
         if (Navigator.of(context).canPop()) {
           Navigator.of(context).pop();
         }
+      }
+
+      if (btPeerLinked) {
+        return ProfileGalleryGamepadScope(
+          onClose: closeEmpty,
+          onStep: (_) {},
+          child: Scaffold(
+            backgroundColor: Colors.black,
+            body: Stack(
+              children: [
+                const Center(
+                  child: CircularProgressIndicator(color: Colors.white),
+                ),
+                Positioned(
+                  top: MediaQuery.viewPaddingOf(context).top + 4,
+                  right: 8,
+                  child: IconButton(
+                    onPressed: closeEmpty,
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: Colors.white,
+                      size: 28,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
       }
 
       return ProfileGalleryGamepadScope(

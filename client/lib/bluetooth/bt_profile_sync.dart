@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/bluetooth/bt_frame.dart';
+import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/bluetooth/bt_ids.dart';
@@ -349,12 +350,10 @@ class BtProfileSync {
       'name': displayName,
       'ak': prof.avatarKind,
       if (avatarPart == null && snapAvatar != null) 'av': snapAvatar,
-      if (avatarPart == null) ...{
-        if (prof.frameCode != null && prof.frameCode!.trim().isNotEmpty)
-          'fc': prof.frameCode!.trim(),
-        if (prof.frameColor != null && prof.frameColor!.trim().isNotEmpty)
-          'fl': prof.frameColor!.trim(),
-      },
+      if (prof.frameCode != null && prof.frameCode!.trim().isNotEmpty)
+        'fc': prof.frameCode!.trim(),
+      if (prof.frameColor != null && prof.frameColor!.trim().isNotEmpty)
+        'fl': prof.frameColor!.trim(),
     };
     core = _fitCoreSnap(core);
     return _BtProfilePushPlan(core: core, avatar: avatarPart, photoBins: photoBins);
@@ -459,4 +458,56 @@ void scheduleBtProfileSyncForVisiblePeers(WidgetRef ref) {
   for (final entry in hub.chat.entries) {
     unawaited(requestBtProfileSync(ref, entry.deviceId));
   }
+}
+
+/// Есть что показать в галерее: file-аватар или метаданные/байты фото с snap.
+Future<bool> btPeerGalleryContentReady(WidgetRef ref, String deviceId) async {
+  final hub = ref.read(btHubProvider);
+  if (!hub.ready || deviceId.isEmpty) return false;
+  final entry = hub.chat.entry(deviceId);
+  if (btIsFileAvatar(entry.avatarKind, entry.avatarValue)) return true;
+  final account = hub.chat.accountIdFor(deviceId);
+  if (!btIsAccountId(account)) return false;
+  final metas = await OfflineDiskCache.loadPeerProfilePhotos(account!);
+  if (metas == null || metas.isEmpty) return false;
+  for (final meta in metas) {
+    final bytes = await OfflineDiskCache.loadProfilePhotoBytes(meta.id);
+    if (bytes != null && bytes.isNotEmpty) return true;
+  }
+  return true;
+}
+
+/// Дождаться snap/av/pb перед открытием лупы или галереи.
+Future<BtChatEntry> waitForBtPeerProfileOpen(
+  WidgetRef ref,
+  BtChatEntry entry, {
+  Duration timeout = const Duration(seconds: 12),
+}) async {
+  final deviceId = entry.deviceId;
+  if (deviceId.isEmpty) return entry;
+  final hub = ref.read(btHubProvider);
+  final startSeq = hub.ready ? hub.profileSnapSeq : 0;
+  if (await btPeerGalleryContentReady(ref, deviceId)) {
+    return hub.ready ? hub.chat.entry(deviceId) : entry;
+  }
+  await requestBtProfileSync(ref, deviceId, force: true);
+  final deadline = DateTime.now().add(timeout);
+  var snapSeen = false;
+  var pbDeadline = deadline;
+  while (DateTime.now().isBefore(pbDeadline)) {
+    final h = ref.read(btHubProvider);
+    if (h.ready) {
+      if (await btPeerGalleryContentReady(ref, deviceId)) {
+        return h.chat.entry(deviceId);
+      }
+      if (!snapSeen && h.profileSnapSeq > startSeq) {
+        snapSeen = true;
+        final cap = DateTime.now().add(const Duration(seconds: 4));
+        if (cap.isBefore(pbDeadline)) pbDeadline = cap;
+      }
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+  }
+  final after = ref.read(btHubProvider);
+  return after.ready ? after.chat.entry(deviceId) : entry;
 }

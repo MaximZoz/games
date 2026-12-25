@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
+import 'package:multigames_client/bluetooth/bt_ids.dart';
 import 'package:multigames_client/bluetooth/bt_profile_sync.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/chat_image_widgets.dart';
@@ -12,7 +13,6 @@ import 'package:multigames_client/core/gamepad/gamepad_action.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
 import 'package:multigames_client/core/offline_disk_cache.dart';
 import 'package:multigames_client/profile/profile_gallery_widgets.dart';
-import 'package:multigames_client/profile/profile_photo_cache.dart';
 import 'package:multigames_client/profile/profile_photos.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/avatar_memory_cache.dart';
@@ -29,6 +29,24 @@ Future<void> openOfflinePeerPhotos({
 }) async {
   final letter = name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase();
   final account = (accountId ?? '').trim();
+  var resolvedKind = avatarKind;
+  var resolvedValue = avatarValue;
+  final btDevice = (deviceId ?? '').trim();
+  if (btDevice.isNotEmpty) {
+    final hub = ref.read(btHubProvider);
+    if (hub.ready) {
+      var entry = hub.chat.entry(btDevice);
+      entry = await waitForBtPeerProfileOpen(ref, entry);
+      final richer = btRicherAvatar(
+        kindA: resolvedKind,
+        valueA: resolvedValue,
+        kindB: entry.avatarKind,
+        valueB: entry.avatarValue,
+      );
+      resolvedKind = richer.kind;
+      resolvedValue = richer.value;
+    }
+  }
   if (account.isNotEmpty) {
     var photoCount = 0;
     try {
@@ -36,16 +54,16 @@ Future<void> openOfflinePeerPhotos({
           ref.read(profilePhotosProvider(account)).valueOrNull?.length ?? 0;
     } catch (_) {}
     if (photoCount <= 0) {
-      photoCount = await _cachedPhotoCount(ref, account);
+      photoCount = await _cachedPhotoCount(account);
     }
-    if (isProfileFileAvatar(avatarKind, avatarValue) || photoCount > 0) {
+    if (isProfileFileAvatar(resolvedKind, resolvedValue) || photoCount > 0) {
       if (!context.mounted) return;
       await showProfilePhotosGallery(
         context: context,
         userId: account,
         canManage: false,
-        avatarKind: avatarKind,
-        avatarValue: avatarValue,
+        avatarKind: resolvedKind,
+        avatarValue: resolvedValue,
         letter: letter,
         photoCount: photoCount,
       );
@@ -54,7 +72,7 @@ Future<void> openOfflinePeerPhotos({
   }
 
   final images = <Uint8List>[];
-  final file = _avatarBytes(avatarKind, avatarValue);
+  final file = _avatarBytes(resolvedKind, resolvedValue);
   if (file != null) images.add(file);
   if (deviceId != null && deviceId.isNotEmpty) {
     final hub = ref.read(btHubProvider);
@@ -123,9 +141,7 @@ Future<void> openBtEntryPhotos({
   required WidgetRef ref,
   required BtChatEntry entry,
 }) async {
-  unawaited(
-    requestBtProfileSync(ref, entry.deviceId, force: true),
-  );
+  if (!context.mounted) return;
   final hub = ref.read(btHubProvider);
   final account = hub.ready ? hub.chat.accountIdFor(entry.deviceId) : null;
   await openOfflinePeerPhotos(
@@ -155,17 +171,10 @@ Uint8List? _decode(String raw) {
   }
 }
 
-Future<int> _cachedPhotoCount(WidgetRef ref, String userId) async {
+Future<int> _cachedPhotoCount(String userId) async {
   try {
-    final cache = ref.read(profilePhotoBytesCacheProvider);
-    var count = 0;
-    for (final key in cache.keys) {
-      if (key.startsWith('$userId:') || key.contains(userId)) count++;
-    }
-    if (count > 0) return count;
-  } catch (_) {}
-  try {
-    await OfflineDiskCache.loadCapabilities(userId);
+    final metas = await OfflineDiskCache.loadPeerProfilePhotos(userId);
+    if (metas != null && metas.isNotEmpty) return metas.length;
   } catch (_) {}
   return 0;
 }
