@@ -3900,6 +3900,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsSeasonalEffectsSubtitle => 'Snow, petals, glints and leaves behind the interface';
 
   @override
+  String get settingsSimplifiedGraphicsTitle => 'Đồ họa đơn giản';
+
+  @override
+  String get settingsSimplifiedGraphicsSubtitle => 'Không hạt, kính lúp và hiệu ứng nặng. Tự bật trên máy yếu và trình duyệt';
+
+  @override
   String get homeSeasonTitle => 'Season';
 
   @override

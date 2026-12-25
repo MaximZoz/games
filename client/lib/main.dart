@@ -19,6 +19,7 @@ import 'core/local_notify.dart';
 import 'core/offline_mode_provider.dart';
 import 'core/haptics.dart';
 import 'core/app_theme_provider.dart';
+import 'core/graphics_quality.dart';
 import 'core/settings_provider.dart';
 import 'core/sfx.dart';
 import 'core/ui_feedback.dart';
@@ -162,8 +163,17 @@ class MultiGamesApp extends ConsumerWidget {
       theme: buildAppTheme(palette),
       routerConfig: router,
       builder: (context, child) {
+        final seasonal = ref.watch(seasonalBackgroundEffectsProvider);
+        final simplified = effectiveSimplifiedGraphics(
+          preference: ref.watch(simplifiedGraphicsPreferenceProvider),
+          context: context,
+        );
+        syncAppGraphicsBinding(
+          seasonalEnabled: seasonal,
+          simplified: simplified,
+        );
         return AppThemeRebuildScope(
-          themeId: themeId,
+          themeId: Object.hash(themeId, seasonal, simplified),
           child: BorderAnimationScope(
             child: AnnotatedRegion<SystemUiOverlayStyle>(
               value: AppOverlays.forPalette(palette),

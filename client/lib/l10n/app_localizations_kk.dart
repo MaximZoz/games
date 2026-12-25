@@ -3900,6 +3900,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get settingsSeasonalEffectsSubtitle => 'Snow, petals, glints and leaves behind the interface';
 
   @override
+  String get settingsSimplifiedGraphicsTitle => 'Жеңілдетілген графика';
+
+  @override
+  String get settingsSimplifiedGraphicsSubtitle => 'Бөлшектерсіз, лупасыз және ауыр әсерлерсіз. Әлсіз құрылғыларда және браузерде өзі қосылады';
+
+  @override
   String get homeSeasonTitle => 'Season';
 
   @override

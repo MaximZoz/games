@@ -1760,6 +1760,8 @@
   "petWinBonusLine": "Pupil: +{amount}",
   "settingsSeasonalEffectsTitle": "Sezonowe efekty tła",
   "settingsSeasonalEffectsSubtitle": "Snow, petals, glints and leaves behind the interface",
+  "settingsSimplifiedGraphicsTitle": "Uproszczona grafika",
+  "settingsSimplifiedGraphicsSubtitle": "Bez cząsteczek, lupy i ciężkich efektów. Na słabszych urządzeniach i w przeglądarce włącza się sama",
   "homeSeasonTitle": "Sezon",
   "homeSeasonSubtitle": "Month wins and the seasonal reward",
   "homeSeasonRewards": "Season rewards ready to claim",

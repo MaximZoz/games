@@ -72,15 +72,15 @@ class AppPalette {
   final List<Color> shimmerColors;
   final List<Color> borderCycle;
 
+  /// Кнопки залиты тем же цветом, что фон страницы.
+  Color get buttonFill => surfaceUnified;
+
   /// Кнопки залиты тем же цветом, что фон страницы (непрозрачно).
   Color get buttonFillOpaque => surfaceUnified;
 
-  /// Полупрозрачная заливка кнопок — сквозь неё виден сезонный слой.
-  Color get buttonFill =>
-      surfaceUnified.withValues(alpha: brightness == Brightness.light ? 0.52 : 0.48);
-
-  /// То же для репортёров стекла (чуть плотнее для читаемости текста).
-  Color get buttonFillTranslucent => buttonFill;
+  /// Полупрозрачная заливка кнопок для сезонной лупы.
+  Color get buttonFillTranslucent => surfaceUnified.withValues(
+      alpha: brightness == Brightness.light ? 0.52 : 0.48);
 
   /// Тонкая обводка пузырей и чипов: на тёмном фоне чёрная линия не видна.
   Color get hairline => brightness == Brightness.dark
@@ -90,12 +90,32 @@ class AppPalette {
   /// Тонкая сетка и линии сканирования — только у киберпанк-темы.
   bool get scanlines => id == AppThemeId.neon;
 
-  /// Полупрозрачная заливка карточек и плашек — сквозь неё виден сезонный фон.
-  Color get surfaceCardTranslucent =>
-      surfaceCard.withValues(alpha: brightness == Brightness.light ? 0.46 : 0.42);
+  /// Едва заметный тон внутри карточки: рамка читается, градиент внутрь не заливается.
+  Color get surfaceCardTranslucent => surfaceCard.withValues(
+      alpha: brightness == Brightness.light ? 0.10 : 0.12);
 
   /// Непрозрачная заливка карточки (рамки аватара и т.п.).
   Color get surfaceCardOpaque => surfaceCard;
+}
+
+/// Упрощённая графика и сезонные эффекты. Ставит оболочка до перестроения дерева.
+class AppGraphicsBinding {
+  AppGraphicsBinding._();
+
+  /// Без частиц, лупы, блика кнопок и анимации рамки.
+  static bool simplified = false;
+
+  /// Сезонный фон включён в настройках.
+  static bool seasonalEffects = false;
+
+  /// Лупа и регистрация стекла нужны только при живых сезонных эффектах.
+  static bool get seasonalGlass => seasonalEffects && !simplified;
+
+  @visibleForTesting
+  static void debugReset() {
+    simplified = false;
+    seasonalEffects = false;
+  }
 }
 
 /// Подписка на [Theme]: статические [AppColors] сами кадр не перестраивают.
@@ -324,8 +344,7 @@ class AppColors {
   static AppPalette get _palette => AppThemeBinding.current;
 
   static Color get surfaceUnified => _palette.surfaceUnified;
-  /// Заливка карточек в UI — полупрозрачная, как витрина коллекций.
-  static Color get surfaceCard => _palette.surfaceCardTranslucent;
+  static Color get surfaceCard => _palette.surfaceCard;
   static Color get surfaceCardTranslucent => _palette.surfaceCardTranslucent;
   static Color get surfaceCardOpaque => _palette.surfaceCardOpaque;
   static Color get buttonFillTranslucent => _palette.buttonFillTranslucent;
@@ -643,24 +662,24 @@ ThemeData buildAppTheme(AppPalette palette) {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: palette.surfaceCardTranslucent,
+      backgroundColor: palette.surfaceCard,
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: palette.surfaceCardTranslucent,
+      backgroundColor: palette.surfaceCard,
     ),
     popupMenuTheme: PopupMenuThemeData(
-      color: palette.surfaceCardTranslucent,
+      color: palette.surfaceCard,
       textStyle: TextStyle(color: palette.textPrimary),
     ),
     menuTheme: MenuThemeData(
       style: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(palette.surfaceCardTranslucent),
+        backgroundColor: WidgetStatePropertyAll(palette.surfaceCard),
         surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
     ),
     dropdownMenuTheme: DropdownMenuThemeData(
       menuStyle: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(palette.surfaceCardTranslucent),
+        backgroundColor: WidgetStatePropertyAll(palette.surfaceCard),
         surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
       textStyle: TextStyle(color: palette.textPrimary),
@@ -674,7 +693,7 @@ ThemeData buildAppTheme(AppPalette palette) {
     // давал белый текст на светлом экране — ошибку входа было не прочитать.
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: palette.surfaceCardTranslucent,
+      backgroundColor: palette.surfaceCard,
       elevation: 6,
       contentTextStyle: TextStyle(
         color: palette.textPrimary,

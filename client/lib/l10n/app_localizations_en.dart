@@ -3901,6 +3901,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSeasonalEffectsSubtitle => 'Snow, petals, glints and leaves behind the interface';
 
   @override
+  String get settingsSimplifiedGraphicsTitle => 'Simplified graphics';
+
+  @override
+  String get settingsSimplifiedGraphicsSubtitle => 'No particles, magnifier or heavy effects. Turns on automatically on weaker devices and in the browser';
+
+  @override
   String get homeSeasonTitle => 'Season';
 
   @override

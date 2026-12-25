@@ -16,6 +16,7 @@ class AppMagnifySurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!AppGraphicsBinding.seasonalGlass) return child;
     return SeasonalGlassReporter(
       magnify: true,
       fillColor: fillColor ?? AppColors.surfaceCard,

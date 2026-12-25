@@ -1760,6 +1760,8 @@
   "petWinBonusLine": "Animale: +{amount}",
   "settingsSeasonalEffectsTitle": "Seasonal background effects",
   "settingsSeasonalEffectsSubtitle": "Snow, petals, glints and leaves behind the interface",
+  "settingsSimplifiedGraphicsTitle": "Grafica semplificata",
+  "settingsSimplifiedGraphicsSubtitle": "Senza particelle, lente e effetti pesanti. Si attiva da sola sui dispositivi deboli e nel browser",
   "homeSeasonTitle": "Season",
   "homeSeasonSubtitle": "Month wins and the seasonal reward",
   "homeSeasonRewards": "Season rewards ready to claim",

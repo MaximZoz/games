@@ -76,4 +76,40 @@ void main() {
     final after = frameGradient().transform;
     expect(after, isNot(before));
   });
+
+  testWidgets('внутри карточки нет градиентной заливки', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: GradientCard(
+            animate: false,
+            child: Text('внутри'),
+          ),
+        ),
+      ),
+    );
+
+    final fills = tester.widgetList<Container>(
+      find.descendant(
+        of: find.byType(GradientBorder),
+        matching: find.byType(Container),
+      ),
+    );
+    final inner = fills.where((box) {
+      final decoration = box.decoration;
+      return decoration is BoxDecoration && decoration.color != null;
+    }).toList();
+    expect(inner, isNotEmpty);
+    for (final box in inner) {
+      final decoration = box.decoration! as BoxDecoration;
+      expect(decoration.gradient, isNull);
+      expect(decoration.color!.a, lessThan(0.2));
+    }
+    expect(
+      fills.any((box) =>
+          box.decoration is BoxDecoration &&
+          (box.decoration! as BoxDecoration).gradient is SweepGradient),
+      isTrue,
+    );
+  });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:multigames_client/core/graphics_quality.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/screens/settings_screen.dart';
 import 'package:multigames_client/ui/app_theme.dart';
@@ -12,9 +13,13 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     AppThemeBinding.debugReset();
+    debugAutoSimplifiedGraphics = false;
   });
 
-  tearDown(AppThemeBinding.debugReset);
+  tearDown(() {
+    AppThemeBinding.debugReset();
+    debugAutoSimplifiedGraphics = null;
+  });
 
   testWidgets('карточки настроек на светлой теме в градиентной рамке',
       (tester) async {
@@ -41,6 +46,7 @@ void main() {
       'settings-sound-card',
       'settings-theme-card',
       'settings-seasonal-effects-card',
+      'settings-simplified-graphics-card',
       'settings-haptics-card',
       'settings-gamepad-card',
       'settings-offline-card',

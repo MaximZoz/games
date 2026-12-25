@@ -57,6 +57,7 @@ const _keySoundTurnEnabled = 'sound_turn_enabled';
 const _keyHapticsEnabled = 'haptics_enabled';
 const _keyGamepadEnabled = 'gamepad_enabled';
 const _keySeasonalBackgroundEffects = 'seasonal_background_effects_enabled';
+const _keySimplifiedGraphics = 'simplified_graphics_enabled';
 const _keyMessagesFriendsOnlyPrefix = 'messages_friends_only';
 
 /// Настройка: мастер звука (игры + уведомления + ход).
@@ -93,7 +94,8 @@ class SoundEnabledNotifier extends StateNotifier<bool> {
 
 /// Локальный bool в SharedPreferences (категории звука / вибрация).
 class PrefBoolNotifier extends StateNotifier<bool> {
-  PrefBoolNotifier(this._key, {this.defaultValue = true}) : super(defaultValue) {
+  PrefBoolNotifier(this._key, {this.defaultValue = true})
+      : super(defaultValue) {
     _load();
   }
 
@@ -152,10 +154,22 @@ final gamepadEnabledProvider =
   return PrefBoolNotifier(_keyGamepadEnabled);
 });
 
-/// Сезонные эффекты фона: снег, лепестки, блики, листья.
+/// Сезонные эффекты фона: снег, лепестки, блики, листья. По умолчанию выкл.
 final seasonalBackgroundEffectsProvider =
     StateNotifierProvider<PrefBoolNotifier, bool>((ref) {
-  return PrefBoolNotifier(_keySeasonalBackgroundEffects);
+  return PrefBoolNotifier(
+    _keySeasonalBackgroundEffects,
+    defaultValue: false,
+  );
+});
+
+/// Ручной пункт «Упрощённая графика». Авто-режим считается отдельно.
+final simplifiedGraphicsPreferenceProvider =
+    StateNotifierProvider<PrefBoolNotifier, bool>((ref) {
+  return PrefBoolNotifier(
+    _keySimplifiedGraphics,
+    defaultValue: false,
+  );
 });
 
 /// Настройка: не-друзья могут писать вам только смайликами.

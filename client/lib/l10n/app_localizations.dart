@@ -7121,6 +7121,18 @@ abstract class AppLocalizations {
   /// **'Снег, лепестки, блики и листья за интерфейсом'**
   String get settingsSeasonalEffectsSubtitle;
 
+  /// No description provided for @settingsSimplifiedGraphicsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Упрощённая графика'**
+  String get settingsSimplifiedGraphicsTitle;
+
+  /// No description provided for @settingsSimplifiedGraphicsSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без частиц, лупы и тяжёлых эффектов. На слабых устройствах и в браузере включается сама'**
+  String get settingsSimplifiedGraphicsSubtitle;
+
   /// No description provided for @homeSeasonTitle.
   ///
   /// In ru, this message translates to:

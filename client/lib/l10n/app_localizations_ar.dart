@@ -3905,6 +3905,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsSeasonalEffectsSubtitle => 'Snow, petals, glints and leaves behind the interface';
 
   @override
+  String get settingsSimplifiedGraphicsTitle => 'رسوم مبسطة';
+
+  @override
+  String get settingsSimplifiedGraphicsSubtitle => 'بدون جسيمات أو عدسة مكبرة أو تأثيرات ثقيلة. يعمل تلقائيًا على الأجهزة الضعيفة وفي المتصفح';
+
+  @override
   String get homeSeasonTitle => 'Season';
 
   @override

@@ -13,7 +13,8 @@ import 'package:flutter/material.dart'
         Positioned,
         Stack,
         StackFit,
-        Tween;
+        Tween,
+        ValueKey;
 import 'package:flutter/widgets.dart' show Widget;
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -108,7 +109,8 @@ CustomTransitionPage<void> _noTransitionPage(
   return CustomTransitionPage<void>(
     key: state.pageKey,
     child: AppOpaqueSurface(
-      transparent: true,
+      key: ValueKey(AppThemeBinding.current.id),
+      transparent: AppGraphicsBinding.seasonalGlass,
       child: Stack(
         fit: StackFit.expand,
         children: [

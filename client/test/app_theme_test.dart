@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multigames_client/core/app_theme_provider.dart';
+import 'package:multigames_client/core/graphics_quality.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/screens/settings_screen.dart';
 import 'package:multigames_client/ui/app_theme.dart';
@@ -15,9 +16,13 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     AppThemeBinding.debugReset();
+    debugAutoSimplifiedGraphics = false;
   });
 
-  tearDown(AppThemeBinding.debugReset);
+  tearDown(() {
+    AppThemeBinding.debugReset();
+    debugAutoSimplifiedGraphics = null;
+  });
 
   test('светлая палитра совпадает с прежним оформлением', () {
     const light = AppPalettes.light;
@@ -32,7 +37,9 @@ void main() {
     expect(light.success, const Color(0xFF2E7D32));
     expect(light.buttonBorder, const Color(0xFFB3B3E6));
     expect(light.buttonFillOpaque, light.surfaceUnified);
-    expect(light.buttonFill.a, lessThan(1.0));
+    expect(light.buttonFill, light.surfaceUnified);
+    expect(light.buttonFill.a, 1.0);
+    expect(light.surfaceCardTranslucent.a, lessThan(0.2));
     expect(light.brightness, Brightness.light);
     expect(AppColors.surfaceUnified, light.surfaceUnified);
     expect(AppColors.buttonBorder, light.buttonBorder);

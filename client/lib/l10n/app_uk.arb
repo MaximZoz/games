@@ -1760,6 +1760,8 @@
   "petWinBonusLine": "Улюбленець: +{amount}",
   "settingsSeasonalEffectsTitle": "Сезонні ефекти фону",
   "settingsSeasonalEffectsSubtitle": "Сніг, пелюстки, відблиски і листя за інтерфейсом",
+  "settingsSimplifiedGraphicsTitle": "Спрощена графіка",
+  "settingsSimplifiedGraphicsSubtitle": "Без частинок, лупи й важких ефектів. На слабких пристроях і в браузері вмикається сама",
   "homeSeasonTitle": "Сезон",
   "homeSeasonSubtitle": "Перемоги місяця і сезонна нагорода",
   "homeSeasonRewards": "Є сезонні нагороди до отримання",

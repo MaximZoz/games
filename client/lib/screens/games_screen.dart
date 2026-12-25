@@ -49,6 +49,9 @@ import 'package:multigames_client/games/games_provider.dart';
 import 'package:multigames_client/games/games_repository.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/core/offline_mode_provider.dart';
+import 'package:multigames_client/core/app_theme_provider.dart';
+import 'package:multigames_client/core/graphics_quality.dart';
+import 'package:multigames_client/core/settings_provider.dart';
 import 'package:multigames_client/shop/shop_provider.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/widgets/domino_game_icon.dart';
@@ -330,6 +333,13 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
   @override
   Widget build(BuildContext context) {
     _scheduleLobbiesTabFromRoute();
+    final themeId = ref.watch(appThemeIdProvider);
+    dependOnAppTheme(context);
+    final seasonalOn = seasonalEffectsActive(
+      seasonalEnabled: ref.watch(seasonalBackgroundEffectsProvider),
+      simplified: ref.watch(simplifiedGraphicsEnabledProvider),
+      context: context,
+    );
     final lobbiesAsync = ref.watch(openLobbiesProvider);
     final invites = ref.watch(gameInvitesProvider);
     final activeAsync = ref.watch(activeGameProvider);
@@ -448,7 +458,8 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
     return GamepadScope(
       onAction: _onGamepad,
       child: Scaffold(
-        backgroundColor: Colors.transparent,
+        backgroundColor:
+            seasonalOn ? Colors.transparent : AppColors.surfaceUnified,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -478,9 +489,9 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
                   physics: const PageScrollPhysics(),
                   children: [
                     AppOpaqueSurface(
-                      transparent: true,
+                      transparent: seasonalOn,
                       child: RepaintBoundary(
-                        key: const ValueKey('games-tab-content'),
+                        key: ValueKey('games-tab-content-$themeId'),
                         child: _GamesPageContent(
                           isDesktop: isDesktop,
                           isCreating: _isCreating,
@@ -510,9 +521,9 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
                       ),
                     ),
                     AppOpaqueSurface(
-                      transparent: true,
+                      transparent: seasonalOn,
                       child: RepaintBoundary(
-                        key: const ValueKey('lobbies-tab-content'),
+                        key: ValueKey('lobbies-tab-content-$themeId'),
                         child: isOffline
                             ? OfflineBtLobbiesPage(
                                 isDesktop: isDesktop,
