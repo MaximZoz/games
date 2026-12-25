@@ -3771,4 +3771,122 @@ class AppLocalizationsTh extends AppLocalizations {
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
   }
+
+  @override
+  String get petTitle => 'สัตว์เลี้ยง';
+
+  @override
+  String get petClassBase => 'พื้นฐาน';
+
+  @override
+  String get petClassSmart => 'ฉลาด';
+
+  @override
+  String get petClassCheerful => 'ร่าเริง';
+
+  @override
+  String get petClassCunning => 'เจ้าเล่ห์';
+
+  @override
+  String get petClassBold => 'กล้าหาญ';
+
+  @override
+  String get petStageChick => 'ลูกนก';
+
+  @override
+  String get petStageAdult => 'โตเต็มวัย';
+
+  @override
+  String get petStageWise => 'รอบรู้';
+
+  @override
+  String petHealthValue(int health) {
+    return 'พลังชีวิต: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'สัตว์เลี้ยงสดใสและอิ่ม';
+
+  @override
+  String get petMoodTired => 'สัตว์เลี้ยงเหนื่อย';
+
+  @override
+  String get petMoodWeak => 'สัตว์เลี้ยงอ่อนแอเพราะขาดการดูแล';
+
+  @override
+  String get petBonusTitle => 'โบนัสชนะ';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'เกม: $progress จาก 100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'ทอง: $progress จาก 100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'คลาสตามเกมที่เล่นบ่อย: หมากรุกและหมากฮอสคือฉลาด โอเอกซ์และ UNO คือร่าเริง ดูรักและโป๊กเกอร์คือเจ้าเล่ห์ เรือรบ นาร์ดี และโดมิโนคือกล้าหาญ';
+
+  @override
+  String get petFeedTitle => 'ให้อาหาร';
+
+  @override
+  String get petFeedBronze => 'ทองแดง';
+
+  @override
+  String get petFeedSilver => 'เงิน';
+
+  @override
+  String get petFeedGold => 'ทอง';
+
+  @override
+  String get petFeedAction => 'ให้อาหาร';
+
+  @override
+  String get petFeedConfirmTitle => 'ให้อาหารสัตว์เลี้ยงหรือไม่';
+
+  @override
+  String get petFeedConfirmBronze => 'ใช้ทองแดง 1 และเพิ่มพลังชีวิตเล็กน้อยหรือไม่';
+
+  @override
+  String get petFeedConfirmSilver => 'ใช้เงิน 1 และฟื้นพลังชีวิตหรือไม่';
+
+  @override
+  String get petFeedConfirmGold => 'ใช้ทอง 1 เพื่อพักความหิวและเพิ่มโบนัสหรือไม่';
+
+  @override
+  String get petFeedSuccess => 'ให้อาหารสัตว์เลี้ยงแล้ว';
+
+  @override
+  String get petFeedOffline => 'ออฟไลน์ให้อาหารไม่ได้';
+
+  @override
+  String get petPeerHint => 'คลาส ระยะ และรูปลักษณ์สัตว์เลี้ยงของผู้เล่นนี้';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'สัตว์เลี้ยงพบ $amount';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'สัตว์เลี้ยงพบ $amount';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'สัตว์เลี้ยงพบ $amount';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'สัตว์เลี้ยง: +$amount';
+  }
 }

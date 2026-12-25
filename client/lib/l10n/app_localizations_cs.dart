@@ -3785,4 +3785,122 @@ class AppLocalizationsCs extends AppLocalizations {
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
   }
+
+  @override
+  String get petTitle => 'Mazlíček';
+
+  @override
+  String get petClassBase => 'Základní';
+
+  @override
+  String get petClassSmart => 'Chytrý';
+
+  @override
+  String get petClassCheerful => 'Veselý';
+
+  @override
+  String get petClassCunning => 'Lstivý';
+
+  @override
+  String get petClassBold => 'Odvážný';
+
+  @override
+  String get petStageChick => 'Mládě';
+
+  @override
+  String get petStageAdult => 'Dospělý';
+
+  @override
+  String get petStageWise => 'Moudrý';
+
+  @override
+  String petHealthValue(int health) {
+    return 'Zdraví: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'Mazlíček je čilý a sytý';
+
+  @override
+  String get petMoodTired => 'Mazlíček je unavený';
+
+  @override
+  String get petMoodWeak => 'Mazlíček slábne bez péče';
+
+  @override
+  String get petBonusTitle => 'Bonus za výhru';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return ' partie: $progress ze 100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'Zlato: $progress ze 100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'Třída se mění podle oblíbených her: šachy a dáma — chytrý; piškvorky a UNO — veselý; durak a poker — lstivý; lodě, nardy a domino — odvážný.';
+
+  @override
+  String get petFeedTitle => 'Krmení';
+
+  @override
+  String get petFeedBronze => 'Bronz';
+
+  @override
+  String get petFeedSilver => 'Stříbro';
+
+  @override
+  String get petFeedGold => 'Zlato';
+
+  @override
+  String get petFeedAction => 'Nakrmit';
+
+  @override
+  String get petFeedConfirmTitle => 'Nakrmit mazlíčka?';
+
+  @override
+  String get petFeedConfirmBronze => 'Utratit 1 bronz a trochu zvednout zdraví?';
+
+  @override
+  String get petFeedConfirmSilver => 'Utratit 1 stříbro a obnovit zdraví?';
+
+  @override
+  String get petFeedConfirmGold => 'Utratit 1 zlato: pauza hladu a růst bonusu?';
+
+  @override
+  String get petFeedSuccess => 'Mazlíček byl nakrmen';
+
+  @override
+  String get petFeedOffline => 'Bez sítě nelze krmit';
+
+  @override
+  String get petPeerHint => 'Třída, fáze a vzhled mazlíčka tohoto hráče';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'Mazlíček našel $amount';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'Mazlíček našel $amount';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'Mazlíček našel $amount';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'Mazlíček: +$amount';
+  }
 }

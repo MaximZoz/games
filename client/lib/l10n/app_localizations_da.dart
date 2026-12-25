@@ -3772,4 +3772,122 @@ class AppLocalizationsDa extends AppLocalizations {
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
   }
+
+  @override
+  String get petTitle => 'Kæledyr';
+
+  @override
+  String get petClassBase => 'Basis';
+
+  @override
+  String get petClassSmart => 'Klog';
+
+  @override
+  String get petClassCheerful => 'Glad';
+
+  @override
+  String get petClassCunning => 'Snedig';
+
+  @override
+  String get petClassBold => 'Modig';
+
+  @override
+  String get petStageChick => 'Kylling';
+
+  @override
+  String get petStageAdult => 'Voksen';
+
+  @override
+  String get petStageWise => 'Vis';
+
+  @override
+  String petHealthValue(int health) {
+    return 'Helbred: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'Kæledyret er frisk og mæt';
+
+  @override
+  String get petMoodTired => 'Kæledyret er træt';
+
+  @override
+  String get petMoodWeak => 'Kæledyret svækkes uden pasning';
+
+  @override
+  String get petBonusTitle => 'Sejrsbonus';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'Partier: $progress af 100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'Guld: $progress af 100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'Klassen følger favoritspillene: skak og dam — klog; kryds og bolle og UNO — glad; durak og poker — snedig; sænke slagskibe, nardy og domino — modig.';
+
+  @override
+  String get petFeedTitle => 'Fodring';
+
+  @override
+  String get petFeedBronze => 'Bronze';
+
+  @override
+  String get petFeedSilver => 'Sølv';
+
+  @override
+  String get petFeedGold => 'Guld';
+
+  @override
+  String get petFeedAction => 'Fodr';
+
+  @override
+  String get petFeedConfirmTitle => 'Fodre kæledyret?';
+
+  @override
+  String get petFeedConfirmBronze => 'Brug 1 bronze og hæv helbredet lidt?';
+
+  @override
+  String get petFeedConfirmSilver => 'Brug 1 sølv og gendan helbredet?';
+
+  @override
+  String get petFeedConfirmGold => 'Brug 1 guld: sultepause og bonusvækst?';
+
+  @override
+  String get petFeedSuccess => 'Kæledyret er fodret';
+
+  @override
+  String get petFeedOffline => 'Uden netværk kan der ikke fodres';
+
+  @override
+  String get petPeerHint => 'Klasse, stadie og udseende for denne spillers kæledyr';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'Kæledyret fandt $amount';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'Kæledyret fandt $amount';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'Kæledyret fandt $amount';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'Kæledyr: +$amount';
+  }
 }

@@ -3772,4 +3772,122 @@ class AppLocalizationsFr extends AppLocalizations {
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
   }
+
+  @override
+  String get petTitle => 'Familier';
+
+  @override
+  String get petClassBase => 'Basique';
+
+  @override
+  String get petClassSmart => 'Malin';
+
+  @override
+  String get petClassCheerful => 'Joyeux';
+
+  @override
+  String get petClassCunning => 'Rusé';
+
+  @override
+  String get petClassBold => 'Audacieux';
+
+  @override
+  String get petStageChick => 'Poussin';
+
+  @override
+  String get petStageAdult => 'Adulte';
+
+  @override
+  String get petStageWise => 'Sage';
+
+  @override
+  String petHealthValue(int health) {
+    return 'Santé : $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'Le familier est vif et bien nourri';
+
+  @override
+  String get petMoodTired => 'Le familier est fatigué';
+
+  @override
+  String get petMoodWeak => 'Le familier s\'affaiblit sans soins';
+
+  @override
+  String get petBonusTitle => 'Bonus de victoire';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'Parties : $progress sur 100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'Or : $progress sur 100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'La classe suit les jeux favoris : échecs et dames — malin ; morpion et UNO — joyeux ; durak et poker — rusé ; bataille navale, nardy et dominos — audacieux.';
+
+  @override
+  String get petFeedTitle => 'Nourrir';
+
+  @override
+  String get petFeedBronze => 'Bronze';
+
+  @override
+  String get petFeedSilver => 'Argent';
+
+  @override
+  String get petFeedGold => 'Or';
+
+  @override
+  String get petFeedAction => 'Nourrir';
+
+  @override
+  String get petFeedConfirmTitle => 'Nourrir le familier ?';
+
+  @override
+  String get petFeedConfirmBronze => 'Dépenser 1 bronze et augmenter un peu la santé ?';
+
+  @override
+  String get petFeedConfirmSilver => 'Dépenser 1 argent et restaurer la santé ?';
+
+  @override
+  String get petFeedConfirmGold => 'Dépenser 1 or : pause de faim et progression du bonus ?';
+
+  @override
+  String get petFeedSuccess => 'Le familier a été nourri';
+
+  @override
+  String get petFeedOffline => 'Impossible de nourrir hors ligne';
+
+  @override
+  String get petPeerHint => 'Classe, stade et apparence du familier de ce joueur';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'Le familier a trouvé $amount';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'Le familier a trouvé $amount';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'Le familier a trouvé $amount';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'Familier : +$amount';
+  }
 }

@@ -3796,4 +3796,122 @@ class AppLocalizationsPl extends AppLocalizations {
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
   }
+
+  @override
+  String get petTitle => 'Pupil';
+
+  @override
+  String get petClassBase => 'Podstawowy';
+
+  @override
+  String get petClassSmart => 'Bystry';
+
+  @override
+  String get petClassCheerful => 'Wesoły';
+
+  @override
+  String get petClassCunning => 'Przebiegły';
+
+  @override
+  String get petClassBold => 'Śmiały';
+
+  @override
+  String get petStageChick => 'Pisklę';
+
+  @override
+  String get petStageAdult => 'Dorosły';
+
+  @override
+  String get petStageWise => 'Mądry';
+
+  @override
+  String petHealthValue(int health) {
+    return 'Zdrowie: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'Pupil jest żwawy i najedzony';
+
+  @override
+  String get petMoodTired => 'Pupil jest zmęczony';
+
+  @override
+  String get petMoodWeak => 'Pupil słabnie bez opieki';
+
+  @override
+  String get petBonusTitle => 'Bonus za wygraną';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'Partie: $progress ze 100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'Złoto: $progress ze 100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'Klasa zależy od ulubionych gier: szachy i warcaby — bystry; kółko i krzyżyk oraz UNO — wesoły; dureń i poker — przebiegły; statki, nardy i domino — śmiały.';
+
+  @override
+  String get petFeedTitle => 'Karmienie';
+
+  @override
+  String get petFeedBronze => 'Brąz';
+
+  @override
+  String get petFeedSilver => 'Srebro';
+
+  @override
+  String get petFeedGold => 'Złoto';
+
+  @override
+  String get petFeedAction => 'Nakarm';
+
+  @override
+  String get petFeedConfirmTitle => 'Nakarmić pupila?';
+
+  @override
+  String get petFeedConfirmBronze => 'Wydać 1 brąz i trochę podnieść zdrowie?';
+
+  @override
+  String get petFeedConfirmSilver => 'Wydać 1 srebro i przywrócić zdrowie?';
+
+  @override
+  String get petFeedConfirmGold => 'Wydać 1 złoto: pauza głodu i wzrost bonusu?';
+
+  @override
+  String get petFeedSuccess => 'Pupil został nakarmiony';
+
+  @override
+  String get petFeedOffline => 'Bez sieci nie można karmić';
+
+  @override
+  String get petPeerHint => 'Klasa, etap i wygląd pupila tego gracza';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'Pupil znalazł $amount';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'Pupil znalazł $amount';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'Pupil znalazł $amount';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'Pupil: +$amount';
+  }
 }

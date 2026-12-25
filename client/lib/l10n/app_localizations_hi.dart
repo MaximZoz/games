@@ -3772,4 +3772,122 @@ class AppLocalizationsHi extends AppLocalizations {
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
   }
+
+  @override
+  String get petTitle => 'पालतू';
+
+  @override
+  String get petClassBase => 'मूल';
+
+  @override
+  String get petClassSmart => 'समझदार';
+
+  @override
+  String get petClassCheerful => 'खुशमिज़ाज';
+
+  @override
+  String get petClassCunning => 'चालाक';
+
+  @override
+  String get petClassBold => 'साहसी';
+
+  @override
+  String get petStageChick => 'चूजा';
+
+  @override
+  String get petStageAdult => 'वयस्क';
+
+  @override
+  String get petStageWise => 'बुद्धिमान';
+
+  @override
+  String petHealthValue(int health) {
+    return 'स्वास्थ्य: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'पालतू चुस्त और पेट भरा है';
+
+  @override
+  String get petMoodTired => 'पालतू थका हुआ है';
+
+  @override
+  String get petMoodWeak => 'देखभाल के बिना पालतू कमज़ोर हो गया';
+
+  @override
+  String get petBonusTitle => 'जीत बोनस';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'मैच: $progress/100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'सोना: $progress/100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'वर्ग पसंदीदा खेलों से बदलता है: शतरंज और चेकर्स — समझदार; टिक-टैक-टो और UNO — खुशमिज़ाज; दुराक और पोकर — चालाक; बैटलशिप, नार्डी और डोमिनो — साहसी।';
+
+  @override
+  String get petFeedTitle => 'खिलाना';
+
+  @override
+  String get petFeedBronze => 'कांस्य';
+
+  @override
+  String get petFeedSilver => 'चाँदी';
+
+  @override
+  String get petFeedGold => 'सोना';
+
+  @override
+  String get petFeedAction => 'खिलाएँ';
+
+  @override
+  String get petFeedConfirmTitle => 'पालतू को खिलाएँ?';
+
+  @override
+  String get petFeedConfirmBronze => '1 कांस्य खर्च कर स्वास्थ्य थोड़ा बढ़ाएँ?';
+
+  @override
+  String get petFeedConfirmSilver => '1 चाँदी खर्च कर स्वास्थ्य बहाल करें?';
+
+  @override
+  String get petFeedConfirmGold => '1 सोना: भूख रोकें और बोनस बढ़ाएँ?';
+
+  @override
+  String get petFeedSuccess => 'पालतू को खिलाया गया';
+
+  @override
+  String get petFeedOffline => 'बिना नेटवर्क खिलाया नहीं जा सकता';
+
+  @override
+  String get petPeerHint => 'इस खिलाड़ी के पालतू का वर्ग, चरण और रूप';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'पालतू को $amount मिला';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'पालतू को $amount मिला';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'पालतू को $amount मिला';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'पालतू: +$amount';
+  }
 }

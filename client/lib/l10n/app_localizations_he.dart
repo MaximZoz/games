@@ -3774,4 +3774,122 @@ class AppLocalizationsHe extends AppLocalizations {
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
   }
+
+  @override
+  String get petTitle => 'חיית מחמד';
+
+  @override
+  String get petClassBase => 'בסיסי';
+
+  @override
+  String get petClassSmart => 'חכם';
+
+  @override
+  String get petClassCheerful => 'עליז';
+
+  @override
+  String get petClassCunning => 'ערמומי';
+
+  @override
+  String get petClassBold => 'נועז';
+
+  @override
+  String get petStageChick => 'גוזל';
+
+  @override
+  String get petStageAdult => 'בוגר';
+
+  @override
+  String get petStageWise => 'חכם ומנוסה';
+
+  @override
+  String petHealthValue(int health) {
+    return 'בריאות: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'חיית המחמד ערנית ושבעה';
+
+  @override
+  String get petMoodTired => 'חיית המחמד עייפה';
+
+  @override
+  String get petMoodWeak => 'חיית המחמד נחלשה בלי טיפול';
+
+  @override
+  String get petBonusTitle => 'בונוס ניצחון';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'משחקים: $progress מתוך 100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'זהב: $progress מתוך 100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'הסיווג לפי המשחקים האהובים: שחמט ודמקה — חכם; איקס עיגול ו-UNO — עליז; דוראק ופוקר — ערמומי; קרב ימי, שש-בש ודומינו — נועז.';
+
+  @override
+  String get petFeedTitle => 'האכלה';
+
+  @override
+  String get petFeedBronze => 'ארד';
+
+  @override
+  String get petFeedSilver => 'כסף';
+
+  @override
+  String get petFeedGold => 'זהב';
+
+  @override
+  String get petFeedAction => 'להאכיל';
+
+  @override
+  String get petFeedConfirmTitle => 'להאכיל את חיית המחמד?';
+
+  @override
+  String get petFeedConfirmBronze => 'להוציא ארד אחד ולהעלות מעט את הבריאות?';
+
+  @override
+  String get petFeedConfirmSilver => 'להוציא כסף אחד ולשקם את הבריאות?';
+
+  @override
+  String get petFeedConfirmGold => 'להוציא זהב אחד: הפסקת רעב והתקדמות הבונוס?';
+
+  @override
+  String get petFeedSuccess => 'חיית המחמד הואכלה';
+
+  @override
+  String get petFeedOffline => 'אי אפשר להאכיל בלי רשת';
+
+  @override
+  String get petPeerHint => 'סיווג, שלב ומראה של חיית המחמד של השחקן';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'חיית המחמד מצאה $amount';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'חיית המחמד מצאה $amount';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'חיית המחמד מצאה $amount';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'חיית מחמד: +$amount';
+  }
 }

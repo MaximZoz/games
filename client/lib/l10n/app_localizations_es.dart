@@ -3772,4 +3772,122 @@ class AppLocalizationsEs extends AppLocalizations {
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
   }
+
+  @override
+  String get petTitle => 'Mascota';
+
+  @override
+  String get petClassBase => 'Básica';
+
+  @override
+  String get petClassSmart => 'Lista';
+
+  @override
+  String get petClassCheerful => 'Alegre';
+
+  @override
+  String get petClassCunning => 'Astuta';
+
+  @override
+  String get petClassBold => 'Audaz';
+
+  @override
+  String get petStageChick => 'Polluelo';
+
+  @override
+  String get petStageAdult => 'Adulta';
+
+  @override
+  String get petStageWise => 'Sabia';
+
+  @override
+  String petHealthValue(int health) {
+    return 'Salud: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'La mascota está animada y bien alimentada';
+
+  @override
+  String get petMoodTired => 'La mascota está cansada';
+
+  @override
+  String get petMoodWeak => 'La mascota se debilita sin cuidados';
+
+  @override
+  String get petBonusTitle => 'Bonificación de victoria';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'Partidas: $progress de 100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'Oro: $progress de 100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'La clase sigue los juegos favoritos: ajedrez y damas — lista; tres en raya y UNO — alegre; durak y póker — astuta; batalla naval, nardy y dominó — audaz.';
+
+  @override
+  String get petFeedTitle => 'Alimentar';
+
+  @override
+  String get petFeedBronze => 'Bronce';
+
+  @override
+  String get petFeedSilver => 'Plata';
+
+  @override
+  String get petFeedGold => 'Oro';
+
+  @override
+  String get petFeedAction => 'Alimentar';
+
+  @override
+  String get petFeedConfirmTitle => '¿Alimentar a la mascota?';
+
+  @override
+  String get petFeedConfirmBronze => '¿Gastar 1 bronce y subir un poco la salud?';
+
+  @override
+  String get petFeedConfirmSilver => '¿Gastar 1 plata y restaurar la salud?';
+
+  @override
+  String get petFeedConfirmGold => '¿Gastar 1 oro: pausa de hambre y avance del bono?';
+
+  @override
+  String get petFeedSuccess => 'La mascota ha sido alimentada';
+
+  @override
+  String get petFeedOffline => 'Sin red no se puede alimentar';
+
+  @override
+  String get petPeerHint => 'Clase, etapa y aspecto de la mascota de este jugador';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'La mascota encontró $amount';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'La mascota encontró $amount';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'La mascota encontró $amount';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'Mascota: +$amount';
+  }
 }

@@ -3771,4 +3771,122 @@ class AppLocalizationsVi extends AppLocalizations {
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
   }
+
+  @override
+  String get petTitle => 'Thú cưng';
+
+  @override
+  String get petClassBase => 'Cơ bản';
+
+  @override
+  String get petClassSmart => 'Thông minh';
+
+  @override
+  String get petClassCheerful => 'Vui vẻ';
+
+  @override
+  String get petClassCunning => 'Láu cá';
+
+  @override
+  String get petClassBold => 'Dũng cảm';
+
+  @override
+  String get petStageChick => 'Chim non';
+
+  @override
+  String get petStageAdult => 'Trưởng thành';
+
+  @override
+  String get petStageWise => 'Khôn ngoan';
+
+  @override
+  String petHealthValue(int health) {
+    return 'Sức khỏe: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'Thú cưng khỏe và no';
+
+  @override
+  String get petMoodTired => 'Thú cưng mệt';
+
+  @override
+  String get petMoodWeak => 'Thú cưng yếu vì thiếu chăm sóc';
+
+  @override
+  String get petBonusTitle => 'Thưởng thắng';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'Ván: $progress/100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'Vàng: $progress/100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'Hạng đổi theo trò chơi yêu thích: cờ vua và cờ đam — thông minh; caro và UNO — vui vẻ; durak và poker — láu cá; tàu chiến, nardy và domino — dũng cảm.';
+
+  @override
+  String get petFeedTitle => 'Cho ăn';
+
+  @override
+  String get petFeedBronze => 'Đồng';
+
+  @override
+  String get petFeedSilver => 'Bạc';
+
+  @override
+  String get petFeedGold => 'Vàng';
+
+  @override
+  String get petFeedAction => 'Cho ăn';
+
+  @override
+  String get petFeedConfirmTitle => 'Cho thú cưng ăn?';
+
+  @override
+  String get petFeedConfirmBronze => 'Tiêu 1 đồng và tăng nhẹ sức khỏe?';
+
+  @override
+  String get petFeedConfirmSilver => 'Tiêu 1 bạc và hồi sức khỏe?';
+
+  @override
+  String get petFeedConfirmGold => 'Tiêu 1 vàng: tạm dừng đói và tăng thưởng?';
+
+  @override
+  String get petFeedSuccess => 'Đã cho thú cưng ăn';
+
+  @override
+  String get petFeedOffline => 'Không thể cho ăn khi ngoại tuyến';
+
+  @override
+  String get petPeerHint => 'Hạng, giai đoạn và diện mạo thú cưng của người chơi này';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'Thú cưng tìm thấy $amount';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'Thú cưng tìm thấy $amount';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'Thú cưng tìm thấy $amount';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'Thú cưng: +$amount';
+  }
 }

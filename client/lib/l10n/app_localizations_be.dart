@@ -3794,4 +3794,122 @@ class AppLocalizationsBe extends AppLocalizations {
   String btInviteNotifyBody(String name) {
     return '$name запрашае ў гульню па Bluetooth';
   }
+
+  @override
+  String get petTitle => 'Гадаванец';
+
+  @override
+  String get petClassBase => 'Базавы';
+
+  @override
+  String get petClassSmart => 'Разумны';
+
+  @override
+  String get petClassCheerful => 'Вясёлы';
+
+  @override
+  String get petClassCunning => 'Хітры';
+
+  @override
+  String get petClassBold => 'Смелы';
+
+  @override
+  String get petStageChick => 'Птушаня';
+
+  @override
+  String get petStageAdult => 'Дарослы';
+
+  @override
+  String get petStageWise => 'Мудры';
+
+  @override
+  String petHealthValue(int health) {
+    return 'Здароўе: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'Гадаванец бадзёры і сыты';
+
+  @override
+  String get petMoodTired => 'Гадаванец стаміўся';
+
+  @override
+  String get petMoodWeak => 'Гадаванец аслаб без догляду';
+
+  @override
+  String get petBonusTitle => 'Бонус да ўзнагароды';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'Партыі: $progress са 100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'Золата: $progress са 100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'Клас залежыць ад любімых гульняў: шахматы і шашкі — разумны, крыжыкі-нулікі і UNO — вясёлы, дурань і покер — хітры, марскі бой, нарды і даміно — смелы.';
+
+  @override
+  String get petFeedTitle => 'Кармленне';
+
+  @override
+  String get petFeedBronze => 'Бронза';
+
+  @override
+  String get petFeedSilver => 'Срэбра';
+
+  @override
+  String get petFeedGold => 'Золата';
+
+  @override
+  String get petFeedAction => 'Пакарміць';
+
+  @override
+  String get petFeedConfirmTitle => 'Пакарміць гадаванца?';
+
+  @override
+  String get petFeedConfirmBronze => 'Спісаць 1 бронзу і крыху падняць здароўе?';
+
+  @override
+  String get petFeedConfirmSilver => 'Спісаць 1 срэбра і аднавіць здароўе?';
+
+  @override
+  String get petFeedConfirmGold => 'Спісаць 1 золата: паўза голаду і ўклад у бонус?';
+
+  @override
+  String get petFeedSuccess => 'Гадаванца пакармілі';
+
+  @override
+  String get petFeedOffline => 'Без сеткі карміць нельга';
+
+  @override
+  String get petPeerHint => 'Клас, стадыя і выгляд гадаванца гэтага гульца';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'Гадаванец знайшоў $amount';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'Гадаванец знайшоў $amount';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'Гадаванец знайшоў $amount';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'Гадаванец: +$amount';
+  }
 }

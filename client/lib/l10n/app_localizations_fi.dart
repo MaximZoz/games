@@ -3772,4 +3772,122 @@ class AppLocalizationsFi extends AppLocalizations {
   String btInviteNotifyBody(String name) {
     return '$name invites you to a Bluetooth game';
   }
+
+  @override
+  String get petTitle => 'Lemmikki';
+
+  @override
+  String get petClassBase => 'Perus';
+
+  @override
+  String get petClassSmart => 'Älykäs';
+
+  @override
+  String get petClassCheerful => 'Iloinen';
+
+  @override
+  String get petClassCunning => 'Ovela';
+
+  @override
+  String get petClassBold => 'Rohkea';
+
+  @override
+  String get petStageChick => 'Poikanen';
+
+  @override
+  String get petStageAdult => 'Aikuinen';
+
+  @override
+  String get petStageWise => 'Viisas';
+
+  @override
+  String petHealthValue(int health) {
+    return 'Terveys: $health';
+  }
+
+  @override
+  String get petMoodHealthy => 'Lemmikki on virkeä ja kylläinen';
+
+  @override
+  String get petMoodTired => 'Lemmikki on väsynyt';
+
+  @override
+  String get petMoodWeak => 'Lemmikki heikkenee ilman hoitoa';
+
+  @override
+  String get petBonusTitle => 'Voittbonus';
+
+  @override
+  String petBonusValue(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String petProgressGames(int progress, int games) {
+    return 'Pelit: $progress/100 ($games)';
+  }
+
+  @override
+  String petProgressGold(int progress, int gold) {
+    return 'Kulta: $progress/100 ($gold)';
+  }
+
+  @override
+  String get petClassHint => 'Luokka seuraa lempipelejä: shakki ja tammi — älykäs; ristinolla ja UNO — iloinen; durak ja pokeri — ovela; laivanupotus, nardy ja domino — rohkea.';
+
+  @override
+  String get petFeedTitle => 'Ruokkiminen';
+
+  @override
+  String get petFeedBronze => 'Pronssi';
+
+  @override
+  String get petFeedSilver => 'Hopea';
+
+  @override
+  String get petFeedGold => 'Kulta';
+
+  @override
+  String get petFeedAction => 'Ruoki';
+
+  @override
+  String get petFeedConfirmTitle => 'Ruokitaanko lemmikki?';
+
+  @override
+  String get petFeedConfirmBronze => 'Käytetäänkö 1 pronssi ja nostetaan terveyttä hieman?';
+
+  @override
+  String get petFeedConfirmSilver => 'Käytetäänkö 1 hopea ja palautetaan terveys?';
+
+  @override
+  String get petFeedConfirmGold => 'Käytetäänkö 1 kulta: nälkätauko ja bonuksen kasvu?';
+
+  @override
+  String get petFeedSuccess => 'Lemmikki on ruokittu';
+
+  @override
+  String get petFeedOffline => 'Ilman verkkoa ei voi ruokkia';
+
+  @override
+  String get petPeerHint => 'Tämän pelaajan lemmikin luokka, vaihe ja ulkonäkö';
+
+  @override
+  String petFindBronze(String amount) {
+    return 'Lemmikki löysi $amount';
+  }
+
+  @override
+  String petFindSilver(String amount) {
+    return 'Lemmikki löysi $amount';
+  }
+
+  @override
+  String petFindGold(String amount) {
+    return 'Lemmikki löysi $amount';
+  }
+
+  @override
+  String petWinBonusLine(String amount) {
+    return 'Lemmikki: +$amount';
+  }
 }
