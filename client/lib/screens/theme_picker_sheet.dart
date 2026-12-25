@@ -142,7 +142,6 @@ class _ThemePickerSheetState extends ConsumerState<ThemePickerSheet> {
     final screen = MediaQuery.sizeOf(context);
     final compact = screen.width < 380;
     final padding = compact ? 12.0 : (narrow ? 16.0 : 24.0);
-    final height = wide ? screen.height * 0.62 : screen.height * 0.85;
     final owned = ref.watch(neonThemeOwnedProvider) ||
         widget.selected == AppThemeId.neon ||
         ref.watch(appThemeIdProvider) == AppThemeId.neon;
@@ -260,66 +259,43 @@ class _ThemePickerSheetState extends ConsumerState<ThemePickerSheet> {
       child: GamepadNavGroup(
         name: 'settings-theme-picker',
         exclusive: true,
-        child: SafeArea(
-          child: SizedBox(
-            height: height,
-            width: double.infinity,
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: wide ? 920 : 520),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ColoredBox(
-                      color: AppColors.surfaceCard,
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(padding, 16, padding, 12),
-                        child: Text(
-                          l10n.settingsThemeTitle,
-                          style:
-                              Theme.of(context).textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.textPrimary,
-                                  ),
-                        ),
-                      ),
+        child: AppSheet(
+          title: l10n.settingsThemeTitle,
+          closeTooltip: l10n.commonClose,
+          onClose: _close,
+          maxWidth: wide ? 920 : 520,
+          closeButton: GamepadFocusBlock(
+            radius: 20,
+            shape: GamepadHighlightShape.circle,
+            includeInEdgeFocus: false,
+            onActivate: _close,
+            child: IconButton(
+              key: const ValueKey('settings-theme-close'),
+              tooltip: l10n.commonClose,
+              onPressed: _close,
+              icon: const Icon(Icons.close_rounded),
+            ),
+          ),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: wide ? 920 : 520),
+              child: GamepadScrollPager(
+                builder: (context, controller) {
+                  return ListView(
+                    key: const ValueKey('settings-theme-list'),
+                    controller: controller,
+                    clipBehavior: Clip.hardEdge,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(
+                      padding,
+                      12,
+                      padding,
+                      padding,
                     ),
-                    Divider(height: 1, color: AppColors.accentSoft),
-                    Expanded(
-                      child: GamepadScrollPager(
-                        builder: (context, controller) {
-                          return ListView(
-                            key: const ValueKey('settings-theme-list'),
-                            controller: controller,
-                            clipBehavior: Clip.hardEdge,
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: EdgeInsets.fromLTRB(
-                              padding,
-                              12,
-                              padding,
-                              padding,
-                            ),
-                            children: [
-                              choices,
-                              const SizedBox(height: 16),
-                              GamepadFocusBlock(
-                                key: const ValueKey('settings-theme-close'),
-                                radius: AppRadius.button,
-                                onActivate: _close,
-                                child: FramedButton(
-                                  label: l10n.commonClose,
-                                  expanded: true,
-                                  onPressed: _close,
-                                ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
+                    children: [choices],
+                  );
+                },
               ),
             ),
           ),

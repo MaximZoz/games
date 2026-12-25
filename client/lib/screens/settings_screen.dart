@@ -27,6 +27,7 @@ import 'package:multigames_client/shop/pending_purchases.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/responsive.dart';
 import 'package:multigames_client/screens/theme_picker_sheet.dart';
+import 'package:multigames_client/ui/widgets/app_sheet.dart';
 import 'package:multigames_client/ui/widgets/app_snack_bar.dart';
 import 'package:multigames_client/ui/widgets/app_update_dialog.dart';
 import 'package:multigames_client/ui/widgets/gradient_card.dart';
@@ -703,13 +704,8 @@ class SettingsScreen extends ConsumerWidget {
       Future.wait(appLanguages.map((l) => FlagAssetCache.loadIso(l.flagIso))),
     );
     if (!context.mounted) return;
-    final future = showModalBottomSheet<Object>(
+    final future = showAppSheet<Object>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.surfaceCard,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (ctx) => _LanguagePickerSheet(selected: selected),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -732,13 +728,8 @@ class SettingsScreen extends ConsumerWidget {
     WidgetRef ref, {
     required AppThemeId selected,
   }) async {
-    final future = showModalBottomSheet<AppThemeId>(
+    final future = showAppSheet<AppThemeId>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.surfaceCard,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (ctx) => ThemePickerSheet(selected: selected),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -815,7 +806,6 @@ class _LanguagePickerSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final height = MediaQuery.sizeOf(context).height * 0.75;
     return GamepadScope(
       exclusive: true,
       onAction: (action) {
@@ -840,91 +830,56 @@ class _LanguagePickerSheet extends StatelessWidget {
       child: GamepadNavGroup(
         name: 'settings-language-picker',
         exclusive: true,
-        child: SafeArea(
-          child: SizedBox(
-            height: height,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ColoredBox(
-                  color: AppColors.surfaceCard,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 16, 12, 8),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                l10n.settingsLanguage,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleLarge
-                                    ?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.textPrimary,
-                                    ),
-                              ),
-                            ),
-                            GamepadFocusBlock(
-                              radius: 20,
-                              shape: GamepadHighlightShape.circle,
-                              includeInEdgeFocus: false,
-                              onActivate: () => _close(context),
-                              child: IconButton(
-                                key: const ValueKey('settings-language-close'),
-                                tooltip: l10n.commonClose,
-                                onPressed: () => _close(context),
-                                icon: const Icon(Icons.close_rounded),
-                              ),
-                            ),
-                          ],
+        child: AppSheet(
+          title: l10n.settingsLanguage,
+          closeTooltip: l10n.commonClose,
+          onClose: () => _close(context),
+          closeButton: GamepadFocusBlock(
+            radius: 20,
+            shape: GamepadHighlightShape.circle,
+            includeInEdgeFocus: false,
+            onActivate: () => _close(context),
+            child: IconButton(
+              key: const ValueKey('settings-language-close'),
+              tooltip: l10n.commonClose,
+              onPressed: () => _close(context),
+              icon: const Icon(Icons.close_rounded),
+            ),
+          ),
+          child: GamepadScrollPager(
+            builder: (context, controller) {
+              return ListView(
+                key: const ValueKey('settings-language-list'),
+                controller: controller,
+                clipBehavior: Clip.hardEdge,
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [
+                  _langTile(
+                    key: const ValueKey('lang-system'),
+                    leading: const Icon(Icons.phone_iphone_rounded),
+                    title: Text(l10n.settingsLanguageSystem),
+                    checked: selected == null,
+                    onSelect: () => _close(context, 'system'),
+                  ),
+                  Divider(height: 1, color: AppColors.accentSoft),
+                  for (final lang in appLanguages)
+                    _langTile(
+                      key: ValueKey('lang-${lang.code}'),
+                      leading: _FlagThumb(iso: lang.flagIso),
+                      title: Text(lang.nativeName),
+                      subtitle: Text(
+                        lang.englishName,
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
                         ),
                       ),
-                      Divider(height: 1, color: AppColors.accentSoft),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: GamepadScrollPager(
-                    builder: (context, controller) {
-                      return ListView(
-                        key: const ValueKey('settings-language-list'),
-                        controller: controller,
-                        clipBehavior: Clip.hardEdge,
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        children: [
-                          _langTile(
-                            key: const ValueKey('lang-system'),
-                            leading: const Icon(Icons.phone_iphone_rounded),
-                            title: Text(l10n.settingsLanguageSystem),
-                            checked: selected == null,
-                            onSelect: () => _close(context, 'system'),
-                          ),
-                          Divider(height: 1, color: AppColors.accentSoft),
-                          for (final lang in appLanguages)
-                            _langTile(
-                              key: ValueKey('lang-${lang.code}'),
-                              leading: _FlagThumb(iso: lang.flagIso),
-                              title: Text(lang.nativeName),
-                              subtitle: Text(
-                                lang.englishName,
-                                style: TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 12,
-                                ),
-                              ),
-                              checked: selected?.languageCode == lang.code,
-                              onSelect: () => _close(context, lang.code),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
+                      checked: selected?.languageCode == lang.code,
+                      onSelect: () => _close(context, lang.code),
+                    ),
+                ],
+              );
+            },
           ),
         ),
       ),
