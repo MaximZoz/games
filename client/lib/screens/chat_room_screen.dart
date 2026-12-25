@@ -3720,33 +3720,36 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                     padding: const EdgeInsets.fromLTRB(48, 0, 12, 6),
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          onTap: _applyPasteSuggestion,
-                          borderRadius: BorderRadius.circular(12),
-                          child: Container(
-                            padding: const EdgeInsets.fromLTRB(12, 8, 14, 8),
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceCard,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: AppColors.borderCycle.first,
-                                width: 1.5,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.hairline,
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 3),
+                      child: AppMagnifySurface(
+                        fillColor: AppColors.surfaceCard,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: _applyPasteSuggestion,
+                            borderRadius: BorderRadius.circular(12),
+                            child: Container(
+                              padding:
+                                  const EdgeInsets.fromLTRB(12, 8, 14, 8),
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceCard,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: AppColors.borderCycle.first,
+                                  width: 1.5,
                                 ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.content_paste_rounded,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppColors.hairline,
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.content_paste_rounded,
                                   size: 18,
                                   color: AppColors.accentStart,
                                 ),
@@ -3764,6 +3767,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                           ),
                         ),
                       ),
+                    ),
                     ),
                   ),
                 if (_pendingImages.isNotEmpty)

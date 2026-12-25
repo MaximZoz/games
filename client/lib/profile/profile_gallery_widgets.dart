@@ -822,17 +822,19 @@ class _EditSlotCard extends StatelessWidget {
             onActivate: !enabled || busy
                 ? null
                 : (filled ? onReplace : onAdd),
-            child: Material(
-            key: ValueKey('profile-gallery-slot-$slot'),
-            color: AppColors.accentSoft,
-            borderRadius: BorderRadius.circular(12),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              canRequestFocus: false,
-              onTap: !enabled || busy
-                  ? null
-                  : (filled ? onReplace : onAdd),
-              child: DecoratedBox(
+            child: AppMagnifySurface(
+              fillColor: AppColors.accentSoft,
+              child: Material(
+                key: ValueKey('profile-gallery-slot-$slot'),
+                color: AppColors.accentSoft,
+                borderRadius: BorderRadius.circular(12),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  canRequestFocus: false,
+                  onTap: !enabled || busy
+                      ? null
+                      : (filled ? onReplace : onAdd),
+                  child: DecoratedBox(
                 decoration: BoxDecoration(
                   border: Border.all(
                     color: AppColors.accentStart.withValues(alpha: 0.35),
@@ -893,6 +895,7 @@ class _EditSlotCard extends StatelessWidget {
               ),
             ),
           ),
+            ),
           ),
         ),
       ],

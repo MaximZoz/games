@@ -2174,13 +2174,15 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
         _avatarKind = AvatarKind.preset;
         _avatarValue = index.toString();
       }),
-      child: GestureDetector(
-        onTap: () => setState(() {
-          _avatarKind = AvatarKind.preset;
-          _avatarValue = index.toString();
-        }),
-        child: AnimatedContainer(
-          key: ValueKey('compact_avatar_preset_$index'),
+      child: AppMagnifySurface(
+        fillColor: AppColors.accentSoft,
+        child: GestureDetector(
+          onTap: () => setState(() {
+            _avatarKind = AvatarKind.preset;
+            _avatarValue = index.toString();
+          }),
+          child: AnimatedContainer(
+            key: ValueKey('compact_avatar_preset_$index'),
           duration: AppDurations.short,
           width: size,
           height: size,
@@ -2193,10 +2195,11 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
               width: 2,
             ),
           ),
-          child: Icon(
-            _presetAvatarIcons[index],
-            color: AppColors.accentStart,
-            size: iconSize,
+            child: Icon(
+              _presetAvatarIcons[index],
+              color: AppColors.accentStart,
+              size: iconSize,
+            ),
           ),
         ),
       ),
@@ -2774,30 +2777,33 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
                           _avatarKind = AvatarKind.preset;
                           _avatarValue = index.toString();
                         }),
-                        child: GestureDetector(
-                          onTap: () => setState(() {
-                            _avatarKind = AvatarKind.preset;
-                            _avatarValue = index.toString();
-                          }),
-                          child: AnimatedContainer(
-                            duration: AppDurations.short,
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: selected
-                                    ? AppColors.accentStart
-                                    : Colors.transparent,
-                                width: 2,
+                        child: AppMagnifySurface(
+                          fillColor: AppColors.accentSoft,
+                          child: GestureDetector(
+                            onTap: () => setState(() {
+                              _avatarKind = AvatarKind.preset;
+                              _avatarValue = index.toString();
+                            }),
+                            child: AnimatedContainer(
+                              duration: AppDurations.short,
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: selected
+                                      ? AppColors.accentStart
+                                      : Colors.transparent,
+                                  width: 2,
+                                ),
                               ),
-                            ),
-                            child: CircleAvatar(
-                              radius: 20,
-                              backgroundColor: AppColors.accentSoft,
-                              child: Icon(
-                                _presetAvatarIcons[index],
-                                color: AppColors.accentStart,
-                                size: 24,
+                              child: CircleAvatar(
+                                radius: 20,
+                                backgroundColor: AppColors.accentSoft,
+                                child: Icon(
+                                  _presetAvatarIcons[index],
+                                  color: AppColors.accentStart,
+                                  size: 24,
+                                ),
                               ),
                             ),
                           ),

@@ -20,6 +20,7 @@ import 'package:multigames_client/core/gamepad/gamepad_back_button.dart';
 import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
 import 'package:multigames_client/core/gamepad/gamepad_ui.dart';
 import 'package:multigames_client/ui/widgets/swipe_back.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 import 'package:multigames_game_kit/theme/game_palette.dart';
 
 /// Полный экран статистики игрока: победы/ничьи/поражения, win-rate,
@@ -418,24 +419,30 @@ class _StatsSelect extends StatelessWidget {
       alignmentOffset: const Offset(0, 6),
       menuChildren: [
         for (final option in options)
-          MenuItemButton(
-            onPressed: () => onSelected(option.id),
-            style: ButtonStyle(
-              backgroundColor: WidgetStatePropertyAll(
-                option.id == selectedId
-                    ? AppColors.accentSoft
-                    : Colors.transparent,
+          AppMagnifySurface(
+            fillColor: option.id == selectedId
+                ? AppColors.accentSoft
+                : AppColors.surfaceCard,
+            child: MenuItemButton(
+              onPressed: () => onSelected(option.id),
+              style: ButtonStyle(
+                backgroundColor: WidgetStatePropertyAll(
+                  option.id == selectedId
+                      ? AppColors.accentSoft
+                      : Colors.transparent,
+                ),
               ),
-            ),
-            leadingIcon: option.icon,
-            child: Text(
-              option.label,
-              style: TextStyle(
-                fontWeight:
-                    option.id == selectedId ? FontWeight.w700 : FontWeight.w500,
-                color: option.id == selectedId
-                    ? AppColors.accentStart
-                    : AppColors.textPrimary,
+              leadingIcon: option.icon,
+              child: Text(
+                option.label,
+                style: TextStyle(
+                  fontWeight: option.id == selectedId
+                      ? FontWeight.w700
+                      : FontWeight.w500,
+                  color: option.id == selectedId
+                      ? AppColors.accentStart
+                      : AppColors.textPrimary,
+                ),
               ),
             ),
           ),
@@ -479,57 +486,60 @@ class _StatsSelectBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      key: barKey,
-      color: AppColors.surfaceCard,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
+    return AppMagnifySurface(
+      fillColor: AppColors.surfaceCard,
+      child: Material(
+        key: barKey,
+        color: AppColors.surfaceCard,
         borderRadius: BorderRadius.circular(16),
-        child: SizedBox(
-          height: 56,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Row(
-              children: [
-                if (icon != null) ...[
-                  icon!,
-                  const SizedBox(width: 10),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: SizedBox(
+            height: 56,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: Row(
+                children: [
+                  if (icon != null) ...[
+                    icon!,
+                    const SizedBox(width: 10),
+                  ],
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          caption,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        Text(
+                          value,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: enabled
+                                ? AppColors.textPrimary
+                                : AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (enabled)
+                    Icon(
+                      Icons.expand_more_rounded,
+                      color: AppColors.textSecondary,
+                    ),
                 ],
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        caption,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      Text(
-                        value,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: enabled
-                              ? AppColors.textPrimary
-                              : AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (enabled)
-                  Icon(
-                    Icons.expand_more_rounded,
-                    color: AppColors.textSecondary,
-                  ),
-              ],
+              ),
             ),
           ),
         ),
