@@ -46,19 +46,21 @@ class HomeActionCard extends StatelessWidget {
         UiFeedback.tap();
         onTap();
       },
-      child: AnimatedBorderBox(
-        padding: EdgeInsets.zero,
-        borderRadius: dense ? 18 : 22,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            canRequestFocus: false,
-            onTap: () {
-              UiFeedback.tap();
-              onTap();
-            },
-            borderRadius: BorderRadius.circular(dense ? 16 : 20),
-            child: Padding(
+      child: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: AnimatedBorderBox(
+          padding: EdgeInsets.zero,
+          borderRadius: dense ? 18 : 22,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              canRequestFocus: false,
+              onTap: () {
+                UiFeedback.tap();
+                onTap();
+              },
+              borderRadius: BorderRadius.circular(dense ? 16 : 20),
+              child: Padding(
               padding: EdgeInsets.symmetric(horizontal: padH, vertical: padV),
               child: Row(
                 children: [
@@ -158,6 +160,7 @@ class HomeActionCard extends StatelessWidget {
               ),
             ),
           ),
+        ),
         ),
       ),
     ),

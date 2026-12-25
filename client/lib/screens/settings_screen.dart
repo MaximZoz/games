@@ -176,12 +176,14 @@ class SettingsScreen extends ConsumerWidget {
                         group: 'settings-language',
                         debugKey: const ValueKey('settings-language-card'),
                         onActivate: openLanguage,
-                        child: InkWell(
-                          key: const ValueKey('settings-language'),
-                          canRequestFocus: false,
-                          onTap: openLanguage,
-                          borderRadius: BorderRadius.circular(AppRadius.card),
-                          child: Padding(
+                        child: AppMagnifySurface(
+                          fillColor: AppColors.surfaceCard,
+                          child: InkWell(
+                            key: const ValueKey('settings-language'),
+                            canRequestFocus: false,
+                            onTap: openLanguage,
+                            borderRadius: BorderRadius.circular(AppRadius.card),
+                            child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 4),
                             child: Row(
                               children: [
@@ -222,6 +224,7 @@ class SettingsScreen extends ConsumerWidget {
                                   color: AppColors.textSecondary,
                                 ),
                               ],
+                            ),
                             ),
                           ),
                         ),
@@ -308,12 +311,14 @@ class SettingsScreen extends ConsumerWidget {
                         group: 'settings-theme',
                         debugKey: const ValueKey('settings-theme-card'),
                         onActivate: openTheme,
-                        child: InkWell(
-                          key: const ValueKey('settings-theme'),
-                          canRequestFocus: false,
-                          onTap: openTheme,
-                          borderRadius: BorderRadius.circular(AppRadius.card),
-                          child: Padding(
+                        child: AppMagnifySurface(
+                          fillColor: AppColors.surfaceCard,
+                          child: InkWell(
+                            key: const ValueKey('settings-theme'),
+                            canRequestFocus: false,
+                            onTap: openTheme,
+                            borderRadius: BorderRadius.circular(AppRadius.card),
+                            child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 4),
                             child: Row(
                               children: [
@@ -350,6 +355,7 @@ class SettingsScreen extends ConsumerWidget {
                                   color: AppColors.textSecondary,
                                 ),
                               ],
+                            ),
                             ),
                           ),
                         ),

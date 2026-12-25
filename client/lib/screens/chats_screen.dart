@@ -1511,15 +1511,19 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                         dismissGamepadKeyboard();
                                         Navigator.of(modalContext).pop(friend);
                                       },
-                                      child: Material(
-                                      color: Colors.transparent,
-                                      child: InkWell(
-                                        borderRadius: BorderRadius.circular(12),
-                                        onTap: () {
-                                          dismissGamepadKeyboard();
-                                          Navigator.of(modalContext).pop(friend);
-                                        },
-                                        child: Padding(
+                                      child: AppMagnifySurface(
+                                        fillColor: AppColors.surfaceCard,
+                                        child: Material(
+                                          color: Colors.transparent,
+                                          child: InkWell(
+                                            borderRadius:
+                                                BorderRadius.circular(12),
+                                            onTap: () {
+                                              dismissGamepadKeyboard();
+                                              Navigator.of(modalContext)
+                                                  .pop(friend);
+                                            },
+                                            child: Padding(
                                           padding: const EdgeInsets.symmetric(
                                             horizontal: 6,
                                             vertical: 8,
@@ -1578,12 +1582,16 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                                                   ],
                                                 ),
                                               ),
-                                              const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+                                              const Icon(
+                                                Icons.arrow_forward_ios_rounded,
+                                                size: 14,
+                                              ),
                                             ],
+                                          ),
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
                                     );
                                   },
                                 );
