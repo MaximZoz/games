@@ -58,14 +58,18 @@ class OfflineBtLobbiesPage extends ConsumerWidget {
                 child: Center(child: ThemeGradientLoader()),
               )
             else
-              _lobbyGrid(context, lobbies),
+              _lobbyGrid(context, ref, lobbies),
           ],
         );
       },
     );
   }
 
-  Widget _lobbyGrid(BuildContext context, List<BtNearbyLobby> lobbies) {
+  Widget _lobbyGrid(
+    BuildContext context,
+    WidgetRef ref,
+    List<BtNearbyLobby> lobbies,
+  ) {
     final cards = [
       for (final lobby in lobbies)
         Padding(
