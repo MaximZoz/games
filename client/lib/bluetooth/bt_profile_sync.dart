@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
@@ -9,6 +11,7 @@ import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/bluetooth/bt_ids.dart';
 import 'package:multigames_client/bluetooth/bt_mesh.dart';
+import 'package:multigames_client/chats/chat_image_pick.dart';
 import 'package:multigames_client/core/offline_disk_cache.dart';
 import 'package:multigames_client/games/games_repository.dart';
 import 'package:multigames_client/pets/pets_provider.dart';
@@ -32,6 +35,7 @@ class BtProfileSync {
   final Set<String> _inFlight = {};
   final Map<String, DateTime> _lastRequestAt = {};
   final Map<String, String?> _pendingRequest = {};
+  final Map<String, List<Uint8List?>> _photoChunkSlots = {};
   static const Duration _requestCooldown = Duration(seconds: 25);
   late final void Function() _meshChanged = _onMeshChanged;
 
@@ -133,6 +137,71 @@ class BtProfileSync {
   static int _encodedBytes(Map<String, dynamic> body) =>
       utf8.encode(jsonEncode(body)).length;
 
+  static List<Map<String, dynamic>> _photoWireParts({
+    required String userId,
+    required String photoId,
+    required Uint8List bytes,
+  }) {
+    var wire = bytes;
+    if (!_singlePbFits(userId, photoId, wire)) {
+      wire = compressBtChatImageBytes(wire);
+    }
+    if (_singlePbFits(userId, photoId, wire)) {
+      return [
+        {'uid': userId, 'id': photoId, 'b': base64Encode(wire)},
+      ];
+    }
+    final chunkSize = _pbMaxRawChunkBytes(userId, photoId);
+    if (chunkSize < 1024) return const [];
+    final total = (wire.length / chunkSize).ceil();
+    final parts = <Map<String, dynamic>>[];
+    for (var i = 0; i < total; i++) {
+      final start = i * chunkSize;
+      final end = math.min(start + chunkSize, wire.length);
+      parts.add({
+        'uid': userId,
+        'id': photoId,
+        'i': i,
+        'n': total,
+        'b': base64Encode(wire.sublist(start, end)),
+      });
+    }
+    return parts;
+  }
+
+  static bool _singlePbFits(String userId, String photoId, Uint8List raw) {
+    return _encodedBytes({
+          'k': 'pb',
+          'uid': userId,
+          'id': photoId,
+          'b': base64Encode(raw),
+        }) <=
+        _btProfileSnapBudgetBytes;
+  }
+
+  static int _pbMaxRawChunkBytes(String userId, String photoId) {
+    var lo = 1024;
+    var hi = 220 * 1024;
+    while (lo < hi) {
+      final mid = (lo + hi + 1) ~/ 2;
+      final probe = Uint8List(mid);
+      final body = {
+        'k': 'pb',
+        'uid': userId,
+        'id': photoId,
+        'i': 0,
+        'n': 99,
+        'b': base64Encode(probe),
+      };
+      if (_encodedBytes(body) <= _btProfileSnapBudgetBytes) {
+        lo = mid;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    return lo;
+  }
+
   Future<void> _onMessage(BtMessage message) async {
     final body = message.body;
     final kind = (body['k'] ?? '').toString();
@@ -163,8 +232,26 @@ class BtProfileSync {
     final id = (body['id'] ?? '').toString();
     final bRaw = (body['b'] ?? '').toString();
     if (id.isEmpty || bRaw.isEmpty) return;
+    Uint8List bytes;
     try {
-      final bytes = base64Decode(bRaw);
+      final piece = base64Decode(bRaw);
+      final chunkIndex = body['i'];
+      final chunkTotal = body['n'];
+      if (chunkIndex is num &&
+          chunkTotal is num &&
+          chunkTotal.toInt() > 1) {
+        final assembled = _pushPhotoChunk(
+          deviceId: deviceId,
+          photoId: id,
+          index: chunkIndex.toInt(),
+          total: chunkTotal.toInt(),
+          bytes: piece,
+        );
+        if (assembled == null || assembled.isEmpty) return;
+        bytes = assembled;
+      } else {
+        bytes = piece;
+      }
       if (bytes.isNotEmpty) {
         await OfflineDiskCache.saveProfilePhotoBytes(id, bytes);
       }
@@ -172,6 +259,30 @@ class BtProfileSync {
       return;
     }
     _hub.applyPeerProfileSnap(deviceId, {'uid': account});
+  }
+
+  Uint8List? _pushPhotoChunk({
+    required String deviceId,
+    required String photoId,
+    required int index,
+    required int total,
+    required Uint8List bytes,
+  }) {
+    if (total < 2 || index < 0 || index >= total) return null;
+    final key = '$deviceId:$photoId';
+    var slots = _photoChunkSlots[key];
+    if (slots == null || slots.length != total) {
+      slots = List<Uint8List?>.filled(total, null);
+      _photoChunkSlots[key] = slots;
+    }
+    slots[index] = bytes;
+    if (slots.any((slot) => slot == null)) return null;
+    _photoChunkSlots.remove(key);
+    final merged = BytesBuilder(copy: false);
+    for (final slot in slots) {
+      merged.add(slot!);
+    }
+    return merged.takeBytes();
   }
 
   Future<void> _applyAvatarPart(String deviceId, Map<String, dynamic> body) async {
@@ -313,14 +424,7 @@ class BtProfileSync {
         });
         final bytes = await OfflineDiskCache.loadProfilePhotoBytes(p.id);
         if (bytes == null || bytes.isEmpty) continue;
-        final bin = {
-          'uid': userId,
-          'id': p.id,
-          'b': base64Encode(bytes),
-        };
-        if (_encodedBytes({'k': 'pb', ...bin}) <= _btProfileSnapBudgetBytes) {
-          photoBins.add(bin);
-        }
+        photoBins.addAll(_photoWireParts(userId: userId, photoId: p.id, bytes: bytes));
       }
     }
     Map<String, dynamic>? avatarPart;
@@ -515,8 +619,17 @@ Future<BtChatEntry> waitForBtPeerProfileOpen(
       }
       if (!snapSeen && h.profileSnapSeq > startSeq) {
         snapSeen = true;
-        final cap = DateTime.now().add(const Duration(seconds: 4));
-        if (cap.isBefore(pbDeadline)) pbDeadline = cap;
+        var extra = const Duration(seconds: 6);
+        final account = h.chat.accountIdFor(deviceId);
+        if (btIsAccountId(account)) {
+          final metas = await OfflineDiskCache.loadPeerProfilePhotos(account!);
+          final slots = metas?.length ?? 0;
+          if (slots > 0) {
+            extra = Duration(seconds: 6 + slots * 4);
+          }
+        }
+        final cap = DateTime.now().add(extra);
+        if (cap.isAfter(pbDeadline)) pbDeadline = cap;
       }
     }
     await Future<void>.delayed(const Duration(milliseconds: 100));
