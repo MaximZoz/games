@@ -170,6 +170,17 @@ class BtHub extends ChangeNotifier {
 
   String? get groupChatId => btLiveGroupChatId;
 
+  /// Личные и групповые непрочитанные. Бейдж «Сообщения» и AlertSfx
+  /// в офлайне берут это число, как онлайн — весь список чатов.
+  int get totalUnread {
+    if (!ready) return 0;
+    var sum = _chat!.totalUnread;
+    for (final group in _groupChat!.chats) {
+      sum += group.unread;
+    }
+    return sum;
+  }
+
   /// Пользователь включил Bluetooth-режим (выбор переживает перезапуск).
   bool get wanted => _wanted;
 

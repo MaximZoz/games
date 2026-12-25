@@ -296,7 +296,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
       _btOpenDeviceId = groupId;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        group.open(groupId);
+        _syncBtThreadWithShell();
       });
       void onChanged() {
         if (!mounted || _leavingToChats) return;
@@ -574,9 +574,20 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
   /// shell — этот диалог. Иначе бейдж, AlertSfx и локальный баннер молчат.
   void _syncBtThreadWithShell() {
     final device = _btOpenDeviceId;
+    if (device == null) return;
+    final visible = _isChatRoomVisibleInShell();
+    final group = _btGroupController;
+    if (group != null) {
+      if (visible) {
+        group.open(device);
+      } else {
+        group.close(device);
+      }
+      return;
+    }
     final chat = _btChatController;
-    if (device == null || chat == null) return;
-    if (_isChatRoomVisibleInShell()) {
+    if (chat == null) return;
+    if (visible) {
       chat.open(device);
     } else {
       chat.close(device);

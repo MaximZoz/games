@@ -10,7 +10,9 @@ import 'package:go_router/go_router.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/auth/auth_repository.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
+import 'package:multigames_client/bluetooth/bt_group_chat.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
+import 'package:multigames_client/bluetooth/bt_table.dart';
 import 'package:multigames_client/bluetooth/bt_memory_radio.dart';
 import 'package:multigames_client/bluetooth/bt_nav.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
@@ -522,6 +524,66 @@ void main() {
       container.read(currentRoutePathProvider.notifier).state = btChatPath(bId);
       await tester.pump();
       await _pumpUntil(tester, () => a.chat.totalUnread == 0);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
+
+    testWidgets('скрытая вкладка не глушит групповой чат, бейдж и звук',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      final b = bench.hub('b', name: 'Борис');
+      final c = bench.hub('c', name: 'Вера');
+      await a.init();
+      await b.init();
+      await c.init();
+      await a.enable();
+      await b.enable();
+      await c.enable();
+      await bench.pump(a, start: '/chats');
+      await _pumpUntil(
+        tester,
+        () =>
+            a.peers.length >= 2 && b.peers.length >= 2 && c.peers.length >= 2,
+      );
+      const gameId = 'offline:uno:group-tab';
+      final seats = <BtSeat>[a.selfSeat, b.selfSeat, c.selfSeat];
+      for (final hub in [a, b, c]) {
+        hub.groupChat.openLive(gameId: gameId, seats: seats);
+      }
+      final chatId = btGroupChatIdFor(gameId);
+      await tester.pump();
+      bench.router!.go('/chats/$chatId');
+      await _pumpUntil(tester, () => bench.routePath == '/chats/$chatId');
+      await tester.pump();
+      expect(find.byKey(const ValueKey('bt-room-input')), findsOneWidget);
+      expect(a.totalUnread, 0);
+
+      // IndexedStack оставляет комнату живой. Shell ушёл на другую вкладку.
+      bench.stopPublishingShellPath();
+      final container =
+          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      container.read(currentRoutePathProvider.notifier).state = '/games';
+      await tester.pump();
+      expect(find.byKey(const ValueKey('bt-room-input')), findsOneWidget);
+
+      expect(b.groupChat.send(gameId, 'на другой вкладке'), isTrue);
+      await _pumpUntil(tester, () => a.totalUnread == 1);
+      expect(a.chat.totalUnread, 0);
+      expect(a.groupChat.chat(gameId)?.unread, 1);
+      expect(
+        AlertSfx.shouldPlayChatUnread(
+          previous: 0,
+          next: a.totalUnread,
+          path: '/games',
+        ),
+        isTrue,
+      );
+
+      container.read(currentRoutePathProvider.notifier).state =
+          '/chats/$chatId';
+      await tester.pump();
+      await _pumpUntil(tester, () => a.totalUnread == 0);
       expect(tester.takeException(), isNull);
       await bench.close();
     });

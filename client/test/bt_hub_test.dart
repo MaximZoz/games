@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multigames_client/bluetooth/bt_game_list.dart';
 import 'package:multigames_client/bluetooth/bt_games.dart';
+import 'package:multigames_client/bluetooth/bt_group_chat.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_lobby.dart';
 import 'package:multigames_client/bluetooth/bt_memory_radio.dart';
@@ -287,6 +288,40 @@ void main() {
       }
     }
     expect(btGameAdapters.map((a) => a.game).toSet(), gameRegistry.ids.toSet());
+  });
+
+  test('непрочитанное группового чата входит в totalUnread', () async {
+    final a = hub('a', name: 'Аня');
+    final b = hub('b', name: 'Борис');
+    final c = hub('c', name: 'Вера');
+    await a.init();
+    await b.init();
+    await c.init();
+    await a.enable();
+    await b.enable();
+    await c.enable();
+    await btWaitFor(
+      () =>
+          a.peers.length >= 2 && b.peers.length >= 2 && c.peers.length >= 2,
+    );
+    const gameId = 'offline:uno:group-unread';
+    final seats = [a.selfSeat, b.selfSeat, c.selfSeat];
+    for (final item in [a, b, c]) {
+      item.groupChat.openLive(gameId: gameId, seats: seats);
+    }
+
+    expect(b.groupChat.send(gameId, 'привет'), isTrue);
+    await btWaitFor(() => a.groupChat.chat(gameId)?.unread == 1);
+    expect(a.chat.totalUnread, 0);
+    expect(a.totalUnread, 1);
+
+    a.groupChat.open(gameId);
+    expect(a.totalUnread, 0);
+    a.groupChat.close(gameId);
+
+    expect(b.groupChat.send(gameId, 'ещё'), isTrue);
+    await btWaitFor(() => a.totalUnread == 1);
+    expect(a.groupChat.chat(gameId)?.chatId, btGroupChatIdFor(gameId));
   });
 
   test('адаптер строит адрес офлайн-экрана с числом игроков', () {
