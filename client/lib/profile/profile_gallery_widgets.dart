@@ -1299,6 +1299,7 @@ class TappableProfileAvatar extends ConsumerWidget {
     this.avatarValue,
     required this.letter,
     required this.child,
+    this.forceOpenable = false,
   });
 
   final String userId;
@@ -1308,11 +1309,16 @@ class TappableProfileAvatar extends ConsumerWidget {
   final String letter;
   final Widget child;
 
+  /// Например сосед по Bluetooth: галерея открывается снаружи по своему сценарию.
+  final bool forceOpenable;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final count =
         ref.watch(profilePhotosProvider(userId)).valueOrNull?.length ?? 0;
-    final openable = isProfileFileAvatar(avatarKind, avatarValue) || count > 0;
+    final openable = forceOpenable ||
+        isProfileFileAvatar(avatarKind, avatarValue) ||
+        count > 0;
     return MouseRegion(
       cursor: openable ? SystemMouseCursors.click : SystemMouseCursors.basic,
       child: GestureDetector(

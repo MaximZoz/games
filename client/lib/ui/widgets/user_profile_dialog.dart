@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_ids.dart';
+import 'package:multigames_client/shop/shop_provider.dart';
+import 'package:multigames_client/ui/widgets/game_screen_widgets.dart';
 import 'package:multigames_client/bluetooth/bt_profile_sync.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/bt_offline_avatar.dart';
@@ -25,8 +29,6 @@ import 'package:multigames_client/profile/profile_photos.dart';
 import 'package:multigames_client/pets/pet_profile_block.dart';
 import 'package:multigames_client/shop/collection_widgets.dart';
 import 'package:multigames_client/ui/app_theme.dart';
-import 'package:multigames_client/ui/avatar_memory_cache.dart';
-import 'package:multigames_client/ui/widgets/framed_avatar.dart';
 import 'package:multigames_client/ui/widgets/ui_kit.dart';
 import 'package:multigames_client/utils/relative_time.dart';
 
@@ -53,6 +55,14 @@ Future<void> showUserProfileDialog({
 }) async {
   final id = userId.trim();
   if (id.isEmpty || id.startsWith('bot:') || isBtPlayerId(id)) return;
+
+  final hubOpen = ref.read(btHubProvider);
+  if (hubOpen.ready) {
+    final btDeviceId = hubOpen.chat.deviceIdForAccount(id);
+    if (btDeviceId != null && btDeviceId.isNotEmpty) {
+      unawaited(requestBtProfileSync(ref, btDeviceId));
+    }
+  }
 
   final future = showDialog<void>(
     context: context,
@@ -97,6 +107,7 @@ Future<void> showUserProfileDialog({
                   (prev, next) {
                     if (prev != next) {
                       ref.invalidate(profilePhotosProvider(id));
+                      ref.invalidate(peerCollectionsShowcaseProvider(id));
                     }
                   },
                 );
@@ -230,15 +241,24 @@ Future<void> showUserProfileDialog({
                 var avatarValueResolved =
                     friendUser?.avatarValue ?? avatarValue;
                 if (btPeer != null) {
-                  final ak = btPeer.avatarKind.trim();
-                  if (ak.isNotEmpty) {
-                    avatarKindResolved = ak;
-                    avatarValueResolved = btPeer.avatarValue;
-                  }
-                  final fc = btPeer.frameCode?.trim();
-                  if (fc != null && fc.isNotEmpty) resolvedFrameCode = fc;
-                  final fl = btPeer.frameColor?.trim();
-                  if (fl != null && fl.isNotEmpty) resolvedFrameColor = fl;
+                  final avatar = btRicherAvatar(
+                    kindA: avatarKindResolved,
+                    valueA: avatarValueResolved,
+                    kindB: btPeer.avatarKind,
+                    valueB: btPeer.avatarValue,
+                  );
+                  avatarKindResolved = avatar.kind;
+                  avatarValueResolved = avatar.value;
+                  final fc = btRicherOptionalField(
+                    btPeer.frameCode,
+                    resolvedFrameCode,
+                  );
+                  if (fc != null) resolvedFrameCode = fc;
+                  final fl = btRicherOptionalField(
+                    btPeer.frameColor,
+                    resolvedFrameColor,
+                  );
+                  if (fl != null) resolvedFrameColor = fl;
                 }
                 final avatarLetter = name.trim().isEmpty
                     ? '?'
@@ -299,10 +319,12 @@ Future<void> showUserProfileDialog({
                             avatarKind: avatarKindResolved,
                             avatarValue: avatarValueResolved,
                             letter: avatarLetter,
-                            child: _ProfileAvatar(
+                            forceOpenable: btPeer != null,
+                            child: GamePlayerAvatar(
                               displayName: name,
                               avatarKind: avatarKindResolved,
                               avatarValue: avatarValueResolved,
+                              userId: id,
                               frameCode: resolvedFrameCode,
                               frameColor: resolvedFrameColor,
                             ),
@@ -542,62 +564,6 @@ Widget _profileGamepadIconButton({
   );
 }
 
-class _ProfileAvatar extends StatelessWidget {
-  const _ProfileAvatar({
-    required this.displayName,
-    required this.avatarKind,
-    this.avatarValue,
-    this.frameCode,
-    this.frameColor,
-  });
-
-  final String displayName;
-  final String avatarKind;
-  final String? avatarValue;
-  final String? frameCode;
-  final String? frameColor;
-
-  @override
-  Widget build(BuildContext context) {
-    const r = 22.0;
-    Widget avatar;
-    if (avatarKind == 'file' &&
-        avatarValue != null &&
-        avatarValue!.trim().isNotEmpty) {
-      final img = AvatarMemoryCache.fromAvatarValue(avatarValue);
-      avatar = img != null
-          ? CircleAvatar(radius: r, backgroundImage: img)
-          : _letter(r);
-    } else {
-      avatar = _letter(r);
-    }
-    return FramedAvatar(
-      size: r * 2,
-      borderWidth: 2.4,
-      frameCode: frameCode,
-      frameColor: frameColor,
-      animate: false,
-      child: avatar,
-    );
-  }
-
-  Widget _letter(double r) {
-    final letter =
-        displayName.trim().isEmpty ? '?' : displayName[0].toUpperCase();
-    return CircleAvatar(
-      radius: r,
-      backgroundColor: AppColors.accentSoft,
-      child: Text(
-        letter,
-        style: TextStyle(
-          color: AppColors.textPrimary,
-          fontWeight: FontWeight.w700,
-          fontSize: 18,
-        ),
-      ),
-    );
-  }
-}
 
 Widget _infoPill({
   String? text,
