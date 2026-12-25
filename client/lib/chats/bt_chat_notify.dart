@@ -5,12 +5,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
+import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/core/android_notify_map.dart';
 import 'package:multigames_client/core/locale_provider.dart';
 import 'package:multigames_client/core/local_notify.dart';
 import 'package:multigames_client/core/push_nav_paths.dart';
-import 'package:multigames_client/core/web_push_provider.dart';
+import 'package:multigames_client/core/settings_provider.dart';
 import 'package:multigames_client/l10n/display_names.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/shop/animated_emoji_util.dart';
@@ -79,7 +80,8 @@ final btChatLocalNotifyProvider = Provider<void>((ref) {
 
   void scan({required bool trayOnly}) {
     if (ref.read(authStateProvider).valueOrNull == null) return;
-    if (!ref.read(webPushCategoriesProvider).chat) return;
+    if (hub.phase != BtHubPhase.on) return;
+    if (!ref.read(soundNotificationsEnabledProvider)) return;
 
     final ios = defaultTargetPlatform == TargetPlatform.iOS;
     if (trayOnly &&
