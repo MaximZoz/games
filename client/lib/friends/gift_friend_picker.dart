@@ -20,6 +20,7 @@ import 'package:multigames_client/ui/avatar_memory_cache.dart';
 import 'package:multigames_client/ui/widgets/framed_avatar.dart';
 import 'package:multigames_client/ui/widgets/gradient_card.dart';
 import 'package:multigames_client/ui/widgets/user_profile_dialog.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Диалог выбора друга для подарка.
 /// Список как во вкладке «Друзья»: аватар (клик → карточка), статус,
@@ -294,7 +295,7 @@ class _GiftFriendPickerDialogState
                   radius: 20,
                   shape: GamepadHighlightShape.circle,
                   onActivate: () => _pick(item.user.id),
-                  child: IconButton(
+                  child: AppIconButton(
                     tooltip: LocaleService.l10n.inventoryGift,
                     onPressed: () => _pick(item.user.id),
                     icon: Icon(
@@ -385,7 +386,7 @@ class _GiftFriendPickerDialogState
                       shape: GamepadHighlightShape.circle,
                       includeInEdgeFocus: false,
                       onActivate: _close,
-                      child: IconButton(
+                      child: AppIconButton(
                         tooltip: context.l10n.commonClose,
                         onPressed: _close,
                         icon: const Icon(Icons.close_rounded),
@@ -410,7 +411,7 @@ class _GiftFriendPickerDialogState
                       prefixIcon: const Icon(Icons.search_rounded),
                       suffixIcon: _searchController.text.isEmpty
                           ? null
-                          : IconButton(
+                          : AppIconButton(
                               tooltip: context.l10n.commonClear,
                               onPressed: () {
                                 _searchController.clear();

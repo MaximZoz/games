@@ -21,6 +21,7 @@ import 'package:multigames_client/ui/avatar_memory_cache.dart';
 import 'package:multigames_client/ui/responsive.dart';
 import 'package:multigames_client/ui/widgets/avatar_crop_dialog.dart';
 import 'package:multigames_client/utils/user_error.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 Future<void> showProfilePhotosGallery({
   required BuildContext context,
@@ -149,7 +150,7 @@ class _ProfilePhotoViewerPageState extends ConsumerState<ProfilePhotoViewerPage>
                 Positioned(
                   top: MediaQuery.viewPaddingOf(context).top + 4,
                   right: 8,
-                  child: IconButton(
+                  child: AppIconButton(
                     onPressed: closeEmpty,
                     icon: const Icon(
                       Icons.close_rounded,
@@ -174,7 +175,7 @@ class _ProfilePhotoViewerPageState extends ConsumerState<ProfilePhotoViewerPage>
               Positioned(
                 top: MediaQuery.viewPaddingOf(context).top + 4,
                 right: 8,
-                child: IconButton(
+                child: AppIconButton(
                   onPressed: closeEmpty,
                   icon: const Icon(
                     Icons.close_rounded,
@@ -409,7 +410,7 @@ class _ProfilePhotoViewerBodyState extends State<ProfilePhotoViewerBody> {
                 Positioned(
                   top: topPad + 4,
                   right: 8,
-                  child: IconButton(
+                  child: AppIconButton(
                     onPressed: widget.onClose,
                     icon: const Icon(
                       Icons.close_rounded,
@@ -573,7 +574,7 @@ class ProfilePhotosGalleryBody extends StatelessWidget {
                   const SizedBox(height: 8),
                   SizedBox(
                     width: double.infinity,
-                    child: OutlinedButton(
+                    child: AppOutlinedButton(
                       key: ValueKey('profile-make-primary-${photos[i].id}'),
                       onPressed: () => onMakePrimary!(photos[i]),
                       style: AppButtonStyles.of(
@@ -677,11 +678,11 @@ class _ProfileGalleryEditSlotsState
       builder: (ctx) => AlertDialog(
         title: Text(ctx.l10n.profilePhotoDelete),
         actions: [
-          TextButton(
+          AppTextLinkButton(
             onPressed: () => Navigator.of(ctx).pop(false),
             child: Text(ctx.l10n.commonCancel),
           ),
-          FilledButton(
+          AppFilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(ctx.l10n.commonDelete),
           ),
@@ -1164,7 +1165,7 @@ class _ProfilePhotoFullscreenViewerState
                   Positioned(
                     top: MediaQuery.viewPaddingOf(context).top + 4,
                     right: 8,
-                    child: IconButton(
+                    child: AppIconButton(
                       onPressed: _close,
                       icon: const Icon(
                         Icons.close_rounded,

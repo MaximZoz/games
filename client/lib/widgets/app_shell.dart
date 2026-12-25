@@ -63,6 +63,7 @@ import 'package:multigames_client/ui/widgets/app_snack_bar.dart';
 import 'package:multigames_client/ui/widgets/go_online_dialog.dart';
 import 'package:multigames_client/widgets/offline_network_badge.dart';
 import 'package:multigames_client/widgets/server_unreachable_gate.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 Future<void> _flushBluetoothOnline(WidgetRef ref) async {
   final hub = ref.read(btHubProvider);
@@ -1262,7 +1263,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                                                 .logout(),
                                           );
                                         },
-                                        child: IconButton(
+                                        child: AppIconButton(
                                           icon: const Icon(Icons.logout),
                                           onPressed: () async {
                                             await ref
@@ -1292,7 +1293,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                               ],
                             );
                           }
-                          return IconButton(
+                          return AppIconButton(
                             icon: const Icon(Icons.login),
                             onPressed: () => context.go('/login'),
                             tooltip: context.l10n.loginTooltip,
@@ -1306,7 +1307,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
                         ),
-                        error: (_, __) => IconButton(
+                        error: (_, __) => AppIconButton(
                           icon: const Icon(Icons.login),
                           onPressed: () => context.go('/login'),
                           tooltip: context.l10n.loginTooltip,
@@ -1622,11 +1623,11 @@ class _AppUpdateBanner extends StatelessWidget {
                   ),
                 ),
               ),
-              TextButton(
+              AppTextLinkButton(
                 onPressed: onUpdate,
                 child: Text(l10n.appUpdateOk),
               ),
-              IconButton(
+              AppIconButton(
                 tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 onPressed: onDismiss,
                 icon: const Icon(Icons.close_rounded, size: 18),
@@ -2275,7 +2276,7 @@ class _AdminIconWithBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final icon = IconButton(
+    final icon = AppIconButton(
       icon: const Icon(Icons.admin_panel_settings),
       onPressed: onTap,
       tooltip: tooltip,

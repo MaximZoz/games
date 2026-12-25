@@ -6,6 +6,7 @@ import 'package:multigames_client/games/shared_lobby.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/widgets/game_lobby_widgets.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 const lobbyOpeningScreenKey = ValueKey<String>('lobby-opening-screen');
 
@@ -114,7 +115,7 @@ class LobbyOpeningScreen extends StatelessWidget {
             backgroundColor: Colors.transparent,
             automaticallyImplyLeading: false,
             // Стрелка на своём месте, но без действия: запрос уже ушёл.
-            leading: IconButton(
+            leading: AppIconButton(
               tooltip: context.l10n.commonBack,
               onPressed: null,
               icon: const Icon(Icons.arrow_back_rounded),

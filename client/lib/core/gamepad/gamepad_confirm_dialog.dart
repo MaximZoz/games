@@ -6,6 +6,7 @@ import 'package:multigames_client/core/gamepad/gamepad_scope.dart';
 import 'package:multigames_client/core/gamepad/gamepad_ui.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Диалог подтверждения: A — да, любая другая кнопка геймпада — закрыть.
 Future<bool> showGamepadConfirmDialog({
@@ -42,7 +43,7 @@ Future<bool> showGamepadConfirmDialog({
           title: Text(title),
           content: Text(message),
           actions: [
-            TextButton(
+            AppTextLinkButton(
               onPressed: () => close(false),
               child: Text(cancelLabel ?? context.l10n.commonCancel),
             ),
@@ -110,7 +111,7 @@ Future<bool> showGamepadChoiceDialog({
                 autofocus: true,
                 radius: AppRadius.button,
                 onActivate: () => close(false),
-                child: TextButton(
+                child: AppTextLinkButton(
                   onPressed: () => close(false),
                   child: Text(cancelLabel ?? context.l10n.commonCancel),
                 ),
@@ -118,7 +119,7 @@ Future<bool> showGamepadChoiceDialog({
               GamepadFocusBlock(
                 radius: AppRadius.button,
                 onActivate: () => close(true),
-                child: FilledButton(
+                child: AppFilledButton(
                   onPressed: () => close(true),
                   child: Text(confirmLabel),
                 ),
@@ -159,7 +160,7 @@ Future<void> showGamepadMessageDialog({
               autofocus: true,
               radius: AppRadius.button,
               onActivate: close,
-              child: TextButton(
+              child: AppTextLinkButton(
                 onPressed: close,
                 child: Text(dialogContext.l10n.commonClose),
               ),
@@ -195,7 +196,7 @@ Future<void> showGamepadOwnedDialog({
               autofocus: true,
               radius: AppRadius.button,
               onActivate: close,
-              child: TextButton(
+              child: AppTextLinkButton(
                 onPressed: close,
                 child: Text(context.l10n.commonClose),
               ),

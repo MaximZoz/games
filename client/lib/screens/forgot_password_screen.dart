@@ -161,7 +161,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                         onActivate: () => context.go(
                           appendAuthQuery('/login', redirect: _redirect),
                         ),
-                        child: TextButton(
+                        child: AppTextLinkButton(
                           onPressed: () => context.go(
                             appendAuthQuery('/login', redirect: _redirect),
                           ),

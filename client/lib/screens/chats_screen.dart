@@ -803,7 +803,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                       ],
                     ),
                   ),
-                  TextButton(
+                  AppTextLinkButton(
                     key: btMode ? ValueKey('bt-unblock-${user.id}') : null,
                     onPressed: busy
                         ? null
@@ -1634,7 +1634,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
       shape: GamepadHighlightShape.circle,
       radius: 22,
       onActivate: openSupport,
-      child: IconButton(
+      child: AppIconButton(
       tooltip: context.l10n.supportTitle,
       onPressed: openSupport,
       icon: Icon(
@@ -1650,7 +1650,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
         dismissGamepadKeyboard();
         Navigator.of(modalContext).maybePop();
       },
-      child: IconButton(
+      child: AppIconButton(
         tooltip: context.l10n.commonClose,
         onPressed: () {
           dismissGamepadKeyboard();
@@ -2167,7 +2167,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
                   height: 48,
                   child: Center(
                     child: ChatsGamepadLtHint(
-                      child: IconButton(
+                      child: AppIconButton(
                         onPressed: actionBusy ? null : _openStartChatDialog,
                         tooltip: context.l10n.chatsNewChat,
                         icon: const Icon(Icons.add_comment_rounded),

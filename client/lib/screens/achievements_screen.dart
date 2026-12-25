@@ -20,6 +20,7 @@ import 'package:multigames_client/ui/widgets/online_only_hint.dart';
 import 'package:multigames_client/core/gamepad/gamepad_back_button.dart';
 import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
 import 'package:multigames_client/ui/widgets/swipe_back.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 class AchievementsScreen extends ConsumerStatefulWidget {
   const AchievementsScreen({super.key, this.asTasks = false});
@@ -413,7 +414,7 @@ class _AchievementCard extends StatelessWidget {
       onActivate: onPressed,
       child: Builder(
         builder: (context) {
-          return FilledButton(
+          return AppFilledButton(
             onPressed: onPressed ?? () {},
             style: AppButtonStyles.of(
               minimumSize: const Size(double.infinity, 44),

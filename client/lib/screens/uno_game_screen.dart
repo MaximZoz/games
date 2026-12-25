@@ -813,7 +813,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
                   ),
                 ),
                 actions: [
-                  TextButton(
+                  AppTextLinkButton(
                     onPressed: () => Navigator.of(dialogContext).pop(),
                     child: Text(dialogContext.l10n.commonCancel),
                   ),
@@ -1667,7 +1667,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
                         style: const TextStyle(color: GamePalette.danger),
                       ),
                       const SizedBox(height: 12),
-                      FilledButton(
+                      AppFilledButton(
                         onPressed: () =>
                             ref.invalidate(unoGameProvider(widget.gameId)),
                         child: Text(context.l10n.commonRetry),
@@ -2833,7 +2833,7 @@ class _UnoRoundScoreOverlay extends StatelessWidget {
                   ],
                   if (onContinue != null) ...[
                     const SizedBox(height: 16),
-                    FilledButton(
+                    AppFilledButton(
                       onPressed: onContinue,
                       child: Text(l10n.unoRoundContinue),
                     ),

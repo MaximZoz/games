@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:multigames_client/core/gamepad/gamepad_focus_block.dart';
 import 'package:multigames_client/ui/app_theme.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Кнопка «Купить»: фиолетовая обводка лежит на рамке кнопки.
 class GamepadBuyButton extends StatelessWidget {
@@ -27,7 +28,7 @@ class GamepadBuyButton extends StatelessWidget {
       onActivate: busy ? null : onPressed,
       child: Builder(
         builder: (context) {
-          return FilledButton(
+          return AppFilledButton(
             onPressed: busy ? null : onPressed,
             style: AppButtonStyles.of(
               minimumSize: const Size(168, 48),

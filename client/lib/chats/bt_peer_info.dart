@@ -412,7 +412,7 @@ Widget _peerIcon({
     autofocus: autofocus,
     radius: 18,
     onActivate: onPressed,
-    child: IconButton(
+    child: AppIconButton(
       key: buttonKey,
       tooltip: tooltip,
       visualDensity: VisualDensity.compact,

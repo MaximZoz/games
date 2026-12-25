@@ -1,3 +1,4 @@
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 part of 'games_screen.dart';
 
 /// Карточка «Дурак» — визуально идентична `_TictactoeGameCard`, использует
@@ -1648,7 +1649,7 @@ class _InviteCard extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      IconButton(
+                      AppIconButton(
                         onPressed: () => onShowInviteRules(context, inv),
                         icon: const Icon(Icons.rule_rounded, size: 20),
                         tooltip: context.l10n.gamesRulesTitle,
@@ -1756,7 +1757,7 @@ class _InviteCard extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                IconButton(
+                AppIconButton(
                   onPressed: () =>
                       onDeclineInvite(inv.lobbyId, gameType: inv.gameType),
                   icon: const Icon(Icons.close_rounded),

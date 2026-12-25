@@ -10,6 +10,7 @@ import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/screens/game_stats_screen.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/widgets/game_type_icon.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Секция счёта head-to-head в попапе профиля при клике на игрока.
 ///
@@ -452,7 +453,7 @@ void showHeadToHeadStatsDialog({
                       Focus(
                         canRequestFocus: false,
                         descendantsAreFocusable: false,
-                        child: IconButton(
+                        child: AppIconButton(
                           onPressed: close,
                           icon: const Icon(Icons.close_rounded),
                           tooltip: ctx.l10n.commonClose,

@@ -897,7 +897,7 @@ class _BtBlockedPeersSheet extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                                TextButton(
+                                AppTextLinkButton(
                                   key: ValueKey(
                                     'bt-unblock-${peer.deviceId}',
                                   ),
@@ -1404,7 +1404,7 @@ class _BtRoomToolbar extends StatelessWidget {
                 radius: 20,
                 shape: GamepadHighlightShape.circle,
                 onActivate: onMenu,
-                child: IconButton(
+                child: AppIconButton(
                   key: const ValueKey('bt-room-menu'),
                   tooltip: l10n.chatActions,
                   onPressed: onMenu,
@@ -2850,7 +2850,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                             _pending.length >= 3)
                         ? null
                         : _pickPhoto,
-                    child: IconButton(
+                    child: AppIconButton(
                       key: const ValueKey('bt-room-photo'),
                       onPressed: (_sending ||
                               _editingMessage != null ||
@@ -2943,7 +2943,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                                         ],
                                       ),
                                     ),
-                                    IconButton(
+                                    AppIconButton(
                                       key: ValueKey(
                                         _editingMessage != null
                                             ? 'bt-edit-cancel'
@@ -3038,7 +3038,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                     shape: GamepadHighlightShape.circle,
                     onActivate:
                         _sending ? null : () => unawaited(_openEmojiPicker()),
-                    child: IconButton(
+                    child: AppIconButton(
                       key: const ValueKey('bt-room-emoji'),
                       onPressed:
                           _sending ? null : () => unawaited(_openEmojiPicker()),
@@ -3068,7 +3068,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                       descendantsAreFocusable: false,
                       child: KeyedSubtree(
                         key: const ValueKey('bt-room-send'),
-                        child: IconButton(
+                        child: AppIconButton(
                           key: _sendButtonKey,
                           // Как онлайн: кнопка остаётся фиолетовой и нажатой при пустом
                           // поле. Пустая отправка — no-op внутри `_send`.

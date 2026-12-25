@@ -228,7 +228,7 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
           backgroundColor: Colors.transparent,
           appBar: AppBar(
             backgroundColor: Colors.transparent,
-            leading: IconButton(
+            leading: AppIconButton(
               tooltip: context.l10n.commonBack,
               onPressed: _isLeaving ? null : () => _confirmLeaveLobby(context),
               icon: const Icon(Icons.arrow_back_rounded),
@@ -298,7 +298,7 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
                 return lobby.status == 'waiting_invite' ||
                     lobby.status == 'waiting_matchmake';
               }())
-                IconButton(
+                AppIconButton(
                   tooltip: context.l10n.gamesRulesTitle,
                   icon: const Icon(Icons.rule_rounded),
                   onPressed: () {
@@ -464,7 +464,7 @@ class _TicTacToeLobbyScreenState extends ConsumerState<TicTacToeLobbyScreen> {
                                       ),
                                     ),
                                     const Spacer(),
-                                    FilledButton(
+                                    AppFilledButton(
                                       onPressed: _isJoining
                                           ? null
                                           : () => _joinViaLink(context),

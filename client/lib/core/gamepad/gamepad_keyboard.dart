@@ -8,6 +8,7 @@ import 'package:multigames_client/core/gamepad/gamepad_text.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/responsive.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 enum GamepadKeyboardLayout { latin, cyrillic, digits }
 
@@ -288,7 +289,7 @@ class _GamepadKeyboardPanelState extends State<GamepadKeyboardPanel> {
                         ),
                       ),
                     ),
-                    IconButton(
+                    AppIconButton(
                       onPressed: widget.onClose,
                       icon: const Icon(Icons.keyboard_hide_rounded),
                     ),

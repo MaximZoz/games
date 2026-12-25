@@ -555,7 +555,7 @@ Widget _profileGamepadIconButton({
   return GamepadFocusBlock(
     radius: 18,
     onActivate: onPressed,
-    child: IconButton(
+    child: AppIconButton(
       tooltip: tooltip,
       visualDensity: VisualDensity.compact,
       padding: const EdgeInsets.all(6),

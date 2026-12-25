@@ -2874,7 +2874,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                               peerUser: peerUser,
                             ),
                           ),
-                  child: IconButton(
+                  child: AppIconButton(
                     key: _isBtRoom ? const ValueKey('bt-room-menu') : null,
                     tooltip: context.l10n.chatActions,
                     onPressed: _roomActionInFlight
@@ -2897,7 +2897,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                       unawaited(_setAutoTranslate(!_autoTranslate)),
                   child: Tooltip(
                     message: context.l10n.chatAutoTranslate,
-                    child: IconButton(
+                    child: AppIconButton(
                       onPressed: () =>
                           unawaited(_setAutoTranslate(!_autoTranslate)),
                       icon: Icon(
@@ -3860,7 +3860,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                     _pendingImages.length >= _maxPendingImages)
                                 ? null
                                 : _pickPhoto,
-                            child: IconButton(
+                            child: AppIconButton(
                               key: _isBtRoom
                                   ? const ValueKey('bt-room-photo')
                                   : null,
@@ -3969,7 +3969,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                                 ],
                                               ),
                                             ),
-                                            IconButton(
+                                            AppIconButton(
                                               onPressed: _cancelComposerContext,
                                               visualDensity:
                                                   VisualDensity.compact,
@@ -4080,7 +4080,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                             onActivate: _sending
                                 ? null
                                 : () => unawaited(_openEmojiPicker()),
-                            child: IconButton(
+                            child: AppIconButton(
                               key: _isBtRoom
                                   ? const ValueKey('bt-room-emoji')
                                   : null,
@@ -4117,7 +4117,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                               canRequestFocus: false,
                               skipTraversal: true,
                               descendantsAreFocusable: false,
-                              child: IconButton(
+                              child: AppIconButton(
                                 key: _isBtRoom
                                     ? const ValueKey('bt-room-send')
                                     : null,
@@ -5167,7 +5167,7 @@ class _ChatCoinsCreditCardState extends ConsumerState<_ChatCoinsCreditCard> {
                   ),
                 )
               else
-                FilledButton(
+                AppFilledButton(
                   key: _claimKey,
                   onPressed: _claiming ? null : () => _claim(credit),
                   style: AppButtonStyles.of(

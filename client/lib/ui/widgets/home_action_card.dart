@@ -4,6 +4,7 @@ import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/core/ui_feedback.dart';
 import 'package:multigames_client/ui/widgets/animated_border_box.dart';
 import 'package:multigames_ui/widgets/app_appear.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Карточка-действие в стиле главной (Достижения / Монеты).
 class HomeActionCard extends StatelessWidget {
@@ -131,7 +132,7 @@ class HomeActionCard extends StatelessWidget {
                       radius: 16,
                       shape: GamepadHighlightShape.circle,
                       onActivate: onInfoTap,
-                      child: IconButton(
+                      child: AppIconButton(
                         onPressed: onInfoTap,
                         tooltip: title,
                         icon: Icon(

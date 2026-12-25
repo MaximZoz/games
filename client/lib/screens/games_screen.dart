@@ -1137,7 +1137,7 @@ class _GamesScreenState extends ConsumerState<GamesScreen>
                                 ),
                           ),
                         ),
-                        IconButton(
+                        AppIconButton(
                           tooltip: context.l10n.commonClose,
                           icon: const Icon(Icons.close_rounded),
                           onPressed: () => Navigator.of(ctx).pop(),

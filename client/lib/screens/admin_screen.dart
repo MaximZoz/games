@@ -258,7 +258,7 @@ class _UsersTabState extends ConsumerState<_UsersTab> {
                       onTap: _cycleFrozenFilter,
                     ),
                     const SizedBox(width: 8),
-                    IconButton(
+                    AppIconButton(
                       tooltip: _order == 'desc'
                           ? context.l10n.adminOrderDesc
                           : context.l10n.adminOrderAsc,
@@ -511,7 +511,7 @@ class _UserCard extends ConsumerWidget {
                     ],
                   ),
                 ),
-                IconButton(
+                AppIconButton(
                   icon: const Icon(Icons.more_vert_rounded, size: 20),
                   onPressed: () => _showActions(context, ref),
                 ),
@@ -713,11 +713,11 @@ class _UserCard extends ConsumerWidget {
           ],
         ),
         actions: [
-          TextButton(
+          AppTextLinkButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(ctx.l10n.commonCancel),
           ),
-          FilledButton(
+          AppFilledButton(
             onPressed: () async {
               final amount = int.tryParse(amountCtrl.text.trim());
               if (amount == null || amount == 0) return;
@@ -750,11 +750,11 @@ class _UserCard extends ConsumerWidget {
           decoration: InputDecoration(hintText: ctx.l10n.adminNewPasswordHint),
         ),
         actions: [
-          TextButton(
+          AppTextLinkButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(ctx.l10n.commonCancel),
           ),
-          FilledButton(
+          AppFilledButton(
             onPressed: () async {
               if (ctrl.text.length < 6) return;
               Navigator.pop(ctx);
@@ -1088,7 +1088,7 @@ class _SupportChatHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
       child: Row(
         children: [
-          IconButton(
+          AppIconButton(
             icon: const Icon(Icons.arrow_back_rounded),
             tooltip: context.l10n.commonBack,
             onPressed: onBack,

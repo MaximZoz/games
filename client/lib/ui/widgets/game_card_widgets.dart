@@ -16,6 +16,7 @@ import 'package:multigames_client/ui/widgets/framed_button.dart';
 import 'package:multigames_client/ui/widgets/gradient_card.dart';
 import 'package:multigames_ui/widgets/gradient_border.dart';
 import 'package:multigames_ui/widgets/app_appear.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Flutter считает «Крестики-нолики» одним словом и ставит «...» вместо
 /// переноса. Нулевой пробел после дефиса даёт точку разрыва.
@@ -132,7 +133,7 @@ class GameCardHeader extends StatelessWidget {
             radius: 16,
             shape: GamepadHighlightShape.circle,
             onActivate: onInfoTap,
-            child: IconButton(
+            child: AppIconButton(
               onPressed: onInfoTap,
               icon: Icon(
                 Icons.info_outline_rounded,
@@ -480,7 +481,7 @@ Future<void> showGameRulesDialog({
         title: Text(context.l10n.gamesRulesTitle),
         content: SingleChildScrollView(child: content),
         actions: [
-          TextButton(
+          AppTextLinkButton(
             onPressed: () => Navigator.of(ctx).pop(),
             child: Text(resolvedClose),
           ),

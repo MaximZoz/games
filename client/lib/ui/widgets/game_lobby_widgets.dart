@@ -26,6 +26,7 @@ import 'package:multigames_client/ui/widgets/gradient_card.dart';
 import 'package:multigames_ui/widgets/gradient_border.dart';
 import 'package:multigames_client/ui/widgets/user_profile_dialog.dart';
 import 'package:multigames_client/utils/user_error.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 export 'package:multigames_client/games/framework/game_gamepad.dart'
     show wrapLobbyGamepad;
@@ -474,7 +475,7 @@ class LobbyMultiPlayersCard extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: 8),
-          IconButton(
+          AppIconButton(
             tooltip: context.l10n.chatGroupTooltip,
             onPressed: canOpenChat ? onOpenChat : null,
             icon: Badge(
@@ -489,7 +490,7 @@ class LobbyMultiPlayersCard extends ConsumerWidget {
             color: AppColors.accentStart,
           ),
           if (canAddFriend)
-            IconButton(
+            AppIconButton(
               tooltip: context.l10n.friendsAdd,
               onPressed: onAddFriend,
               icon: const Icon(Icons.person_add_alt_1_rounded),
@@ -835,7 +836,7 @@ class LobbyInviteAcceptView extends StatelessWidget {
                     child: ApiActionSurface(
                       onPressed: onJoin,
                       loading: joining,
-                      builder: (context, showLoading, onTap) => FilledButton(
+                      builder: (context, showLoading, onTap) => AppFilledButton(
                         onPressed: onTap,
                         style: AppButtonStyles.of(
                           minimumSize: const Size.fromHeight(48),

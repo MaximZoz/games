@@ -1893,7 +1893,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
         mainAxisSize: MainAxisSize.min,
         children: [
           if (showClear)
-            IconButton(
+            AppIconButton(
               tooltip: context.l10n.commonClear,
               onPressed: () {
                 _searchDebounce?.cancel();
@@ -1910,7 +1910,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
               icon: Icon(Icons.close_rounded, color: Colors.red.shade600),
             ),
           if (showCollapse)
-            IconButton(
+            AppIconButton(
               tooltip: context.l10n.friendsCollapseSearch,
               onPressed: _toggleSearch,
               icon: const Icon(Icons.search_off_rounded),
@@ -2224,7 +2224,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
             prefixIcon: const Icon(Icons.search_rounded),
             suffixIcon: _searchController.text.isEmpty
                 ? null
-                : IconButton(
+                : AppIconButton(
                     tooltip: context.l10n.commonClose,
                     onPressed: () {
                       _searchDebounce?.cancel();

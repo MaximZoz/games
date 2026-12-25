@@ -133,7 +133,7 @@ class _GoOnlineDialogState extends ConsumerState<GoOnlineDialog> {
                           ),
                         ),
                       ),
-                      IconButton(
+                      AppIconButton(
                         key: goOnlineCloseKey,
                         tooltip: l10n.commonClose,
                         onPressed: _busy

@@ -252,7 +252,7 @@ class _PokerLobbyScreenState extends ConsumerState<PokerLobbyScreen> {
           backgroundColor: Colors.transparent,
           appBar: AppBar(
             backgroundColor: Colors.transparent,
-            leading: IconButton(
+            leading: AppIconButton(
               icon: const Icon(Icons.arrow_back_rounded),
               onPressed: _leaving
                   ? null
@@ -280,7 +280,7 @@ class _PokerLobbyScreenState extends ConsumerState<PokerLobbyScreen> {
                   onStart: _startSearch,
                 ),
               if (lobby != null)
-                IconButton(
+                AppIconButton(
                   tooltip: context.l10n.gamesRulesTitle,
                   icon: const Icon(Icons.rule_rounded),
                   onPressed: () => showGameRulesDialog(

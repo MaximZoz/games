@@ -3,6 +3,7 @@ import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/widgets/go_offline_button.dart';
 import 'package:multigames_client/utils/user_error.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Сбой загрузки списка: что не открылось, почему и кнопка повтора.
 /// Без связи с сервером рядом стоит «Перейти в офлайн».
@@ -63,7 +64,7 @@ class ScreenLoadError extends StatelessWidget {
                 ),
               ),
               SizedBox(height: compact ? 14 : 16),
-              FilledButton(
+              AppFilledButton(
                 key: const ValueKey('screen-load-retry'),
                 onPressed: onRetry,
                 style: FilledButton.styleFrom(

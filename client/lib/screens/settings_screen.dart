@@ -31,6 +31,7 @@ import 'package:multigames_client/ui/widgets/app_sheet.dart';
 import 'package:multigames_client/ui/widgets/app_snack_bar.dart';
 import 'package:multigames_client/ui/widgets/app_update_dialog.dart';
 import 'package:multigames_client/ui/widgets/gradient_card.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 void _applySoundCategories(WidgetRef ref) {
   Sfx.instance.setCategories(
@@ -864,7 +865,7 @@ class _LanguagePickerSheet extends StatelessWidget {
             shape: GamepadHighlightShape.circle,
             includeInEdgeFocus: false,
             onActivate: () => _close(context),
-            child: IconButton(
+            child: AppIconButton(
               key: const ValueKey('settings-language-close'),
               tooltip: l10n.commonClose,
               onPressed: () => _close(context),

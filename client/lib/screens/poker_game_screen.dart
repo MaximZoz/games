@@ -715,14 +715,14 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
                           Row(
                             children: [
                               Expanded(
-                                child: OutlinedButton(
+                                child: AppOutlinedButton(
                                   onPressed: () => Navigator.of(ctx).pop(),
                                   child: Text(ctx.l10n.commonCancel),
                                 ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: FilledButton(
+                                child: AppFilledButton(
                                   onPressed: () => Navigator.of(ctx).pop(value),
                                   style: FilledButton.styleFrom(
                                     backgroundColor: AppColors.accentStart,
@@ -1454,7 +1454,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
                       ),
                     ),
                     const SizedBox(height: 14),
-                    TextButton(
+                    AppTextLinkButton(
                       onPressed: () => Navigator.of(ctx).pop(),
                       child: Text(context.l10n.commonClose),
                     ),
@@ -3030,7 +3030,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
   Widget _buildShowCardsButton({double height = 48}) {
     return SizedBox(
       height: height,
-      child: FilledButton(
+      child: AppFilledButton(
         onPressed:
             (_busy || _turnAction.held) ? null : () => unawaited(_showCards()),
         style: FilledButton.styleFrom(
@@ -3235,7 +3235,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
       onPressed: onTap,
       builder: (context, showLoading, press) => SizedBox(
         height: height,
-        child: FilledButton(
+        child: AppFilledButton(
           onPressed: press,
           style: FilledButton.styleFrom(
             backgroundColor: color,

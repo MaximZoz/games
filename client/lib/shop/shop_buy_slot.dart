@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/ui/app_theme.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Кнопка покупки: пока запрос идёт — «…», как у эликсира.
 /// Разовая покупка после успеха — только слово «Есть», без кнопки.
@@ -35,7 +36,7 @@ class ShopBuySlot extends StatelessWidget {
         ),
       );
     }
-    return FilledButton(
+    return AppFilledButton(
       onPressed: busy ? null : onBuy,
       child: Text(busy ? '…' : (buyLabel ?? context.l10n.shopBuy)),
     );

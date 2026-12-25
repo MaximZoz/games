@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
 import 'package:multigames_client/ui/app_theme.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Кэш байтов фото сообщений в рамках сессии.
 final chatImageBytesCacheProvider =
@@ -231,7 +232,7 @@ class _ChatImageFullscreenViewerState extends State<ChatImageFullscreenViewer> {
               Positioned(
                 top: MediaQuery.viewPaddingOf(context).top + 4,
                 right: 8,
-                child: IconButton(
+                child: AppIconButton(
                   onPressed: _close,
                   icon: const Icon(
                     Icons.close_rounded,

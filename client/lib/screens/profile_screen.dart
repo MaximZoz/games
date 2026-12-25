@@ -1776,7 +1776,7 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
             radius: 20,
             shape: GamepadHighlightShape.circle,
             onActivate: _isSaving ? null : () => _handleEditBack(),
-            child: IconButton(
+            child: AppIconButton(
               tooltip: context.l10n.commonBack,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
@@ -2046,7 +2046,7 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            IconButton(
+            AppIconButton(
               tooltip: context.l10n.commonBack,
               padding: EdgeInsets.zero,
               constraints: BoxConstraints(
@@ -2849,7 +2849,7 @@ class _ProfileEditFormState extends ConsumerState<_ProfileEditForm> {
             radius: 20,
             shape: GamepadHighlightShape.circle,
             onActivate: _isSaving ? null : widget.onCancel,
-            child: IconButton(
+            child: AppIconButton(
               onPressed: _isSaving ? null : widget.onCancel,
               icon: const Icon(Icons.close),
               color: Colors.red,

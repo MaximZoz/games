@@ -1677,7 +1677,7 @@ class _IconWithBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const size = 40.0;
-    final btn = IconButton(
+    final btn = AppIconButton(
       onPressed: onPressed,
       icon: Icon(icon, size: 22),
       tooltip: tooltip,

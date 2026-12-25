@@ -53,6 +53,7 @@ import 'package:multigames_client/ui/widgets/swipe_back.dart';
 import 'package:multigames_client/ui/widgets/user_profile_dialog.dart';
 import 'package:multigames_client/utils/user_error.dart';
 import 'package:multigames_game_kit/multigames_game_kit.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 /// Отбой: лёгкий поворот вправо (~13°), чтобы был виден угол атаки.
 const double _kDefendLandAngle = 0.22;
@@ -7082,7 +7083,7 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
                               style: const TextStyle(color: GamePalette.danger),
                             ),
                             const SizedBox(height: 16),
-                            TextButton(
+                            AppTextLinkButton(
                               onPressed: () => ref.invalidate(
                                 durakGameProvider(widget.gameId),
                               ),

@@ -253,7 +253,7 @@ class _CheckersLobbyScreenState extends ConsumerState<CheckersLobbyScreen> {
           backgroundColor: Colors.transparent,
           appBar: AppBar(
             backgroundColor: Colors.transparent,
-            leading: IconButton(
+            leading: AppIconButton(
               icon: const Icon(Icons.arrow_back_rounded),
               onPressed: _leaving
                   ? null
@@ -291,7 +291,7 @@ class _CheckersLobbyScreenState extends ConsumerState<CheckersLobbyScreen> {
                   onStart: _startSearch,
                 ),
               if (lobby != null)
-                IconButton(
+                AppIconButton(
                   tooltip: context.l10n.gamesRulesTitle,
                   icon: const Icon(Icons.rule_rounded),
                   onPressed: () => showGameRulesDialog(

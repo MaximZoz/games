@@ -38,6 +38,7 @@ import 'package:multigames_client/core/gamepad/gamepad_scroll_pager.dart';
 import 'package:multigames_client/core/gamepad/gamepad_ui.dart';
 import 'package:multigames_client/ui/widgets/swipe_back.dart';
 import 'package:multigames_client/utils/user_error.dart';
+import 'package:multigames_client/ui/widgets/ui_kit.dart';
 
 Map<String, String> get _groupTitles {
   final l10n = LocaleService.l10n;
@@ -949,7 +950,7 @@ class _CollectionsBlock extends StatelessWidget {
                   GamepadFocusBlock(
                     radius: AppRadius.button,
                     onActivate: claimBusy ? null : onClaimIncome,
-                    child: FilledButton(
+                    child: AppFilledButton(
                       onPressed: claimBusy ? null : onClaimIncome,
                       child: Text(
                         claimBusy ? '…' : context.l10n.inventoryClaim,
@@ -1282,7 +1283,7 @@ class _CollectionInvTile extends StatelessWidget {
                 radius: 20,
                 shape: GamepadHighlightShape.circle,
                 onActivate: onGift,
-                child: IconButton(
+                child: AppIconButton(
                   tooltip: context.l10n.inventoryGift,
                   onPressed: onGift,
                   icon: const Icon(Icons.card_giftcard_outlined),
@@ -1295,7 +1296,7 @@ class _CollectionInvTile extends StatelessWidget {
                 onActivate: onSell,
                 child: KeyedSubtree(
                   key: sellSourceKey,
-                  child: IconButton(
+                  child: AppIconButton(
                     tooltip: context.l10n.inventorySell,
                     onPressed: onSell,
                     icon: const Icon(Icons.sell_outlined),
