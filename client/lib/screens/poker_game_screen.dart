@@ -3134,10 +3134,13 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
     if (onTap == null) return chip;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: chip,
+      child: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: chip,
+        ),
       ),
     );
   }

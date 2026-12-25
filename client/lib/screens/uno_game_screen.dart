@@ -2182,15 +2182,17 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
       pendingDrawLabel: game.pendingDraw > 0
           ? context.l10n.unoPendingDraw(game.pendingDraw)
           : null,
-      drawPile: GestureDetector(
-        key: _drawPileKey,
-        onTap: unoDrawControlEnabled(
-          busy: _busy,
-          canTake: _canTakeFromDeck(game),
-        )
-            ? () => _draw(game)
-            : null,
-        child: Stack(
+      drawPile: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: GestureDetector(
+          key: _drawPileKey,
+          onTap: unoDrawControlEnabled(
+            busy: _busy,
+            canTake: _canTakeFromDeck(game),
+          )
+              ? () => _draw(game)
+              : null,
+          child: Stack(
           children: [
             Transform.translate(
               offset: const Offset(4, -4),
@@ -2203,6 +2205,7 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
               child: _CountBadge(count: game.drawCount),
             ),
           ],
+          ),
         ),
       ),
       discardPile: Container(
@@ -2467,21 +2470,26 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
                             count: hand.length,
                           ),
                           alignment: Alignment.bottomCenter,
-                          child: GestureDetector(
-                            onTap: _canPlayCard(game, hand[i]) && !_busy
-                                ? () => _playCard(game, hand[i])
-                                : null,
-                            child: Visibility(
-                              visible: !_departingHandIds.contains(hand[i].id),
-                              maintainSize: true,
-                              maintainState: true,
-                              maintainAnimation: true,
-                              child: UnoCardWidget(
-                                card: hand[i],
-                                size: cardSize,
-                                highlighted: _canPlayCard(game, hand[i]) ||
-                                    (GamepadService.instance.isRecentlyActive &&
-                                        i == _gamepadHandIndex),
+                          child: AppMagnifySurface(
+                            fillColor: Colors.transparent,
+                            child: GestureDetector(
+                              onTap: _canPlayCard(game, hand[i]) && !_busy
+                                  ? () => _playCard(game, hand[i])
+                                  : null,
+                              child: Visibility(
+                                visible:
+                                    !_departingHandIds.contains(hand[i].id),
+                                maintainSize: true,
+                                maintainState: true,
+                                maintainAnimation: true,
+                                child: UnoCardWidget(
+                                  card: hand[i],
+                                  size: cardSize,
+                                  highlighted: _canPlayCard(game, hand[i]) ||
+                                      (GamepadService
+                                              .instance.isRecentlyActive &&
+                                          i == _gamepadHandIndex),
+                                ),
                               ),
                             ),
                           ),

@@ -1612,16 +1612,21 @@ class _InviteCard extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      GestureDetector(
-                        onTap: () => onShowCreatorInfo(context, inv),
-                        child: _InviteGameIcon(gameType: inv.gameType),
+                      AppMagnifySurface(
+                        fillColor: Colors.transparent,
+                        child: GestureDetector(
+                          onTap: () => onShowCreatorInfo(context, inv),
+                          child: _InviteGameIcon(gameType: inv.gameType),
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Flexible(
-                        child: InkWell(
-                          onTap: () => onShowCreatorInfo(context, inv),
-                          borderRadius: BorderRadius.circular(6),
-                          child: Column(
+                        child: AppMagnifySurface(
+                          fillColor: Colors.transparent,
+                          child: InkWell(
+                            onTap: () => onShowCreatorInfo(context, inv),
+                            borderRadius: BorderRadius.circular(6),
+                            child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -1645,6 +1650,7 @@ class _InviteCard extends ConsumerWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ],
+                            ),
                           ),
                         ),
                       ),

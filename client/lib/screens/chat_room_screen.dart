@@ -2304,14 +2304,17 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: GestureDetector(
-            onTap: senderUser == null
-                ? null
-                : () => unawaited(_showUserInfoDialog(senderUser)),
-            child: _buildPeerAvatar(
-              user: senderUser,
-              fallbackTitle: senderName,
-              radius: 14,
+          child: AppMagnifySurface(
+            fillColor: Colors.transparent,
+            child: GestureDetector(
+              onTap: senderUser == null
+                  ? null
+                  : () => unawaited(_showUserInfoDialog(senderUser)),
+              child: _buildPeerAvatar(
+                user: senderUser,
+                fallbackTitle: senderName,
+                radius: 14,
+              ),
             ),
           ),
         ),
@@ -3513,12 +3516,14 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                               Material(
                                 key: ValueKey('bt-reply-quote-${message.id}'),
                                 color: Colors.transparent,
-                                child: InkWell(
-                                  onTap: () => unawaited(
-                                    _jumpToMessage(message.replyToMessageID!),
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Container(
+                                child: AppMagnifySurface(
+                                  fillColor: Colors.transparent,
+                                  child: InkWell(
+                                    onTap: () => unawaited(
+                                      _jumpToMessage(message.replyToMessageID!),
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Container(
                                     width: double.infinity,
                                     margin: const EdgeInsets.only(bottom: 6),
                                     padding:
@@ -3559,6 +3564,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                         fontSize: 12,
                                       ),
                                     ),
+                                  ),
                                   ),
                                 ),
                               ),
@@ -3822,14 +3828,17 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                   Positioned.fill(
                                     child: Material(
                                       color: Colors.transparent,
-                                      child: InkWell(
-                                        onTap: _pendingImages[i].image == null
-                                            ? null
-                                            : () => _previewPendingImage(
-                                                  _pendingImages[i].image!,
-                                                ),
-                                        borderRadius: BorderRadius.circular(10),
-                                        child: ClipRRect(
+                                      child: AppMagnifySurface(
+                                        fillColor: Colors.transparent,
+                                        child: InkWell(
+                                          onTap: _pendingImages[i].image == null
+                                              ? null
+                                              : () => _previewPendingImage(
+                                                    _pendingImages[i].image!,
+                                                  ),
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                          child: ClipRRect(
                                           borderRadius:
                                               BorderRadius.circular(10),
                                           child: _pendingImages[i].image == null
@@ -3860,6 +3869,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                                       .bytes,
                                                   fit: BoxFit.cover,
                                                 ),
+                                          ),
                                         ),
                                       ),
                                     ),

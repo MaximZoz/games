@@ -99,9 +99,11 @@ class _ChatMessageImageThumbState extends ConsumerState<ChatMessageImageThumb> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: _bytes == null ? null : _openViewer,
-      child: ClipRRect(
+    return AppMagnifySurface(
+      fillColor: AppColors.accentSoft,
+      child: GestureDetector(
+        onTap: _bytes == null ? null : _openViewer,
+        child: ClipRRect(
         borderRadius: BorderRadius.circular(widget.borderRadius),
         child: Container(
           width: widget.width,
@@ -128,6 +130,7 @@ class _ChatMessageImageThumbState extends ConsumerState<ChatMessageImageThumb> {
                       width: widget.width,
                       height: widget.height,
                     ),
+        ),
         ),
       ),
     );

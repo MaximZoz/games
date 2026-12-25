@@ -1330,8 +1330,10 @@ class TappableProfileAvatar extends ConsumerWidget {
         count > 0;
     return MouseRegion(
       cursor: openable ? SystemMouseCursors.click : SystemMouseCursors.basic,
-      child: GestureDetector(
-        onTap: openable
+      child: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: GestureDetector(
+          onTap: openable
             ? (onOpen ??
                 () => showProfilePhotosGallery(
                       context: context,
@@ -1343,32 +1345,33 @@ class TappableProfileAvatar extends ConsumerWidget {
                       photoCount: count,
                     ))
             : null,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            child,
-            if (count > 0)
-              Positioned(
-                right: -2,
-                bottom: -2,
-                child: Container(
-                  width: 22,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceCard,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: AppColors.accentStart.withValues(alpha: 0.45),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              child,
+              if (count > 0)
+                Positioned(
+                  right: -2,
+                  bottom: -2,
+                  child: Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceCard,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppColors.accentStart.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.photo_library_outlined,
+                      size: 13,
+                      color: AppColors.accentStart,
                     ),
                   ),
-                  child: Icon(
-                    Icons.photo_library_outlined,
-                    size: 13,
-                    color: AppColors.accentStart,
-                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

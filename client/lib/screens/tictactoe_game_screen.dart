@@ -2666,12 +2666,14 @@ class _AnimatedGameCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cell = Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
+    final cell = AppMagnifySurface(
+      fillColor: Colors.transparent,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: highlighted
@@ -2710,6 +2712,7 @@ class _AnimatedGameCell extends StatelessWidget {
               : Center(
                   child: _SymbolWidget(symbol: symbol),
                 ),
+          ),
         ),
       ),
     );

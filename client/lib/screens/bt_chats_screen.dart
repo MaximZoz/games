@@ -602,11 +602,13 @@ class _BtChatListState extends ConsumerState<_BtChatList>
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Center(
-                      child: InkWell(
-                        key: ValueKey('bt-chat-${entry.deviceId}'),
-                        onTap: () => context.go(btChatPath(entry.deviceId)),
-                        customBorder: const CircleBorder(),
-                        child: Stack(
+                      child: AppMagnifySurface(
+                        fillColor: Colors.transparent,
+                        child: InkWell(
+                          key: ValueKey('bt-chat-${entry.deviceId}'),
+                          onTap: () => context.go(btChatPath(entry.deviceId)),
+                          customBorder: const CircleBorder(),
+                          child: Stack(
                           clipBehavior: Clip.none,
                           children: [
                             _BtAvatar(entry: entry),
@@ -639,6 +641,7 @@ class _BtChatListState extends ConsumerState<_BtChatList>
                                 ),
                               ),
                           ],
+                        ),
                         ),
                       ),
                     ),
@@ -1102,10 +1105,13 @@ class _BtChatTile extends StatelessWidget {
                   message: l10n.userInfoTitle,
                   child: MouseRegion(
                     cursor: SystemMouseCursors.click,
-                    child: GestureDetector(
-                      onTap: onAvatarTap,
-                      behavior: HitTestBehavior.opaque,
-                      child: _BtAvatar(entry: entry),
+                    child: AppMagnifySurface(
+                      fillColor: Colors.transparent,
+                      child: GestureDetector(
+                        onTap: onAvatarTap,
+                        behavior: HitTestBehavior.opaque,
+                        child: _BtAvatar(entry: entry),
+                      ),
                     ),
                   ),
                 ),
@@ -1365,16 +1371,20 @@ class _BtRoomToolbar extends StatelessWidget {
                 onActivate: onAvatarTap,
                 child: Tooltip(
                   message: l10n.userInfoTitle,
-                  child: MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    child: GestureDetector(
-                      key: const ValueKey('bt-room-avatar'),
-                      onTap: onAvatarTap,
-                      behavior: HitTestBehavior.opaque,
-                      child: _BtAvatar(
-                        entry: entry,
-                        radius: 18,
-                        showNearby: entry.nearby,
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: AppMagnifySurface(
+                        fillColor: Colors.transparent,
+                        child: GestureDetector(
+                          key: const ValueKey('bt-room-avatar'),
+                          onTap: onAvatarTap,
+                          behavior: HitTestBehavior.opaque,
+                          child: _BtAvatar(
+                            entry: entry,
+                            radius: 18,
+                            showNearby: entry.nearby,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -2809,15 +2819,18 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                                         ),
                                       ),
                                     )
-                                  : GestureDetector(
-                                      onTap: () =>
-                                          ChatImageFullscreenViewer.open(
-                                        context,
-                                        _pending[i].image!.bytes,
-                                      ),
-                                      child: Image.memory(
-                                        _pending[i].image!.bytes,
-                                        fit: BoxFit.cover,
+                                  : AppMagnifySurface(
+                                      fillColor: Colors.transparent,
+                                      child: GestureDetector(
+                                        onTap: () =>
+                                            ChatImageFullscreenViewer.open(
+                                          context,
+                                          _pending[i].image!.bytes,
+                                        ),
+                                        child: Image.memory(
+                                          _pending[i].image!.bytes,
+                                          fit: BoxFit.cover,
+                                        ),
                                       ),
                                     ),
                             ),
@@ -3222,11 +3235,13 @@ class _BtReplyQuote extends StatelessWidget {
             : l10n.chatMessageHint);
     return Material(
       color: Colors.transparent,
-      child: InkWell(
-        key: ValueKey('bt-reply-quote-${message.id}'),
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
+      child: AppMagnifySurface(
+        fillColor: Colors.transparent,
+        child: InkWell(
+          key: ValueKey('bt-reply-quote-${message.id}'),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: Container(
           width: double.infinity,
           margin: const EdgeInsets.only(bottom: 6),
           padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
@@ -3249,6 +3264,7 @@ class _BtReplyQuote extends StatelessWidget {
               fontSize: 12,
             ),
           ),
+        ),
         ),
       ),
     );
@@ -3337,15 +3353,17 @@ class _BtAlbumThumbState extends State<_BtAlbumThumb> {
   @override
   Widget build(BuildContext context) {
     final side = widget.side;
-    return GestureDetector(
-      onTap: _bytes == null ? null : _open,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          width: side,
-          height: side,
-          color: AppColors.accentSoft,
-          child: _failed || _bytes == null
+    return AppMagnifySurface(
+      fillColor: AppColors.accentSoft,
+      child: GestureDetector(
+        onTap: _bytes == null ? null : _open,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: Container(
+            width: side,
+            height: side,
+            color: AppColors.accentSoft,
+            child: _failed || _bytes == null
               ? Center(
                   child: Icon(
                     Icons.broken_image_outlined,
@@ -3364,6 +3382,7 @@ class _BtAlbumThumbState extends State<_BtAlbumThumb> {
                     ),
                   ),
                 ),
+          ),
         ),
       ),
     );
