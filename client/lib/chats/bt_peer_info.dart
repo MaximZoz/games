@@ -75,11 +75,16 @@ class BtPeerAvatar extends StatelessWidget {
     Widget avatar;
     final kind = entry.avatarKind;
     final value = entry.avatarValue;
-    if (kind == 'file' && value != null && value.trim().isNotEmpty) {
-      final memoryImage = AvatarMemoryCache.fromAvatarValue(value);
-      avatar = memoryImage != null
-          ? CircleAvatar(radius: radius, backgroundImage: memoryImage)
-          : _letterAvatar();
+    if (kind == 'file') {
+      final rawValue = value?.trim() ?? '';
+      if (rawValue.isEmpty) {
+        avatar = _loadingAvatar();
+      } else {
+        final memoryImage = AvatarMemoryCache.fromAvatarValue(value);
+        avatar = memoryImage != null
+            ? CircleAvatar(radius: radius, backgroundImage: memoryImage)
+            : _letterAvatar();
+      }
     } else if (kind == 'preset') {
       final iconIndex = int.tryParse(value ?? '');
       if (iconIndex != null) {
@@ -113,9 +118,22 @@ class BtPeerAvatar extends StatelessWidget {
     );
   }
 
+  Widget _loadingAvatar() {
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: AppColors.accentSoft,
+      child: SizedBox(
+        width: radius,
+        height: radius,
+        child: const ThemeGradientLoader(),
+      ),
+    );
+  }
+
   Widget _letterAvatar() {
     final raw = entry.name.trim();
-    final letter = raw.isNotEmpty ? raw.substring(0, 1).toUpperCase() : '?';
+    if (raw.isEmpty) return _loadingAvatar();
+    final letter = raw.substring(0, 1).toUpperCase();
     return CircleAvatar(
       radius: radius,
       backgroundColor: AppColors.accentSoft,

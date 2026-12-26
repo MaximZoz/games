@@ -31,10 +31,11 @@ Future<void> showProfilePhotosGallery({
   String? avatarValue,
   required String letter,
   int photoCount = 0,
+  bool allowEmpty = false,
 }) {
   if (userId.trim().isEmpty) return Future<void>.value();
   final hasFileAvatar = isProfileFileAvatar(avatarKind, avatarValue);
-  if (!hasFileAvatar && photoCount <= 0) {
+  if (!hasFileAvatar && photoCount <= 0 && !allowEmpty) {
     return Future<void>.value();
   }
   return Navigator.of(context, rootNavigator: true).push<void>(
@@ -249,6 +250,15 @@ class ProfileAvatarHeroImage extends StatelessWidget {
           isAntiAlias: true,
           gaplessPlayback: true,
           alignment: Alignment.center,
+        );
+      }
+      if ((avatarValue ?? '').trim().isEmpty) {
+        return const Center(
+          child: SizedBox(
+            width: 28,
+            height: 28,
+            child: ThemeGradientLoader(),
+          ),
         );
       }
     }

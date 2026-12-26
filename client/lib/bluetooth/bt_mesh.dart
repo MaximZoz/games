@@ -321,14 +321,18 @@ class BtMesh extends ChangeNotifier {
   Future<void> send(
     String deviceId,
     String topic,
-    Map<String, dynamic> body,
-  ) async {
+    Map<String, dynamic> body, {
+    BtSendPriority priority = BtSendPriority.high,
+  }) async {
     final session = _primary[deviceId];
     if (session == null || !session.link.isOpen) {
       throw BtPeerUnreachable(deviceId);
     }
     try {
-      await session.link.send(btEncodeMessage({'t': topic, 'b': body}));
+      await session.link.send(
+        btEncodeMessage({'t': topic, 'b': body}),
+        priority: priority,
+      );
     } on BtLinkClosed {
       throw BtPeerUnreachable(deviceId);
     }
@@ -661,7 +665,12 @@ class BtMesh extends ChangeNotifier {
   void _write(_Session session, Map<String, dynamic> message) {
     if (!session.link.isOpen) return;
     unawaited(
-      session.link.send(btEncodeMessage(message)).catchError((_) {}),
+      session.link
+          .send(
+            btEncodeMessage(message),
+            priority: BtSendPriority.high,
+          )
+          .catchError((_) {}),
     );
   }
 

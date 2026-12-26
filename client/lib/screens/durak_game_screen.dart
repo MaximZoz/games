@@ -534,7 +534,16 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
     _providerBindingsInitialized = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (_isOffline) return;
+      if (_isOffline) {
+        if (_isBluetooth) {
+          pinBluetoothActiveGame(
+            ref,
+            gameId: widget.gameId,
+            gameType: 'durak',
+          );
+        }
+        return;
+      }
       final known = ref.read(durakGameProvider(widget.gameId)).valueOrNull;
       final gameOver = known != null && known.isOver;
       final observing =

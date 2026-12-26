@@ -191,23 +191,31 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
         _busyStuckTicks = 0;
       }
     });
-    if (!_isOffline) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        pinBlockingGame(ref, widget.gameId, gameType: 'uno');
-        final active = ref.read(activeGameProvider).valueOrNull;
-        if (active?.gameId != widget.gameId) {
-          ref.read(activeGameProvider.notifier).setLocal(
-                ActiveGameItem(
-                  type: 'game',
-                  gameId: widget.gameId,
-                  lobbyId: active?.lobbyId,
-                  gameType: 'uno',
-                ),
-              );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_isOffline) {
+        if (OfflineUnoRegistry.instance.get(widget.gameId)?.isBtTable ?? false) {
+          pinBluetoothActiveGame(
+            ref,
+            gameId: widget.gameId,
+            gameType: 'uno',
+          );
         }
-      });
-    }
+        return;
+      }
+      pinBlockingGame(ref, widget.gameId, gameType: 'uno');
+      final active = ref.read(activeGameProvider).valueOrNull;
+      if (active?.gameId != widget.gameId) {
+        ref.read(activeGameProvider.notifier).setLocal(
+              ActiveGameItem(
+                type: 'game',
+                gameId: widget.gameId,
+                lobbyId: active?.lobbyId,
+                gameType: 'uno',
+              ),
+            );
+      }
+    });
   }
 
   @override
@@ -1230,12 +1238,10 @@ class _UnoGameScreenState extends ConsumerState<UnoGameScreen> {
     leaveGamesSession(ref);
     final rematchLobbyId = _rematchLobbyId;
     _rematchLobbyId = null;
-    if (!_isOffline) {
-      clearBlockingGamePin(ref, ifGameId: widget.gameId);
-      final active = ref.read(activeGameProvider).valueOrNull;
-      if (active?.gameId == widget.gameId) {
-        ref.read(activeGameProvider.notifier).clearLocal();
-      }
+    clearBlockingGamePin(ref, ifGameId: widget.gameId);
+    final active = ref.read(activeGameProvider).valueOrNull;
+    if (active?.gameId == widget.gameId) {
+      ref.read(activeGameProvider.notifier).clearLocal();
     }
     context.go('/games');
     if (!keepObservation && rematchLobbyId != null) {

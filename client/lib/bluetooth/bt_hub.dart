@@ -307,12 +307,19 @@ class BtHub extends ChangeNotifier {
   }
 
   /// Профиль соседа пришёл по Bluetooth — обновить чат и список соседей.
-  void applyPeerProfileSnap(String deviceId, Map<String, dynamic> body) {
+  ///
+  /// [complete] — вся передача снимка закончена: витрина, фото и аватар
+  /// уже на месте. До этого карточка держит значок загрузки.
+  void applyPeerProfileSnap(
+    String deviceId,
+    Map<String, dynamic> body, {
+    bool complete = false,
+  }) {
     final chat = _chat;
     final mesh = _mesh;
     if (chat != null) chat.applyProfileSnap(deviceId, body);
     mesh?.applyProfileSnap(deviceId, body);
-    _profileSnapPeers.add(deviceId);
+    if (complete) _profileSnapPeers.add(deviceId);
     _profileSnapSeq++;
     if (!_disposed) notifyListeners();
   }

@@ -28,6 +28,25 @@ class BlockingGamePin {
 
 final blockingGamePinProvider = StateProvider<BlockingGamePin?>((ref) => null);
 
+/// Bluetooth-стол закрепляем так же, как онлайн: звук хода и фон видят active.
+void pinBluetoothActiveGame(
+  WidgetRef ref, {
+  required String gameId,
+  required String gameType,
+}) {
+  pinBlockingGame(ref, gameId, gameType: gameType);
+  final prev = ref.read(activeGameProvider).valueOrNull;
+  if (prev?.gameId == gameId) return;
+  ref.read(activeGameProvider.notifier).setLocal(
+        ActiveGameItem(
+          type: 'game',
+          gameId: gameId,
+          lobbyId: prev?.lobbyId,
+          gameType: gameType,
+        ),
+      );
+}
+
 void pinBlockingGame(
   WidgetRef ref,
   String? gameId, {

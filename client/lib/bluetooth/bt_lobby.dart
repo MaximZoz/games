@@ -115,6 +115,7 @@ class BtLobby extends ChangeNotifier {
   String? _joining;
   Timer? _joinTimer;
   Timer? _retryTimer;
+  Timer? _pulseTimer;
   final Map<String, DateTime> _refusedUntil = {};
   bool _starting = false;
   bool _disposed = false;
@@ -129,6 +130,9 @@ class BtLobby extends ChangeNotifier {
 
   /// Мы ведём лобби (в том числе пока сидим в нём одни).
   bool get isHost => active && _hostId == null;
+
+  /// Заявка уже ушла хозяину, ждём состав.
+  bool get joining => _joining != null;
   bool get canStart =>
       isHost && !_starting && _members.length >= _maxPlayers;
 
@@ -189,6 +193,7 @@ class BtLobby extends ChangeNotifier {
     _nonce = _random.nextInt(1 << 31);
     _members = [_self()];
     _publish();
+    _armPulse();
     notifyListeners();
     _evaluate();
   }
@@ -214,10 +219,23 @@ class BtLobby extends ChangeNotifier {
     _forcedHost = null;
     _joinTimer?.cancel();
     _retryTimer?.cancel();
+    _pulseTimer?.cancel();
     _starting = false;
     _members = const [];
     _settings = const {};
     if (!_disposed) _mesh.setStatus(const {});
+  }
+
+  /// Пока мы хозяева, статус и состав повторяем: сосед мог не увидеть
+  /// первую запись, пока канал был занят фоном.
+  void _armPulse() {
+    _pulseTimer?.cancel();
+    if (_disposed || !isHost) return;
+    _pulseTimer = Timer.periodic(const Duration(milliseconds: 900), (_) {
+      if (_disposed || !isHost) return;
+      _publish();
+      if (_members.length > 1) _broadcastState();
+    });
   }
 
   /// Хост начинает партию. false — не хватает игроков или гость пропал.
@@ -345,9 +363,14 @@ class BtLobby extends ChangeNotifier {
         break;
       }
     }
-    if (target == null) return false;
     if (_members.length > 1 && isHost) return false;
     _forcedHost = hostId;
+    if (target == null) {
+      // Статус хозяина ещё не дошёл: войдём, как только лобби станет видно.
+      notifyListeners();
+      _evaluate();
+      return true;
+    }
     final settings = <String, dynamic>{
       for (final entry in target.settings.entries) entry.key.toString(): entry.value,
     };
@@ -379,16 +402,28 @@ class BtLobby extends ChangeNotifier {
 
   void _join(String hostId, int nonce) {
     _joining = hostId;
+    _pulseTimer?.cancel();
     _publish();
     _joinTimer?.cancel();
-    _joinTimer = Timer(joinTimeout, () => _joinFailed(hostId));
-    _mesh.send(hostId, btLobbyTopic, {
-      'k': 'join',
-      'g': _game,
-      'n': nonce,
-      's': _ownSettings,
-      'p': _self().toJson(),
-    }).catchError((_) => _joinFailed(hostId));
+    // Срок ждём после записи в канал: иначе фон мог съесть joinTimeout,
+    // заявка уходила уже после отказа, а состав гость больше не принимал.
+    unawaited(() async {
+      try {
+        await _mesh.send(hostId, btLobbyTopic, {
+          'k': 'join',
+          'g': _game,
+          'n': nonce,
+          's': _ownSettings,
+          'p': _self().toJson(),
+        });
+      } catch (_) {
+        _joinFailed(hostId);
+        return;
+      }
+      if (_disposed || _joining != hostId) return;
+      _joinTimer?.cancel();
+      _joinTimer = Timer(joinTimeout, () => _joinFailed(hostId));
+    }());
   }
 
   void _joinFailed(String hostId) {
@@ -397,6 +432,7 @@ class BtLobby extends ChangeNotifier {
     _joining = null;
     _refusedUntil[hostId] = DateTime.now().add(retryDelay);
     _publish();
+    _armPulse();
     _retryTimer?.cancel();
     _retryTimer = Timer(retryDelay + const Duration(milliseconds: 20), () {
       _evaluate();
@@ -485,8 +521,9 @@ class BtLobby extends ChangeNotifier {
 
   void _onState(String from, Map<String, dynamic> body) {
     if (body['g'] != _game) return;
-    final joined = _joining == from;
-    if (!joined && _hostId != from) return;
+    final joined = _joining == from || _forcedHost == from;
+    final lateSolo = isHost && _members.length <= 1;
+    if (!joined && _hostId != from && !lateSolo) return;
     final members = _parseSeats(body['p']);
     if (members.isEmpty ||
         members.first.deviceId != from ||
@@ -501,7 +538,9 @@ class BtLobby extends ChangeNotifier {
     }
     _joinTimer?.cancel();
     _joining = null;
+    _forcedHost = from;
     _hostId = from;
+    _pulseTimer?.cancel();
     _members = members;
     final settings = body['s'];
     if (settings is Map) {
@@ -514,7 +553,12 @@ class BtLobby extends ChangeNotifier {
   }
 
   void _onStart(String from, Map<String, dynamic> body) {
-    if (_hostId != from || body['g'] != _game) return;
+    if (body['g'] != _game) return;
+    final expecting = _hostId == from ||
+        _joining == from ||
+        _forcedHost == from ||
+        (isHost && _members.length <= 1);
+    if (!expecting) return;
     final seats = _parseSeats(body['p']);
     final mySeat = seats.indexWhere((s) => s.deviceId == _me);
     final gameId = (body['gid'] ?? '').toString();
@@ -584,6 +628,7 @@ class BtLobby extends ChangeNotifier {
     }
     _joinTimer?.cancel();
     _retryTimer?.cancel();
+    _pulseTimer?.cancel();
     unawaited(_starts.close());
     unawaited(_invites.close());
     super.dispose();

@@ -161,7 +161,16 @@ class _TicTacToeGameScreenState extends ConsumerState<TicTacToeGameScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       // Офлайн с ботами — не пиним и не синкаем active с сервером.
-      if (OfflineTttRegistry.instance.isOffline(widget.gameId)) return;
+      if (OfflineTttRegistry.instance.isOffline(widget.gameId)) {
+        if (OfflineTttRegistry.instance.get(widget.gameId)?.isBtTable ?? false) {
+          pinBluetoothActiveGame(
+            ref,
+            gameId: widget.gameId,
+            gameType: 'tictactoe',
+          );
+        }
+        return;
+      }
       // Observation Дурака ошибочно открыли как крестики — вернуть на Дурак.
       final obs = ref.read(observationGameProvider);
       if (obs != null &&

@@ -63,6 +63,23 @@ class _DominoGameScreenState extends ConsumerState<DominoGameScreen> {
       OfflineDominoRegistry.instance.isOffline(widget.gameId);
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (!_isOffline) return;
+      if (OfflineDominoRegistry.instance.get(widget.gameId)?.isBtTable ??
+          false) {
+        pinBluetoothActiveGame(
+          ref,
+          gameId: widget.gameId,
+          gameType: 'domino',
+        );
+      }
+    });
+  }
+
+  @override
   void dispose() {
     _rematchPollTimer?.cancel();
     super.dispose();
