@@ -2643,8 +2643,8 @@ class UnoOpponentHand extends StatelessWidget {
               vertical: vertical ? 6 : (narrow ? 5 : 6),
             ),
             decoration: BoxDecoration(
-              color:
-                  AppColors.surfaceCard.withValues(alpha: left ? 0.45 : 0.88),
+              color: AppColors.surfaceCardOpaque
+                  .withValues(alpha: left ? 0.45 : 1),
               borderRadius: BorderRadius.circular(16),
             ),
             child: body,

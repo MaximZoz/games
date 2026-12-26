@@ -238,7 +238,7 @@ void main() {
                 .first,
           )
           .color,
-      AppColors.surfaceCard,
+      AppColors.surfaceCardOpaque,
     );
   });
 
@@ -571,16 +571,17 @@ void main() {
             ),
           )
           .backgroundColor,
-      AppPalettes.dusk.surfaceUnified,
+      Colors.transparent,
     );
   });
 
   testWidgets('автоупрощение не даёт геймпаду переключить скрытую настройку',
       (tester) async {
     debugAutoSimplifiedGraphics = true;
-    addTearDown(() => debugAutoSimplifiedGraphics = null);
+    addTearDown(() => debugAutoSimplifiedGraphics = true);
     await _pumpSettings(tester);
-    final card = find.byKey(const ValueKey('settings-simplified-graphics-card'));
+    final card =
+        find.byKey(const ValueKey('settings-simplified-graphics-card'));
     expect(card, findsOneWidget);
     final focus = tester.widget<Focus>(
       find.descendant(of: card, matching: find.byType(Focus)).first,

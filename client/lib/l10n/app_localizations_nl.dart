@@ -3904,7 +3904,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'Vereenvoudigde graphics';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'Zonder deeltjes, loep en zware effecten. Gaat vanzelf aan op zwakke apparaten';
+  String get settingsSimplifiedGraphicsSubtitle => 'Zet aan om sneeuw, deeltjes, loep en zware effecten te verbergen. Zet uit om de seizoensachtergrond weer te tonen. Gaat vanzelf aan op zwakke apparaten';
 
   @override
   String get homeSeasonTitle => 'Season';

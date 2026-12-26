@@ -16,6 +16,7 @@ class GradientCard extends StatefulWidget {
     this.borderOpacity = 1,
     this.animate = true,
     this.animateBorder = true,
+    this.opaque = false,
   });
 
   final Widget child;
@@ -29,6 +30,9 @@ class GradientCard extends StatefulWidget {
 
   /// Циклическая анимация рамки.
   final bool animateBorder;
+
+  /// Непрозрачная заливка для окон поверх экрана. Карточки списка остаются лёгкими.
+  final bool opaque;
 
   @override
   State<GradientCard> createState() => _GradientCardState();
@@ -72,6 +76,7 @@ class _GradientCardState extends State<GradientCard>
       animate: widget.animateBorder,
       opacity: borderOpacity,
       padding: widget.padding ?? const EdgeInsets.all(24),
+      color: widget.opaque ? AppColors.surfaceCardOpaque : null,
       child: widget.child,
     );
   }

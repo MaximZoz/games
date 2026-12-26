@@ -267,19 +267,17 @@ class _UnoLobbyScreenState extends ConsumerState<UnoLobbyScreen> {
                 ),
             ],
           ),
-          body: GradientBackground(
-            child: lobbyAsync.when(
-              skipLoadingOnReload: true,
-              skipLoadingOnRefresh: true,
-              data: (value) => _buildBody(value, friendsAsync),
-              loading: () => Center(
-                child: CircularProgressIndicator(color: AppColors.accentStart),
-              ),
-              error: (error, _) => Center(
-                child: Text(
-                  formatUserError(error, fallback: context.l10n.lobbyGone),
-                  style: const TextStyle(color: Colors.redAccent),
-                ),
+          body: lobbyAsync.when(
+            skipLoadingOnReload: true,
+            skipLoadingOnRefresh: true,
+            data: (value) => _buildBody(value, friendsAsync),
+            loading: () => Center(
+              child: CircularProgressIndicator(color: AppColors.accentStart),
+            ),
+            error: (error, _) => Center(
+              child: Text(
+                formatUserError(error, fallback: context.l10n.lobbyGone),
+                style: const TextStyle(color: Colors.redAccent),
               ),
             ),
           ),
@@ -484,6 +482,7 @@ class _UnoLobbyScreenState extends ConsumerState<UnoLobbyScreen> {
             padding: const EdgeInsets.all(12),
             child: GradientCard(
               animate: false,
+              opaque: true,
               margin: EdgeInsets.zero,
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Column(
@@ -503,35 +502,38 @@ class _UnoLobbyScreenState extends ConsumerState<UnoLobbyScreen> {
                       padding: const EdgeInsets.only(bottom: 8),
                       child: AppMagnifySurface(
                         fillColor: AppColors.surfaceCard,
-                        child: ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: LobbyPlayerAvatar(player: player),
-                        title: Text(
-                          player.displayName.trim().isNotEmpty
-                              ? player.displayName
-                              : context.l10n.commonUser,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        trailing: _friendRequestInFlight.contains(player.id)
-                            ? SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AppColors.accentStart,
-                                ),
-                              )
-                            : Icon(
-                                Icons.person_add_alt_1_rounded,
-                                color: AppColors.accentStart,
-                              ),
-                          onTap: _friendRequestInFlight.contains(player.id)
-                              ? null
-                              : () => _sendLobbyFriendRequest(
-                                    sheetContext,
-                                    player.id,
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: LobbyPlayerAvatar(player: player),
+                            title: Text(
+                              player.displayName.trim().isNotEmpty
+                                  ? player.displayName
+                                  : context.l10n.commonUser,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            trailing: _friendRequestInFlight.contains(player.id)
+                                ? SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: AppColors.accentStart,
+                                    ),
+                                  )
+                                : Icon(
+                                    Icons.person_add_alt_1_rounded,
+                                    color: AppColors.accentStart,
                                   ),
+                            onTap: _friendRequestInFlight.contains(player.id)
+                                ? null
+                                : () => _sendLobbyFriendRequest(
+                                      sheetContext,
+                                      player.id,
+                                    ),
+                          ),
                         ),
                       ),
                     ),

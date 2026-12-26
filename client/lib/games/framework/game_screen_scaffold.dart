@@ -288,7 +288,7 @@ class GameMyTurnTimer extends StatelessWidget {
       radius: 16,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColors.surfaceCard.withValues(alpha: 0.9),
+          color: AppColors.surfaceCardOpaque,
           borderRadius: BorderRadius.circular(14),
         ),
         child: Padding(

@@ -188,6 +188,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
 
   /// Выбор пользователя для этого чата; null — ещё не трогал переключатель.
   bool? _autoTranslatePref;
+
   /// Пуш открывает чат без списка: подтягиваем собеседника, чтобы не писать «Диалог».
   ChatPreviewItem? _fetchedChat;
   final Map<String, String> _translations = <String, String>{};
@@ -260,7 +261,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
     _scrollController.addListener(_onMessagesScroll);
     installKeepSoftKeyboardGuard();
     unawaited(_restoreAutoTranslatePref());
-  if (!_isBtRoom) unawaited(_fetchChatPreview());
+    if (!_isBtRoom) unawaited(_fetchChatPreview());
     _loadMessages(initial: true);
     unawaited(_loadCapabilities());
     _attachBtChatListener();
@@ -285,6 +286,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
         if (!mounted || _leavingToChats) return;
         unawaited(_loadMessages(surfaceErrors: false));
       }
+
       _btChatController = hub.chat;
       _btChatListener = onChanged;
       hub.chat.addListener(onChanged);
@@ -303,6 +305,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
         if (!mounted || _leavingToChats) return;
         unawaited(_loadMessages(surfaceErrors: false));
       }
+
       _btChatListener = onChanged;
       group.addListener(onChanged);
       return;
@@ -320,6 +323,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
       if (!mounted || _leavingToChats) return;
       unawaited(_loadMessages(surfaceErrors: false));
     }
+
     _btChatListener = onChanged;
     _btChatController!.addListener(onChanged);
   }
@@ -795,7 +799,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                       curve: Curves.easeOut,
                     ),
                     child: Material(
-                      color: AppColors.surfaceCard,
+                      color: AppColors.surfaceCardOpaque,
                       borderRadius: BorderRadius.circular(AppRadius.input),
                       elevation: 8,
                       clipBehavior: Clip.antiAlias,
@@ -839,23 +843,23 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(
                                           horizontal: 18,
-                                        vertical: 12,
-                                      ),
-                                      child: Text(
-                                        entries[i].label,
-                                        style: TextStyle(
-                                          color: entries[i].enabled
-                                              ? (entries[i].action ==
-                                                      _RoomAction.blockUser
-                                                  ? Colors.red.shade700
-                                                  : AppColors.textPrimary)
-                                              : AppColors.textSecondary,
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w500,
+                                          vertical: 12,
+                                        ),
+                                        child: Text(
+                                          entries[i].label,
+                                          style: TextStyle(
+                                            color: entries[i].enabled
+                                                ? (entries[i].action ==
+                                                        _RoomAction.blockUser
+                                                    ? Colors.red.shade700
+                                                    : AppColors.textPrimary)
+                                                : AppColors.textSecondary,
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w500,
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
                                   ),
                                 ),
                             ],
@@ -1417,7 +1421,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                       curve: Curves.easeOut,
                     ),
                     child: Material(
-                      color: AppColors.surfaceCard,
+                      color: AppColors.surfaceCardOpaque,
                       borderRadius: BorderRadius.circular(AppRadius.input),
                       elevation: 8,
                       clipBehavior: Clip.antiAlias,
@@ -1566,47 +1570,47 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
       child: KeyedSubtree(
         key: ValueKey('bt-bubble-${message.id}'),
         child: Dismissible(
-        key: ValueKey('swipe_${message.id}'),
-        direction: DismissDirection.endToStart,
-        dismissThresholds: const {
-          DismissDirection.endToStart: 0.15,
-        },
-        movementDuration: const Duration(milliseconds: 180),
-        confirmDismiss: (_) async {
-          _startReply(message);
-          return false;
-        },
-        background: Container(
-          alignment: Alignment.centerRight,
-          padding: const EdgeInsets.only(right: 18),
-          child: Icon(
-            Icons.reply_rounded,
-            color: AppColors.accentStart,
-            size: 26,
-          ),
-        ),
-        child: Align(
-          alignment: alignment,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            decoration: highlighted
-                ? BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.accentStart.withValues(alpha: 0.35),
-                        blurRadius: 10,
-                        spreadRadius: 1,
-                      ),
-                    ],
-                  )
-                : null,
-            child: GestureDetector(
-              onLongPress: () => unawaited(_showMessageActions(message)),
-              child: child,
+          key: ValueKey('swipe_${message.id}'),
+          direction: DismissDirection.endToStart,
+          dismissThresholds: const {
+            DismissDirection.endToStart: 0.15,
+          },
+          movementDuration: const Duration(milliseconds: 180),
+          confirmDismiss: (_) async {
+            _startReply(message);
+            return false;
+          },
+          background: Container(
+            alignment: Alignment.centerRight,
+            padding: const EdgeInsets.only(right: 18),
+            child: Icon(
+              Icons.reply_rounded,
+              color: AppColors.accentStart,
+              size: 26,
             ),
           ),
-        ),
+          child: Align(
+            alignment: alignment,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              decoration: highlighted
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.accentStart.withValues(alpha: 0.35),
+                          blurRadius: 10,
+                          spreadRadius: 1,
+                        ),
+                      ],
+                    )
+                  : null,
+              child: GestureDetector(
+                onLongPress: () => unawaited(_showMessageActions(message)),
+                child: child,
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -1747,8 +1751,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
       // Повторные фоновые вызовы _loadMessages при уходе — нет (_leavingToChats).
       // Скрытая вкладка Bluetooth не должна снова звать open(): входящее
       // тогда не растит unread.
-      if (!_leavingToChats &&
-          (!_isBtRoom || _isChatRoomVisibleInShell())) {
+      if (!_leavingToChats && (!_isBtRoom || _isChatRoomVisibleInShell())) {
         unawaited(() async {
           try {
             await ref.read(chatsRepositoryProvider).markRead(widget.chatID);
@@ -2610,11 +2613,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
         ),
       );
     }
-    final linked =
-        device != null && hub.ready && hub.mesh.isConnected(device);
+    final linked = device != null && hub.ready && hub.mesh.isConnected(device);
     if (linked) return const SizedBox.shrink();
-    final inRange =
-        device != null && hub.ready && hub.mesh.isInRange(device);
+    final inRange = device != null && hub.ready && hub.mesh.isInRange(device);
     if (inRange) return const SizedBox.shrink(key: ValueKey('bt-room-nearby'));
     return Container(
       key: const ValueKey('bt-room-away'),
@@ -2651,9 +2652,8 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
       if (hub.phase != BtHubPhase.on) {
         statusText = null;
       } else {
-        final linked = device != null &&
-            hub.ready &&
-            hub.mesh.isConnected(device);
+        final linked =
+            device != null && hub.ready && hub.mesh.isConnected(device);
         final inRange = linked ||
             (device != null && hub.ready && hub.mesh.isInRange(device));
         statusText = linked
@@ -2698,7 +2698,8 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                       child: Material(
                         color: Colors.transparent,
                         child: InkWell(
-                          key: _isBtRoom ? const ValueKey('bt-room-back') : null,
+                          key:
+                              _isBtRoom ? const ValueKey('bt-room-back') : null,
                           onTap: _leavingToChats ? null : _goBackToChats,
                           borderRadius: BorderRadius.circular(20),
                           child: Padding(
@@ -2828,28 +2829,28 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                               children: [
                                 Text(
                                   title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleLarge
-                                    ?.copyWith(
-                                      color: AppColors.textPrimary,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                              ),
-                              Text(
-                                context.l10n.chatsMembersShort(
-                                  chat?.members.length ?? 0,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleLarge
+                                      ?.copyWith(
+                                        color: AppColors.textPrimary,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 12,
+                                Text(
+                                  context.l10n.chatsMembersShort(
+                                    chat?.members.length ?? 0,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 12,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
                             ),
                           ),
                         ),
@@ -3001,6 +3002,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
             padding: const EdgeInsets.all(12),
             child: GradientCard(
               animate: false,
+              opaque: true,
               margin: EdgeInsets.zero,
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Column(
@@ -3040,32 +3042,35 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                           padding: const EdgeInsets.only(bottom: 4),
                           child: AppMagnifySurface(
                             fillColor: AppColors.surfaceCard,
-                            child: ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: _buildPeerAvatar(
-                                user: member,
-                                fallbackTitle: title,
-                                radius: 20,
+                            child: Material(
+                              type: MaterialType.transparency,
+                              child: ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: _buildPeerAvatar(
+                                  user: member,
+                                  fallbackTitle: title,
+                                  radius: 20,
+                                ),
+                                title: Text(
+                                  isMe
+                                      ? '$title ${context.l10n.chatsYouSuffix}'
+                                      : title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                trailing: isMe
+                                    ? null
+                                    : Icon(
+                                        Icons.chevron_right_rounded,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                onTap: isMe
+                                    ? null
+                                    : () {
+                                        Navigator.of(sheetContext).pop();
+                                        unawaited(_showUserInfoDialog(member));
+                                      },
                               ),
-                              title: Text(
-                                isMe
-                                    ? '$title ${context.l10n.chatsYouSuffix}'
-                                    : title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              trailing: isMe
-                                  ? null
-                                  : Icon(
-                                      Icons.chevron_right_rounded,
-                                      color: AppColors.textSecondary,
-                                    ),
-                              onTap: isMe
-                                  ? null
-                                  : () {
-                                      Navigator.of(sheetContext).pop();
-                                      unawaited(_showUserInfoDialog(member));
-                                    },
                             ),
                           ),
                         );
@@ -3135,8 +3140,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
         break;
       }
     }
-    final fetched =
-        _fetchedChat?.chatID == widget.chatID ? _fetchedChat : null;
+    final fetched = _fetchedChat?.chatID == widget.chatID ? _fetchedChat : null;
     currentChat ??= fetched;
     listPeer ??= fetched?.user;
     final peerUser = chatRoomPeerUser(
@@ -3524,47 +3528,47 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
                                     ),
                                     borderRadius: BorderRadius.circular(8),
                                     child: Container(
-                                    width: double.infinity,
-                                    margin: const EdgeInsets.only(bottom: 6),
-                                    padding:
-                                        const EdgeInsets.fromLTRB(8, 6, 8, 6),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.hairline,
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border(
-                                        left: BorderSide(
-                                          color: AppColors.accentStart,
-                                          width: 3,
+                                      width: double.infinity,
+                                      margin: const EdgeInsets.only(bottom: 6),
+                                      padding:
+                                          const EdgeInsets.fromLTRB(8, 6, 8, 6),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.hairline,
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border(
+                                          left: BorderSide(
+                                            color: AppColors.accentStart,
+                                            width: 3,
+                                          ),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        message.replyToHasImage
+                                            ? (message.replyToBody
+                                                        ?.trim()
+                                                        .isNotEmpty ==
+                                                    true
+                                                ? context.l10n.photoWithText(
+                                                    formatChatMessagePreview(
+                                                      message.replyToBody!,
+                                                    ),
+                                                  )
+                                                : context.l10n.photo)
+                                            : (message.replyToBody
+                                                        ?.trim()
+                                                        .isNotEmpty ==
+                                                    true
+                                                ? formatChatMessagePreview(
+                                                    message.replyToBody!)
+                                                : context.l10n.chatMessageHint),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: AppColors.textSecondary,
+                                          fontSize: 12,
                                         ),
                                       ),
                                     ),
-                                    child: Text(
-                                      message.replyToHasImage
-                                          ? (message.replyToBody
-                                                      ?.trim()
-                                                      .isNotEmpty ==
-                                                  true
-                                              ? context.l10n.photoWithText(
-                                                  formatChatMessagePreview(
-                                                    message.replyToBody!,
-                                                  ),
-                                                )
-                                              : context.l10n.photo)
-                                          : (message.replyToBody
-                                                      ?.trim()
-                                                      .isNotEmpty ==
-                                                  true
-                                              ? formatChatMessagePreview(
-                                                  message.replyToBody!)
-                                              : context.l10n.chatMessageHint),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: AppColors.textSecondary,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ),
                                   ),
                                 ),
                               ),
@@ -3667,568 +3671,576 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
           _handleChatBack();
         },
         child: Scaffold(
-        backgroundColor: Colors.transparent,
-        // Если клавиатуру уже вычел AppShell, второй раз нельзя: композер
-        // уезжает выше клавиатуры, а сообщения схлопываются в ноль.
-        resizeToAvoidBottomInset: !KeyboardInsetScope.handledOf(context),
-        body: SafeArea(
-          child: SwipeBackScope(
-            enabled: canSwipeBack,
-            onBack: _handleChatBack,
-            // Композер слева (смайлик) не должен перекрываться edge-зоной свайпа.
-            bottomInset: 72,
-            child: Column(
-              children: [
-                if (!narrowLandscape)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-                    child: _buildChatToolbar(
-                      peerUser: peerUser,
-                      chat: currentChat,
-                      title: title,
-                      presence: peerPresence,
+          backgroundColor: Colors.transparent,
+          // Если клавиатуру уже вычел AppShell, второй раз нельзя: композер
+          // уезжает выше клавиатуры, а сообщения схлопываются в ноль.
+          resizeToAvoidBottomInset: !KeyboardInsetScope.handledOf(context),
+          body: SafeArea(
+            child: SwipeBackScope(
+              enabled: canSwipeBack,
+              onBack: _handleChatBack,
+              // Композер слева (смайлик) не должен перекрываться edge-зоной свайпа.
+              bottomInset: 72,
+              child: Column(
+                children: [
+                  if (!narrowLandscape)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                      child: _buildChatToolbar(
+                        peerUser: peerUser,
+                        chat: currentChat,
+                        title: title,
+                        presence: peerPresence,
+                      ),
                     ),
-                  ),
-                Expanded(
-                  child: Stack(
-                    children: [
-                      messagesWidget,
-                      if (_showScrollToBottomButton && _messages.isNotEmpty)
-                        Positioned(
-                          bottom: 16,
-                          left: 0,
-                          right: 0,
-                          child: Center(
-                            child: Tooltip(
-                              message: context.l10n.chatScrollToEnd,
-                              child: AppMagnifySurface(
-                                fillColor: AppColors.surfaceCard,
-                                child: Material(
-                                  color: Colors.transparent,
-                                  child: InkWell(
-                                    onTap: _scrollToBottom,
-                                    borderRadius: BorderRadius.circular(28),
-                                    child: Container(
-                                      padding: const EdgeInsets.all(2),
-                                      decoration: BoxDecoration(
-                                        gradient: AppGradients.borderAt(0.22),
-                                        borderRadius:
-                                            BorderRadius.circular(28),
-                                      ),
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        messagesWidget,
+                        if (_showScrollToBottomButton && _messages.isNotEmpty)
+                          Positioned(
+                            bottom: 16,
+                            left: 0,
+                            right: 0,
+                            child: Center(
+                              child: Tooltip(
+                                message: context.l10n.chatScrollToEnd,
+                                child: AppMagnifySurface(
+                                  fillColor: AppColors.surfaceCard,
+                                  child: Material(
+                                    color: Colors.transparent,
+                                    child: InkWell(
+                                      onTap: _scrollToBottom,
+                                      borderRadius: BorderRadius.circular(28),
                                       child: Container(
-                                        padding: const EdgeInsets.all(10),
+                                        padding: const EdgeInsets.all(2),
                                         decoration: BoxDecoration(
-                                          color: Colors.transparent,
+                                          gradient: AppGradients.borderAt(0.22),
                                           borderRadius:
-                                              BorderRadius.circular(26),
+                                              BorderRadius.circular(28),
                                         ),
-                                        child: Icon(
-                                          Icons
-                                              .keyboard_double_arrow_down_rounded,
-                                          color: AppColors.accentStart,
-                                          size: 28,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                if (_isBtRoom) _btRoomNotice(),
-                if (_composerAlert != null)
-                  Padding(
-                    key: const ValueKey('bt-composer-alert'),
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
-                    child: Text(
-                      _composerAlert!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.red.shade700,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                if (_pasteSuggestionVisible && _pasteInviteUrl != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(48, 0, 12, 6),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: AppMagnifySurface(
-                        fillColor: AppColors.surfaceCard,
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            onTap: _applyPasteSuggestion,
-                            borderRadius: BorderRadius.circular(12),
-                            child: Container(
-                              padding:
-                                  const EdgeInsets.fromLTRB(12, 8, 14, 8),
-                              decoration: BoxDecoration(
-                                color: AppColors.surfaceCard,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: AppColors.borderCycle.first,
-                                  width: 1.5,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.hairline,
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.content_paste_rounded,
-                                  size: 18,
-                                  color: AppColors.accentStart,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  context.l10n.chatPaste,
-                                  style: TextStyle(
-                                    color: AppColors.textPrimary,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    ),
-                  ),
-                if (_pendingImages.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Wrap(
-                        spacing: 10,
-                        runSpacing: 8,
-                        children: [
-                          for (var i = 0; i < _pendingImages.length; i++)
-                            SizedBox(
-                              width: 64,
-                              height: 64,
-                              child: Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  Positioned.fill(
-                                    child: Material(
-                                      color: Colors.transparent,
-                                      child: AppMagnifySurface(
-                                        fillColor: Colors.transparent,
-                                        child: InkWell(
-                                          onTap: _pendingImages[i].image == null
-                                              ? null
-                                              : () => _previewPendingImage(
-                                                    _pendingImages[i].image!,
-                                                  ),
-                                          borderRadius:
-                                              BorderRadius.circular(10),
-                                          child: ClipRRect(
-                                          borderRadius:
-                                              BorderRadius.circular(10),
-                                          child: _pendingImages[i].image == null
-                                              ? ColoredBox(
-                                                  color:
-                                                      const Color(0xFFE9E4F8),
-                                                  child: Center(
-                                                    child: SizedBox(
-                                                      width: 28,
-                                                      height: 28,
-                                                      child:
-                                                          CircularProgressIndicator(
-                                                        strokeWidth: 3,
-                                                        color:
-                                                            _composerIconPurple,
-                                                        backgroundColor: Colors
-                                                            .white
-                                                            .withValues(
-                                                          alpha: 0.85,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                )
-                                              : Image.memory(
-                                                  _pendingImages[i]
-                                                      .image!
-                                                      .bytes,
-                                                  fit: BoxFit.cover,
-                                                ),
+                                        child: Container(
+                                          padding: const EdgeInsets.all(10),
+                                          decoration: BoxDecoration(
+                                            color: Colors.transparent,
+                                            borderRadius:
+                                                BorderRadius.circular(26),
+                                          ),
+                                          child: Icon(
+                                            Icons
+                                                .keyboard_double_arrow_down_rounded,
+                                            color: AppColors.accentStart,
+                                            size: 28,
                                           ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                  Positioned(
-                                    top: -4,
-                                    right: -4,
-                                    child: AppMagnifySurface(
-                                      fillColor: AppColors.surfaceCard,
-                                      child: Material(
-                                        color: AppColors.surfaceCard,
-                                        shape: const CircleBorder(),
-                                        child: InkWell(
-                                          customBorder: const CircleBorder(),
-                                          onTap: () => _removePendingImage(i),
-                                          child: const Padding(
-                                            padding: EdgeInsets.all(2),
-                                            child: Icon(
-                                              Icons.close_rounded,
-                                              size: 16,
-                                              color: _composerIconPurple,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
-                child: ChatRoomGamepadLaneHint(
-                  action: GamepadAction.actionX,
-                    child: GamepadNavGroup(
-                      name: _isBtRoom ? 'bt-chat-composer' : 'chat-composer',
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          GamepadFocusBlock(
-                            focusable:
-                                _gamepadZone == ChatRoomGamepadZone.composer,
-                            radius: 20,
-                            shape: GamepadHighlightShape.circle,
-                            onActivate: (_sending ||
-                                    _editingMessage != null ||
-                                    _emojiOnly ||
-                                    _pendingImages.length >= _maxPendingImages)
-                                ? null
-                                : _pickPhoto,
-                            child: AppIconButton(
-                              key: _isBtRoom
-                                  ? const ValueKey('bt-room-photo')
-                                  : null,
-                              onPressed: (_sending ||
-                                      _editingMessage != null ||
-                                      _emojiOnly ||
-                                      _pendingImages.length >=
-                                          _maxPendingImages)
-                                  ? null
-                                  : _pickPhoto,
-                              tooltip: context.l10n.photo,
-                              padding: const EdgeInsets.all(10),
-                              constraints: const BoxConstraints(
-                                minWidth: 48,
-                                minHeight: 48,
-                              ),
-                              style: IconButton.styleFrom(
-                                backgroundColor: AppColors.surfaceCard,
-                                foregroundColor: _composerIconPurple,
-                              ),
-                              icon: Icon(
-                                Icons.image_outlined,
-                                color: (_sending ||
-                                        _editingMessage != null ||
-                                        _emojiOnly ||
-                                        _pendingImages.length >=
-                                            _maxPendingImages)
-                                    ? _composerIconPurple.withValues(
-                                        alpha: 0.35)
-                                    : _composerIconPurple,
-                                size: 28,
+                                ),
                               ),
                             ),
                           ),
-                          Expanded(
-                            child: GamepadFieldBlock(
-                              inputFocus: _composerFocusNode,
-                              openOnFocus: false,
+                      ],
+                    ),
+                  ),
+                  if (_isBtRoom) _btRoomNotice(),
+                  if (_composerAlert != null)
+                    Padding(
+                      key: const ValueKey('bt-composer-alert'),
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+                      child: Text(
+                        _composerAlert!,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.red.shade700,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  if (_pasteSuggestionVisible && _pasteInviteUrl != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(48, 0, 12, 6),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: AppMagnifySurface(
+                          fillColor: AppColors.surfaceCard,
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              onTap: _applyPasteSuggestion,
+                              borderRadius: BorderRadius.circular(12),
                               child: Container(
+                                padding:
+                                    const EdgeInsets.fromLTRB(12, 8, 14, 8),
                                 decoration: BoxDecoration(
                                   color: AppColors.surfaceCard,
-                                  borderRadius: BorderRadius.circular(26),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: AppColors.borderCycle.first,
+                                    width: 1.5,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.hairline,
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 3),
+                                    ),
+                                  ],
                                 ),
-                                clipBehavior: Clip.antiAlias,
-                                child: Column(
+                                child: Row(
                                   mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
                                   children: [
-                                    if (_replyTo != null ||
-                                        _editingMessage != null)
-                                      Padding(
-                                        key: ValueKey(
-                                          _editingMessage != null
-                                              ? 'bt-edit-banner-${_editingMessage!.id}'
-                                              : 'bt-reply-banner-${_replyTo!.id}',
-                                        ),
-                                        padding: const EdgeInsets.fromLTRB(
-                                            12, 8, 4, 0),
-                                        child: Row(
-                                          children: [
-                                            Container(
-                                              width: 3,
-                                              height: 34,
-                                              decoration: BoxDecoration(
-                                                color: _composerIconPurple,
-                                                borderRadius:
-                                                    BorderRadius.circular(2),
-                                              ),
-                                            ),
-                                            const SizedBox(width: 8),
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  Text(
-                                                    _editingMessage != null
-                                                        ? context
-                                                            .l10n.chatEditing
-                                                        : context.l10n
-                                                            .chatReplyingTo(
-                                                                _replyAuthorLabel(
-                                                                    _replyTo!)),
-                                                    style: const TextStyle(
-                                                      color:
-                                                          _composerIconPurple,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      fontSize: 12,
-                                                    ),
-                                                  ),
-                                                  Text(
-                                                    (_editingMessage ??
-                                                            _replyTo)!
-                                                        .previewText,
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    style: TextStyle(
-                                                      color: AppColors
-                                                          .textSecondary,
-                                                      fontSize: 12,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            AppIconButton(
-                                              onPressed: _cancelComposerContext,
-                                              visualDensity:
-                                                  VisualDensity.compact,
-                                              icon: const Icon(
-                                                Icons.close_rounded,
-                                                size: 18,
-                                                color: _composerIconPurple,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    TextField(
-                                      key: _isBtRoom
-                                          ? const ValueKey('bt-room-input')
-                                          : null,
-                                      controller: _textController,
-                                      focusNode: _composerFocusNode,
-                                      readOnly: gamepadConnected(),
-                                      showCursor: true,
-                                      contextMenuBuilder:
-                                          (ctx, editableTextState) {
-                                        return AdaptiveTextSelectionToolbar
-                                            .editableText(
-                                          editableTextState: editableTextState,
-                                        );
-                                      },
-                                      minLines: 1,
-                                      // В альбоме над клавиатурой остаётся полоска —
-                                      // 4 строки съели бы её целиком.
-                                      maxLines: narrowLandscape ? 1 : 4,
+                                    Icon(
+                                      Icons.content_paste_rounded,
+                                      size: 18,
+                                      color: AppColors.accentStart,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      context.l10n.chatPaste,
                                       style: TextStyle(
-                                        fontSize: 16,
-                                        height: 1.3,
                                         color: AppColors.textPrimary,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 14,
                                       ),
-                                      textCapitalization:
-                                          TextCapitalization.sentences,
-                                      // Тема приложения рисует OutlineInputBorder —
-                                      // явно гасим все границы и заливку.
-                                      decoration: InputDecoration(
-                                        hintText: context.l10n.chatMessageHint,
-                                        hintStyle: TextStyle(
-                                          fontSize: 16,
-                                          color: AppColors.textSecondary
-                                              .withValues(alpha: 0.85),
-                                        ),
-                                        filled: false,
-                                        isDense: true,
-                                        border: InputBorder.none,
-                                        enabledBorder: InputBorder.none,
-                                        focusedBorder: InputBorder.none,
-                                        disabledBorder: InputBorder.none,
-                                        errorBorder: InputBorder.none,
-                                        focusedErrorBorder: InputBorder.none,
-                                        contentPadding:
-                                            const EdgeInsets.fromLTRB(
-                                          16,
-                                          14,
-                                          16,
-                                          14,
-                                        ),
-                                      ),
-                                      textInputAction: TextInputAction.send,
-                                      onTap: () {
-                                        _scrollToBottom();
-                                        if (gamepadConnected()) {
-                                          GamepadKeyboardController.instance
-                                              .show();
-                                        }
-                                      },
-                                      // Не снимать фокус при тапе по «Отправить»
-                                      // (снаружи поля). Иначе Flutter + WebKit
-                                      // моргают клавиатурой.
-                                      onTapOutside: (event) {
-                                        final sendCtx =
-                                            _sendButtonKey.currentContext;
-                                        if (sendCtx != null) {
-                                          final box = sendCtx.findRenderObject()
-                                              as RenderBox?;
-                                          if (box != null && box.hasSize) {
-                                            final local = box
-                                                .globalToLocal(event.position);
-                                            if (box.paintBounds
-                                                .inflate(8)
-                                                .contains(local)) {
-                                              return;
-                                            }
-                                          }
-                                        }
-                                        _composerFocusNode.unfocus();
-                                      },
-                                      // Перехват send с клавиатуры без unfocus.
-                                      onEditingComplete: () {
-                                        unawaited(_sendMessage());
-                                      },
                                     ),
                                   ],
                                 ),
                               ),
                             ),
                           ),
-                          GamepadFocusBlock(
-                            focusable:
-                                _gamepadZone == ChatRoomGamepadZone.composer,
-                            radius: 20,
-                            shape: GamepadHighlightShape.circle,
-                            onActivate: _sending
-                                ? null
-                                : () => unawaited(_openEmojiPicker()),
-                            child: AppIconButton(
-                              key: _isBtRoom
-                                  ? const ValueKey('bt-room-emoji')
-                                  : null,
-                              onPressed: _sending
+                        ),
+                      ),
+                    ),
+                  if (_pendingImages.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Wrap(
+                          spacing: 10,
+                          runSpacing: 8,
+                          children: [
+                            for (var i = 0; i < _pendingImages.length; i++)
+                              SizedBox(
+                                width: 64,
+                                height: 64,
+                                child: Stack(
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    Positioned.fill(
+                                      child: Material(
+                                        color: Colors.transparent,
+                                        child: AppMagnifySurface(
+                                          fillColor: Colors.transparent,
+                                          child: InkWell(
+                                            onTap: _pendingImages[i].image ==
+                                                    null
+                                                ? null
+                                                : () => _previewPendingImage(
+                                                      _pendingImages[i].image!,
+                                                    ),
+                                            borderRadius:
+                                                BorderRadius.circular(10),
+                                            child: ClipRRect(
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                              child: _pendingImages[i].image ==
+                                                      null
+                                                  ? ColoredBox(
+                                                      color: const Color(
+                                                          0xFFE9E4F8),
+                                                      child: Center(
+                                                        child: SizedBox(
+                                                          width: 28,
+                                                          height: 28,
+                                                          child:
+                                                              CircularProgressIndicator(
+                                                            strokeWidth: 3,
+                                                            color:
+                                                                _composerIconPurple,
+                                                            backgroundColor:
+                                                                Colors.white
+                                                                    .withValues(
+                                                              alpha: 0.85,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    )
+                                                  : Image.memory(
+                                                      _pendingImages[i]
+                                                          .image!
+                                                          .bytes,
+                                                      fit: BoxFit.cover,
+                                                    ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    Positioned(
+                                      top: -4,
+                                      right: -4,
+                                      child: AppMagnifySurface(
+                                        fillColor: AppColors.surfaceCard,
+                                        child: Material(
+                                          color: AppColors.surfaceCard,
+                                          shape: const CircleBorder(),
+                                          child: InkWell(
+                                            customBorder: const CircleBorder(),
+                                            onTap: () => _removePendingImage(i),
+                                            child: const Padding(
+                                              padding: EdgeInsets.all(2),
+                                              child: Icon(
+                                                Icons.close_rounded,
+                                                size: 16,
+                                                color: _composerIconPurple,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
+                    child: ChatRoomGamepadLaneHint(
+                      action: GamepadAction.actionX,
+                      child: GamepadNavGroup(
+                        name: _isBtRoom ? 'bt-chat-composer' : 'chat-composer',
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            GamepadFocusBlock(
+                              focusable:
+                                  _gamepadZone == ChatRoomGamepadZone.composer,
+                              radius: 20,
+                              shape: GamepadHighlightShape.circle,
+                              onActivate: (_sending ||
+                                      _editingMessage != null ||
+                                      _emojiOnly ||
+                                      _pendingImages.length >=
+                                          _maxPendingImages)
                                   ? null
-                                  : () => unawaited(_openEmojiPicker()),
-                              tooltip: context.l10n.chatEmoji,
-                              padding: const EdgeInsets.all(10),
-                              constraints: const BoxConstraints(
-                                minWidth: 48,
-                                minHeight: 48,
-                              ),
-                              icon: const Icon(
-                                Icons.emoji_emotions_outlined,
-                                color: _composerIconPurple,
-                                size: 28,
-                              ),
-                            ),
-                          ),
-                          GamepadFocusBlock(
-                            focusable:
-                                _gamepadZone == ChatRoomGamepadZone.composer,
-                            radius: 20,
-                            shape: GamepadHighlightShape.circle,
-                            onActivate: (_sending ||
-                                    _pendingImages.any((e) => e.isLoading))
-                                ? null
-                                : () {
-                                    _syncKeepSoftKeyboardRects();
-                                    unawaited(_sendMessage());
-                                  },
-                            child: Focus(
-                              key: _sendButtonKey,
-                              canRequestFocus: false,
-                              skipTraversal: true,
-                              descendantsAreFocusable: false,
+                                  : _pickPhoto,
                               child: AppIconButton(
                                 key: _isBtRoom
-                                    ? const ValueKey('bt-room-send')
+                                    ? const ValueKey('bt-room-photo')
                                     : null,
                                 onPressed: (_sending ||
-                                        _pendingImages.any((e) => e.isLoading))
+                                        _editingMessage != null ||
+                                        _emojiOnly ||
+                                        _pendingImages.length >=
+                                            _maxPendingImages)
                                     ? null
-                                    : () {
-                                        _syncKeepSoftKeyboardRects();
-                                        unawaited(_sendMessage());
-                                      },
-                                tooltip: _editingMessage != null
-                                    ? context.l10n.commonSave
-                                    : context.l10n.commonSend,
+                                    : _pickPhoto,
+                                tooltip: context.l10n.photo,
                                 padding: const EdgeInsets.all(10),
                                 constraints: const BoxConstraints(
                                   minWidth: 48,
                                   minHeight: 48,
                                 ),
-                                icon: _sending
-                                    ? const SizedBox(
-                                        width: 22,
-                                        height: 22,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: _composerIconPurple,
-                                        ),
-                                      )
-                                    : Icon(
-                                        _editingMessage != null
-                                            ? Icons.check_rounded
-                                            : Icons.send_rounded,
-                                        color: _composerIconPurple,
-                                        size: 28,
-                                      ),
+                                style: IconButton.styleFrom(
+                                  backgroundColor: AppColors.surfaceCard,
+                                  foregroundColor: _composerIconPurple,
+                                ),
+                                icon: Icon(
+                                  Icons.image_outlined,
+                                  color: (_sending ||
+                                          _editingMessage != null ||
+                                          _emojiOnly ||
+                                          _pendingImages.length >=
+                                              _maxPendingImages)
+                                      ? _composerIconPurple.withValues(
+                                          alpha: 0.35)
+                                      : _composerIconPurple,
+                                  size: 28,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                            Expanded(
+                              child: GamepadFieldBlock(
+                                inputFocus: _composerFocusNode,
+                                openOnFocus: false,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surfaceCard,
+                                    borderRadius: BorderRadius.circular(26),
+                                  ),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      if (_replyTo != null ||
+                                          _editingMessage != null)
+                                        Padding(
+                                          key: ValueKey(
+                                            _editingMessage != null
+                                                ? 'bt-edit-banner-${_editingMessage!.id}'
+                                                : 'bt-reply-banner-${_replyTo!.id}',
+                                          ),
+                                          padding: const EdgeInsets.fromLTRB(
+                                              12, 8, 4, 0),
+                                          child: Row(
+                                            children: [
+                                              Container(
+                                                width: 3,
+                                                height: 34,
+                                                decoration: BoxDecoration(
+                                                  color: _composerIconPurple,
+                                                  borderRadius:
+                                                      BorderRadius.circular(2),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      _editingMessage != null
+                                                          ? context
+                                                              .l10n.chatEditing
+                                                          : context.l10n
+                                                              .chatReplyingTo(
+                                                                  _replyAuthorLabel(
+                                                                      _replyTo!)),
+                                                      style: const TextStyle(
+                                                        color:
+                                                            _composerIconPurple,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                        fontSize: 12,
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      (_editingMessage ??
+                                                              _replyTo)!
+                                                          .previewText,
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: TextStyle(
+                                                        color: AppColors
+                                                            .textSecondary,
+                                                        fontSize: 12,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              AppIconButton(
+                                                onPressed:
+                                                    _cancelComposerContext,
+                                                visualDensity:
+                                                    VisualDensity.compact,
+                                                icon: const Icon(
+                                                  Icons.close_rounded,
+                                                  size: 18,
+                                                  color: _composerIconPurple,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      TextField(
+                                        key: _isBtRoom
+                                            ? const ValueKey('bt-room-input')
+                                            : null,
+                                        controller: _textController,
+                                        focusNode: _composerFocusNode,
+                                        readOnly: gamepadConnected(),
+                                        showCursor: true,
+                                        contextMenuBuilder:
+                                            (ctx, editableTextState) {
+                                          return AdaptiveTextSelectionToolbar
+                                              .editableText(
+                                            editableTextState:
+                                                editableTextState,
+                                          );
+                                        },
+                                        minLines: 1,
+                                        // В альбоме над клавиатурой остаётся полоска —
+                                        // 4 строки съели бы её целиком.
+                                        maxLines: narrowLandscape ? 1 : 4,
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          height: 1.3,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                        textCapitalization:
+                                            TextCapitalization.sentences,
+                                        // Тема приложения рисует OutlineInputBorder —
+                                        // явно гасим все границы и заливку.
+                                        decoration: InputDecoration(
+                                          hintText:
+                                              context.l10n.chatMessageHint,
+                                          hintStyle: TextStyle(
+                                            fontSize: 16,
+                                            color: AppColors.textSecondary
+                                                .withValues(alpha: 0.85),
+                                          ),
+                                          filled: false,
+                                          isDense: true,
+                                          border: InputBorder.none,
+                                          enabledBorder: InputBorder.none,
+                                          focusedBorder: InputBorder.none,
+                                          disabledBorder: InputBorder.none,
+                                          errorBorder: InputBorder.none,
+                                          focusedErrorBorder: InputBorder.none,
+                                          contentPadding:
+                                              const EdgeInsets.fromLTRB(
+                                            16,
+                                            14,
+                                            16,
+                                            14,
+                                          ),
+                                        ),
+                                        textInputAction: TextInputAction.send,
+                                        onTap: () {
+                                          _scrollToBottom();
+                                          if (gamepadConnected()) {
+                                            GamepadKeyboardController.instance
+                                                .show();
+                                          }
+                                        },
+                                        // Не снимать фокус при тапе по «Отправить»
+                                        // (снаружи поля). Иначе Flutter + WebKit
+                                        // моргают клавиатурой.
+                                        onTapOutside: (event) {
+                                          final sendCtx =
+                                              _sendButtonKey.currentContext;
+                                          if (sendCtx != null) {
+                                            final box =
+                                                sendCtx.findRenderObject()
+                                                    as RenderBox?;
+                                            if (box != null && box.hasSize) {
+                                              final local = box.globalToLocal(
+                                                  event.position);
+                                              if (box.paintBounds
+                                                  .inflate(8)
+                                                  .contains(local)) {
+                                                return;
+                                              }
+                                            }
+                                          }
+                                          _composerFocusNode.unfocus();
+                                        },
+                                        // Перехват send с клавиатуры без unfocus.
+                                        onEditingComplete: () {
+                                          unawaited(_sendMessage());
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            GamepadFocusBlock(
+                              focusable:
+                                  _gamepadZone == ChatRoomGamepadZone.composer,
+                              radius: 20,
+                              shape: GamepadHighlightShape.circle,
+                              onActivate: _sending
+                                  ? null
+                                  : () => unawaited(_openEmojiPicker()),
+                              child: AppIconButton(
+                                key: _isBtRoom
+                                    ? const ValueKey('bt-room-emoji')
+                                    : null,
+                                onPressed: _sending
+                                    ? null
+                                    : () => unawaited(_openEmojiPicker()),
+                                tooltip: context.l10n.chatEmoji,
+                                padding: const EdgeInsets.all(10),
+                                constraints: const BoxConstraints(
+                                  minWidth: 48,
+                                  minHeight: 48,
+                                ),
+                                icon: const Icon(
+                                  Icons.emoji_emotions_outlined,
+                                  color: _composerIconPurple,
+                                  size: 28,
+                                ),
+                              ),
+                            ),
+                            GamepadFocusBlock(
+                              focusable:
+                                  _gamepadZone == ChatRoomGamepadZone.composer,
+                              radius: 20,
+                              shape: GamepadHighlightShape.circle,
+                              onActivate: (_sending ||
+                                      _pendingImages.any((e) => e.isLoading))
+                                  ? null
+                                  : () {
+                                      _syncKeepSoftKeyboardRects();
+                                      unawaited(_sendMessage());
+                                    },
+                              child: Focus(
+                                key: _sendButtonKey,
+                                canRequestFocus: false,
+                                skipTraversal: true,
+                                descendantsAreFocusable: false,
+                                child: AppIconButton(
+                                  key: _isBtRoom
+                                      ? const ValueKey('bt-room-send')
+                                      : null,
+                                  onPressed: (_sending ||
+                                          _pendingImages
+                                              .any((e) => e.isLoading))
+                                      ? null
+                                      : () {
+                                          _syncKeepSoftKeyboardRects();
+                                          unawaited(_sendMessage());
+                                        },
+                                  tooltip: _editingMessage != null
+                                      ? context.l10n.commonSave
+                                      : context.l10n.commonSend,
+                                  padding: const EdgeInsets.all(10),
+                                  constraints: const BoxConstraints(
+                                    minWidth: 48,
+                                    minHeight: 48,
+                                  ),
+                                  icon: _sending
+                                      ? const SizedBox(
+                                          width: 22,
+                                          height: 22,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: _composerIconPurple,
+                                          ),
+                                        )
+                                      : Icon(
+                                          _editingMessage != null
+                                              ? Icons.check_rounded
+                                              : Icons.send_rounded,
+                                          color: _composerIconPurple,
+                                          size: 28,
+                                        ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -4653,169 +4665,174 @@ class _ChatEmojiPickerSheetState extends State<_ChatEmojiPickerSheet> {
         name: 'chat-emoji',
         exclusive: true,
         child: NotificationListener<DraggableScrollableNotification>(
-      onNotification: (n) {
-        final next = n.extent >= _expandedThreshold;
-        if (next != _expanded) {
-          setState(() => _expanded = next);
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) focusFirstVisibleGamepadTarget();
-          });
-        }
-        return false;
-      },
-      child: DraggableScrollableSheet(
-        key: const ValueKey('bt-emoji-sheet'),
-        controller: _sheet,
-        expand: false,
-        snap: true,
-        snapSizes: const [
-          kChatRoomEmojiSheetCollapsed,
-          kChatRoomEmojiSheetMid,
-        ],
-        initialChildSize: _collapsedSize,
-        minChildSize: _collapsedSize,
-        maxChildSize: kChatRoomEmojiSheetMax,
-        builder: (context, scrollController) {
-          return Container(
-            decoration: BoxDecoration(
-              color: AppColors.surfaceCard,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-            ),
-            child: CustomScrollView(
-              controller: scrollController,
-              slivers: [
-                SliverToBoxAdapter(
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 8),
-                      Center(
-                        child: Container(
-                          width: 40,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: AppColors.hairline,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                    ],
-                  ),
+          onNotification: (n) {
+            final next = n.extent >= _expandedThreshold;
+            if (next != _expanded) {
+              setState(() => _expanded = next);
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) focusFirstVisibleGamepadTarget();
+              });
+            }
+            return false;
+          },
+          child: DraggableScrollableSheet(
+            key: const ValueKey('bt-emoji-sheet'),
+            controller: _sheet,
+            expand: false,
+            snap: true,
+            snapSizes: const [
+              kChatRoomEmojiSheetCollapsed,
+              kChatRoomEmojiSheetMid,
+            ],
+            initialChildSize: _collapsedSize,
+            minChildSize: _collapsedSize,
+            maxChildSize: kChatRoomEmojiSheetMax,
+            builder: (context, scrollController) {
+              return Container(
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceCardOpaque,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
                 ),
-                if (widget.emojis.isEmpty)
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Text(
-                          key: const ValueKey('bt-emoji-empty'),
-                          context.l10n.chatBuyEmojiHint,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 13,
+                child: CustomScrollView(
+                  controller: scrollController,
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: Column(
+                        children: [
+                          const SizedBox(height: 8),
+                          Center(
+                            child: Container(
+                              width: 40,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: AppColors.hairline,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                        ],
+                      ),
+                    ),
+                    if (widget.emojis.isEmpty)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              key: const ValueKey('bt-emoji-empty'),
+                              context.l10n.chatBuyEmojiHint,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 13,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                  )
-                else if (!_expanded)
-                  // Одна горизонтальная полоса, без названий групп.
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: SizedBox(
-                        key: const ValueKey('bt-emoji-strip'),
-                        height: 72,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          itemCount: emojis.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 2),
-                          itemBuilder: (context, index) {
-                            return SizedBox(
-                              width: 58,
-                              child: _emojiTile(
-                                emojis[index],
-                                key: ValueKey('bt-emoji-tile-${emojis[index].code}'),
-                                emojiSize: 42,
-                                qtySize: 11,
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                  )
-                else
-                  SliverPadding(
-                    padding: EdgeInsets.fromLTRB(8, 4, 8, 12 + bottom),
-                    sliver: SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final key = groupOrder[index];
-                          final items = grouped[key]!;
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Padding(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(4, 0, 4, 6),
-                                  child: Text(
-                                    _groupTitles[key] ?? context.l10n.chatEmoji,
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 13,
-                                      color: AppColors.textSecondary,
-                                    ),
+                      )
+                    else if (!_expanded)
+                      // Одна горизонтальная полоса, без названий групп.
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: SizedBox(
+                            key: const ValueKey('bt-emoji-strip'),
+                            height: 72,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 8),
+                              itemCount: emojis.length,
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(width: 2),
+                              itemBuilder: (context, index) {
+                                return SizedBox(
+                                  width: 58,
+                                  child: _emojiTile(
+                                    emojis[index],
+                                    key: ValueKey(
+                                        'bt-emoji-tile-${emojis[index].code}'),
+                                    emojiSize: 42,
+                                    qtySize: 11,
                                   ),
-                                ),
-                                LayoutBuilder(
-                                  builder: (context, constraints) {
-                                    final cols = (constraints.maxWidth / 68)
-                                        .floor()
-                                        .clamp(4, 8);
-                                    return GridView.builder(
-                                      shrinkWrap: true,
-                                      physics:
-                                          const NeverScrollableScrollPhysics(),
-                                      itemCount: items.length,
-                                      gridDelegate:
-                                          SliverGridDelegateWithFixedCrossAxisCount(
-                                        crossAxisCount: cols,
-                                        mainAxisSpacing: 2,
-                                        crossAxisSpacing: 2,
-                                        childAspectRatio: 0.82,
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(8, 4, 8, 12 + bottom),
+                        sliver: SliverList(
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) {
+                              final key = groupOrder[index];
+                              final items = grouped[key]!;
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Padding(
+                                      padding:
+                                          const EdgeInsets.fromLTRB(4, 0, 4, 6),
+                                      child: Text(
+                                        _groupTitles[key] ??
+                                            context.l10n.chatEmoji,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 13,
+                                          color: AppColors.textSecondary,
+                                        ),
                                       ),
-                                      itemBuilder: (context, i) {
-                                        return _emojiTile(
-                                          items[i],
-                                          emojiSize: 48,
-                                          qtySize: 12,
+                                    ),
+                                    LayoutBuilder(
+                                      builder: (context, constraints) {
+                                        final cols = (constraints.maxWidth / 68)
+                                            .floor()
+                                            .clamp(4, 8);
+                                        return GridView.builder(
+                                          shrinkWrap: true,
+                                          physics:
+                                              const NeverScrollableScrollPhysics(),
+                                          itemCount: items.length,
+                                          gridDelegate:
+                                              SliverGridDelegateWithFixedCrossAxisCount(
+                                            crossAxisCount: cols,
+                                            mainAxisSpacing: 2,
+                                            crossAxisSpacing: 2,
+                                            childAspectRatio: 0.82,
+                                          ),
+                                          itemBuilder: (context, i) {
+                                            return _emojiTile(
+                                              items[i],
+                                              emojiSize: 48,
+                                              qtySize: 12,
+                                            );
+                                          },
                                         );
                                       },
-                                    );
-                                  },
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                          );
-                        },
-                        childCount: groupOrder.length,
+                              );
+                            },
+                            childCount: groupOrder.length,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-              ],
-            ),
-          );
-        },
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
       ),
-    ),
-    ),
     );
   }
 }
@@ -4979,77 +4996,80 @@ class _ChatInviteCard extends StatelessWidget {
                           gradient: LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [AppColors.accentStart, AppColors.accentEnd],
+                            colors: [
+                              AppColors.accentStart,
+                              AppColors.accentEnd
+                            ],
                           ),
                           borderRadius: BorderRadius.circular(14),
                         ),
                         alignment: Alignment.center,
                         child: GameTypeIcon(
                           gameType: link.gameType,
-                        size: 26,
-                        color: Colors.white,
+                          size: 26,
+                          color: Colors.white,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.lobbyInviteTitle,
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              height: 1.2,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.lobbyInviteTitle,
+                              style: TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                height: 1.2,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            localizedGameTypeName(link.gameType, l10n),
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
+                            const SizedBox(height: 2),
+                            Text(
+                              localizedGameTypeName(link.gameType, l10n),
+                              style: TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: AppColors.accentStart.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.play_arrow_rounded,
-                        size: 20,
-                        color: AppColors.accentStart,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        l10n.lobbyEnterGame,
-                        style: TextStyle(
-                          color: AppColors.accentStart,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
+                          ],
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: AppColors.accentStart.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.play_arrow_rounded,
+                          size: 20,
+                          color: AppColors.accentStart,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          l10n.lobbyEnterGame,
+                          style: TextStyle(
+                            color: AppColors.accentStart,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
         ),
       ),
     );
@@ -5166,110 +5186,110 @@ class _ChatCoinsCreditCardState extends ConsumerState<_ChatCoinsCreditCard> {
                       alignment: Alignment.center,
                       child: const Icon(
                         Icons.monetization_on_rounded,
-                      color: Colors.white,
-                      size: 26,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      l10n.coinsCreditCardTitle,
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        height: 1.2,
+                        color: Colors.white,
+                        size: 26,
                       ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        l10n.coinsCreditCardTitle,
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (reason.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    reason,
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 13,
+                      height: 1.35,
                     ),
                   ),
                 ],
-              ),
-              if (reason.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Text(
-                  reason,
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 12),
-              if (claimed)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: AppColors.accentStart.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.check_circle_rounded,
-                        size: 18,
-                        color: AppColors.accentStart.withValues(alpha: 0.85),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        l10n.coinsAlreadyClaimed,
-                        style: TextStyle(
-                          color: AppColors.accentStart.withValues(alpha: 0.9),
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              else
-                AppFilledButton(
-                  key: _claimKey,
-                  onPressed: _claiming ? null : () => _claim(credit),
-                  style: AppButtonStyles.of(
+                const SizedBox(height: 12),
+                if (claimed)
+                  Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
+                        horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: AppColors.accentStart.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                  ),
-                  child: _claiming
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              l10n.coinsClaim,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 14,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: BalanceDisplay(
-                                bronze: credit.amountBronze,
-                                coinSize: 18,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                                spacing: 5,
-                              ),
-                            ),
-                          ],
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.check_circle_rounded,
+                          size: 18,
+                          color: AppColors.accentStart.withValues(alpha: 0.85),
                         ),
-                ),
-            ],
+                        const SizedBox(width: 6),
+                        Text(
+                          l10n.coinsAlreadyClaimed,
+                          style: TextStyle(
+                            color: AppColors.accentStart.withValues(alpha: 0.9),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  AppFilledButton(
+                    key: _claimKey,
+                    onPressed: _claiming ? null : () => _claim(credit),
+                    style: AppButtonStyles.of(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                    ),
+                    child: _claiming
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                l10n.coinsClaim,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: BalanceDisplay(
+                                  bronze: credit.amountBronze,
+                                  coinSize: 18,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                  spacing: 5,
+                                ),
+                              ),
+                            ],
+                          ),
+                  ),
+              ],
+            ),
           ),
-        ),
         ),
       ),
     );
@@ -5337,68 +5357,68 @@ class _ChatGiftCard extends StatelessWidget {
                       children: [
                         Icon(
                           Icons.card_giftcard_rounded,
-                        size: 15,
-                        color: AppColors.accentStart,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        LocaleService.l10n.chatGift,
-                        style: TextStyle(
+                          size: 15,
                           color: AppColors.accentStart,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.2,
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  width: double.infinity,
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceCard.withValues(alpha: 0.85),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: AppColors.accentStart.withValues(alpha: 0.12),
+                        const SizedBox(width: 6),
+                        Text(
+                          LocaleService.l10n.chatGift,
+                          style: TextStyle(
+                            color: AppColors.accentStart,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  child: ShopAnimatedEmoji(
-                    animatedName: name,
-                    size: 112,
-                    fallback: gift.emoji.isNotEmpty ? gift.emoji : null,
-                    animate: true,
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding:
+                        const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceCard.withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: AppColors.accentStart.withValues(alpha: 0.12),
+                      ),
+                    ),
+                    child: ShopAnimatedEmoji(
+                      animatedName: name,
+                      size: 112,
+                      fallback: gift.emoji.isNotEmpty ? gift.emoji : null,
+                      animate: true,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    height: 1.2,
+                  const SizedBox(height: 12),
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      height: 1.2,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  LocaleService.l10n.inventoryTitle,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                  const SizedBox(height: 4),
+                  Text(
+                    LocaleService.l10n.inventoryTitle,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
         ),
       ),
     );

@@ -1761,7 +1761,7 @@
   "settingsSeasonalEffectsTitle": "Seasonal background effects",
   "settingsSeasonalEffectsSubtitle": "Snow, petals, glints and leaves behind the interface",
   "settingsSimplifiedGraphicsTitle": "Forenklet grafik",
-  "settingsSimplifiedGraphicsSubtitle": "Uden partikler, lup og tunge effekter. Slås automatisk til på svage enheder",
+  "settingsSimplifiedGraphicsSubtitle": "Slå til for at skjule sne, partikler, lup og tunge effekter. Slå fra, så sæsonbaggrunden vises igen. Slås automatisk til på svage enheder",
   "homeSeasonTitle": "Season",
   "homeSeasonSubtitle": "Month wins and the seasonal reward",
   "homeSeasonRewards": "Season rewards ready to claim",

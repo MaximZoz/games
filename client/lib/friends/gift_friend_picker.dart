@@ -367,6 +367,7 @@ class _GiftFriendPickerDialogState
           ),
           child: GradientCard(
             animate: false,
+            opaque: true,
             margin: EdgeInsets.zero,
             padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
             child: Column(

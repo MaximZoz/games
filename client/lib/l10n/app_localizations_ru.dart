@@ -3938,7 +3938,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'Упрощённая графика';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'Без частиц, лупы и тяжёлых эффектов. На слабых устройствах включается сама';
+  String get settingsSimplifiedGraphicsSubtitle => 'Включите, чтобы убрать снег, частицы, лупу и тяжёлые эффекты. Выключите — сезонный фон снова появится. На слабых устройствах включается сама';
 
   @override
   String get homeSeasonTitle => 'Сезон';

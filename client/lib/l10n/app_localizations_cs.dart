@@ -3917,7 +3917,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'Zjednodušená grafika';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'Bez částic, lupy a náročných efektů. Na slabších zařízeních se zapne sama';
+  String get settingsSimplifiedGraphicsSubtitle => 'Zapněte, aby se skryl sníh, částice, lupa a náročné efekty. Vypněte a sezonní pozadí se znovu ukáže. Na slabších zařízeních se zapne sama';
 
   @override
   String get homeSeasonTitle => 'Season';

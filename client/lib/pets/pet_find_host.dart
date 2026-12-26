@@ -117,7 +117,7 @@ class _PetFindHostState extends ConsumerState<PetFindHost>
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceCard.withValues(alpha: 0.94),
+                  color: AppColors.surfaceCardOpaque,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.accentSoft),
                 ),

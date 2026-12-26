@@ -1761,7 +1761,7 @@
   "settingsSeasonalEffectsTitle": "Seasonal background effects",
   "settingsSeasonalEffectsSubtitle": "Snow, petals, glints and leaves behind the interface",
   "settingsSimplifiedGraphicsTitle": "Grafica semplificata",
-  "settingsSimplifiedGraphicsSubtitle": "Senza particelle, lente e effetti pesanti. Si attiva da sola sui dispositivi deboli",
+  "settingsSimplifiedGraphicsSubtitle": "Attiva per nascondere neve, particelle, lente ed effetti pesanti. Disattiva per rivedere lo sfondo stagionale. Si attiva da sola sui dispositivi deboli",
   "homeSeasonTitle": "Season",
   "homeSeasonSubtitle": "Month wins and the seasonal reward",
   "homeSeasonRewards": "Season rewards ready to claim",

@@ -402,6 +402,12 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 
   @override
+  void dispose() {
+    _seasonalGlass.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final navigationShell = widget.navigationShell;
     ref.watch(appThemeIdProvider);
@@ -1598,7 +1604,7 @@ class _AppUpdateBanner extends StatelessWidget {
       color: Colors.transparent,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColors.surfaceCard,
+          color: AppColors.surfaceCardOpaque,
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(

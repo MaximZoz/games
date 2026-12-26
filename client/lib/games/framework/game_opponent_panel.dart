@@ -8,7 +8,6 @@ import 'package:multigames_client/bluetooth/bt_ids.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/bt_peer_info.dart';
 import 'package:multigames_client/chats/chats_provider.dart';
-import 'package:multigames_client/core/presence_provider.dart';
 import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/friends/friends_provider.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
@@ -209,7 +208,6 @@ class GameOpponentPanel extends ConsumerWidget {
     final id = opponent.userId.trim();
     final bot = opponent.isBotLike;
     final btDevice = bot ? null : opponent.btDeviceId;
-    final peerOffline = !bot && btDevice != null;
     // Бот и сосед по Bluetooth серверу не известны: ни профиля, ни друзей.
     final local = bot || btDevice != null;
     final rawName = opponent.displayName?.trim() ?? '';

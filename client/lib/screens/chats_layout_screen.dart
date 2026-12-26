@@ -77,12 +77,11 @@ const double chatsSidebarLineWidth = 2;
 const double chatsSidebarSwipeThreshold = 48;
 
 @visibleForTesting
-Color chatsSidebarDividerColor() =>
-    AppColors.accentSoft.withValues(alpha: 0.6);
+Color chatsSidebarDividerColor() => AppColors.accentSoft.withValues(alpha: 0.6);
 
-/// Фон списка диалогов на десктопе — тот же, что полоса и тогл.
+/// Фон списка диалогов на десктопе — прозрачный, как оболочка.
 @visibleForTesting
-Color chatsSidebarPanelColor() => chatsSidebarDividerColor();
+Color chatsSidebarPanelColor() => Colors.transparent;
 
 /// Линия проходит через центр тогла и касается его заливки.
 @visibleForTesting
@@ -118,7 +117,8 @@ class _DesktopChatsLayout extends ConsumerStatefulWidget {
   final String? gameReturnPath;
 
   @override
-  ConsumerState<_DesktopChatsLayout> createState() => _DesktopChatsLayoutState();
+  ConsumerState<_DesktopChatsLayout> createState() =>
+      _DesktopChatsLayoutState();
 }
 
 class _DesktopChatsLayoutState extends ConsumerState<_DesktopChatsLayout> {
@@ -271,7 +271,7 @@ class _DesktopChatsLayoutState extends ConsumerState<_DesktopChatsLayout> {
 
   Widget _buildEmptyState(BuildContext context) {
     return Container(
-      color: AppColors.surfaceUnified.withValues(alpha: 0.5),
+      color: Colors.transparent,
       child: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

@@ -372,7 +372,7 @@ class _ChessGameScreenState extends ConsumerState<ChessGameScreen> {
                 return true;
               },
               child: AlertDialog(
-                backgroundColor: AppColors.surfaceCard,
+                backgroundColor: AppColors.surfaceCardOpaque,
                 title: Text(l10n.chessPromotionTitle),
                 content: Row(
                   mainAxisSize: MainAxisSize.min,

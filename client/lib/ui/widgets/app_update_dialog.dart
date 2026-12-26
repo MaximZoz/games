@@ -119,7 +119,7 @@ class AppUpdatePromptDialog extends StatelessWidget {
         return true;
       },
       child: Dialog(
-        backgroundColor: AppColors.surfaceCard,
+        backgroundColor: AppColors.surfaceCardOpaque,
         insetPadding: EdgeInsets.symmetric(
           horizontal: compact ? 16 : 24,
           vertical: compact ? 16 : 24,

@@ -64,6 +64,8 @@ void main() {
     expect(border.borderWidth, AppSheet.borderWidth);
     expect(border.borderRadius, BorderRadius.circular(AppRadius.button));
     expect(border.animate, isTrue);
+    expect(border.color, AppColors.surfaceCardOpaque);
+    expect(border.color!.a, 1.0);
 
     await tester.tap(find.byKey(const ValueKey('sheet-close')));
     await tester.pump();
@@ -168,6 +170,61 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const ValueKey('lang-system')), findsNothing);
+  });
+
+  testWidgets('новая шторка снимает предыдущую и не копится стопкой',
+      (tester) async {
+    late BuildContext hostContext;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            hostContext = context;
+            return Scaffold(
+              body: TextButton(
+                onPressed: () {
+                  showAppSheet<void>(
+                    context: context,
+                    builder: (ctx) => AppSheet(
+                      title: 'Первая',
+                      closeTooltip: 'Закрыть',
+                      onClose: () => Navigator.of(ctx).pop(),
+                      child: const Text('тело первой'),
+                    ),
+                  );
+                },
+                child: const Text('открыть первую'),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('открыть первую'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('тело первой'), findsOneWidget);
+
+    showAppSheet<void>(
+      context: hostContext,
+      builder: (ctx) => AppSheet(
+        title: 'Вторая',
+        closeTooltip: 'Закрыть',
+        onClose: () => Navigator.of(ctx).pop(),
+        child: const Text('тело второй'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(AppSheet), findsOneWidget);
+    expect(find.text('тело второй'), findsOneWidget);
+    expect(find.text('тело первой'), findsNothing);
+
+    await tester.tapAt(const Offset(12, 12));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(AppSheet), findsNothing);
   });
 }
 

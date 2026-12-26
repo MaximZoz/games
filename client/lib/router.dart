@@ -110,7 +110,9 @@ CustomTransitionPage<void> _noTransitionPage(
     key: state.pageKey,
     child: AppOpaqueSurface(
       key: ValueKey(AppThemeBinding.current.id),
-      transparent: AppGraphicsBinding.seasonalGlass,
+      // Непрозрачная заливка surfaceUnified: при смене темы страница
+      // перекрашивается сама. Прозрачный корень оставлял старый barrierColor
+      // маршрута — тулбар уже тёмный, а поле контента ещё светлое.
       child: Stack(
         fit: StackFit.expand,
         children: [

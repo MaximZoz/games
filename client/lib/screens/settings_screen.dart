@@ -90,10 +90,6 @@ class SettingsScreen extends ConsumerWidget {
       await ref.read(gamepadEnabledProvider.notifier).set(v);
     }
 
-    Future<void> toggleSeasonalEffects(bool v) async {
-      await ref.read(seasonalBackgroundEffectsProvider.notifier).set(v);
-    }
-
     Future<void> toggleSimplifiedGraphics(bool v) async {
       await ref.read(simplifiedGraphicsPreferenceProvider.notifier).set(v);
     }
@@ -159,563 +155,156 @@ class SettingsScreen extends ConsumerWidget {
       await ref.read(appUpdateProvider.notifier).applyUpdate();
     }
 
-    final seasonalOn = seasonalEffectsActive(
-      seasonalEnabled: ref.watch(seasonalBackgroundEffectsProvider),
-      simplified: ref.watch(simplifiedGraphicsEnabledProvider),
-      context: context,
-    );
-
     return Scaffold(
-      backgroundColor:
-          seasonalOn ? Colors.transparent : AppColors.surfaceUnified,
+      backgroundColor: Colors.transparent,
       body: AppOpaqueSurface(
-        transparent: seasonalOn,
+        transparent: true,
         child: SafeArea(
           child: GamepadScrollPager(
-          builder: (context, controller) {
-            return SingleChildScrollView(
-              controller: controller,
-              padding: EdgeInsets.all(padding),
-              clipBehavior: Clip.none,
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 500),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _PadSettingsCard(
-                        group: 'settings-language',
-                        debugKey: const ValueKey('settings-language-card'),
-                        onActivate: openLanguage,
-                        child: AppMagnifySurface(
-                          fillColor: AppColors.surfaceCard,
-                          child: InkWell(
-                            key: const ValueKey('settings-language'),
-                            canRequestFocus: false,
-                            onTap: openLanguage,
-                            borderRadius: BorderRadius.circular(AppRadius.card),
-                            child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Row(
-                              children: [
-                                if (currentLang != null) ...[
-                                  _FlagThumb(iso: currentLang.flagIso),
-                                  const SizedBox(width: 12),
-                                ],
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        l10n.settingsLanguage,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleMedium
-                                            ?.copyWith(
-                                              color: AppColors.textPrimary,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        languageLabel,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(
-                                              color: AppColors.textSecondary,
-                                            ),
-                                      ),
+            builder: (context, controller) {
+              return SingleChildScrollView(
+                controller: controller,
+                padding: EdgeInsets.all(padding),
+                clipBehavior: Clip.none,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 500),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _PadSettingsCard(
+                          group: 'settings-language',
+                          debugKey: const ValueKey('settings-language-card'),
+                          onActivate: openLanguage,
+                          child: AppMagnifySurface(
+                            fillColor: AppColors.surfaceCard,
+                            child: InkWell(
+                              key: const ValueKey('settings-language'),
+                              canRequestFocus: false,
+                              onTap: openLanguage,
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.card),
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 4),
+                                child: Row(
+                                  children: [
+                                    if (currentLang != null) ...[
+                                      _FlagThumb(iso: currentLang.flagIso),
+                                      const SizedBox(width: 12),
                                     ],
-                                  ),
-                                ),
-                                Icon(
-                                  Icons.chevron_right_rounded,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ],
-                            ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      _PadSettingsCard(
-                        group: 'settings-sound',
-                        debugKey: const ValueKey('settings-sound-card'),
-                        onActivate: () =>
-                            toggleSound(!ref.read(soundEnabledProvider)),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _SwitchRow(
-                              title: l10n.settingsSoundTitle,
-                              subtitle: l10n.settingsSoundSubtitle,
-                              value: ref.watch(soundEnabledProvider),
-                              controlKey:
-                                  const ValueKey('settings-sound-switch'),
-                              onChanged: toggleSound,
-                            ),
-                            if (ref.watch(soundEnabledProvider)) ...[
-                              const SizedBox(height: 8),
-                              Divider(
-                                height: 1,
-                                color: AppColors.accentSoft,
-                              ),
-                              const SizedBox(height: 8),
-                              Wrap(
-                                spacing: 12,
-                                runSpacing: 4,
-                                children: [
-                                  _CategoryCheck(
-                                    title: l10n.settingsSoundGames,
-                                    debugKey:
-                                        const ValueKey('settings-sound-games'),
-                                    value: ref.watch(soundGamesEnabledProvider),
-                                    onChanged: (v) async {
-                                      await ref
-                                          .read(soundGamesEnabledProvider
-                                              .notifier)
-                                          .set(v);
-                                      _applySoundCategories(ref);
-                                    },
-                                  ),
-                                  _CategoryCheck(
-                                    title: l10n.settingsSoundNotifications,
-                                    debugKey: const ValueKey(
-                                      'settings-sound-notifications',
-                                    ),
-                                    value: ref.watch(
-                                        soundNotificationsEnabledProvider),
-                                    onChanged: (v) async {
-                                      await ref
-                                          .read(
-                                            soundNotificationsEnabledProvider
-                                                .notifier,
-                                          )
-                                          .set(v);
-                                      _applySoundCategories(ref);
-                                    },
-                                  ),
-                                  _CategoryCheck(
-                                    title: l10n.settingsSoundTurn,
-                                    debugKey:
-                                        const ValueKey('settings-sound-turn'),
-                                    value: ref.watch(soundTurnEnabledProvider),
-                                    onChanged: (v) async {
-                                      await ref
-                                          .read(
-                                              soundTurnEnabledProvider.notifier)
-                                          .set(v);
-                                      _applySoundCategories(ref);
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      _PadSettingsCard(
-                        group: 'settings-theme',
-                        debugKey: const ValueKey('settings-theme-card'),
-                        onActivate: openTheme,
-                        child: AppMagnifySurface(
-                          fillColor: AppColors.surfaceCard,
-                          child: InkWell(
-                            key: const ValueKey('settings-theme'),
-                            canRequestFocus: false,
-                            onTap: openTheme,
-                            borderRadius: BorderRadius.circular(AppRadius.card),
-                            child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        l10n.settingsThemeTitle,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleMedium
-                                            ?.copyWith(
-                                              color: AppColors.textPrimary,
-                                              fontWeight: FontWeight.w600,
-                                            ),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            l10n.settingsLanguage,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleMedium
+                                                ?.copyWith(
+                                                  color: AppColors.textPrimary,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            languageLabel,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall
+                                                ?.copyWith(
+                                                  color:
+                                                      AppColors.textSecondary,
+                                                ),
+                                          ),
+                                        ],
                                       ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        appThemeTitle(l10n, themeId),
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(
-                                              color: AppColors.textSecondary,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Icon(
-                                  Icons.chevron_right_rounded,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ],
-                            ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      _PadSettingsCard(
-                        group: 'settings-seasonal-effects',
-                        debugKey:
-                            const ValueKey('settings-seasonal-effects-card'),
-                        onActivate: () => toggleSeasonalEffects(
-                          !ref.read(seasonalBackgroundEffectsProvider),
-                        ),
-                        child: _SwitchRow(
-                          title: l10n.settingsSeasonalEffectsTitle,
-                          subtitle: l10n.settingsSeasonalEffectsSubtitle,
-                          value: ref.watch(seasonalBackgroundEffectsProvider),
-                          controlKey: const ValueKey(
-                            'settings-seasonal-effects-switch',
-                          ),
-                          onChanged: toggleSeasonalEffects,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      _PadSettingsCard(
-                        group: 'settings-simplified-graphics',
-                        debugKey: const ValueKey(
-                          'settings-simplified-graphics-card',
-                        ),
-                        onActivate: autoSimplifiedGraphics()
-                            ? () {}
-                            : () => toggleSimplifiedGraphics(
-                                  !ref.read(
-                                    simplifiedGraphicsPreferenceProvider,
-                                  ),
-                                ),
-                        child: _SwitchRow(
-                          title: l10n.settingsSimplifiedGraphicsTitle,
-                          subtitle: l10n.settingsSimplifiedGraphicsSubtitle,
-                          value: ref.watch(
-                                simplifiedGraphicsPreferenceProvider,
-                              ) ||
-                              autoSimplifiedGraphics(),
-                          controlKey: const ValueKey(
-                            'settings-simplified-graphics-switch',
-                          ),
-                          onChanged: autoSimplifiedGraphics()
-                              ? null
-                              : toggleSimplifiedGraphics,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      _PadSettingsCard(
-                        group: 'settings-haptics',
-                        debugKey: const ValueKey('settings-haptics-card'),
-                        onActivate: () =>
-                            toggleHaptics(!ref.read(hapticsEnabledProvider)),
-                        child: _SwitchRow(
-                          title: l10n.settingsHapticsTitle,
-                          subtitle: l10n.settingsHapticsSubtitle,
-                          value: ref.watch(hapticsEnabledProvider),
-                          controlKey: const ValueKey('settings-haptics-switch'),
-                          onChanged: toggleHaptics,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      _PadSettingsCard(
-                        group: 'settings-gamepad',
-                        debugKey: const ValueKey('settings-gamepad-card'),
-                        onActivate: () =>
-                            toggleGamepad(!ref.read(gamepadEnabledProvider)),
-                        child: ListenableBuilder(
-                          listenable: Listenable.merge([
-                            GamepadService.instance.devices,
-                            GamepadService.instance.activityTick,
-                          ]),
-                          builder: (context, _) {
-                            final pads = GamepadService.instance.devices.value;
-                            final enabled = ref.watch(gamepadEnabledProvider);
-                            final family = currentGamepadFamily();
-                            final activeName =
-                                GamepadService.instance.lastActiveDeviceName;
-                            final padName = pads.isEmpty
-                                ? ''
-                                : (pads.first.id == GamepadService.keyPadId
-                                    ? l10n.settingsGamepadGenericName
-                                    : (activeName?.trim().isNotEmpty == true
-                                        ? activeName!
-                                        : pads.first.name));
-                            final connected = pads.isNotEmpty
-                                ? l10n.settingsGamepadConnected(padName)
-                                : l10n.settingsGamepadDisconnected;
-                            final layoutName = switch (family) {
-                              GamepadFamily.xbox =>
-                                l10n.settingsGamepadLayoutXbox,
-                              GamepadFamily.playstation =>
-                                l10n.settingsGamepadLayoutPlayStation,
-                              GamepadFamily.nintendo =>
-                                l10n.settingsGamepadLayoutNintendo,
-                              GamepadFamily.generic =>
-                                l10n.settingsGamepadGenericName,
-                            };
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                _SwitchRow(
-                                  title: l10n.settingsGamepadTitle,
-                                  subtitle: l10n.settingsGamepadSubtitle,
-                                  value: enabled,
-                                  controlKey:
-                                      const ValueKey('settings-gamepad-switch'),
-                                  onChanged: toggleGamepad,
-                                ),
-                                if (enabled) ...[
-                                  const SizedBox(height: 8),
-                                  Divider(
-                                    height: 1,
-                                    color: AppColors.accentSoft,
-                                  ),
-                                  const SizedBox(height: 10),
-                                  if (pads.isEmpty)
-                                    Text(
-                                      connected,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(
-                                            color: AppColors.textSecondary,
-                                          ),
-                                    )
-                                  else ...[
-                                    Text(
-                                      connected,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(
-                                            color: AppColors.textSecondary,
-                                          ),
                                     ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      layoutName,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(
-                                            color: AppColors.textSecondary,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                    ),
-                                    const SizedBox(height: 10),
-                                    Wrap(
-                                      spacing: 14,
-                                      runSpacing: 8,
-                                      children: [
-                                        GamepadHintChip(
-                                          action: GamepadAction.left,
-                                          family: family,
-                                          text:
-                                              l10n.settingsGamepadHelpNavigate,
-                                        ),
-                                        GamepadHintChip(
-                                          action: GamepadAction.confirm,
-                                          family: family,
-                                          text: l10n.settingsGamepadHelpConfirm,
-                                        ),
-                                        GamepadHintChip(
-                                          action: GamepadAction.cancel,
-                                          family: family,
-                                          text: l10n.settingsGamepadHelpBack,
-                                        ),
-                                        GamepadHintChip(
-                                          action: GamepadAction.shoulderL,
-                                          action2: GamepadAction.shoulderR,
-                                          family: family,
-                                          text: l10n.settingsGamepadHelpTabs,
-                                        ),
-                                        GamepadHintChip(
-                                          action: GamepadAction.triggerL,
-                                          family: family,
-                                          text: l10n.settingsGamepadHelpBalance,
-                                        ),
-                                        GamepadHintChip(
-                                          action: GamepadAction.triggerR,
-                                          family: family,
-                                          text: l10n.settingsGamepadHelpLogout,
-                                        ),
-                                        GamepadHintChip(
-                                          action: GamepadAction.scrollDown,
-                                          family: family,
-                                          text: l10n.settingsGamepadHelpPage,
-                                        ),
-                                        GamepadHintChip(
-                                          action: GamepadAction.actionY,
-                                          family: family,
-                                          text: l10n.settingsGamepadHelpCards,
-                                        ),
-                                        GamepadHintChip(
-                                          action: GamepadAction.actionX,
-                                          family: family,
-                                          text:
-                                              l10n.settingsGamepadHelpKeyboard,
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 10),
-                                    Text(
-                                      l10n.settingsGamepadHelpPlay,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(
-                                            color: AppColors.textSecondary,
-                                          ),
+                                    Icon(
+                                      Icons.chevron_right_rounded,
+                                      color: AppColors.textSecondary,
                                     ),
                                   ],
-                                ],
-                              ],
-                            );
-                          },
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      _PadSettingsCard(
-                        group: 'settings-offline',
-                        debugKey: const ValueKey('settings-offline-card'),
-                        onActivate: () => toggleOffline(!offlineMode.isOffline),
-                        child: _SwitchRow(
-                          title: l10n.settingsModeOffline,
-                          subtitle: l10n.settingsOfflineModeSubtitle,
-                          value: offlineMode.isOffline,
-                          controlKey: const ValueKey('settings-offline-switch'),
-                          onChanged: toggleOffline,
-                        ),
-                      ),
-                      // Офлайн: настройки, которые хранит сервер, скрыты.
-                      if (!offlineMode.isOffline) ...[
-                        const SizedBox(height: 12),
-                        _PadSettingsCard(
-                          group: 'settings-friends-only',
-                          debugKey:
-                              const ValueKey('settings-friends-only-card'),
-                          onActivate: () =>
-                              toggleFriendsOnly(!messagesFriendsOnly),
-                          child: _SwitchRow(
-                            title: l10n.settingsFriendsOnlyTitle,
-                            subtitle: l10n.settingsFriendsOnlySubtitle,
-                            value: messagesFriendsOnly,
-                            controlKey: const ValueKey(
-                              'settings-friends-only-switch',
+                                ),
+                              ),
                             ),
-                            onChanged: toggleFriendsOnly,
                           ),
                         ),
-                      ],
-                      if (isPushSettingsAvailable &&
-                          !offlineMode.isOffline) ...[
                         const SizedBox(height: 12),
                         _PadSettingsCard(
-                          group: 'settings-push',
-                          debugKey: const ValueKey('settings-push-card'),
-                          onActivate: isPushSettingsAvailable
-                              ? () async {
-                                  final err = await ref
-                                      .read(webPushEnabledProvider.notifier)
-                                      .setEnabled(!webPushEnabled);
-                                  if (!context.mounted || err == null) return;
-                                  showAppSnackBar(
-                                    context,
-                                    message: err,
-                                    kind: AppSnackKind.error,
-                                  );
-                                }
-                              : () {},
+                          group: 'settings-sound',
+                          debugKey: const ValueKey('settings-sound-card'),
+                          onActivate: () =>
+                              toggleSound(!ref.read(soundEnabledProvider)),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               _SwitchRow(
-                                title: l10n.settingsNotifications,
-                                value: webPushEnabled,
-                                controlKey: const ValueKey(
-                                  'settings-push-switch',
-                                ),
-                                onChanged: isPushSettingsAvailable
-                                    ? (v) async {
-                                        final err = await ref
-                                            .read(
-                                              webPushEnabledProvider.notifier,
-                                            )
-                                            .setEnabled(v);
-                                        if (!context.mounted) return;
-                                        if (err != null) {
-                                          showAppSnackBar(
-                                            context,
-                                            message: err,
-                                            kind: AppSnackKind.error,
-                                          );
-                                        }
-                                      }
-                                    : null,
+                                title: l10n.settingsSoundTitle,
+                                subtitle: l10n.settingsSoundSubtitle,
+                                value: ref.watch(soundEnabledProvider),
+                                controlKey:
+                                    const ValueKey('settings-sound-switch'),
+                                onChanged: toggleSound,
                               ),
-                              if (webPushEnabled) ...[
+                              if (ref.watch(soundEnabledProvider)) ...[
                                 const SizedBox(height: 8),
-                                Divider(height: 1, color: AppColors.accentSoft),
+                                Divider(
+                                  height: 1,
+                                  color: AppColors.accentSoft,
+                                ),
                                 const SizedBox(height: 8),
                                 Wrap(
                                   spacing: 12,
                                   runSpacing: 4,
                                   children: [
                                     _CategoryCheck(
-                                      title: l10n.settingsPushChat,
-                                      value: pushCategories.chat,
-                                      onChanged: (v) => setCategory(
-                                        () => ref
-                                            .read(webPushCategoriesProvider
+                                      title: l10n.settingsSoundGames,
+                                      debugKey: const ValueKey(
+                                          'settings-sound-games'),
+                                      value:
+                                          ref.watch(soundGamesEnabledProvider),
+                                      onChanged: (v) async {
+                                        await ref
+                                            .read(soundGamesEnabledProvider
                                                 .notifier)
-                                            .setCategory(chat: v),
-                                      ),
+                                            .set(v);
+                                        _applySoundCategories(ref);
+                                      },
                                     ),
                                     _CategoryCheck(
-                                      title: l10n.settingsPushFriends,
-                                      value: pushCategories.friends,
-                                      onChanged: (v) => setCategory(
-                                        () => ref
-                                            .read(webPushCategoriesProvider
-                                                .notifier)
-                                            .setCategory(friends: v),
+                                      title: l10n.settingsSoundNotifications,
+                                      debugKey: const ValueKey(
+                                        'settings-sound-notifications',
                                       ),
+                                      value: ref.watch(
+                                          soundNotificationsEnabledProvider),
+                                      onChanged: (v) async {
+                                        await ref
+                                            .read(
+                                              soundNotificationsEnabledProvider
+                                                  .notifier,
+                                            )
+                                            .set(v);
+                                        _applySoundCategories(ref);
+                                      },
                                     ),
                                     _CategoryCheck(
-                                      title: l10n.settingsPushGames,
-                                      value: pushCategories.games,
-                                      onChanged: (v) => setCategory(
-                                        () => ref
-                                            .read(webPushCategoriesProvider
+                                      title: l10n.settingsSoundTurn,
+                                      debugKey:
+                                          const ValueKey('settings-sound-turn'),
+                                      value:
+                                          ref.watch(soundTurnEnabledProvider),
+                                      onChanged: (v) async {
+                                        await ref
+                                            .read(soundTurnEnabledProvider
                                                 .notifier)
-                                            .setCategory(games: v),
-                                      ),
-                                    ),
-                                    _CategoryCheck(
-                                      title: l10n.settingsPushRewards,
-                                      value: pushCategories.rewards,
-                                      onChanged: (v) => setCategory(
-                                        () => ref
-                                            .read(webPushCategoriesProvider
-                                                .notifier)
-                                            .setCategory(rewards: v),
-                                      ),
+                                            .set(v);
+                                        _applySoundCategories(ref);
+                                      },
                                     ),
                                   ],
                                 ),
@@ -723,44 +312,443 @@ class SettingsScreen extends ConsumerWidget {
                             ],
                           ),
                         ),
-                      ],
-                      const SizedBox(height: 28),
-                      Text(
-                        l10n.settingsAppVersion(appVersionLabel),
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppColors.textSecondary
-                                  .withValues(alpha: 0.72),
-                              fontSize: 12,
-                              letterSpacing: 0.2,
-                            ),
-                      ),
-                      if (appUpdate.updateAvailable) ...[
                         const SizedBox(height: 12),
-                        Center(
-                          child: GamepadFocusBlock(
-                            radius: AppRadius.button,
-                            onActivate: openUpdate,
-                            child: AppFilledButton.icon(
-                              key: const ValueKey('settings-app-update'),
-                              onPressed: openUpdate,
-                              icon: const Icon(
-                                Icons.system_update_alt_rounded,
-                                size: 18,
+                        _PadSettingsCard(
+                          group: 'settings-theme',
+                          debugKey: const ValueKey('settings-theme-card'),
+                          onActivate: openTheme,
+                          child: AppMagnifySurface(
+                            fillColor: AppColors.surfaceCard,
+                            child: InkWell(
+                              key: const ValueKey('settings-theme'),
+                              canRequestFocus: false,
+                              onTap: openTheme,
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.card),
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 4),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            l10n.settingsThemeTitle,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleMedium
+                                                ?.copyWith(
+                                                  color: AppColors.textPrimary,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            appThemeTitle(l10n, themeId),
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall
+                                                ?.copyWith(
+                                                  color:
+                                                      AppColors.textSecondary,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Icon(
+                                      Icons.chevron_right_rounded,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ],
+                                ),
                               ),
-                              label: Text(l10n.appUpdateOk),
-                              style: AppButtonStyles.of(),
                             ),
                           ),
                         ),
+                        const SizedBox(height: 12),
+                        _PadSettingsCard(
+                          group: 'settings-simplified-graphics',
+                          debugKey: const ValueKey(
+                            'settings-simplified-graphics-card',
+                          ),
+                          onActivate: autoSimplifiedGraphics()
+                              ? () {}
+                              : () => toggleSimplifiedGraphics(
+                                    !ref.read(
+                                      simplifiedGraphicsPreferenceProvider,
+                                    ),
+                                  ),
+                          child: _SwitchRow(
+                            title: l10n.settingsSimplifiedGraphicsTitle,
+                            subtitle: l10n.settingsSimplifiedGraphicsSubtitle,
+                            value: ref.watch(
+                                  simplifiedGraphicsPreferenceProvider,
+                                ) ||
+                                autoSimplifiedGraphics(),
+                            controlKey: const ValueKey(
+                              'settings-simplified-graphics-switch',
+                            ),
+                            onChanged: autoSimplifiedGraphics()
+                                ? null
+                                : toggleSimplifiedGraphics,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        _PadSettingsCard(
+                          group: 'settings-haptics',
+                          debugKey: const ValueKey('settings-haptics-card'),
+                          onActivate: () =>
+                              toggleHaptics(!ref.read(hapticsEnabledProvider)),
+                          child: _SwitchRow(
+                            title: l10n.settingsHapticsTitle,
+                            subtitle: l10n.settingsHapticsSubtitle,
+                            value: ref.watch(hapticsEnabledProvider),
+                            controlKey:
+                                const ValueKey('settings-haptics-switch'),
+                            onChanged: toggleHaptics,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        _PadSettingsCard(
+                          group: 'settings-gamepad',
+                          debugKey: const ValueKey('settings-gamepad-card'),
+                          onActivate: () =>
+                              toggleGamepad(!ref.read(gamepadEnabledProvider)),
+                          child: ListenableBuilder(
+                            listenable: Listenable.merge([
+                              GamepadService.instance.devices,
+                              GamepadService.instance.activityTick,
+                            ]),
+                            builder: (context, _) {
+                              final pads =
+                                  GamepadService.instance.devices.value;
+                              final enabled = ref.watch(gamepadEnabledProvider);
+                              final family = currentGamepadFamily();
+                              final activeName =
+                                  GamepadService.instance.lastActiveDeviceName;
+                              final padName = pads.isEmpty
+                                  ? ''
+                                  : (pads.first.id == GamepadService.keyPadId
+                                      ? l10n.settingsGamepadGenericName
+                                      : (activeName?.trim().isNotEmpty == true
+                                          ? activeName!
+                                          : pads.first.name));
+                              final connected = pads.isNotEmpty
+                                  ? l10n.settingsGamepadConnected(padName)
+                                  : l10n.settingsGamepadDisconnected;
+                              final layoutName = switch (family) {
+                                GamepadFamily.xbox =>
+                                  l10n.settingsGamepadLayoutXbox,
+                                GamepadFamily.playstation =>
+                                  l10n.settingsGamepadLayoutPlayStation,
+                                GamepadFamily.nintendo =>
+                                  l10n.settingsGamepadLayoutNintendo,
+                                GamepadFamily.generic =>
+                                  l10n.settingsGamepadGenericName,
+                              };
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _SwitchRow(
+                                    title: l10n.settingsGamepadTitle,
+                                    subtitle: l10n.settingsGamepadSubtitle,
+                                    value: enabled,
+                                    controlKey: const ValueKey(
+                                        'settings-gamepad-switch'),
+                                    onChanged: toggleGamepad,
+                                  ),
+                                  if (enabled) ...[
+                                    const SizedBox(height: 8),
+                                    Divider(
+                                      height: 1,
+                                      color: AppColors.accentSoft,
+                                    ),
+                                    const SizedBox(height: 10),
+                                    if (pads.isEmpty)
+                                      Text(
+                                        connected,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                              color: AppColors.textSecondary,
+                                            ),
+                                      )
+                                    else ...[
+                                      Text(
+                                        connected,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                              color: AppColors.textSecondary,
+                                            ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        layoutName,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                              color: AppColors.textSecondary,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      ),
+                                      const SizedBox(height: 10),
+                                      Wrap(
+                                        spacing: 14,
+                                        runSpacing: 8,
+                                        children: [
+                                          GamepadHintChip(
+                                            action: GamepadAction.left,
+                                            family: family,
+                                            text: l10n
+                                                .settingsGamepadHelpNavigate,
+                                          ),
+                                          GamepadHintChip(
+                                            action: GamepadAction.confirm,
+                                            family: family,
+                                            text:
+                                                l10n.settingsGamepadHelpConfirm,
+                                          ),
+                                          GamepadHintChip(
+                                            action: GamepadAction.cancel,
+                                            family: family,
+                                            text: l10n.settingsGamepadHelpBack,
+                                          ),
+                                          GamepadHintChip(
+                                            action: GamepadAction.shoulderL,
+                                            action2: GamepadAction.shoulderR,
+                                            family: family,
+                                            text: l10n.settingsGamepadHelpTabs,
+                                          ),
+                                          GamepadHintChip(
+                                            action: GamepadAction.triggerL,
+                                            family: family,
+                                            text:
+                                                l10n.settingsGamepadHelpBalance,
+                                          ),
+                                          GamepadHintChip(
+                                            action: GamepadAction.triggerR,
+                                            family: family,
+                                            text:
+                                                l10n.settingsGamepadHelpLogout,
+                                          ),
+                                          GamepadHintChip(
+                                            action: GamepadAction.scrollDown,
+                                            family: family,
+                                            text: l10n.settingsGamepadHelpPage,
+                                          ),
+                                          GamepadHintChip(
+                                            action: GamepadAction.actionY,
+                                            family: family,
+                                            text: l10n.settingsGamepadHelpCards,
+                                          ),
+                                          GamepadHintChip(
+                                            action: GamepadAction.actionX,
+                                            family: family,
+                                            text: l10n
+                                                .settingsGamepadHelpKeyboard,
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 10),
+                                      Text(
+                                        l10n.settingsGamepadHelpPlay,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                              color: AppColors.textSecondary,
+                                            ),
+                                      ),
+                                    ],
+                                  ],
+                                ],
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        _PadSettingsCard(
+                          group: 'settings-offline',
+                          debugKey: const ValueKey('settings-offline-card'),
+                          onActivate: () =>
+                              toggleOffline(!offlineMode.isOffline),
+                          child: _SwitchRow(
+                            title: l10n.settingsModeOffline,
+                            subtitle: l10n.settingsOfflineModeSubtitle,
+                            value: offlineMode.isOffline,
+                            controlKey:
+                                const ValueKey('settings-offline-switch'),
+                            onChanged: toggleOffline,
+                          ),
+                        ),
+                        // Офлайн: настройки, которые хранит сервер, скрыты.
+                        if (!offlineMode.isOffline) ...[
+                          const SizedBox(height: 12),
+                          _PadSettingsCard(
+                            group: 'settings-friends-only',
+                            debugKey:
+                                const ValueKey('settings-friends-only-card'),
+                            onActivate: () =>
+                                toggleFriendsOnly(!messagesFriendsOnly),
+                            child: _SwitchRow(
+                              title: l10n.settingsFriendsOnlyTitle,
+                              subtitle: l10n.settingsFriendsOnlySubtitle,
+                              value: messagesFriendsOnly,
+                              controlKey: const ValueKey(
+                                'settings-friends-only-switch',
+                              ),
+                              onChanged: toggleFriendsOnly,
+                            ),
+                          ),
+                        ],
+                        if (isPushSettingsAvailable &&
+                            !offlineMode.isOffline) ...[
+                          const SizedBox(height: 12),
+                          _PadSettingsCard(
+                            group: 'settings-push',
+                            debugKey: const ValueKey('settings-push-card'),
+                            onActivate: isPushSettingsAvailable
+                                ? () async {
+                                    final err = await ref
+                                        .read(webPushEnabledProvider.notifier)
+                                        .setEnabled(!webPushEnabled);
+                                    if (!context.mounted || err == null) return;
+                                    showAppSnackBar(
+                                      context,
+                                      message: err,
+                                      kind: AppSnackKind.error,
+                                    );
+                                  }
+                                : () {},
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _SwitchRow(
+                                  title: l10n.settingsNotifications,
+                                  value: webPushEnabled,
+                                  controlKey: const ValueKey(
+                                    'settings-push-switch',
+                                  ),
+                                  onChanged: isPushSettingsAvailable
+                                      ? (v) async {
+                                          final err = await ref
+                                              .read(
+                                                webPushEnabledProvider.notifier,
+                                              )
+                                              .setEnabled(v);
+                                          if (!context.mounted) return;
+                                          if (err != null) {
+                                            showAppSnackBar(
+                                              context,
+                                              message: err,
+                                              kind: AppSnackKind.error,
+                                            );
+                                          }
+                                        }
+                                      : null,
+                                ),
+                                if (webPushEnabled) ...[
+                                  const SizedBox(height: 8),
+                                  Divider(
+                                      height: 1, color: AppColors.accentSoft),
+                                  const SizedBox(height: 8),
+                                  Wrap(
+                                    spacing: 12,
+                                    runSpacing: 4,
+                                    children: [
+                                      _CategoryCheck(
+                                        title: l10n.settingsPushChat,
+                                        value: pushCategories.chat,
+                                        onChanged: (v) => setCategory(
+                                          () => ref
+                                              .read(webPushCategoriesProvider
+                                                  .notifier)
+                                              .setCategory(chat: v),
+                                        ),
+                                      ),
+                                      _CategoryCheck(
+                                        title: l10n.settingsPushFriends,
+                                        value: pushCategories.friends,
+                                        onChanged: (v) => setCategory(
+                                          () => ref
+                                              .read(webPushCategoriesProvider
+                                                  .notifier)
+                                              .setCategory(friends: v),
+                                        ),
+                                      ),
+                                      _CategoryCheck(
+                                        title: l10n.settingsPushGames,
+                                        value: pushCategories.games,
+                                        onChanged: (v) => setCategory(
+                                          () => ref
+                                              .read(webPushCategoriesProvider
+                                                  .notifier)
+                                              .setCategory(games: v),
+                                        ),
+                                      ),
+                                      _CategoryCheck(
+                                        title: l10n.settingsPushRewards,
+                                        value: pushCategories.rewards,
+                                        onChanged: (v) => setCategory(
+                                          () => ref
+                                              .read(webPushCategoriesProvider
+                                                  .notifier)
+                                              .setCategory(rewards: v),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 28),
+                        Text(
+                          l10n.settingsAppVersion(appVersionLabel),
+                          textAlign: TextAlign.center,
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: AppColors.textSecondary
+                                        .withValues(alpha: 0.72),
+                                    fontSize: 12,
+                                    letterSpacing: 0.2,
+                                  ),
+                        ),
+                        if (appUpdate.updateAvailable) ...[
+                          const SizedBox(height: 12),
+                          Center(
+                            child: GamepadFocusBlock(
+                              radius: AppRadius.button,
+                              onActivate: openUpdate,
+                              child: AppFilledButton.icon(
+                                key: const ValueKey('settings-app-update'),
+                                onPressed: openUpdate,
+                                icon: const Icon(
+                                  Icons.system_update_alt_rounded,
+                                  size: 18,
+                                ),
+                                label: Text(l10n.appUpdateOk),
+                                style: AppButtonStyles.of(),
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
-        ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -865,14 +853,17 @@ class _LanguagePickerSheet extends StatelessWidget {
       onActivate: onSelect,
       child: AppMagnifySurface(
         fillColor: AppColors.surfaceCard,
-        child: ListTile(
-          leading: leading,
-          title: title,
-          subtitle: subtitle,
-          trailing: checked
-              ? Icon(Icons.check_rounded, color: AppColors.accentStart)
-              : null,
-          onTap: onSelect,
+        child: Material(
+          type: MaterialType.transparency,
+          child: ListTile(
+            leading: leading,
+            title: title,
+            subtitle: subtitle,
+            trailing: checked
+                ? Icon(Icons.check_rounded, color: AppColors.accentStart)
+                : null,
+            onTap: onSelect,
+          ),
         ),
       ),
     );

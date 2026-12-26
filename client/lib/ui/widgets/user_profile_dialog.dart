@@ -97,6 +97,7 @@ Future<void> showUserProfileDialog({
           ),
           child: GradientCard(
             animate: false,
+            opaque: true,
             margin: EdgeInsets.zero,
             padding: const EdgeInsets.all(14),
             child: Consumer(
@@ -265,7 +266,7 @@ Future<void> showUserProfileDialog({
                     : name.trim()[0].toUpperCase();
                 Future<void> openAvatarGallery() async {
                   if (btPeer != null) {
-                    final deviceId = btPeer!.deviceId;
+                    final deviceId = btPeer.deviceId;
                     if (deviceId.isNotEmpty) {
                       await openOfflinePeerPhotos(
                         context: dialogContext,

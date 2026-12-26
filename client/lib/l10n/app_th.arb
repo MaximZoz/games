@@ -1761,7 +1761,7 @@
   "settingsSeasonalEffectsTitle": "Seasonal background effects",
   "settingsSeasonalEffectsSubtitle": "Snow, petals, glints and leaves behind the interface",
   "settingsSimplifiedGraphicsTitle": "กราฟิกแบบง่าย",
-  "settingsSimplifiedGraphicsSubtitle": "ไม่มีอนุภาค แว่นขยาย และเอฟเฟกต์หนัก เปิดเองบนอุปกรณ์ที่อ่อน",
+  "settingsSimplifiedGraphicsSubtitle": "เปิดเพื่อซ่อนหิมะ อนุภาค แว่นขยาย และเอฟเฟกต์หนัก ปิดแล้วพื้นหลังตามฤดูจะกลับมา ไม่มีอนุภาค และเปิดเองบนอุปกรณ์ที่อ่อน",
   "homeSeasonTitle": "Season",
   "homeSeasonSubtitle": "Month wins and the seasonal reward",
   "homeSeasonRewards": "Season rewards ready to claim",

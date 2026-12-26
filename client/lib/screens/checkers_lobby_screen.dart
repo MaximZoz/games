@@ -307,33 +307,31 @@ class _CheckersLobbyScreenState extends ConsumerState<CheckersLobbyScreen> {
                 ),
             ],
           ),
-          body: GradientBackground(
-            child: SafeArea(
-              child: lobbyAsync.when(
-                skipLoadingOnReload: true,
-                skipLoadingOnRefresh: true,
-                data: (lobby) {
-                  if ((lobby.gameId ?? '').isNotEmpty) {
-                    return Center(
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.accentStart,
-                      ),
-                    );
-                  }
-                  return _buildBody(lobby, friendsAsync, isMatchmake);
-                },
-                loading: () => Center(
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppColors.accentStart,
-                  ),
+          body: SafeArea(
+            child: lobbyAsync.when(
+              skipLoadingOnReload: true,
+              skipLoadingOnRefresh: true,
+              data: (lobby) {
+                if ((lobby.gameId ?? '').isNotEmpty) {
+                  return Center(
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.accentStart,
+                    ),
+                  );
+                }
+                return _buildBody(lobby, friendsAsync, isMatchmake);
+              },
+              loading: () => Center(
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.accentStart,
                 ),
-                error: (e, _) => Center(
-                  child: Text(
-                    formatUserError(e, fallback: context.l10n.lobbyGone),
-                    style: const TextStyle(color: Colors.red),
-                  ),
+              ),
+              error: (e, _) => Center(
+                child: Text(
+                  formatUserError(e, fallback: context.l10n.lobbyGone),
+                  style: const TextStyle(color: Colors.red),
                 ),
               ),
             ),

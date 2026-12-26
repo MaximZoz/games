@@ -45,7 +45,8 @@ bool effectiveSimplifiedGraphics({
   return false;
 }
 
-/// Сезонные частицы и лупа рисуются только когда эффекты включены и графика полная.
+/// Сезонные частицы и лупа рисуются только при полной графике.
+/// [seasonalEnabled] оставлен для старых вызовов: сезон теперь = не упрощено.
 bool seasonalEffectsActive({
   required bool seasonalEnabled,
   required bool simplified,

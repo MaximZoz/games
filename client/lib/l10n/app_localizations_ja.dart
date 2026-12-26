@@ -3903,7 +3903,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => '簡易グラフィック';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'パーティクル、拡大、重い効果なし。弱い端末では自動でオンになります';
+  String get settingsSimplifiedGraphicsSubtitle => 'オンにすると雪・パーティクル・拡大・重い効果を隠します。オフにすると季節の背景が再び表示されます。弱い端末では自動でオンになります';
 
   @override
   String get homeSeasonTitle => 'Season';

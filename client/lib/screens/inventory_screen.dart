@@ -427,13 +427,16 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                       onActivate: () => Navigator.of(ctx).pop(targets[i]),
                       child: AppMagnifySurface(
                         fillColor: AppColors.surfaceCard,
-                        child: ListTile(
-                          onTap: () => Navigator.of(ctx).pop(targets[i]),
-                          title: Text(
-                            catalogTitle(
-                              targets[i].code,
-                              fallback: targets[i].title,
-                              l10n: l10n,
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: ListTile(
+                            onTap: () => Navigator.of(ctx).pop(targets[i]),
+                            title: Text(
+                              catalogTitle(
+                                targets[i].code,
+                                fallback: targets[i].title,
+                                l10n: l10n,
+                              ),
                             ),
                           ),
                         ),
@@ -684,7 +687,8 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                 )
               : items.isEmpty
                   ? Center(
-                      child: AppEmptyState(message: context.l10n.inventoryEmpty),
+                      child:
+                          AppEmptyState(message: context.l10n.inventoryEmpty),
                     )
                   : DesktopContentFrame(
                       maxWidth: 1080,
@@ -966,8 +970,7 @@ class _CollectionsBlock extends StatelessWidget {
         if (collectionsEmpty)
           Text(
             context.l10n.inventoryNoCollections,
-            style:
-                TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
           )
         else if (tileSets && isTablet(context))
           // Планшет: группы коллекций плиткой (2 в ряд).
@@ -1097,11 +1100,11 @@ class _CollectionSetFrame extends StatelessWidget {
                         onTap: onOpenShop,
                         borderRadius: BorderRadius.circular(10),
                         child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 4,
-                          horizontal: 2,
-                        ),
-                        child: header,
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 4,
+                            horizontal: 2,
+                          ),
+                          child: header,
                         ),
                       ),
                     ),
@@ -1202,116 +1205,116 @@ class _CollectionInvTile extends StatelessWidget {
                             children: [
                               ShopAnimatedEmoji(
                                 animatedName: item.animatedName ?? 'sparkles',
-                              size: 36,
-                              fallback: item.emoji,
-                            ),
-                            if (highlightGift)
-                              Positioned(
-                                right: -2,
-                                top: -2,
-                                child: Container(
-                                  width: 10,
-                                  height: 10,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.accentStart,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                        color: AppColors.surfaceCard,
-                                        width: 1.5),
-                                  ),
-                                ),
+                                size: 36,
+                                fallback: item.emoji,
                               ),
-                          ],
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      title,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.textPrimary,
-                                      ),
+                              if (highlightGift)
+                                Positioned(
+                                  right: -2,
+                                  top: -2,
+                                  child: Container(
+                                    width: 10,
+                                    height: 10,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.accentStart,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                          color: AppColors.surfaceCard,
+                                          width: 1.5),
                                     ),
                                   ),
-                                  if (highlightGift)
-                                    Container(
-                                      margin: const EdgeInsets.only(left: 6),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                        vertical: 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.accentSoft,
-                                        borderRadius:
-                                            BorderRadius.circular(999),
-                                      ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
                                       child: Text(
-                                        context.l10n.chatGift,
+                                        title,
                                         style: TextStyle(
-                                          fontSize: 10,
                                           fontWeight: FontWeight.w700,
-                                          color: AppColors.accentStart,
+                                          color: AppColors.textPrimary,
                                         ),
                                       ),
                                     ),
-                                ],
-                              ),
-                              const SizedBox(height: 2),
-                              BalanceDisplay(
-                                bronze: collectionDailyIncomeBronze(
-                                  baseBronze: item.dailyBronze,
-                                  acquiredAt: item.acquiredAt,
-                                  conditionShift: item.conditionShift,
-                                  vintageAt: item.vintageAt,
+                                    if (highlightGift)
+                                      Container(
+                                        margin: const EdgeInsets.only(left: 6),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.accentSoft,
+                                          borderRadius:
+                                              BorderRadius.circular(999),
+                                        ),
+                                        child: Text(
+                                          context.l10n.chatGift,
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.accentStart,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
                                 ),
-                                prefix: '+',
-                                perDay: true,
-                                coinSize: 14,
-                                fontSize: 12,
-                                spacing: 4,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textSecondary,
-                              ),
-                            ],
+                                const SizedBox(height: 2),
+                                BalanceDisplay(
+                                  bronze: collectionDailyIncomeBronze(
+                                    baseBronze: item.dailyBronze,
+                                    acquiredAt: item.acquiredAt,
+                                    conditionShift: item.conditionShift,
+                                    vintageAt: item.vintageAt,
+                                  ),
+                                  prefix: '+',
+                                  perDay: true,
+                                  coinSize: 14,
+                                  fontSize: 12,
+                                  spacing: 4,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
               if (onGift != null)
-              GamepadFocusBlock(
-                radius: 20,
-                shape: GamepadHighlightShape.circle,
-                onActivate: onGift,
-                child: AppIconButton(
-                  tooltip: context.l10n.inventoryGift,
-                  onPressed: onGift,
-                  icon: const Icon(Icons.card_giftcard_outlined),
-                ),
-              ),
-              if (onSell != null)
-              GamepadFocusBlock(
-                radius: 20,
-                shape: GamepadHighlightShape.circle,
-                onActivate: onSell,
-                child: KeyedSubtree(
-                  key: sellSourceKey,
+                GamepadFocusBlock(
+                  radius: 20,
+                  shape: GamepadHighlightShape.circle,
+                  onActivate: onGift,
                   child: AppIconButton(
-                    tooltip: context.l10n.inventorySell,
-                    onPressed: onSell,
-                    icon: const Icon(Icons.sell_outlined),
+                    tooltip: context.l10n.inventoryGift,
+                    onPressed: onGift,
+                    icon: const Icon(Icons.card_giftcard_outlined),
                   ),
                 ),
-              ),
+              if (onSell != null)
+                GamepadFocusBlock(
+                  radius: 20,
+                  shape: GamepadHighlightShape.circle,
+                  onActivate: onSell,
+                  child: KeyedSubtree(
+                    key: sellSourceKey,
+                    child: AppIconButton(
+                      tooltip: context.l10n.inventorySell,
+                      onPressed: onSell,
+                      icon: const Icon(Icons.sell_outlined),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -1358,8 +1361,7 @@ class _ElixirsBlock extends StatelessWidget {
         if (elixirs.isEmpty)
           Text(
             context.l10n.inventoryNoElixirs,
-            style:
-                TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
           )
         else
           for (final effect in elixirEffectOrder) ...[
@@ -1461,8 +1463,7 @@ class _EmojisBlock extends StatelessWidget {
         if (sections.isEmpty)
           Text(
             context.l10n.inventoryNoEmojis,
-            style:
-                TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
           )
         else
           for (var i = 0; i < sections.length; i++) ...[
@@ -1504,8 +1505,7 @@ class _Section extends StatelessWidget {
         if (children.isEmpty)
           Text(
             empty,
-            style:
-                TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
           )
         else if (useDesktopTiles(context))
           LayoutBuilder(
@@ -1569,41 +1569,41 @@ class _InvTile extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(14),
             child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
-            ),
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-            child: Row(
-              children: [
-                leading,
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
+              ),
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              child: Row(
+                children: [
+                  leading,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 12,
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle,
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 12,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
         ),
       ),
     );

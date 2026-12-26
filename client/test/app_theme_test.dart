@@ -21,7 +21,7 @@ void main() {
 
   tearDown(() {
     AppThemeBinding.debugReset();
-    debugAutoSimplifiedGraphics = null;
+    debugAutoSimplifiedGraphics = true;
   });
 
   test('светлая палитра совпадает с прежним оформлением', () {
@@ -164,16 +164,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('theme-dusk')), findsNothing);
     expect(find.text('Сумерки'), findsOneWidget);
-    expect(_settingsScaffold(tester).backgroundColor,
-        AppPalettes.dusk.surfaceUnified);
+    expect(_settingsScaffold(tester).backgroundColor, Colors.transparent);
+    expect(AppColors.surfaceUnified, AppPalettes.dusk.surfaceUnified);
     expect(AppColors.textPrimary, AppPalettes.dusk.textPrimary);
 
     await tester.pumpWidget(const SizedBox.shrink());
     AppThemeBinding.debugReset();
     await _pumpSettings(tester);
     expect(find.text('Сумерки'), findsOneWidget);
-    expect(_settingsScaffold(tester).backgroundColor,
-        AppPalettes.dusk.surfaceUnified);
+    expect(_settingsScaffold(tester).backgroundColor, Colors.transparent);
+    expect(AppColors.surfaceUnified, AppPalettes.dusk.surfaceUnified);
   });
 
   testWidgets('на широком экране темы стоят в ряд', (tester) async {
@@ -213,8 +213,8 @@ void main() {
     await _pumpSettings(tester);
     await tester.pump(const Duration(milliseconds: 80));
     expect(find.text('Светлая'), findsOneWidget);
-    expect(_settingsScaffold(tester).backgroundColor,
-        AppPalettes.light.surfaceUnified);
+    expect(_settingsScaffold(tester).backgroundColor, Colors.transparent);
+    expect(AppColors.surfaceUnified, AppPalettes.light.surfaceUnified);
   });
 
   testWidgets('закрытый неон виден, но не включается', (tester) async {
@@ -251,16 +251,16 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const ValueKey('theme-neon')), findsOneWidget);
-    expect(_settingsScaffold(tester).backgroundColor,
-        AppPalettes.light.surfaceUnified);
+    expect(_settingsScaffold(tester).backgroundColor, Colors.transparent);
+    expect(AppColors.surfaceUnified, AppPalettes.light.surfaceUnified);
   });
 
   testWidgets('битое значение в памяти остаётся светлой темой', (tester) async {
     SharedPreferences.setMockInitialValues({appThemePrefsKey: 'paper'});
     await _pumpSettings(tester);
     expect(find.text('Светлая'), findsOneWidget);
-    expect(_settingsScaffold(tester).backgroundColor,
-        AppPalettes.light.surfaceUnified);
+    expect(_settingsScaffold(tester).backgroundColor, Colors.transparent);
+    expect(AppColors.surfaceUnified, AppPalettes.light.surfaceUnified);
   });
 
   testWidgets('фон страницы перекрашивается вместе с темой', (tester) async {

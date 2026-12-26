@@ -9,12 +9,12 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    debugAutoSimplifiedGraphics = null;
+    debugAutoSimplifiedGraphics = true;
     AppGraphicsBinding.debugReset();
   });
 
   tearDown(() {
-    debugAutoSimplifiedGraphics = null;
+    debugAutoSimplifiedGraphics = true;
     AppGraphicsBinding.debugReset();
   });
 
@@ -41,5 +41,11 @@ void main() {
     expect(AppGraphicsBinding.simplified, isTrue);
     syncAppGraphicsBinding(seasonalEnabled: false, simplified: false);
     expect(AppGraphicsBinding.seasonalGlass, isFalse);
+  });
+
+  test('упрощённая графика по умолчанию выключена и сезон доступен', () async {
+    final notifier = SimplifiedGraphicsPreferenceNotifier();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(notifier.state, isFalse);
   });
 }

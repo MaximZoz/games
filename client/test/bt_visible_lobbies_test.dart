@@ -1,11 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
-import 'package:multigames_client/bluetooth/bt_lobby.dart';
 import 'package:multigames_client/bluetooth/bt_memory_radio.dart';
 import 'package:multigames_client/bluetooth/bt_visible_lobbies.dart';
 import 'package:multigames_client/games/checkers/checkers_offline_session.dart';
-
-import 'support/bt_test_kit.dart';
 
 void main() {
   test('btVisibleLobbies включает своё активное лобби', () async {

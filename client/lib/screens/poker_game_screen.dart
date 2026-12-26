@@ -660,6 +660,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
                     padding: const EdgeInsets.all(16),
                     child: GradientCard(
                       animate: false,
+                      opaque: true,
                       margin: EdgeInsets.zero,
                       padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
                       child: Column(
@@ -1315,6 +1316,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
                       ),
                       child: GradientCard(
                         animate: false,
+                        opaque: true,
                         margin: EdgeInsets.zero,
                         padding: EdgeInsets.fromLTRB(
                           narrow ? 16 : 20,
@@ -1420,6 +1422,7 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
               backgroundColor: Colors.transparent,
               child: GradientCard(
                 animate: false,
+                opaque: true,
                 margin: EdgeInsets.zero,
                 padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
                 child: Column(

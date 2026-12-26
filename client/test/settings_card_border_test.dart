@@ -18,7 +18,7 @@ void main() {
 
   tearDown(() {
     AppThemeBinding.debugReset();
-    debugAutoSimplifiedGraphics = null;
+    debugAutoSimplifiedGraphics = true;
   });
 
   testWidgets('карточки настроек на светлой теме в градиентной рамке',
@@ -45,7 +45,6 @@ void main() {
       'settings-language-card',
       'settings-sound-card',
       'settings-theme-card',
-      'settings-seasonal-effects-card',
       'settings-simplified-graphics-card',
       'settings-haptics-card',
       'settings-gamepad-card',
@@ -71,5 +70,9 @@ void main() {
       );
     }
     expect(find.byType(GradientBorder), findsWidgets);
+    expect(find.byKey(const ValueKey('settings-seasonal-effects-card')),
+        findsNothing);
+    expect(find.text('Сезонные эффекты фона'), findsNothing);
+    expect(find.text('Упрощённая графика'), findsOneWidget);
   });
 }

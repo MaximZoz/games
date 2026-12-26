@@ -664,24 +664,24 @@ ThemeData buildAppTheme(AppPalette palette) {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: palette.surfaceCard,
+      backgroundColor: palette.surfaceCardOpaque,
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: palette.surfaceCard,
+      backgroundColor: palette.surfaceCardOpaque,
     ),
     popupMenuTheme: PopupMenuThemeData(
-      color: palette.surfaceCard,
+      color: palette.surfaceCardOpaque,
       textStyle: TextStyle(color: palette.textPrimary),
     ),
     menuTheme: MenuThemeData(
       style: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(palette.surfaceCard),
+        backgroundColor: WidgetStatePropertyAll(palette.surfaceCardOpaque),
         surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
     ),
     dropdownMenuTheme: DropdownMenuThemeData(
       menuStyle: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(palette.surfaceCard),
+        backgroundColor: WidgetStatePropertyAll(palette.surfaceCardOpaque),
         surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
       textStyle: TextStyle(color: palette.textPrimary),
@@ -695,7 +695,7 @@ ThemeData buildAppTheme(AppPalette palette) {
     // давал белый текст на светлом экране — ошибку входа было не прочитать.
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: palette.surfaceCard,
+      backgroundColor: palette.surfaceCardOpaque,
       elevation: 6,
       contentTextStyle: TextStyle(
         color: palette.textPrimary,

@@ -212,7 +212,7 @@ void main() {
             ),
           )
           .backgroundColor,
-      AppPalettes.neon.surfaceUnified,
+      Colors.transparent,
     );
     expect(AppColors.accentStart, AppPalettes.neon.accentStart);
   });

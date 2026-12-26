@@ -130,7 +130,7 @@ class _SelectChatHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.surfaceUnified.withValues(alpha: 0.5),
+      color: Colors.transparent,
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -609,39 +609,39 @@ class _BtChatListState extends ConsumerState<_BtChatList>
                           onTap: () => context.go(btChatPath(entry.deviceId)),
                           customBorder: const CircleBorder(),
                           child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            _BtAvatar(entry: entry),
-                            if (entry.unread > 0)
-                              Positioned(
-                                right: -2,
-                                top: -2,
-                                child: Container(
-                                  key: ValueKey(
-                                    'bt-unread-${entry.deviceId}',
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 5,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.accentStart,
-                                    borderRadius: BorderRadius.circular(999),
-                                  ),
-                                  child: Text(
-                                    entry.unread > 99
-                                        ? '99+'
-                                        : '${entry.unread}',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700,
+                            clipBehavior: Clip.none,
+                            children: [
+                              _BtAvatar(entry: entry),
+                              if (entry.unread > 0)
+                                Positioned(
+                                  right: -2,
+                                  top: -2,
+                                  child: Container(
+                                    key: ValueKey(
+                                      'bt-unread-${entry.deviceId}',
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 5,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.accentStart,
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Text(
+                                      entry.unread > 99
+                                          ? '99+'
+                                          : '${entry.unread}',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                          ],
-                        ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -809,6 +809,7 @@ class _BtBlockedPeersSheet extends StatelessWidget {
         final blocked = hub.chat.blockedPeers;
         return GradientCard(
           animate: false,
+          opaque: true,
           margin: EdgeInsets.zero,
           padding: const EdgeInsets.all(12),
           child: Column(
@@ -1100,100 +1101,100 @@ class _BtChatTile extends StatelessWidget {
               onTap: onTap,
               borderRadius: BorderRadius.circular(AppRadius.card),
               child: Row(
-              children: [
-                Tooltip(
-                  message: l10n.userInfoTitle,
-                  child: MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    child: AppMagnifySurface(
-                      fillColor: Colors.transparent,
-                      child: GestureDetector(
-                        onTap: onAvatarTap,
-                        behavior: HitTestBehavior.opaque,
-                        child: _BtAvatar(entry: entry),
+                children: [
+                  Tooltip(
+                    message: l10n.userInfoTitle,
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: AppMagnifySurface(
+                        fillColor: Colors.transparent,
+                        child: GestureDetector(
+                          onTap: onAvatarTap,
+                          behavior: HitTestBehavior.opaque,
+                          child: _BtAvatar(entry: entry),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        preview,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textSecondary,
+                        const SizedBox(height: 2),
+                        Text(
+                          preview,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    if (last != null)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (last.mine) ...[
-                            _BtTicks(state: last.state, size: 15),
-                            const SizedBox(width: 3),
+                  const SizedBox(width: 8),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      if (last != null)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (last.mine) ...[
+                              _BtTicks(state: last.state, size: 15),
+                              const SizedBox(width: 3),
+                            ],
+                            Text(
+                              formatChatListDateTimeFromDateTime(last.at),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
                           ],
-                          Text(
-                            formatChatListDateTimeFromDateTime(last.at),
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textSecondary,
+                        ),
+                      if (entry.unread > 0) ...[
+                        const SizedBox(height: 6),
+                        Container(
+                          key: ValueKey('bt-unread-${entry.deviceId}'),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.accentStart,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            entry.unread > 99 ? '99+' : '${entry.unread}',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
                             ),
                           ),
-                        ],
-                      ),
-                    if (entry.unread > 0) ...[
-                      const SizedBox(height: 6),
-                      Container(
-                        key: ValueKey('bt-unread-${entry.deviceId}'),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 3,
                         ),
-                        decoration: BoxDecoration(
-                          color: AppColors.accentStart,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          entry.unread > 99 ? '99+' : '${entry.unread}',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
+                      ],
                     ],
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
         ),
       ),
     );
@@ -1371,24 +1372,24 @@ class _BtRoomToolbar extends StatelessWidget {
                 onActivate: onAvatarTap,
                 child: Tooltip(
                   message: l10n.userInfoTitle,
-                    child: MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      child: AppMagnifySurface(
-                        fillColor: Colors.transparent,
-                        child: GestureDetector(
-                          key: const ValueKey('bt-room-avatar'),
-                          onTap: onAvatarTap,
-                          behavior: HitTestBehavior.opaque,
-                          child: _BtAvatar(
-                            entry: entry,
-                            radius: 18,
-                            showNearby: entry.nearby,
-                          ),
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: AppMagnifySurface(
+                      fillColor: Colors.transparent,
+                      child: GestureDetector(
+                        key: const ValueKey('bt-room-avatar'),
+                        onTap: onAvatarTap,
+                        behavior: HitTestBehavior.opaque,
+                        child: _BtAvatar(
+                          entry: entry,
+                          radius: 18,
+                          showNearby: entry.nearby,
                         ),
                       ),
                     ),
                   ),
                 ),
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(
@@ -2125,7 +2126,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                       curve: Curves.easeOut,
                     ),
                     child: Material(
-                      color: AppColors.surfaceCard,
+                      color: AppColors.surfaceCardOpaque,
                       borderRadius: BorderRadius.circular(AppRadius.input),
                       elevation: 8,
                       clipBehavior: Clip.antiAlias,
@@ -2531,7 +2532,7 @@ class _BtChatRoomState extends ConsumerState<_BtChatRoom>
                       curve: Curves.easeOut,
                     ),
                     child: Material(
-                      color: AppColors.surfaceCard,
+                      color: AppColors.surfaceCardOpaque,
                       borderRadius: BorderRadius.circular(AppRadius.input),
                       elevation: 8,
                       clipBehavior: Clip.antiAlias,
@@ -3241,29 +3242,29 @@ class _BtReplyQuote extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(8),
           child: Container(
-          width: double.infinity,
-          margin: const EdgeInsets.only(bottom: 6),
-          padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-          decoration: BoxDecoration(
-            color: AppColors.hairline,
-            borderRadius: BorderRadius.circular(8),
-            border: Border(
-              left: BorderSide(
-                color: AppColors.accentStart,
-                width: 3,
+            width: double.infinity,
+            margin: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+            decoration: BoxDecoration(
+              color: AppColors.hairline,
+              borderRadius: BorderRadius.circular(8),
+              border: Border(
+                left: BorderSide(
+                  color: AppColors.accentStart,
+                  width: 3,
+                ),
+              ),
+            ),
+            child: Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
               ),
             ),
           ),
-          child: Text(
-            label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 12,
-            ),
-          ),
-        ),
         ),
       ),
     );
@@ -3363,24 +3364,24 @@ class _BtAlbumThumbState extends State<_BtAlbumThumb> {
             height: side,
             color: AppColors.accentSoft,
             child: _failed || _bytes == null
-              ? Center(
-                  child: Icon(
-                    Icons.broken_image_outlined,
-                    color: AppColors.textSecondary,
-                  ),
-                )
-              : Image.memory(
-                  _bytes!,
-                  fit: BoxFit.cover,
-                  width: side,
-                  height: side,
-                  errorBuilder: (_, __, ___) => Center(
+                ? Center(
                     child: Icon(
                       Icons.broken_image_outlined,
                       color: AppColors.textSecondary,
                     ),
+                  )
+                : Image.memory(
+                    _bytes!,
+                    fit: BoxFit.cover,
+                    width: side,
+                    height: side,
+                    errorBuilder: (_, __, ___) => Center(
+                      child: Icon(
+                        Icons.broken_image_outlined,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                   ),
-                ),
           ),
         ),
       ),
@@ -3765,7 +3766,7 @@ class _BtEmojiPickerSheetState extends State<_BtEmojiPickerSheet> {
             builder: (context, scrollController) {
               return Container(
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceCard,
+                  color: AppColors.surfaceCardOpaque,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
                 ),
                 child: CustomScrollView(
