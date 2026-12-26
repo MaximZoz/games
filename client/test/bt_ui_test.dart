@@ -672,7 +672,7 @@ void main() {
       await bench.close();
     });
 
-    testWidgets('тап по аватару открывает картинку соседа', (tester) async {
+    testWidgets('тап по аватару открывает карточку соседа', (tester) async {
       final bench = _Bench(tester);
       final a = bench.hub('a', name: 'Аня');
       final b = bench.hub('b', name: 'Борис')
@@ -700,9 +700,10 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('bt-room-avatar')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.byKey(const ValueKey('bt-peer-info-close')), findsNothing);
       expect(find.byType(Dialog), findsOneWidget);
-      await tester.tap(find.byType(Dialog));
+      expect(find.text('Борис'), findsWidgets);
+      expect(find.byTooltip('Закрыть'), findsWidgets);
+      await tester.tap(find.byTooltip('Закрыть'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(Dialog), findsNothing);
@@ -1110,6 +1111,10 @@ void main() {
 
       await b.disable();
       await _pumpUntil(tester, () => a.peers.isEmpty);
+      await _pumpUntil(
+        tester,
+        () => a.chat.entry(bId).nearby == false,
+      );
       bench.router!.go(btChatPath(bId));
       await tester.pump();
       await tester.pump();

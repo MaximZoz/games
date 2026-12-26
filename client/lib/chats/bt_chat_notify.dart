@@ -1,13 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
-import 'package:multigames_client/core/android_notify_map.dart';
 import 'package:multigames_client/core/locale_provider.dart';
 import 'package:multigames_client/core/local_notify.dart';
 import 'package:multigames_client/core/push_nav_paths.dart';
@@ -16,17 +14,6 @@ import 'package:multigames_client/l10n/display_names.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/shop/animated_emoji_util.dart';
 import 'package:multigames_client/ui/mobile_toolbar_provider.dart';
-
-class _BtNotifyLifecycle with WidgetsBindingObserver {
-  AppLifecycleState state = AppLifecycleState.resumed;
-  void Function(AppLifecycleState)? onChange;
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    this.state = state;
-    onChange?.call(state);
-  }
-}
 
 /// Как онлайн-баннер (`mapAndroidNotifyEvent`): только непрочитанный входящий
 /// и не на экране этого чата; повторно то же сообщение не шлём.
@@ -77,17 +64,15 @@ final btChatLocalNotifyProvider = Provider<void>((ref) {
   }
   if (kIsWeb || !localNotificationsSupported()) return;
 
+  unawaited(requestLocalNotificationPermission());
+
   final hub = ref.watch(btHubProvider);
   if (!hub.ready) return;
-
-  final lifecycle = _BtNotifyLifecycle();
-  WidgetsBinding.instance.addObserver(lifecycle);
-  ref.onDispose(() => WidgetsBinding.instance.removeObserver(lifecycle));
 
   final chat = hub.chat;
   final lastNotifiedMessageId = <String, String>{};
 
-  void scan({required bool trayOnly}) {
+  void scan() {
     if (ref.read(authStateProvider).valueOrNull == null) return;
     if (hub.phase != BtHubPhase.on) return;
     if (!btChatTrayNotifyAllowed(
@@ -97,11 +82,7 @@ final btChatLocalNotifyProvider = Provider<void>((ref) {
       return;
     }
 
-    final ios = defaultTargetPlatform == TargetPlatform.iOS;
-    if (trayOnly &&
-        !shouldShowPhoneTrayBanner(lifecycle.state, ios: ios)) {
-      return;
-    }
+    // Входящее Bluetooth-сообщение показываем на любом экране и в фоне.
 
     final path = ref.read(currentRoutePathProvider);
     final l10n = LocaleService.l10n;
@@ -162,7 +143,7 @@ final btChatLocalNotifyProvider = Provider<void>((ref) {
     }
   }
 
-  void onChatChanged() => scan(trayOnly: true);
+  void onChatChanged() => scan();
 
   chat.addListener(onChatChanged);
   hub.groupChat.addListener(onChatChanged);
@@ -170,6 +151,4 @@ final btChatLocalNotifyProvider = Provider<void>((ref) {
     chat.removeListener(onChatChanged);
     hub.groupChat.removeListener(onChatChanged);
   });
-
-  lifecycle.onChange = (_) => scan(trayOnly: true);
 });

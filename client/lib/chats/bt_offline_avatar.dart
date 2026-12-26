@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_ids.dart';
-import 'package:multigames_client/bluetooth/bt_profile_sync.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/chat_image_widgets.dart';
 import 'package:multigames_client/core/gamepad/gamepad_action.dart';
@@ -17,6 +16,8 @@ import 'package:multigames_client/profile/profile_photos.dart';
 import 'package:multigames_client/ui/app_theme.dart';
 import 'package:multigames_client/ui/avatar_memory_cache.dart';
 import 'package:multigames_client/ui/widgets/ui_kit.dart';
+
+final Set<String> _btPhotoOpens = {};
 
 /// Открыть картинку офлайн-человека. Несколько фото листаются.
 Future<void> openOfflinePeerPhotos({
@@ -36,8 +37,8 @@ Future<void> openOfflinePeerPhotos({
   if (btDevice.isNotEmpty) {
     final hub = ref.read(btHubProvider);
     if (hub.ready) {
-      var entry = hub.chat.entry(btDevice);
-      entry = await waitForBtPeerProfileOpen(ref, entry);
+      unawaited(hub.profileSync.request(btDevice, force: true));
+      final entry = hub.chat.entry(btDevice);
       final richer = btRicherAvatar(
         kindA: resolvedKind,
         valueA: resolvedValue,
@@ -145,17 +146,23 @@ Future<void> openBtEntryPhotos({
   required BtChatEntry entry,
 }) async {
   if (!context.mounted) return;
-  final hub = ref.read(btHubProvider);
-  final account = hub.ready ? hub.chat.accountIdFor(entry.deviceId) : null;
-  await openOfflinePeerPhotos(
-    context: context,
-    ref: ref,
-    name: entry.name,
-    avatarKind: entry.avatarKind,
-    avatarValue: entry.avatarValue,
-    accountId: account,
-    deviceId: entry.deviceId,
-  );
+  final key = 'photos:${entry.deviceId}';
+  if (!_btPhotoOpens.add(key)) return;
+  try {
+    final hub = ref.read(btHubProvider);
+    final account = hub.ready ? hub.chat.accountIdFor(entry.deviceId) : null;
+    await openOfflinePeerPhotos(
+      context: context,
+      ref: ref,
+      name: entry.name,
+      avatarKind: entry.avatarKind,
+      avatarValue: entry.avatarValue,
+      accountId: account,
+      deviceId: entry.deviceId,
+    );
+  } finally {
+    _btPhotoOpens.remove(key);
+  }
 }
 
 Uint8List? _avatarBytes(String kind, String? value) {

@@ -392,16 +392,34 @@ class BtMesh extends ChangeNotifier {
 
   bool _inRangeNow(String deviceId) {
     if (isConnected(deviceId)) return true;
-    if (_awaitFresh.contains(deviceId)) return false;
     final handle = _deviceHandle[deviceId];
-    if (handle == null) return false;
-    final seen = _seenAt[handle];
-    if (seen == null) return false;
-    return DateTime.now().difference(seen) <= timing.inRangeFor;
+    if (handle != null) {
+      final seen = _seenAt[handle];
+      if (seen != null &&
+          DateTime.now().difference(seen) <= timing.inRangeFor) {
+        return true;
+      }
+    }
+    // Канал только что был открыт: короткая пауза рекламы не значит «ушёл».
+    final lastLink = _lastLinkAt[deviceId];
+    if (lastLink != null &&
+        DateTime.now().difference(lastLink) <= timing.inRangeFor) {
+      return true;
+    }
+    return false;
   }
 
   void _syncRange() {
-    final ids = _deviceHandle.keys.where(_inRangeNow).toList()..sort();
+    final now = DateTime.now();
+    for (final id in _peers.keys) {
+      final handle = _deviceHandle[id];
+      if (handle != null) _seenAt[handle] = now;
+    }
+    final ids = {
+      ..._deviceHandle.keys,
+      ..._lastLinkAt.keys,
+    }.where(_inRangeNow).toList()
+      ..sort();
     final sig = ids.join(',');
     if (sig == _rangeSig) return;
     _rangeSig = sig;
@@ -436,8 +454,9 @@ class BtMesh extends ChangeNotifier {
         BtLiveSlot(
           deviceId: peer.deviceId,
           connectedAt: _connectedAt[peer.deviceId] ?? now,
-          protected: peer.deviceId == _hints.openDialog ||
-              _hints.protected.contains(peer.deviceId),
+          // Открытый канал с соседом рядом не снимаем ни ротацией,
+          // ни срочным дозвоном к другому человеку.
+          protected: true,
           lastMessageAt: _hints.heat[peer.deviceId]?.lastMessageAt,
           messagesIn10Min: _hints.heat[peer.deviceId]?.messagesIn10Min ?? 0,
         ),
@@ -448,7 +467,8 @@ class BtMesh extends ChangeNotifier {
     if (_hints.lobbyPulse) return true;
     if (deviceId == null || deviceId.isEmpty) return false;
     if (deviceId == _hints.openDialog) return true;
-    return _hints.heat[deviceId]?.unsent ?? false;
+    if (_hints.heat[deviceId]?.unsent ?? false) return true;
+    return _hints.protected.contains(deviceId);
   }
 
   List<BtWaiter> _waiters(DateTime now) {
@@ -470,12 +490,6 @@ class BtMesh extends ChangeNotifier {
       }
       if (device != null && isConnected(device)) continue;
       final heat = device == null ? null : _hints.heat[device];
-      if (device != null && _awaitFresh.contains(device)) {
-        final urgent = device == _hints.openDialog ||
-            (heat?.unsent ?? false) ||
-            lobbyPulse;
-        if (!urgent) continue;
-      }
       list.add(BtWaiter(
         handle: handle,
         deviceId: device,
@@ -505,12 +519,12 @@ class BtMesh extends ChangeNotifier {
       // id. Если стучаться навстречу с обеих сторон, каждый раз получаются
       // два канала, лишний закрывается — а на части телефонов вместе с ним
       // рвётся и основной, и всё начинается заново.
+      // Пока сосед рядом, не ждём полные yieldFor: больший id даёт меньшему
+      // один шаг форы, чтобы не открыть встречный канал и не уронить общий.
       final lostAt = _lostAt[known];
-      if (!urgent &&
-          _identity.deviceId.compareTo(known) > 0 &&
-          lostAt != null &&
-          now.difference(lostAt) < yieldFor) {
-        return;
+      if (_identity.deviceId.compareTo(known) > 0 && lostAt != null) {
+        final wait = (urgent || _inRangeNow(known)) ? timing.step : yieldFor;
+        if (now.difference(lostAt) < wait) return;
       }
     }
     if (_peers.length + _connecting.length >= maxPeers) return;
@@ -538,6 +552,8 @@ class BtMesh extends ChangeNotifier {
     final now = DateTime.now();
     _lastLinkAt[deviceId] = now;
     _lostAt[deviceId] = now;
+    final handle = _deviceHandle[deviceId];
+    if (handle != null) _seenAt[handle] = now;
     _awaitFresh.add(deviceId);
   }
 
@@ -597,12 +613,15 @@ class BtMesh extends ChangeNotifier {
       return;
     }
     final known = _handleDevice[link.handle];
+    final alreadyConnected =
+        known != null && _primary[known]?.link.isOpen == true;
     final decision = btDecideIncoming(
       gameActive: _hints.gameActive,
-      alreadyConnected:
-          known != null && _primary[known]?.link.isOpen == true,
+      alreadyConnected: alreadyConnected,
       protected: known != null &&
-          (known == _hints.openDialog || _hints.protected.contains(known)),
+          (known == _hints.openDialog ||
+              _hints.protected.contains(known) ||
+              isConnected(known)),
       occupied: _peers.length,
       maxPeers: maxPeers,
       slots: _slots(DateTime.now()),
@@ -734,23 +753,10 @@ class BtMesh extends ChangeNotifier {
       _connectedAt[peerId] = DateTime.now();
     }
     _awaitFresh.remove(peerId);
-    // Две стороны могли открыть канал одновременно, пока обе видели
-    // свободное место. Седьмого не оставляем: холодный уступает, иначе
-    // закрываем это рукопожатие.
-    final protected = peerId == _hints.openDialog ||
-        _hints.protected.contains(peerId);
-    if (fresh && _peers.length >= maxPeers && !protected) {
-      final victim = btPickVictim(
-        slots: _slots(DateTime.now()),
-        now: DateTime.now(),
-        timing: timing,
-        allowWarm: false,
-      );
-      if (victim == null) {
-        unawaited(session.link.close().catchError((Object _) {}));
-        return;
-      }
-      _release(victim);
+    // Седьмого не пускаем: уже открытые каналы с соседями рядом не снимаем.
+    if (fresh && _peers.length >= maxPeers) {
+      unawaited(session.link.close().catchError((Object _) {}));
+      return;
     }
     _peers[peerId] = peer;
     notifyListeners();
@@ -764,6 +770,11 @@ class BtMesh extends ChangeNotifier {
     final current = _primary[peerId];
     if (current == null || !current.link.isOpen) {
       _primary[peerId] = session;
+      return;
+    }
+    // Канал уже в работе: повторное входящее его не подменяет.
+    if (_peers.containsKey(peerId)) {
+      if (current != session) _retire(session);
       return;
     }
     final preferInitiator = _identity.deviceId.compareTo(peerId) < 0;

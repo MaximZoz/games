@@ -14,6 +14,7 @@ import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_profile_sync.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/chats/bt_offline_avatar.dart';
+import 'package:multigames_client/chats/bt_peer_info.dart';
 import 'package:multigames_client/chats/chat_image_pick.dart';
 import 'package:multigames_client/chats/chat_image_widgets.dart';
 import 'package:multigames_client/chats/chat_room_gamepad.dart';
@@ -454,6 +455,16 @@ class _BtChatListState extends ConsumerState<_BtChatList>
   late final StateController<Widget?> _toolbarLeading;
   Widget? _publishedToolbar;
   String _profileSyncPeerSig = '';
+  bool _openingChat = false;
+
+  void _openChat(String deviceId) {
+    if (_openingChat) return;
+    _openingChat = true;
+    context.go(btChatPath(deviceId));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _openingChat = false;
+    });
+  }
 
   void _scheduleProfileSyncForEntries(List<BtChatEntry> entries) {
     final sig = entries
@@ -606,7 +617,7 @@ class _BtChatListState extends ConsumerState<_BtChatList>
                         fillColor: Colors.transparent,
                         child: InkWell(
                           key: ValueKey('bt-chat-${entry.deviceId}'),
-                          onTap: () => context.go(btChatPath(entry.deviceId)),
+                          onTap: () => _openChat(entry.deviceId),
                           customBorder: const CircleBorder(),
                           child: Stack(
                             clipBehavior: Clip.none,
@@ -695,8 +706,7 @@ class _BtChatListState extends ConsumerState<_BtChatList>
                         entry: liveEntries[i],
                         isFirst: i == 0 && on,
                         borderAnimation: _borderAnimationController,
-                        onTap: () =>
-                            context.go(btChatPath(liveEntries[i].deviceId)),
+                        onTap: () => _openChat(liveEntries[i].deviceId),
                         onClear: () => unawaited(_clearThread(liveEntries[i])),
                         onBlock: () => unawaited(_blockPeer(liveEntries[i])),
                         onAvatarTap: () => unawaited(
@@ -1082,7 +1092,7 @@ class _BtChatTile extends StatelessWidget {
     final l10n = context.l10n;
     final last = entry.last;
     // Как онлайн: статус присутствия · превью последнего сообщения.
-    final status = entry.nearby ? l10n.btNearby : l10n.btAway;
+    final status = btPeerPresenceLabel(entry, l10n);
     final body = last == null ? null : _btPreviewText(last, l10n);
     final preview = body == null || body.isEmpty ? status : '$status · $body';
     final title = _btPeerTitle(entry.name, l10n);
@@ -1406,7 +1416,7 @@ class _BtRoomToolbar extends StatelessWidget {
                           ),
                     ),
                     Text(
-                      entry.nearby ? l10n.btNearby : l10n.btAway,
+                      btPeerPresenceLabel(entry, l10n),
                       key: const ValueKey('bt-room-status'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

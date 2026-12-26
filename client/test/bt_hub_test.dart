@@ -324,6 +324,21 @@ void main() {
     expect(a.groupChat.chat(gameId)?.chatId, btGroupChatIdFor(gameId));
   });
 
+  test('открытый канал сразу запрашивает снимок профиля соседа', () async {
+    final a = hub('a', name: 'Аня')..setOffline(true);
+    final b = hub('b', name: 'Боря')..setOffline(true);
+    await a.enable();
+    await b.enable();
+    await btWaitFor(() => a.peers.isNotEmpty && b.peers.isNotEmpty);
+    await btWaitFor(
+      () =>
+          a.hasProfileSnap(b.mesh.identity.deviceId) &&
+          b.hasProfileSnap(a.mesh.identity.deviceId),
+      reason: 'снимок профиля должен прийти без открытия «Сообщений»',
+    );
+    expect(a.chat.entry(b.mesh.identity.deviceId).name, 'Боря');
+  });
+
   test('адаптер строит адрес офлайн-экрана с числом игроков', () {
     final adapter = BtGameAdapter(
       game: 'durak',

@@ -481,7 +481,8 @@ class BleRadio implements BtRadio {
     final now = DateTime.now();
     _seen.removeWhere((_, seen) => now.difference(seen.at) > _seenFor);
     for (final entry in _seen.entries) {
-      if (_centralLinks.containsKey(entry.key)) continue;
+      // Даже при открытом канале освежаем «рядом»: иначе после обрыва
+      // слой соседей видит устаревшую рекламу и сразу ставит «не рядом».
       _sightings.add(BtSighting(handle: entry.key, rssi: entry.value.rssi));
     }
   }

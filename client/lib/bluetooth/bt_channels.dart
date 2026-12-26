@@ -13,7 +13,7 @@ class BtTiming {
     this.pauseMid = const Duration(seconds: 20),
     this.pauseLow = const Duration(seconds: 15),
     this.warmRecent = const Duration(minutes: 2),
-    this.inRangeFor = const Duration(seconds: 8),
+    this.inRangeFor = const Duration(seconds: 24),
   });
 
   /// Пауза между «снял одного» и «подключил следующего».
@@ -35,6 +35,7 @@ class BtTiming {
   final Duration warmRecent;
 
   /// Как долго реклама ещё значит «рядом», если новых сигналов нет.
+  /// Дольше паузы перезапуска сканера, чтобы короткий провал не мигал статусом.
   final Duration inRangeFor;
 
   static const fast = BtTiming(

@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_ids.dart';
-import 'package:multigames_client/bluetooth/bt_profile_sync.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/core/sfx.dart';
 import 'package:multigames_client/friends/friends_provider.dart';
@@ -34,6 +33,28 @@ const List<IconData> _btPresetAvatarIcons = [
 String btPeerDisplayTitle(String name, AppLocalizations l10n) {
   final trimmed = name.trim();
   return trimmed.isEmpty ? l10n.commonUser : trimmed;
+}
+
+/// Статус соседа: на связи, рядом или не рядом — один и тот же в списке и в комнате.
+String btPeerPresenceLabel(BtChatEntry entry, AppLocalizations l10n) {
+  if (entry.linked) return l10n.btOnLink;
+  if (entry.nearby) return l10n.btNearby;
+  return l10n.btAway;
+}
+
+final Set<String> _btExclusiveOpens = {};
+
+/// Одно нажатие — одно окно: повтор, пока то же окно открывается или открыто, пропускаем.
+Future<void> runBtExclusiveOpen(
+  String key,
+  Future<void> Function() action,
+) async {
+  if (key.isEmpty || !_btExclusiveOpens.add(key)) return;
+  try {
+    await action();
+  } finally {
+    _btExclusiveOpens.remove(key);
+  }
 }
 
 /// Аватар соседа по Bluetooth (как в списке офлайн-чатов).
@@ -136,35 +157,42 @@ Future<void> openBtPeerProfile({
   String messageFrom = 'chats',
   String? messageReturnPath,
 }) async {
-  final hub = ref.read(btHubProvider);
-  final account =
-      hub.ready ? hub.chat.accountIdFor(entry.deviceId) : null;
-  final fresh = await waitForBtPeerProfileOpen(ref, entry);
-  if (!context.mounted) return;
-  if (btIsAccountId(account)) {
-    await showUserProfileDialog(
+  await runBtExclusiveOpen('profile:${entry.deviceId}', () async {
+    final hub = ref.read(btHubProvider);
+    if (hub.ready) {
+      unawaited(
+        hub.profileSync.request(entry.deviceId, force: true),
+      );
+    }
+    final fresh = hub.ready ? hub.chat.entry(entry.deviceId) : entry;
+    final account =
+        hub.ready ? hub.chat.accountIdFor(entry.deviceId) : null;
+    if (!context.mounted) return;
+    if (btIsAccountId(account)) {
+      await showUserProfileDialog(
+        context: context,
+        ref: ref,
+        userId: account!,
+        displayName: fresh.name,
+        avatarKind: fresh.avatarKind,
+        avatarValue: fresh.avatarValue,
+        frameCode: fresh.frameCode,
+        frameColor: fresh.frameColor,
+        messageFrom: messageFrom,
+        messageReturnPath: messageReturnPath,
+        showMessageButton: showMessage,
+      );
+      return;
+    }
+    await showBtPeerInfoDialog(
       context: context,
       ref: ref,
-      userId: account!,
-      displayName: fresh.name,
-      avatarKind: fresh.avatarKind,
-      avatarValue: fresh.avatarValue,
-      frameCode: fresh.frameCode,
-      frameColor: fresh.frameColor,
+      entry: fresh,
+      showMessage: showMessage,
       messageFrom: messageFrom,
       messageReturnPath: messageReturnPath,
-      showMessageButton: showMessage,
     );
-    return;
-  }
-  await showBtPeerInfoDialog(
-    context: context,
-    ref: ref,
-    entry: entry,
-    showMessage: showMessage,
-    messageFrom: messageFrom,
-    messageReturnPath: messageReturnPath,
-  );
+  });
 }
 
 /// Карточка соседа — как профиль в онлайн-чате, без серверных разделов.
@@ -256,9 +284,10 @@ Future<void> showBtPeerInfoDialog({
                     // как в онлайн-профиле.
                     final sent = incomingRequestId == null &&
                         (queued || hasOutgoing);
-                    final status = shown.linked
-                        ? l10n.btOnLink
-                        : (shown.nearby ? l10n.btNearby : l10n.btAway);
+                    final status = btPeerPresenceLabel(shown, l10n);
+                    final snapPending = hub.ready &&
+                        shown.linked &&
+                        !hub.hasProfileSnap(shown.deviceId);
                     return Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -307,6 +336,15 @@ Future<void> showBtPeerInfoDialog({
                                   ),
                                 ),
                               ),
+                              if (snapPending)
+                                const Padding(
+                                  padding: EdgeInsets.only(top: 6),
+                                  child: SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: ThemeGradientLoader(),
+                                  ),
+                                ),
                             ],
                           ),
                         ),
