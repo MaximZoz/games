@@ -178,6 +178,26 @@ jobs:
         working-directory: client
         run: flutter pub get
 
+      # CocoaPods клонирует firebase-ios-sdk и соседние git-поды с GitHub.
+      # Без кэша каждый прогон качает их заново и ловит curl 56 / early EOF.
+      - name: Cache CocoaPods
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: cocoapods-${{ runner.os }}-${{ hashFiles('client/pubspec.lock', 'client/ios/Podfile') }}
+          restore-keys: |
+            cocoapods-${{ runner.os }}-
+
+      - name: Prepare git for CocoaPods clones
+        working-directory: .
+        shell: bash
+        run: |
+          set -euo pipefail
+          # HTTP/2 на раннерах GitHub иногда рвёт clone больших pod-репозиториев.
+          git config --global http.version HTTP/1.1
+          git config --global http.postBuffer 524288000
+          git config --global core.compression 0
+
       - name: Write GoogleService-Info.plist (optional FCM)
         working-directory: client
         env:
@@ -251,6 +271,30 @@ jobs:
       - name: Install Fastlane
         run: gem install fastlane --no-document
 
+      - name: CocoaPods install with retry
+        working-directory: client/ios
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v pod >/dev/null; then
+            gem install cocoapods --no-document
+          fi
+          if [[ ! -f Flutter/Generated.xcconfig ]]; then
+            echo "::error::Нет Flutter/Generated.xcconfig — сначала нужен flutter pub get"
+            exit 1
+          fi
+          for attempt in 1 2 3 4 5; do
+            if pod install; then
+              echo "pod install успешен (попытка $attempt)"
+              exit 0
+            fi
+            echo "pod install не удался (попытка $attempt), повтор после паузы"
+            rm -rf Pods
+            sleep $((attempt * 8))
+          done
+          echo "::error::pod install не удался после 5 попыток (часто timeout git clone с GitHub)"
+          exit 1
+
       - name: Build IPA and upload to TestFlight
         working-directory: client/ios
         env:
@@ -276,7 +320,25 @@ jobs:
           set -euo pipefail
           MATCH_GIT_BASIC_AUTHORIZATION="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 | tr -d '\n')"
           export MATCH_GIT_BASIC_AUTHORIZATION
-          fastlane ios beta
+          log="$RUNNER_TEMP/fastlane-beta.log"
+          for attempt in 1 2 3; do
+            set +e
+            fastlane ios beta 2>&1 | tee "$log"
+            status=${PIPESTATUS[0]}
+            set -e
+            if [[ "$status" -eq 0 ]]; then
+              exit 0
+            fi
+            if grep -Eq 'Error running pod install|RPC failed|early EOF|fetch-pack: invalid index-pack' "$log"; then
+              echo "Сетевой сбой CocoaPods/git clone (попытка $attempt), повтор"
+              rm -rf Pods
+              sleep $((attempt * 10))
+              continue
+            fi
+            exit "$status"
+          done
+          echo "::error::fastlane ios beta не собрал IPA после повторов pod install"
+          exit 1
 
       - name: Upload IPA artifact
         if: success()
