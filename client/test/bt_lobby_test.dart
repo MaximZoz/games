@@ -8,12 +8,16 @@ import 'package:multigames_client/bluetooth/bt_table.dart';
 import 'support/bt_test_kit.dart';
 
 class _Player {
-  _Player(BtMemoryAir air, String id) : device = BtTestDevice(air, id) {
+  _Player(
+    BtMemoryAir air,
+    String id, {
+    Duration joinTimeout = const Duration(milliseconds: 400),
+  }) : device = BtTestDevice(air, id) {
     lobby = BtLobby(
       mesh: device.mesh,
       self: () => BtSeat(deviceId: id, authId: 'user-$id', name: 'User $id'),
       retryDelay: const Duration(milliseconds: 60),
-      joinTimeout: const Duration(milliseconds: 400),
+      joinTimeout: joinTimeout,
     );
     sub = lobby.starts.listen(starts.add);
   }
@@ -225,6 +229,43 @@ void main() {
     );
     expect(a.lobby.isHost, isTrue);
     expect(b.lobby.isHost, isTrue);
+  });
+
+  test('гость вошёл через лобби — оба видят полный состав', () async {
+    final a = await join('a');
+    final b = await join('b');
+    a.open('durak', max: 3);
+    await btWaitFor(() => nearbyLobbiesOf(b.device.mesh).isNotEmpty);
+    b.open('durak', max: 3);
+    if (b.lobby.isHost) expect(b.lobby.joinHost('a'), isTrue);
+    await btWaitFor(
+      () => a.lobby.members.length == 2 && b.lobby.members.length == 2,
+    );
+    expect(a.lobby.members.map((s) => s.deviceId), ['a', 'b']);
+    expect(b.lobby.members.map((s) => s.deviceId), ['a', 'b']);
+    expect(a.lobby.isHost, isTrue);
+    expect(b.lobby.isHost, isFalse);
+  });
+
+  test('вход в лобби ждёт статус хозяина и не срывается по короткому сроку',
+      () async {
+    air = BtMemoryAir(chunkDelay: const Duration(milliseconds: 3));
+    final a = await join('a');
+    final b = _Player(
+      air,
+      'b',
+      joinTimeout: const Duration(milliseconds: 40),
+    );
+    players.add(b);
+    await b.device.mesh.start();
+    b.open('durak', max: 3);
+    expect(b.lobby.joinHost('a'), isTrue);
+    a.open('durak', max: 3);
+    await btWaitFor(
+      () => a.lobby.members.length == 2 && b.lobby.members.length == 2,
+      timeout: const Duration(seconds: 8),
+    );
+    expect(b.lobby.members.map((s) => s.deviceId).toSet(), {'a', 'b'});
   });
 
   test('полный стол не зовёт третьего', () async {

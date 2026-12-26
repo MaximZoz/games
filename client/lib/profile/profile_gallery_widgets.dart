@@ -251,6 +251,15 @@ class ProfileAvatarHeroImage extends StatelessWidget {
           alignment: Alignment.center,
         );
       }
+      if ((avatarValue ?? '').trim().isEmpty) {
+        return const Center(
+          child: SizedBox(
+            width: 28,
+            height: 28,
+            child: ThemeGradientLoader(),
+          ),
+        );
+      }
     }
     final glyph = letter.trim().isEmpty ? '?' : letter.trim()[0].toUpperCase();
     return AspectRatio(

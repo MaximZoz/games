@@ -2029,6 +2029,28 @@ void main() {
       expect(OfflineCheckersRegistry.instance.current, isNull);
       await bench.close();
     });
+
+    testWidgets('нажатие на себя в офлайн-лобби ничего не открывает',
+        (tester) async {
+      final bench = _Bench(tester);
+      final a = bench.hub('a', name: 'Аня');
+      await a.init();
+      await a.enable();
+      await bench.pump(a, start: '/games/checkers/bluetooth');
+      await _pumpUntil(tester, () => a.lobby.active);
+      await tester.pump();
+
+      expect(find.text('Аня'), findsWidgets);
+      await tester.tap(find.text('Аня').first);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(find.text('Не рядом'), findsNothing);
+      expect(find.text('?'), findsNothing);
+      expect(find.byKey(const ValueKey('bt-peer-info-close')), findsNothing);
+      expect(tester.takeException(), isNull);
+      await bench.close();
+    });
   });
 
   group('соперник по Bluetooth за столом', () {

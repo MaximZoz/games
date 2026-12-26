@@ -330,11 +330,16 @@ class _GamePlayerAvatarState extends State<GamePlayerAvatar> {
     final value = _value ?? widget.avatarValue;
     final r = widget.compact ? 18.0 : 22.0;
     Widget avatar;
-    if (kind == 'file' && value != null && value.trim().isNotEmpty) {
-      final img = AvatarMemoryCache.fromAvatarValue(value);
-      avatar = img != null
-          ? CircleAvatar(radius: r, backgroundImage: img)
-          : _letter(r);
+    if (kind == 'file') {
+      final raw = value?.trim() ?? '';
+      if (raw.isEmpty) {
+        avatar = _loading(r);
+      } else {
+        final img = AvatarMemoryCache.fromAvatarValue(value);
+        avatar = img != null
+            ? CircleAvatar(radius: r, backgroundImage: img)
+            : _letter(r);
+      }
     } else if (kind == 'preset' && value != null) {
       final idx = int.tryParse(value);
       avatar = (idx != null && idx >= 0 && idx < _presetAvatarIcons.length)
@@ -355,6 +360,18 @@ class _GamePlayerAvatarState extends State<GamePlayerAvatar> {
       frameColor: widget.frameColor,
       animate: false,
       child: avatar,
+    );
+  }
+
+  Widget _loading(double r) {
+    return CircleAvatar(
+      radius: r,
+      backgroundColor: AppColors.accentSoft,
+      child: SizedBox(
+        width: r,
+        height: r,
+        child: const ThemeGradientLoader(),
+      ),
     );
   }
 

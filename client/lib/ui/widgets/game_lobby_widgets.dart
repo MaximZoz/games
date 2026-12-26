@@ -549,13 +549,16 @@ class LobbyPlayerAvatar extends StatelessWidget {
     const size = 40.0;
     const radius = size / 2;
     Widget avatar;
-    if (player.avatarKind == 'file' &&
-        player.avatarValue != null &&
-        player.avatarValue!.trim().isNotEmpty) {
-      final img = AvatarMemoryCache.fromAvatarValue(player.avatarValue!);
-      avatar = img == null
-          ? _letterAvatar(radius)
-          : CircleAvatar(radius: radius, backgroundImage: img);
+    if (player.avatarKind == 'file') {
+      final value = player.avatarValue?.trim() ?? '';
+      if (value.isEmpty) {
+        avatar = _loadingAvatar(radius);
+      } else {
+        final img = AvatarMemoryCache.fromAvatarValue(value);
+        avatar = img == null
+            ? _letterAvatar(radius)
+            : CircleAvatar(radius: radius, backgroundImage: img);
+      }
     } else if (player.avatarKind == 'preset' && player.avatarValue != null) {
       final idx = int.tryParse(player.avatarValue!);
       avatar = idx != null && idx >= 0 && idx < kLobbyPresetAvatarIcons.length
@@ -579,6 +582,18 @@ class LobbyPlayerAvatar extends StatelessWidget {
       frameColor: player.frameColor,
       animate: false,
       child: avatar,
+    );
+  }
+
+  Widget _loadingAvatar(double radius) {
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: AppColors.accentSoft,
+      child: SizedBox(
+        width: radius,
+        height: radius,
+        child: const ThemeGradientLoader(),
+      ),
     );
   }
 

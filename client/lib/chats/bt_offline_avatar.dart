@@ -58,7 +58,19 @@ Future<void> openOfflinePeerPhotos({
     if (photoCount <= 0) {
       photoCount = await _cachedPhotoCount(account);
     }
-    if (isProfileFileAvatar(resolvedKind, resolvedValue) || photoCount > 0) {
+    if (photoCount <= 0) {
+      photoCount = await _cachedPhotoMetaCount(account);
+    }
+    var snapPending = false;
+    if (btDevice.isNotEmpty) {
+      final hub = ref.read(btHubProvider);
+      snapPending = hub.ready &&
+          hub.mesh.isConnected(btDevice) &&
+          !hub.hasProfileSnap(btDevice);
+    }
+    if (isProfileFileAvatar(resolvedKind, resolvedValue) ||
+        photoCount > 0 ||
+        snapPending) {
       if (!context.mounted) return;
       await showProfilePhotosGallery(
         context: context,
@@ -190,6 +202,14 @@ Future<int> _cachedPhotoCount(String userId) async {
       if (bytes == null || bytes.isEmpty) return 0;
     }
     return metas.length;
+  } catch (_) {}
+  return 0;
+}
+
+Future<int> _cachedPhotoMetaCount(String userId) async {
+  try {
+    final metas = await OfflineDiskCache.loadPeerProfilePhotos(userId);
+    return metas?.length ?? 0;
   } catch (_) {}
   return 0;
 }

@@ -49,7 +49,6 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
   StreamSubscription<BtLobbyStart>? _startSub;
   StreamSubscription<BtLobbyInvite>? _inviteSub;
   bool _opening = false;
-  bool _joinTried = false;
   bool _heldLobby = false;
 
   Map<String, String> get _settings =>
@@ -93,8 +92,10 @@ class _BtLobbyScreenState extends ConsumerState<BtLobbyScreen> {
     }
     if (hub.lobby.active) _heldLobby = true;
     final join = _joinHostId;
-    if (join != null && !_joinTried) {
-      _joinTried = true;
+    if (join != null &&
+        hub.lobby.active &&
+        hub.lobby.isHost &&
+        !hub.lobby.joining) {
       hub.lobby.joinHost(join);
     }
   }
@@ -361,6 +362,8 @@ class _LobbyBody extends ConsumerWidget {
       }
     }
     if (seat == null) return;
+    // Свой телефон не сосед: карточка открылась бы пустой, с «?» и «Не рядом».
+    if (seat.deviceId == hub.mesh.identity.deviceId) return;
     unawaited(openBtPeerProfile(
       context: context,
       ref: ref,
