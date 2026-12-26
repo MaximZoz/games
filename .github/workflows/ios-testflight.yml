@@ -217,21 +217,47 @@ jobs:
           wrap_git() {
             local git_path="$1"
             local real_path="${git_path}.real-for-pods"
-            if [[ ! -x "$git_path" ]]; then
+            if [[ -z "$git_path" || ! -x "$git_path" ]]; then
               return 0
             fi
             if [[ -x "$real_path" ]]; then
               return 0
             fi
-            sudo mv "$git_path" "$real_path"
-            sed "s|__REAL_GIT__|${real_path}|g" .github/scripts/git-retry-wrapper.sh \
-              | sudo tee "$git_path" >/dev/null
+            # /usr/bin на macOS лежит на системном томе SIP: sudo mv туда нельзя.
+            # Пропуск такого git не должен валить весь шаг — Homebrew git
+            # в /usr/local/bin остаётся обёрнутым, его и зовёт CocoaPods.
+            if ! sudo mv "$git_path" "$real_path"; then
+              echo "Skip wrapping $git_path: cannot replace binary"
+              return 0
+            fi
+            if ! sed "s|__REAL_GIT__|${real_path}|g" .github/scripts/git-retry-wrapper.sh \
+              | sudo tee "$git_path" >/dev/null; then
+              sudo mv "$real_path" "$git_path" || true
+              echo "Skip wrapping $git_path: cannot install wrapper"
+              return 0
+            fi
             sudo chmod +x "$git_path"
             echo "Wrapped $git_path with clone/fetch retries"
           }
           wrap_git /usr/local/bin/git
+          wrap_git /opt/homebrew/bin/git
           wrap_git /usr/bin/git
-          wrap_git "$(command -v git)"
+          wrap_git "$(command -v git || true)"
+          real_git="$(command -v git)"
+          if [[ -x "${real_git}.real-for-pods" ]]; then
+            real_git="${real_git}.real-for-pods"
+          elif [[ -x /usr/local/bin/git.real-for-pods ]]; then
+            real_git=/usr/local/bin/git.real-for-pods
+          elif [[ -x /opt/homebrew/bin/git.real-for-pods ]]; then
+            real_git=/opt/homebrew/bin/git.real-for-pods
+          fi
+          shim_dir="${RUNNER_TEMP}/git-retry-bin"
+          mkdir -p "$shim_dir"
+          sed "s|__REAL_GIT__|${real_git}|g" .github/scripts/git-retry-wrapper.sh > "$shim_dir/git"
+          chmod +x "$shim_dir/git"
+          echo "$shim_dir" >> "$GITHUB_PATH"
+          "$real_git" --version
+          git --version
 
       - name: Write GoogleService-Info.plist (optional FCM)
         working-directory: client

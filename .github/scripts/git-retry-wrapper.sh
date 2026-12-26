@@ -29,7 +29,7 @@ while true; do
     exit "$status"
   fi
   echo "git $cmd failed (attempt $attempt/$max), retry" >&2
-  if [[ -n "$dest" && "$dest" != -* && -e "$dest" ]]; then
+  if [[ -n "$dest" && "$dest" != -* && "$dest" != "." && "$dest" != "/" && "$dest" != *"://"* && -e "$dest" ]]; then
     rm -rf "$dest"
   fi
   sleep $((attempt * 4))
