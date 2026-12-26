@@ -22,6 +22,42 @@ import 'package:multigames_client/games/poker/poker_offline_session.dart';
 import 'package:multigames_client/games/uno/uno_offline_session.dart';
 import 'package:multigames_client/ui/mobile_toolbar_provider.dart';
 
+/// Память хода живёт дольше провайдера: хаб часто шлёт notifyListeners.
+class BtGameTurnNotifyMemory {
+  bool wasMyTurn = false;
+  String? lastGameId;
+
+  /// true — ход только что стал моим, повтор того же хода гасится.
+  bool note({required bool isMyTurn, String? gameId}) {
+    final id = (gameId ?? '').trim();
+    final sameGame = id.isEmpty || id == lastGameId;
+    final was = sameGame && wasMyTurn;
+    wasMyTurn = isMyTurn;
+    if (id.isNotEmpty) lastGameId = id;
+    if (!isMyTurn) return false;
+    return !was;
+  }
+
+  void clear() {
+    wasMyTurn = false;
+    lastGameId = null;
+  }
+}
+
+final BtGameTurnNotifyMemory btGameTurnNotifyMemory = BtGameTurnNotifyMemory();
+
+/// Как онлайн-мост: баннер только когда ход впервые стал моим.
+@visibleForTesting
+bool shouldShowBtGameTurnNotification({
+  required bool becameMyTurn,
+  required bool watchingBoard,
+  required bool background,
+}) {
+  if (!becameMyTurn) return false;
+  if (!background && watchingBoard) return false;
+  return true;
+}
+
 /// Ход в Bluetooth-партии: локальный баннер, как `game_turn_*` у онлайн-стола.
 final btGameTurnLocalNotifyProvider = Provider<void>((ref) {
   if (!ref.watch(btSupportedProvider)) return;
@@ -29,11 +65,12 @@ final btGameTurnLocalNotifyProvider = Provider<void>((ref) {
 
   unawaited(requestLocalNotificationPermission());
 
-  final hub = ref.watch(btHubProvider);
-  if (!hub.ready) return;
+  // Не watch всего хаба: его notifyListeners иначе пересоздаёт провайдер
+  // и снова показывает тот же ход.
+  final ready = ref.watch(btHubProvider.select((h) => h.ready));
+  if (!ready) return;
+  final hub = ref.read(btHubProvider);
 
-  var wasMyTurn = false;
-  String? lastGameId;
   final sessions = <Listenable>[];
   late final void Function() scan;
 
@@ -47,23 +84,20 @@ final btGameTurnLocalNotifyProvider = Provider<void>((ref) {
   scan = () {
     if (ref.read(authStateProvider).valueOrNull == null) return;
     if (!hub.inTable) {
-      wasMyTurn = false;
-      lastGameId = null;
+      btGameTurnNotifyMemory.clear();
       return;
     }
     final snap = currentBtTableTurn(
       meId: ref.read(authStateProvider).valueOrNull?.id,
     );
     if (snap == null || snap.isOver) {
-      wasMyTurn = false;
-      lastGameId = snap?.gameId;
+      btGameTurnNotifyMemory.note(isMyTurn: false, gameId: snap?.gameId);
       return;
     }
-    final same = lastGameId == snap.gameId;
-    final became = snap.isMyTurn && !(same && wasMyTurn);
-    wasMyTurn = snap.isMyTurn;
-    lastGameId = snap.gameId;
-    if (!became) return;
+    final became = btGameTurnNotifyMemory.note(
+      isMyTurn: snap.isMyTurn,
+      gameId: snap.gameId,
+    );
 
     // Онлайн-мост уже шлёт game_turn, если пуш игр включён.
     if (ref.read(webPushEnabledProvider) &&
@@ -74,7 +108,11 @@ final btGameTurnLocalNotifyProvider = Provider<void>((ref) {
     final path = ref.read(currentRoutePathProvider);
     final life = WidgetsBinding.instance.lifecycleState;
     final background = life != null && life != AppLifecycleState.resumed;
-    if (!background && GameAwaySfx.isWatchingBoard(path, snap.gameId)) {
+    if (!shouldShowBtGameTurnNotification(
+      becameMyTurn: became,
+      watchingBoard: GameAwaySfx.isWatchingBoard(path, snap.gameId),
+      background: background,
+    )) {
       return;
     }
 

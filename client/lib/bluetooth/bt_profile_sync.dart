@@ -36,6 +36,8 @@ class BtProfileSync {
   final Map<String, String?> _pendingRequest = {};
   final Map<String, List<Uint8List?>> _photoChunkSlots = {};
   final Map<String, List<Uint8List?>> _avatarChunkSlots = {};
+  final Map<String, List<InventoryItem>> _showcaseAcc = {};
+  final Map<String, List<ProfilePhotoMeta>> _photosAcc = {};
   static const Duration _requestCooldown = Duration(seconds: 25);
   late final void Function() _meshChanged = _onMeshChanged;
 
@@ -356,6 +358,12 @@ class BtProfileSync {
   Future<void> _applySnapshot(String deviceId, Map<String, dynamic> body) async {
     final account = (body['uid'] ?? '').toString();
     if (!btIsAccountId(account)) return;
+    // Новая передача начинается с имени: копим витрину и фото с нуля,
+    // иначе следующий кусок затрёт предыдущий.
+    if (body.containsKey('name') || body.containsKey('ak')) {
+      _showcaseAcc[account] = <InventoryItem>[];
+      _photosAcc[account] = <ProfilePhotoMeta>[];
+    }
     final capsRaw = body['caps'];
     if (capsRaw is Map) {
       try {
@@ -406,7 +414,12 @@ class BtProfileSync {
             .where((e) => e.code.isNotEmpty)
             .toList();
         if (items.isNotEmpty) {
-          await OfflineDiskCache.savePeerShowcase(account, items);
+          final merged = mergePeerShowcase(
+            _showcaseAcc[account] ?? const [],
+            items,
+          );
+          _showcaseAcc[account] = merged;
+          await OfflineDiskCache.savePeerShowcase(account, merged);
         }
       } catch (_) {}
     }
@@ -437,7 +450,12 @@ class BtProfileSync {
           );
         }
         if (metas.isNotEmpty) {
-          await OfflineDiskCache.savePeerProfilePhotos(account, metas);
+          final merged = mergePeerProfilePhotos(
+            _photosAcc[account] ?? const [],
+            metas,
+          );
+          _photosAcc[account] = merged;
+          await OfflineDiskCache.savePeerProfilePhotos(account, merged);
         }
       } catch (_) {}
     }
@@ -598,6 +616,42 @@ class BtProfileSync {
       parts.add({'uid': uid});
     }
     return parts;
+  }
+
+  /// Куски витрины из разных фоновых частей складываются, а не затирают друг друга.
+  @visibleForTesting
+  static List<InventoryItem> mergePeerShowcase(
+    List<InventoryItem> previous,
+    List<InventoryItem> incoming,
+  ) {
+    final byCode = <String, InventoryItem>{
+      for (final item in previous)
+        if (item.code.isNotEmpty) item.code: item,
+    };
+    for (final item in incoming) {
+      if (item.code.isEmpty) continue;
+      byCode[item.code] = item;
+    }
+    return byCode.values.toList();
+  }
+
+  /// Куски списка фото складываются по id, порядок слотов сохраняется.
+  @visibleForTesting
+  static List<ProfilePhotoMeta> mergePeerProfilePhotos(
+    List<ProfilePhotoMeta> previous,
+    List<ProfilePhotoMeta> incoming,
+  ) {
+    final byId = <String, ProfilePhotoMeta>{
+      for (final photo in previous)
+        if (photo.id.isNotEmpty) photo.id: photo,
+    };
+    for (final photo in incoming) {
+      if (photo.id.isEmpty) continue;
+      byId[photo.id] = photo;
+    }
+    final merged = byId.values.toList()
+      ..sort((a, b) => a.slot.compareTo(b.slot));
+    return merged;
   }
 
   static List<Map<String, dynamic>> _avatarWireParts({
