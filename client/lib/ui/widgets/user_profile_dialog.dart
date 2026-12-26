@@ -21,7 +21,9 @@ import 'package:multigames_client/core/gamepad/gamepad_ui.dart';
 import 'package:multigames_client/core/presence_provider.dart';
 import 'package:multigames_client/friends/friends_provider.dart';
 import 'package:multigames_client/friends/friends_repository.dart';
+import 'package:multigames_client/games/games_provider.dart';
 import 'package:multigames_client/games/head_to_head_section.dart';
+import 'package:multigames_client/pets/pets_provider.dart';
 import 'package:multigames_client/l10n/display_names.dart';
 import 'package:multigames_client/l10n/l10n.dart';
 import 'package:multigames_client/profile/profile_gallery_widgets.dart';
@@ -109,6 +111,9 @@ Future<void> showUserProfileDialog({
                     if (prev != next) {
                       ref.invalidate(profilePhotosProvider(id));
                       ref.invalidate(peerCollectionsShowcaseProvider(id));
+                      ref.invalidate(gameStatsProvider(id));
+                      ref.invalidate(headToHeadProvider(id));
+                      ref.invalidate(peerPetProvider(id));
                     }
                   },
                 );
@@ -523,6 +528,19 @@ Future<void> showUserProfileDialog({
                           ),
                         ),
                       ],
+                      if (btPeer != null &&
+                          btPeer.linked &&
+                          !hub.hasProfileSnap(btPeer.deviceId))
+                        const Padding(
+                          padding: EdgeInsets.only(top: 12),
+                          child: Center(
+                            child: SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: ThemeGradientLoader(),
+                            ),
+                          ),
+                        ),
                       HeadToHeadSection(
                         opponentId: id,
                         opponentName: name,

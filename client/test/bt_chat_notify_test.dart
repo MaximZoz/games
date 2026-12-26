@@ -49,6 +49,31 @@ void main() {
     );
   });
 
+  test('баннер Bluetooth-чата не ждёт открытия раздела «Сообщения»', () {
+    final entry = BtChatEntry(
+      deviceId: 'peer-2',
+      name: 'Boris',
+      avatarKind: 'letter',
+      avatarValue: 'B',
+      nearby: true,
+      unread: 1,
+      last: BtChatMessage(
+        id: 'm3',
+        mine: false,
+        text: 'hello',
+        at: DateTime.utc(2026, 1, 3),
+      ),
+    );
+    expect(
+      shouldShowBtChatTrayNotification(
+        entry: entry,
+        currentPath: '/games',
+        lastNotifiedMessageId: null,
+      ),
+      isTrue,
+    );
+  });
+
   test('баннер для непрочитанного входящего вне комнаты', () {
     final entry = BtChatEntry(
       deviceId: 'peer-1',

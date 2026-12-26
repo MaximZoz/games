@@ -7,6 +7,7 @@ import 'package:multigames_client/achievements/achievements_provider.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/auth/auth_repository.dart';
 import 'package:multigames_client/chats/bt_offline_avatar.dart';
+import 'package:multigames_client/chats/bt_peer_info.dart';
 import 'package:multigames_client/bluetooth/bt_group_chat.dart';
 import 'package:multigames_client/chats/chat_image_pick.dart';
 import 'package:multigames_client/chats/chat_image_widgets.dart';
@@ -2652,13 +2653,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
       if (hub.phase != BtHubPhase.on) {
         statusText = null;
       } else {
-        final linked =
-            device != null && hub.ready && hub.mesh.isConnected(device);
-        final inRange = linked ||
-            (device != null && hub.ready && hub.mesh.isInRange(device));
-        statusText = linked
-            ? context.l10n.btOnLink
-            : (inRange ? context.l10n.btNearby : context.l10n.btAway);
+        statusText = device != null && hub.ready
+            ? btPeerPresenceLabel(hub.chat.entry(device), context.l10n)
+            : context.l10n.btAway;
       }
     } else if (isGroup || presence == null) {
       statusText = null;

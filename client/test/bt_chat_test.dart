@@ -134,7 +134,7 @@ void main() {
     await btSettle();
     expect(a.chat.messages('b').map((m) => m.state),
         everyElement(BtChatState.waiting));
-    expect(a.chat.entries.single.nearby, isFalse);
+    await btWaitFor(() => a.chat.entries.single.nearby == false);
 
     air.setReachable('addr-a', 'addr-b', true);
     await btWaitFor(() => b.chat.messages('a').length == 2);
@@ -216,6 +216,7 @@ void main() {
 
     air.setReachable('addr-a', 'addr-c', false);
     await btWaitFor(() => !a.device.mesh.isConnected('c'));
+    await btWaitFor(() => a.chat.entry('c').nearby == false);
     expect(a.chat.entries.map((e) => e.name), ['Боря', 'Вика']);
   });
 
@@ -831,6 +832,7 @@ void main() {
 
     air.setReachable('addr-a', 'addr-b', false);
     await btWaitFor(() => a.device.mesh.peers.isEmpty);
+    await btWaitFor(() => a.chat.entries.single.nearby == false);
     final away = a.chat.entries.single;
     expect(away.linked, isFalse);
     expect(away.nearby, isFalse);

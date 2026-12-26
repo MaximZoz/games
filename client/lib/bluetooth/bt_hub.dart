@@ -178,6 +178,10 @@ class BtHub extends ChangeNotifier {
   /// Меняется при каждом входящем profile snap — для инвалидации UI.
   int get profileSnapSeq => _profileSnapSeq;
   int _profileSnapSeq = 0;
+  final Set<String> _profileSnapPeers = {};
+
+  /// Снимок профиля этого соседа уже приходил по открытому каналу.
+  bool hasProfileSnap(String deviceId) => _profileSnapPeers.contains(deviceId);
 
   String? get groupChatId => btLiveGroupChatId;
 
@@ -308,6 +312,7 @@ class BtHub extends ChangeNotifier {
     final mesh = _mesh;
     if (chat != null) chat.applyProfileSnap(deviceId, body);
     mesh?.applyProfileSnap(deviceId, body);
+    _profileSnapPeers.add(deviceId);
     _profileSnapSeq++;
     if (!_disposed) notifyListeners();
   }

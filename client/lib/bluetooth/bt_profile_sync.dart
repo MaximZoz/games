@@ -56,7 +56,17 @@ class BtProfileSync {
 
   void _onMeshChanged() {
     final mesh = _mesh;
-    if (mesh == null || _pendingRequest.isEmpty) return;
+    if (mesh == null) return;
+    final viewer = _hub.profile.authId;
+    for (final peer in mesh.peers) {
+      unawaited(
+        request(
+          peer.deviceId,
+          viewerAccountId: viewer.isEmpty ? null : viewer,
+        ),
+      );
+    }
+    if (_pendingRequest.isEmpty) return;
     final pending = Map<String, String?>.from(_pendingRequest);
     for (final entry in pending.entries) {
       if (!mesh.isConnected(entry.key)) continue;
@@ -592,7 +602,8 @@ Future<bool> btPeerGalleryContentReady(
   return snapSeen;
 }
 
-/// Дождаться snap/av/pb перед открытием лупы или галереи.
+/// Запросить снимок и сразу вернуть уже известные данные соседа.
+/// Окно больше не ждёт полный snap и всю галерею.
 Future<BtChatEntry> waitForBtPeerProfileOpen(
   WidgetRef ref,
   BtChatEntry entry, {
@@ -601,47 +612,9 @@ Future<BtChatEntry> waitForBtPeerProfileOpen(
   final deviceId = entry.deviceId;
   if (deviceId.isEmpty) return entry;
   final hub = ref.read(btHubProvider);
-  final startSeq = hub.ready ? hub.profileSnapSeq : 0;
-  var snapSeen = hub.ready && hub.profileSnapSeq > startSeq;
-  if (await btPeerGalleryContentReady(
-    ref,
-    deviceId,
-    snapSeen: snapSeen,
-  )) {
-    return hub.ready ? hub.chat.entry(deviceId) : entry;
+  if (hub.ready) {
+    unawaited(hub.profileSync.request(deviceId, force: true));
+    return hub.chat.entry(deviceId);
   }
-  await requestBtProfileSync(ref, deviceId, force: true);
-  final deadline = DateTime.now().add(timeout);
-  var pbDeadline = deadline;
-  var extendedPbWait = false;
-  while (DateTime.now().isBefore(pbDeadline)) {
-    final h = ref.read(btHubProvider);
-    if (h.ready) {
-      if (h.profileSnapSeq > startSeq) snapSeen = true;
-      if (await btPeerGalleryContentReady(
-        ref,
-        deviceId,
-        snapSeen: snapSeen,
-      )) {
-        return h.chat.entry(deviceId);
-      }
-      if (snapSeen && !extendedPbWait) {
-        extendedPbWait = true;
-        var extra = const Duration(seconds: 6);
-        final account = h.chat.accountIdFor(deviceId);
-        if (btIsAccountId(account)) {
-          final metas = await OfflineDiskCache.loadPeerProfilePhotos(account!);
-          final slots = metas?.length ?? 0;
-          if (slots > 0) {
-            extra = Duration(seconds: 6 + slots * 4);
-          }
-        }
-        final cap = DateTime.now().add(extra);
-        if (cap.isAfter(pbDeadline)) pbDeadline = cap;
-      }
-    }
-    await Future<void>.delayed(const Duration(milliseconds: 100));
-  }
-  final after = ref.read(btHubProvider);
-  return after.ready ? after.chat.entry(deviceId) : entry;
+  return entry;
 }

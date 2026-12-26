@@ -286,6 +286,40 @@ void main() {
     expect(a.mesh.peers, isEmpty);
   });
 
+  test('короткий обрыв не делает соседа «не рядом», канал поднимается сразу',
+      () async {
+    final a = device('a');
+    final b = device('b');
+    await a.mesh.start();
+    await b.mesh.start();
+    await btWaitFor(() => a.mesh.isConnected('b') && b.mesh.isConnected('a'));
+    expect(a.mesh.isInRange('b'), isTrue);
+
+    air.setReachable('addr-a', 'addr-b', false);
+    await btWaitFor(() => !a.mesh.isConnected('b'));
+    expect(a.mesh.isInRange('b'), isTrue,
+        reason: 'сразу после обрыва сосед ещё считается рядом');
+
+    air.setReachable('addr-a', 'addr-b', true);
+    await btWaitFor(() => a.mesh.isConnected('b') && b.mesh.isConnected('a'));
+    expect(a.mesh.isInRange('b'), isTrue);
+  });
+
+  test('открытый канал между двумя рядом не рвётся, пока оба на связи',
+      () async {
+    final a = device('a');
+    final b = device('b');
+    await a.mesh.start();
+    await b.mesh.start();
+    await btWaitFor(() => a.mesh.isConnected('b') && b.mesh.isConnected('a'));
+    var lost = 0;
+    a.mesh.peerLost.listen((_) => lost++);
+    await btSettle(500);
+    expect(lost, 0);
+    expect(a.mesh.isConnected('b'), isTrue);
+    expect(b.mesh.isConnected('a'), isTrue);
+  });
+
   test('восьмой сосед не получает седьмой канал', () async {
     final devices = [for (var i = 0; i < 8; i++) device('n$i')];
     for (final item in devices) {

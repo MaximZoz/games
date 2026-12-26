@@ -1110,6 +1110,10 @@ void main() {
 
       await b.disable();
       await _pumpUntil(tester, () => a.peers.isEmpty);
+      await _pumpUntil(
+        tester,
+        () => a.chat.entry(bId).nearby == false,
+      );
       bench.router!.go(btChatPath(bId));
       await tester.pump();
       await tester.pump();

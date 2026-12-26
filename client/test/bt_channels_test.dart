@@ -247,6 +247,22 @@ void main() {
     expect(choice.dialHandle, 'h-need');
   });
 
+  test('полный набор защищённых каналов не снимается ради нового соседа', () {
+    final choice = btChooseLink(
+      now: t0,
+      maxPeers: 6,
+      slots: [
+        for (var i = 0; i < 6; i++) slot('p$i', protected: true),
+      ],
+      waiters: [unknown('h-new', rssi: 90)],
+      schedule: const BtSchedule(),
+      gameActive: false,
+      timing: timing,
+    );
+    expect(choice.dropId, isNull);
+    expect(choice.dialHandle, isNull);
+  });
+
   test('при полном наборе открытый диалог не отдают под неотправленное', () {
     final choice = btChooseLink(
       now: t0,
