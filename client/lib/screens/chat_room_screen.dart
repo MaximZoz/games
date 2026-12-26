@@ -2483,16 +2483,31 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen>
     if (_isBtRoom) {
       final deviceId = btChatDeviceId(widget.chatID);
       if (deviceId != null) {
-        for (final entry in ref.read(btHubProvider).chat.entries) {
-          if (entry.deviceId == deviceId) {
-            await openBtEntryPhotos(
-              context: context,
-              ref: ref,
-              entry: entry,
-            );
-            return;
-          }
-        }
+        final hub = ref.read(btHubProvider);
+        final live = hub.ready ? hub.chat.entry(deviceId) : null;
+        final name = (live?.name.trim().isNotEmpty == true)
+            ? live!.name
+            : _peerTitle(user);
+        await openBtPeerProfile(
+          context: context,
+          ref: ref,
+          entry: BtChatEntry(
+            deviceId: deviceId,
+            name: name,
+            avatarKind: live?.avatarKind ?? user.avatarKind,
+            avatarValue: live?.avatarValue ?? user.avatarValue,
+            frameCode: live?.frameCode ?? user.frameCode,
+            frameColor: live?.frameColor ?? user.frameColor,
+            nearby: live?.nearby ?? user.isOnline ?? false,
+            linked: live?.linked ?? false,
+            unread: live?.unread ?? 0,
+            last: live?.last,
+          ),
+          showMessage: false,
+          messageFrom: widget.fromGames ? 'games' : 'chats',
+          messageReturnPath: widget.fromGames ? widget.gameReturnPath : null,
+        );
+        return;
       }
     }
     if (presence?.online == false &&
