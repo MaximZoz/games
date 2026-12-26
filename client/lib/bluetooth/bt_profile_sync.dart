@@ -11,6 +11,7 @@ import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
 import 'package:multigames_client/bluetooth/bt_ids.dart';
 import 'package:multigames_client/bluetooth/bt_mesh.dart';
+import 'package:multigames_client/bluetooth/bt_radio.dart';
 import 'package:multigames_client/chats/chat_image_pick.dart';
 import 'package:multigames_client/core/offline_disk_cache.dart';
 import 'package:multigames_client/games/games_repository.dart';
@@ -36,6 +37,7 @@ class BtProfileSync {
   final Map<String, DateTime> _lastRequestAt = {};
   final Map<String, String?> _pendingRequest = {};
   final Map<String, List<Uint8List?>> _photoChunkSlots = {};
+  final Map<String, List<Uint8List?>> _avatarChunkSlots = {};
   static const Duration _requestCooldown = Duration(seconds: 25);
   late final void Function() _meshChanged = _onMeshChanged;
 
@@ -105,11 +107,16 @@ class BtProfileSync {
           return;
         }
       }
-      await mesh.send(deviceId, btProfileTopic, {
-        'k': 'req',
-        if (viewerAccountId != null && viewerAccountId.isNotEmpty)
-          'viewer': viewerAccountId,
-      });
+      await mesh.send(
+        deviceId,
+        btProfileTopic,
+        {
+          'k': 'req',
+          if (viewerAccountId != null && viewerAccountId.isNotEmpty)
+            'viewer': viewerAccountId,
+        },
+        priority: BtSendPriority.low,
+      );
       _lastRequestAt[deviceId] = DateTime.now();
       _pendingRequest.remove(deviceId);
     } on BtPeerUnreachable {
@@ -126,8 +133,7 @@ class BtProfileSync {
     final plan = await _buildPushPlan(viewerAccountId: viewerAccountId);
     if (plan == null) return;
     await _sendPart(deviceId, {'k': 'snap', ...plan.core});
-    final avatar = plan.avatar;
-    if (avatar != null) {
+    for (final avatar in plan.avatarParts) {
       await _sendPart(deviceId, {'k': 'av', ...avatar});
     }
     for (final photo in plan.photoBins) {
@@ -140,7 +146,12 @@ class BtProfileSync {
     if (mesh == null || !mesh.isConnected(deviceId)) return;
     if (_encodedBytes(body) > btMaxMessageBytes) return;
     try {
-      await mesh.send(deviceId, btProfileTopic, body);
+      await mesh.send(
+        deviceId,
+        btProfileTopic,
+        body,
+        priority: BtSendPriority.low,
+      );
     } catch (_) {}
   }
 
@@ -156,13 +167,8 @@ class BtProfileSync {
     if (!_singlePbFits(userId, photoId, wire)) {
       wire = compressBtChatImageBytes(wire);
     }
-    if (_singlePbFits(userId, photoId, wire)) {
-      return [
-        {'uid': userId, 'id': photoId, 'b': base64Encode(wire)},
-      ];
-    }
     final chunkSize = _pbMaxRawChunkBytes(userId, photoId);
-    if (chunkSize < 1024) return const [];
+    if (chunkSize < 32) return const [];
     final total = (wire.length / chunkSize).ceil();
     final parts = <Map<String, dynamic>>[];
     for (var i = 0; i < total; i++) {
@@ -186,11 +192,11 @@ class BtProfileSync {
           'id': photoId,
           'b': base64Encode(raw),
         }) <=
-        _btProfileSnapBudgetBytes;
+        btBackgroundMessageBytes;
   }
 
   static int _pbMaxRawChunkBytes(String userId, String photoId) {
-    var lo = 1024;
+    var lo = 32;
     var hi = 220 * 1024;
     while (lo < hi) {
       final mid = (lo + hi + 1) ~/ 2;
@@ -203,7 +209,7 @@ class BtProfileSync {
         'n': 99,
         'b': base64Encode(probe),
       };
-      if (_encodedBytes(body) <= _btProfileSnapBudgetBytes) {
+      if (_encodedBytes(body) <= btBackgroundMessageBytes) {
         lo = mid;
       } else {
         hi = mid - 1;
@@ -298,7 +304,53 @@ class BtProfileSync {
   Future<void> _applyAvatarPart(String deviceId, Map<String, dynamic> body) async {
     final account = (body['uid'] ?? '').toString();
     if (!btIsAccountId(account)) return;
+    final chunkIndex = body['i'];
+    final chunkTotal = body['n'];
+    if (chunkIndex is num && chunkTotal is num && chunkTotal.toInt() > 1) {
+      final bRaw = (body['b'] ?? body['av'] ?? '').toString();
+      if (bRaw.isEmpty) return;
+      Uint8List piece;
+      try {
+        piece = base64Decode(bRaw);
+      } catch (_) {
+        return;
+      }
+      final assembled = _pushAvatarChunk(
+        deviceId: deviceId,
+        index: chunkIndex.toInt(),
+        total: chunkTotal.toInt(),
+        bytes: piece,
+      );
+      if (assembled == null || assembled.isEmpty) return;
+      _hub.applyPeerProfileSnap(deviceId, {
+        ...body,
+        'av': base64Encode(assembled),
+      });
+      return;
+    }
     _hub.applyPeerProfileSnap(deviceId, body);
+  }
+
+  Uint8List? _pushAvatarChunk({
+    required String deviceId,
+    required int index,
+    required int total,
+    required Uint8List bytes,
+  }) {
+    if (total < 2 || index < 0 || index >= total) return null;
+    var slots = _avatarChunkSlots[deviceId];
+    if (slots == null || slots.length != total) {
+      slots = List<Uint8List?>.filled(total, null);
+      _avatarChunkSlots[deviceId] = slots;
+    }
+    slots[index] = bytes;
+    if (slots.any((slot) => slot == null)) return null;
+    _avatarChunkSlots.remove(deviceId);
+    final merged = BytesBuilder(copy: false);
+    for (final slot in slots) {
+      merged.add(slot!);
+    }
+    return merged.takeBytes();
   }
 
   Future<void> _applySnapshot(String deviceId, Map<String, dynamic> body) async {
@@ -437,21 +489,16 @@ class BtProfileSync {
         photoBins.addAll(_photoWireParts(userId: userId, photoId: p.id, bytes: bytes));
       }
     }
-    Map<String, dynamic>? avatarPart;
+    final avatarParts = <Map<String, dynamic>>[];
     final kind = prof.avatarKind.trim().toLowerCase();
     if (kind == 'file' && snapAvatar != null) {
-      final part = {
-        'uid': userId,
-        'ak': prof.avatarKind,
-        'av': snapAvatar,
-        if (prof.frameCode != null && prof.frameCode!.trim().isNotEmpty)
-          'fc': prof.frameCode!.trim(),
-        if (prof.frameColor != null && prof.frameColor!.trim().isNotEmpty)
-          'fl': prof.frameColor!.trim(),
-      };
-      if (_encodedBytes({'k': 'av', ...part}) <= _btProfileSnapBudgetBytes) {
-        avatarPart = part;
-      }
+      avatarParts.addAll(_avatarWireParts(
+        userId: userId,
+        avatarKind: prof.avatarKind,
+        avatarValue: snapAvatar,
+        frameCode: prof.frameCode,
+        frameColor: prof.frameColor,
+      ));
     }
     var core = <String, dynamic>{
       'uid': userId,
@@ -464,14 +511,82 @@ class BtProfileSync {
       if (photoMaps.isNotEmpty) 'photos': photoMaps,
       'name': displayName,
       'ak': prof.avatarKind,
-      if (avatarPart == null && snapAvatar != null) 'av': snapAvatar,
+      if (kind != 'file' && snapAvatar != null) 'av': snapAvatar,
       if (prof.frameCode != null && prof.frameCode!.trim().isNotEmpty)
         'fc': prof.frameCode!.trim(),
       if (prof.frameColor != null && prof.frameColor!.trim().isNotEmpty)
         'fl': prof.frameColor!.trim(),
     };
     core = _fitCoreSnap(core);
-    return _BtProfilePushPlan(core: core, avatar: avatarPart, photoBins: photoBins);
+    return _BtProfilePushPlan(
+      core: core,
+      avatarParts: avatarParts,
+      photoBins: photoBins,
+    );
+  }
+
+  static List<Map<String, dynamic>> _avatarWireParts({
+    required String userId,
+    required String avatarKind,
+    required String avatarValue,
+    String? frameCode,
+    String? frameColor,
+  }) {
+    Uint8List raw;
+    try {
+      raw = base64Decode(avatarValue);
+    } catch (_) {
+      return const [];
+    }
+    if (raw.isEmpty) return const [];
+    final frame = <String, dynamic>{
+      if (frameCode != null && frameCode.trim().isNotEmpty) 'fc': frameCode.trim(),
+      if (frameColor != null && frameColor.trim().isNotEmpty)
+        'fl': frameColor.trim(),
+    };
+    final single = {
+      'uid': userId,
+      'ak': avatarKind,
+      'av': avatarValue,
+      ...frame,
+    };
+    if (_encodedBytes({'k': 'av', ...single}) <= btBackgroundMessageBytes) {
+      return [single];
+    }
+    var lo = 32;
+    var hi = raw.length;
+    while (lo < hi) {
+      final mid = (lo + hi + 1) ~/ 2;
+      final probe = {
+        'k': 'av',
+        'uid': userId,
+        'ak': avatarKind,
+        'i': 0,
+        'n': 99,
+        'b': base64Encode(Uint8List(mid)),
+        ...frame,
+      };
+      if (_encodedBytes(probe) <= btBackgroundMessageBytes) {
+        lo = mid;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    if (lo < 32) return const [];
+    final total = (raw.length / lo).ceil();
+    return [
+      for (var i = 0; i < total; i++)
+        {
+          'uid': userId,
+          'ak': avatarKind,
+          'i': i,
+          'n': total,
+          'b': base64Encode(
+            raw.sublist(i * lo, math.min((i + 1) * lo, raw.length)),
+          ),
+          ...frame,
+        },
+    ];
   }
 
   static String? _snapAvatarValue(BtProfile prof) {
@@ -535,12 +650,12 @@ class BtProfileSync {
 class _BtProfilePushPlan {
   const _BtProfilePushPlan({
     required this.core,
-    this.avatar,
+    this.avatarParts = const [],
     this.photoBins = const [],
   });
 
   final Map<String, dynamic> core;
-  final Map<String, dynamic>? avatar;
+  final List<Map<String, dynamic>> avatarParts;
   final List<Map<String, dynamic>> photoBins;
 }
 

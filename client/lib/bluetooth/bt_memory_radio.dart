@@ -12,6 +12,7 @@ class BtMemoryAir {
     this.beacon = const Duration(milliseconds: 20),
     this.chunkBytes = 20,
     this.sharedPhysicalLink = false,
+    this.chunkDelay = Duration.zero,
   });
 
   /// Как часто сканер видит рекламу соседа.
@@ -23,6 +24,9 @@ class BtMemoryAir {
   /// Встречные соединения делят одно физическое: закрыли одно — упали оба.
   /// Так ведёт себя часть телефонов, слой соседей обязан это пережить.
   final bool sharedPhysicalLink;
+
+  /// Пауза на каждый кусок: так в тесте видно, что фон не держит чат.
+  final Duration chunkDelay;
 
   final Map<String, BtMemoryRadio> _radios = {};
   final Set<String> _blocked = {};
@@ -221,7 +225,7 @@ class _MemoryLink implements BtLink {
   final StreamController<Uint8List> _messages = StreamController();
   final Completer<void> _done = Completer<void>();
   final BtFrameAssembler _assembler = BtFrameAssembler();
-  Future<void> _tail = Future<void>.value();
+  final BtPrioritySendQueue _queue = BtPrioritySendQueue();
 
   @override
   bool get isOpen => _open;
@@ -233,22 +237,30 @@ class _MemoryLink implements BtLink {
   Future<void> get done => _done.future;
 
   @override
-  Future<void> send(Uint8List message) {
-    if (!_open) return Future.error(const BtLinkClosed());
-    final chunks = btSplitMessage(message, _owner._air.chunkBytes);
-    final result = _tail.then((_) async {
-      for (final chunk in chunks) {
-        await Future<void>.delayed(Duration.zero);
-        final peer = _peer;
-        if (!_open || peer == null || !peer._open) {
-          throw const BtLinkClosed();
+  Future<void> send(
+    Uint8List message, {
+    BtSendPriority priority = BtSendPriority.high,
+  }) {
+    return _queue.enqueue(
+      message: message,
+      priority: priority,
+      isOpen: () => _open,
+      write: (bytes) async {
+        final chunks = btSplitMessage(bytes, _owner._air.chunkBytes);
+        for (final chunk in chunks) {
+          final delay = _owner._air.chunkDelay;
+          await Future<void>.delayed(
+            delay == Duration.zero ? Duration.zero : delay,
+          );
+          final peer = _peer;
+          if (!_open || peer == null || !peer._open) {
+            throw const BtLinkClosed();
+          }
+          final whole = peer._assembler.add(chunk);
+          if (whole != null) peer._messages.add(whole);
         }
-        final whole = peer._assembler.add(chunk);
-        if (whole != null) peer._messages.add(whole);
-      }
-    });
-    _tail = result.catchError((_) {});
-    return result;
+      },
+    );
   }
 
   @override
@@ -257,6 +269,7 @@ class _MemoryLink implements BtLink {
   void _drop() {
     if (!_open) return;
     _open = false;
+    _queue.close();
     _owner._air._links.remove(this);
     unawaited(_messages.close());
     if (!_done.isCompleted) _done.complete();

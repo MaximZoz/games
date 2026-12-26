@@ -95,6 +95,42 @@ void main() {
     expect(got, [for (var i = 0; i < 20; i++) 'a:m$i']);
   });
 
+  test('чат обгоняет фоновую передачу профиля', () async {
+    air = BtMemoryAir(chunkDelay: const Duration(milliseconds: 2));
+    final a = device('a');
+    final b = device('b');
+    final order = <String>[];
+    b.mesh.on('profile').listen((_) => order.add('profile'));
+    b.mesh.on('chat').listen((_) => order.add('chat'));
+    await a.mesh.start();
+    await b.mesh.start();
+    await btWaitFor(() => a.mesh.isConnected('b') && b.mesh.isConnected('a'));
+
+    final first = a.mesh.send(
+      'b',
+      'profile',
+      {'k': 'pb', 'blob': 'x' * 1200},
+      priority: BtSendPriority.low,
+    );
+    final second = a.mesh.send(
+      'b',
+      'profile',
+      {'k': 'pb', 'blob': 'y' * 1200},
+      priority: BtSendPriority.low,
+    );
+    final chat = a.mesh.send('b', 'chat', {'text': 'привет'});
+    await chat;
+    await btWaitFor(() => order.contains('chat'));
+    expect(
+      order.where((item) => item == 'profile').length,
+      lessThan(2),
+      reason: 'сообщение не ждёт всю фоновую очередь профиля',
+    );
+    await first;
+    await second;
+    await btWaitFor(() => order.where((item) => item == 'profile').length == 2);
+  });
+
   test('длинное сообщение проходит через 20-байтные записи', () async {
     final a = device('a');
     final b = device('b');

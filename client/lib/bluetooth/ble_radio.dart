@@ -591,7 +591,7 @@ abstract class _BleLink implements BtLink {
   final StreamController<Uint8List> _messages = StreamController();
   final Completer<void> _done = Completer<void>();
   final BtFrameAssembler _assembler = BtFrameAssembler();
-  Future<void> _tail = Future<void>.value();
+  final BtPrioritySendQueue _queue = BtPrioritySendQueue();
 
   @override
   bool get isOpen => _open;
@@ -609,27 +609,32 @@ abstract class _BleLink implements BtLink {
   void _forget();
 
   @override
-  Future<void> send(Uint8List message) {
-    if (!_open) return Future.error(const BtLinkClosed());
-    final result = _tail.then((_) async {
-      if (!_open) throw const BtLinkClosed();
-      try {
-        final chunks = btSplitMessage(message, await _chunkBytes());
-        for (final chunk in chunks) {
-          if (!_open) throw const BtLinkClosed();
-          await _writeChunk(chunk).timeout(_writeTimeout);
+  Future<void> send(
+    Uint8List message, {
+    BtSendPriority priority = BtSendPriority.high,
+  }) {
+    return _queue.enqueue(
+      message: message,
+      priority: priority,
+      isOpen: () => _open,
+      write: (bytes) async {
+        if (!_open) throw const BtLinkClosed();
+        try {
+          final chunks = btSplitMessage(bytes, await _chunkBytes());
+          for (final chunk in chunks) {
+            if (!_open) throw const BtLinkClosed();
+            await _writeChunk(chunk).timeout(_writeTimeout);
+          }
+        } on BtLinkClosed {
+          rethrow;
+        } catch (error) {
+          // Запись не прошла — канал считаем мёртвым: половина сообщения
+          // уже ушла, продолжать в него нельзя.
+          unawaited(close());
+          throw BtLinkClosed('$error');
         }
-      } on BtLinkClosed {
-        rethrow;
-      } catch (error) {
-        // Запись не прошла — канал считаем мёртвым: половина сообщения
-        // уже ушла, продолжать в него нельзя.
-        unawaited(close());
-        throw BtLinkClosed('$error');
-      }
-    });
-    _tail = result.catchError((_) {});
-    return result;
+      },
+    );
   }
 
   void _onChunk(Uint8List chunk) {
@@ -655,6 +660,7 @@ abstract class _BleLink implements BtLink {
   void _dropped() {
     if (!_open) return;
     _open = false;
+    _queue.close();
     _forget();
     unawaited(_messages.close());
     if (!_done.isCompleted) _done.complete();
@@ -752,7 +758,7 @@ class _PeripheralLink extends _BleLink {
   Future<void> close() async {
     if (!_open) return;
     // Просим центральное отключиться и ждём, пока просьба уйдёт.
-    final farewell = _tail.then((_) async {
+    final farewell = _queue.idle.then((_) async {
       for (final chunk in btSplitMessage(Uint8List(0), _fallbackChunkBytes)) {
         await _writeChunk(chunk).timeout(_writeTimeout);
       }
