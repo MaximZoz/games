@@ -176,7 +176,19 @@ jobs:
 
       - name: Flutter pub get
         working-directory: client
-        run: flutter pub get
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Generated.xcconfig иногда лежит в git с чужим FLUTTER_ROOT.
+          # flutter pub get существующий файл не переписывает, а pod install
+          # читает podhelper из этого пути и падает на macOS-раннере.
+          rm -f ios/Flutter/Generated.xcconfig ios/Flutter/flutter_export_environment.sh
+          flutter pub get
+          test -f ios/Flutter/Generated.xcconfig
+          flutter_root="$(awk -F= '/^FLUTTER_ROOT=/{print $2; exit}' ios/Flutter/Generated.xcconfig)"
+          test -n "$flutter_root"
+          test -f "${flutter_root}/packages/flutter_tools/bin/podhelper.rb"
+          echo "FLUTTER_ROOT=$flutter_root"
 
       # CocoaPods клонирует firebase-ios-sdk и соседние git-поды с GitHub.
       # Без кэша каждый прогон качает их заново и ловит curl 56 / early EOF.
@@ -197,6 +209,29 @@ jobs:
           git config --global http.version HTTP/1.1
           git config --global http.postBuffer 524288000
           git config --global core.compression 0
+          git config --global http.lowSpeedLimit 0
+          git config --global http.lowSpeedTime 999999
+          # CocoaPods вызывает git по абсолютному пути (/usr/local/bin/git),
+          # поэтому повтор только через PATH не срабатывает. Оборачиваем бинарник:
+          # один timeout на gtm-session-fetcher / firebase-ios-sdk не должен валить IPA.
+          wrap_git() {
+            local git_path="$1"
+            local real_path="${git_path}.real-for-pods"
+            if [[ ! -x "$git_path" ]]; then
+              return 0
+            fi
+            if [[ -x "$real_path" ]]; then
+              return 0
+            fi
+            sudo mv "$git_path" "$real_path"
+            sed "s|__REAL_GIT__|${real_path}|g" .github/scripts/git-retry-wrapper.sh \
+              | sudo tee "$git_path" >/dev/null
+            sudo chmod +x "$git_path"
+            echo "Wrapped $git_path with clone/fetch retries"
+          }
+          wrap_git /usr/local/bin/git
+          wrap_git /usr/bin/git
+          wrap_git "$(command -v git)"
 
       - name: Write GoogleService-Info.plist (optional FCM)
         working-directory: client
