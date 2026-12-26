@@ -24,6 +24,7 @@ import 'package:multigames_client/games/framework/offline_game_finish_bar.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
 import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
+import 'package:multigames_client/games/framework/game_session_exit.dart';
 import 'package:multigames_client/games/game_turn_action.dart';
 import 'package:multigames_client/games/games_provider.dart';
 import 'package:multigames_client/games/games_repository.dart'
@@ -138,6 +139,13 @@ class _CheckersGameScreenState extends ConsumerState<CheckersGameScreen> {
       if (!mounted) return;
       if (_isOffline) {
         rememberGamesSessionPath(ref, '/games/checkers/offline');
+        if (_isBluetooth) {
+          pinBluetoothActiveGame(
+            ref,
+            gameId: widget.gameId,
+            gameType: 'checkers',
+          );
+        }
         return;
       }
       final known = ref.read(checkersGameProvider(widget.gameId)).valueOrNull;
@@ -422,8 +430,7 @@ class _CheckersGameScreenState extends ConsumerState<CheckersGameScreen> {
 
   void _navigateToGames() {
     if (_isOffline) {
-      leaveGamesSession(ref);
-      OfflineCheckersRegistry.instance.get(widget.gameId)?.dispose();
+      forgetGameSession(ref, gameId: widget.gameId, offline: true);
       context.go('/games');
       return;
     }

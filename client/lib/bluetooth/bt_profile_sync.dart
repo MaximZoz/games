@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:multigames_client/auth/auth_provider.dart';
 import 'package:multigames_client/bluetooth/bt_frame.dart';
@@ -23,9 +24,6 @@ import 'package:multigames_client/ui/avatar_memory_cache.dart';
 import 'package:multigames_client/shop/shop_repository.dart';
 
 const String btProfileTopic = 'profile';
-
-/// Запас под обёртку BLE/json поверх полезной нагрузки snap.
-const int _btProfileSnapBudgetBytes = btMaxMessageBytes - 24 * 1024;
 
 /// Обмен снимками профиля по Bluetooth (статистика, питомец, рамка).
 class BtProfileSync {
@@ -132,7 +130,9 @@ class BtProfileSync {
     if (deviceId.isEmpty) return;
     final plan = await _buildPushPlan(viewerAccountId: viewerAccountId);
     if (plan == null) return;
-    await _sendPart(deviceId, {'k': 'snap', ...plan.core});
+    for (final snap in plan.coreParts) {
+      await _sendPart(deviceId, {'k': 'snap', ...snap});
+    }
     for (final avatar in plan.avatarParts) {
       await _sendPart(deviceId, {'k': 'av', ...avatar});
     }
@@ -517,12 +517,87 @@ class BtProfileSync {
       if (prof.frameColor != null && prof.frameColor!.trim().isNotEmpty)
         'fl': prof.frameColor!.trim(),
     };
-    core = _fitCoreSnap(core);
     return _BtProfilePushPlan(
-      core: core,
+      coreParts: splitCoreSnap(core),
       avatarParts: avatarParts,
       photoBins: photoBins,
     );
+  }
+
+  /// Снимок режем на короткие фоновые части: статистика, питомец и витрина
+  /// не должны держать канал одним крупным сообщением.
+  @visibleForTesting
+  static List<Map<String, dynamic>> splitCoreSnap(Map<String, dynamic> core) {
+    final uid = core['uid'];
+    final parts = <Map<String, dynamic>>[];
+    var current = <String, dynamic>{'uid': uid};
+
+    bool fits(Map<String, dynamic> body) =>
+        _encodedBytes({'k': 'snap', ...body}) <= btBackgroundMessageBytes;
+
+    void flush() {
+      if (current.length <= 1) return;
+      parts.add(current);
+      current = <String, dynamic>{'uid': uid};
+    }
+
+    void addField(String key, Object? value) {
+      if (value == null) return;
+      final trial = Map<String, dynamic>.from(current)..[key] = value;
+      if (fits(trial)) {
+        current = trial;
+        return;
+      }
+      flush();
+      final alone = <String, dynamic>{'uid': uid, key: value};
+      if (fits(alone)) {
+        current = alone;
+        return;
+      }
+      if (value is List) {
+        var chunk = <dynamic>[];
+        for (final item in value) {
+          final next = [...chunk, item];
+          final probe = <String, dynamic>{'uid': uid, key: next};
+          if (fits(probe)) {
+            chunk = next;
+            continue;
+          }
+          if (chunk.isNotEmpty) {
+            parts.add({'uid': uid, key: chunk});
+          }
+          chunk = [item];
+          if (!fits({'uid': uid, key: chunk})) {
+            chunk = [];
+          }
+        }
+        if (chunk.isNotEmpty) {
+          current = {'uid': uid, key: chunk};
+        }
+      }
+    }
+
+    for (final key in const [
+      'name',
+      'ak',
+      'av',
+      'fc',
+      'fl',
+      'caps',
+      'stats',
+      'h2h',
+      'pet',
+      'showcase',
+      'photos',
+    ]) {
+      if (!core.containsKey(key)) continue;
+      addField(key, core[key]);
+    }
+    flush();
+    if (parts.isEmpty) {
+      parts.add({'uid': uid});
+    }
+    return parts;
   }
 
   static List<Map<String, dynamic>> _avatarWireParts({
@@ -600,34 +675,6 @@ class BtProfileSync {
     return prof.avatarValue;
   }
 
-  static Map<String, dynamic> _fitCoreSnap(Map<String, dynamic> payload) {
-    var body = Map<String, dynamic>.from(payload);
-    int size() => _encodedBytes({'k': 'snap', ...body});
-
-    while (size() > _btProfileSnapBudgetBytes) {
-      final showcase = body['showcase'];
-      if (showcase is List && showcase.isNotEmpty) {
-        showcase.removeLast();
-        if (showcase.isEmpty) body.remove('showcase');
-        continue;
-      }
-      if (body.containsKey('h2h')) {
-        body.remove('h2h');
-        continue;
-      }
-      if (body.containsKey('stats')) {
-        body.remove('stats');
-        continue;
-      }
-      if (body.containsKey('pet')) {
-        body.remove('pet');
-        continue;
-      }
-      break;
-    }
-    return body;
-  }
-
   static Map<String, dynamic> _statsJson(GameStats stats) => {
         'wins': stats.wins,
         'draws': stats.draws,
@@ -649,12 +696,12 @@ class BtProfileSync {
 
 class _BtProfilePushPlan {
   const _BtProfilePushPlan({
-    required this.core,
+    required this.coreParts,
     this.avatarParts = const [],
     this.photoBins = const [],
   });
 
-  final Map<String, dynamic> core;
+  final List<Map<String, dynamic>> coreParts;
   final List<Map<String, dynamic>> avatarParts;
   final List<Map<String, dynamic>> photoBins;
 }

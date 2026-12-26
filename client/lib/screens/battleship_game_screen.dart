@@ -228,7 +228,17 @@ class _BattleshipGameScreenState extends ConsumerState<BattleshipGameScreen>
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (_isOffline) return;
+      if (_isOffline) {
+        if (OfflineBattleshipRegistry.instance.get(widget.gameId)?.isBtTable ??
+            false) {
+          pinBluetoothActiveGame(
+            ref,
+            gameId: widget.gameId,
+            gameType: 'battleship',
+          );
+        }
+        return;
+      }
       final known = ref.read(battleshipGameProvider(widget.gameId)).valueOrNull;
       if (known != null && known.isOver) {
         _clearSessionForFinishedGame();

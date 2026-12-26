@@ -245,7 +245,18 @@ class _PokerGameScreenState extends ConsumerState<PokerGameScreen>
       }
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _isOffline) return;
+      if (!mounted) return;
+      if (_isOffline) {
+        if (OfflinePokerRegistry.instance.get(widget.gameId)?.isBtTable ??
+            false) {
+          pinBluetoothActiveGame(
+            ref,
+            gameId: widget.gameId,
+            gameType: 'poker',
+          );
+        }
+        return;
+      }
       final known = ref.read(pokerGameProvider(widget.gameId)).valueOrNull;
       final observing =
           ref.read(observationGameProvider)?.gameId == widget.gameId;

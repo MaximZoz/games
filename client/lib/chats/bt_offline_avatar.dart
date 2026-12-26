@@ -49,6 +49,13 @@ Future<void> openOfflinePeerPhotos({
       resolvedValue = richer.value;
     }
   }
+  var snapPending = false;
+  if (btDevice.isNotEmpty) {
+    final hub = ref.read(btHubProvider);
+    snapPending = hub.ready &&
+        hub.mesh.isConnected(btDevice) &&
+        !hub.hasProfileSnap(btDevice);
+  }
   if (account.isNotEmpty) {
     var photoCount = 0;
     try {
@@ -60,13 +67,6 @@ Future<void> openOfflinePeerPhotos({
     }
     if (photoCount <= 0) {
       photoCount = await _cachedPhotoMetaCount(account);
-    }
-    var snapPending = false;
-    if (btDevice.isNotEmpty) {
-      final hub = ref.read(btHubProvider);
-      snapPending = hub.ready &&
-          hub.mesh.isConnected(btDevice) &&
-          !hub.hasProfileSnap(btDevice);
     }
     if (isProfileFileAvatar(resolvedKind, resolvedValue) ||
         photoCount > 0 ||
@@ -80,6 +80,7 @@ Future<void> openOfflinePeerPhotos({
         avatarValue: resolvedValue,
         letter: letter,
         photoCount: photoCount,
+        allowEmpty: snapPending,
       );
       return;
     }
@@ -120,14 +121,20 @@ Future<void> openOfflinePeerPhotos({
             child: SizedBox(
               height: 240,
               child: Center(
-                child: Text(
-                  letter,
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 96,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+                child: snapPending
+                    ? const SizedBox(
+                        width: 36,
+                        height: 36,
+                        child: ThemeGradientLoader(),
+                      )
+                    : Text(
+                        letter,
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 96,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
               ),
             ),
           ),

@@ -19,15 +19,13 @@ bool activeStillPointsAtGame(ActiveGameItem? active, String gameId) {
 ///
 /// Снимает запомненный путь стола, пин живой партии и локальный active.
 /// Без этого крестик с оконченной партии вёл в «Игры», а они тут же
-/// открывали тот же стол обратно. Офлайн-партия в active не попадает:
-/// для неё достаточно забыть стол.
+/// открывали тот же стол обратно.
 void forgetGameSession(
   WidgetRef ref, {
   required String gameId,
   bool offline = false,
 }) {
   leaveGamesSession(ref);
-  if (offline) return;
   clearBlockingGamePin(ref, ifGameId: gameId);
   final active = ref.read(activeGameProvider).valueOrNull;
   if (activeStillPointsAtGame(active, gameId)) {

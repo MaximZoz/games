@@ -619,6 +619,9 @@ class ActiveGameNotifier extends AutoDisposeAsyncNotifier<ActiveGameItem?> {
   int _epoch = 0;
   int get epoch => _epoch;
 
+  /// Bluetooth-партия живёт только на телефоне: GetActive её не знает.
+  ActiveGameItem? _heldOffline;
+
   void _applyObservation(ObservationItem? obs) {
     // Дефолт tictactoe не затирает тип, который игра уже инжектнула.
     if (obs != null) {
@@ -642,6 +645,18 @@ class ActiveGameNotifier extends AutoDisposeAsyncNotifier<ActiveGameItem?> {
 
   ActiveGameItem? _mergeReturn(
       ActiveGameItem? incoming, ActiveGameItem? previous) {
+    final held = _heldOffline;
+    final heldId = held?.gameId?.trim() ?? '';
+    if (held != null && held.type == 'game' && offlineSessionAlive(heldId)) {
+      return held;
+    }
+    final prevId = previous?.gameId?.trim() ?? '';
+    if (previous != null &&
+        previous.type == 'game' &&
+        offlineSessionAlive(prevId)) {
+      _heldOffline = previous;
+      return previous;
+    }
     return mergeActiveReturn(
       incoming: incoming,
       previous: previous,
@@ -735,11 +750,15 @@ class ActiveGameNotifier extends AutoDisposeAsyncNotifier<ActiveGameItem?> {
   /// Мгновенно сбросить локально (выход из лобби без ожидания сети).
   void clearLocal() {
     _epoch++;
+    _heldOffline = null;
     state = const AsyncValue.data(null);
   }
 
   /// Сразу после createLobby — чтобы таб «Игры» открывал «Своя игра».
   void setLocal(ActiveGameItem item) {
+    final id = item.gameId?.trim() ?? '';
+    _heldOffline =
+        item.type == 'game' && id.startsWith('offline:') ? item : null;
     state = AsyncValue.data(item);
   }
 

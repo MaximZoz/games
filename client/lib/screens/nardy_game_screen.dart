@@ -16,6 +16,7 @@ import 'package:multigames_client/games/framework/offline_game_finish_bar.dart';
 import 'package:multigames_client/games/framework/game_opponent_panel.dart';
 import 'package:multigames_client/games/framework/game_outcome_copy.dart';
 import 'package:multigames_client/games/framework/game_screen_scaffold.dart';
+import 'package:multigames_client/games/framework/game_session_exit.dart';
 import 'package:multigames_client/games/game_turn_action.dart';
 import 'package:multigames_client/games/games_provider.dart';
 import 'package:multigames_client/games/games_repository.dart'
@@ -134,6 +135,13 @@ class _NardyGameScreenState extends ConsumerState<NardyGameScreen> {
       if (!mounted) return;
       if (_isOffline) {
         rememberGamesSessionPath(ref, '/games/nardy/offline');
+        if (_isBluetooth) {
+          pinBluetoothActiveGame(
+            ref,
+            gameId: widget.gameId,
+            gameType: 'nardy',
+          );
+        }
         return;
       }
       final known = ref.read(nardyGameProvider(widget.gameId)).valueOrNull;
@@ -480,8 +488,7 @@ class _NardyGameScreenState extends ConsumerState<NardyGameScreen> {
 
   void _navigateToGames() {
     if (_isOffline) {
-      leaveGamesSession(ref);
-      OfflineNardyRegistry.instance.get(widget.gameId)?.dispose();
+      forgetGameSession(ref, gameId: widget.gameId, offline: true);
       context.go('/games');
       return;
     }

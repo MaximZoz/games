@@ -67,13 +67,16 @@ final androidNotifyBridgeProvider = Provider<void>((ref) {
     final l10n = LocaleService.l10n;
     final tag = 'game_turn_$id';
     awayTurnTag = tag;
+    final url = id.startsWith('offline:')
+        ? '/games/${active.gameType}/offline'
+        : '/games/${active.gameType}/game/$id';
     await showLocalNotification(
       title: l10n.gamesMyTurn,
       body: l10n.settingsPushGames,
       tag: tag,
       id: notificationIdForTag(tag),
       payload: encodeNotificationPayload(
-        url: '/games/${active.gameType}/game/$id',
+        url: url,
         tag: tag,
       ),
     );
