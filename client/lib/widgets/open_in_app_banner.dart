@@ -55,7 +55,7 @@ class _OpenInAppBannerState extends ConsumerState<OpenInAppBanner> {
           top: top,
           child: Material(
             elevation: 8,
-            color: AppColors.surfaceCard,
+            color: AppColors.surfaceCardOpaque,
             borderRadius: BorderRadius.circular(16),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),

@@ -154,23 +154,56 @@ final gamepadEnabledProvider =
   return PrefBoolNotifier(_keyGamepadEnabled);
 });
 
-/// Сезонные эффекты фона: снег, лепестки, блики, листья. По умолчанию выкл.
-final seasonalBackgroundEffectsProvider =
-    StateNotifierProvider<PrefBoolNotifier, bool>((ref) {
-  return PrefBoolNotifier(
-    _keySeasonalBackgroundEffects,
-    defaultValue: false,
-  );
+/// Ручной пункт «Упрощённая графика». Авто-режим считается отдельно.
+/// Старый ключ сезонных эффектов читается один раз: сезон вкл. → упрощение выкл.
+final simplifiedGraphicsPreferenceProvider =
+    StateNotifierProvider<SimplifiedGraphicsPreferenceNotifier, bool>((ref) {
+  return SimplifiedGraphicsPreferenceNotifier();
 });
 
-/// Ручной пункт «Упрощённая графика». Авто-режим считается отдельно.
-final simplifiedGraphicsPreferenceProvider =
-    StateNotifierProvider<PrefBoolNotifier, bool>((ref) {
-  return PrefBoolNotifier(
-    _keySimplifiedGraphics,
-    defaultValue: false,
-  );
+/// Сезонный фон есть, пока упрощённая графика выключена (ручной пункт).
+/// Автоупрощение на слабом устройстве учитывает [simplifiedGraphicsEnabledProvider].
+final seasonalBackgroundEffectsProvider = Provider<bool>((ref) {
+  return !ref.watch(simplifiedGraphicsPreferenceProvider);
 });
+
+/// Хранит «Упрощённая графика» и переносит старый тумблер сезона.
+class SimplifiedGraphicsPreferenceNotifier extends StateNotifier<bool> {
+  SimplifiedGraphicsPreferenceNotifier() : super(false) {
+    _load();
+  }
+
+  int _rev = 0;
+
+  Future<void> _load() async {
+    final rev = _rev;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (rev != _rev) return;
+      if (prefs.containsKey(_keySimplifiedGraphics)) {
+        state = prefs.getBool(_keySimplifiedGraphics) ?? false;
+        return;
+      }
+      if (prefs.containsKey(_keySeasonalBackgroundEffects)) {
+        final seasonalOn =
+            prefs.getBool(_keySeasonalBackgroundEffects) ?? false;
+        state = !seasonalOn;
+        await prefs.setBool(_keySimplifiedGraphics, state);
+        return;
+      }
+      state = false;
+    } catch (_) {}
+  }
+
+  Future<void> set(bool value) async {
+    _rev++;
+    state = value;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_keySimplifiedGraphics, value);
+    } catch (_) {}
+  }
+}
 
 /// Настройка: не-друзья могут писать вам только смайликами.
 final messagesFriendsOnlyProvider =

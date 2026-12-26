@@ -42,8 +42,15 @@ class SeasonalGlassScopeData extends ChangeNotifier {
   final Map<int, SeasonalGlassRegion> _regions = {};
   int _nextId = 0;
   int _generation = 0;
+  bool _disposed = false;
 
   int get generation => _generation;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   List<SeasonalGlassRegion> get regions => List.unmodifiable(_regions.values);
 
@@ -53,7 +60,7 @@ class SeasonalGlassScopeData extends ChangeNotifier {
     if (region == null) {
       if (_regions.remove(id) != null) {
         _generation++;
-        notifyListeners();
+        _notify();
       }
       return;
     }
@@ -66,14 +73,28 @@ class SeasonalGlassScopeData extends ChangeNotifier {
     }
     _regions[id] = region;
     _generation++;
-    notifyListeners();
+    _notify();
   }
 
   void removeReporter(int id) {
     if (_regions.remove(id) != null) {
       _generation++;
-      notifyListeners();
+      _notify();
     }
+  }
+
+  /// Во время unmount дерево locked — уведомление только после кадра.
+  void _notify() {
+    if (_disposed) return;
+    final phase = SchedulerBinding.instance.schedulerPhase;
+    if (phase == SchedulerPhase.idle ||
+        phase == SchedulerPhase.postFrameCallbacks) {
+      notifyListeners();
+      return;
+    }
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!_disposed) notifyListeners();
+    });
   }
 }
 

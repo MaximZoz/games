@@ -18,7 +18,7 @@ void main() {
   });
 
   tearDown(() {
-    debugAutoSimplifiedGraphics = null;
+    debugAutoSimplifiedGraphics = true;
     AppGraphicsBinding.debugReset();
   });
 
@@ -43,9 +43,9 @@ void main() {
     );
   });
 
-  testWidgets('сезонный фон скрыт выключенной настройкой', (tester) async {
+  testWidgets('сезонный фон скрыт упрощённой графикой', (tester) async {
     SharedPreferences.setMockInitialValues({
-      'seasonal_background_effects_enabled': false,
+      'simplified_graphics_enabled': true,
     });
     await tester.pumpWidget(
       const ProviderScope(
@@ -65,30 +65,39 @@ void main() {
     );
   });
 
-  test('провайдер сезонных эффектов по умолчанию выключен', () async {
+  test('сезонный фон следует за упрощённой графикой', () async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    expect(container.read(seasonalBackgroundEffectsProvider), isFalse);
+    expect(container.read(simplifiedGraphicsPreferenceProvider), isFalse);
+    expect(container.read(seasonalBackgroundEffectsProvider), isTrue);
     await Future<void>.delayed(const Duration(milliseconds: 20));
-    expect(container.read(seasonalBackgroundEffectsProvider), isFalse);
+    expect(container.read(simplifiedGraphicsPreferenceProvider), isFalse);
+    expect(container.read(seasonalBackgroundEffectsProvider), isTrue);
   });
 
-  test('настройка сезонных эффектов по умолчанию выключена', () async {
-    SharedPreferences.setMockInitialValues({});
-    final notifier = PrefBoolNotifier(
-      'seasonal_background_effects_enabled',
-      defaultValue: false,
-    );
+  test('старый выключенный сезон включает упрощённую графику', () async {
+    SharedPreferences.setMockInitialValues({
+      'seasonal_background_effects_enabled': false,
+    });
+    final notifier = SimplifiedGraphicsPreferenceNotifier();
     await Future<void>.delayed(const Duration(milliseconds: 20));
-    expect(notifier.state, isFalse);
-    await notifier.set(true);
+    expect(notifier.state, isTrue);
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getBool('seasonal_background_effects_enabled'), isTrue);
+    expect(prefs.getBool('simplified_graphics_enabled'), isTrue);
   });
 
-  testWidgets('включение настройки снова рисует сезонный фон', (tester) async {
+  test('старый включённый сезон оставляет полную графику', () async {
     SharedPreferences.setMockInitialValues({
       'seasonal_background_effects_enabled': true,
+    });
+    final notifier = SimplifiedGraphicsPreferenceNotifier();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(notifier.state, isFalse);
+  });
+
+  testWidgets('полная графика снова рисует сезонный фон', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'simplified_graphics_enabled': false,
     });
     await tester.pumpWidget(
       const ProviderScope(
@@ -108,7 +117,7 @@ void main() {
     );
   });
 
-  testWidgets('сезонный фон скрыт по умолчанию без сохранённой настройки',
+  testWidgets('сезонный фон виден по умолчанию без сохранённой настройки',
       (tester) async {
     await tester.pumpWidget(
       const ProviderScope(
@@ -124,14 +133,14 @@ void main() {
         of: find.byType(SeasonalBackgroundLayer),
         matching: find.byType(CustomPaint),
       ),
-      findsNothing,
+      findsOneWidget,
     );
   });
 
-  testWidgets('передний сезонный слой скрыт выключенной настройкой',
+  testWidgets('передний сезонный слой скрыт упрощённой графикой',
       (tester) async {
     SharedPreferences.setMockInitialValues({
-      'seasonal_background_effects_enabled': false,
+      'simplified_graphics_enabled': true,
     });
     await tester.pumpWidget(
       const ProviderScope(

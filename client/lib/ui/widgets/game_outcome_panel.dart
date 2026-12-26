@@ -45,7 +45,7 @@ class GameOutcomePanel extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       decoration: BoxDecoration(
-        color: AppColors.surfaceCard,
+        color: AppColors.surfaceCardOpaque,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: accent.withValues(alpha: dark ? 0.7 : 0.55)),
       ),

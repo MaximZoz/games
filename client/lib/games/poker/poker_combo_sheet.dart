@@ -67,7 +67,7 @@ class PokerCombinationsSheet extends StatelessWidget {
     final l10n = context.l10n;
     final mine = currentRank?.trim() ?? '';
     return Material(
-      color: AppColors.surfaceCard,
+      color: AppColors.surfaceCardOpaque,
       borderRadius: BorderRadius.circular(20),
       child: ConstrainedBox(
         constraints: BoxConstraints(

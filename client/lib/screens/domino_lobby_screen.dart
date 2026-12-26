@@ -259,19 +259,17 @@ class _DominoLobbyScreenState extends ConsumerState<DominoLobbyScreen> {
                 ),
             ],
           ),
-          body: GradientBackground(
-            child: lobbyAsync.when(
-              skipLoadingOnReload: true,
-              skipLoadingOnRefresh: true,
-              data: (value) => _buildBody(value, friendsAsync),
-              loading: () => Center(
-                child: CircularProgressIndicator(color: AppColors.accentStart),
-              ),
-              error: (error, _) => Center(
-                child: Text(
-                  formatUserError(error, fallback: context.l10n.lobbyGone),
-                  style: const TextStyle(color: Colors.redAccent),
-                ),
+          body: lobbyAsync.when(
+            skipLoadingOnReload: true,
+            skipLoadingOnRefresh: true,
+            data: (value) => _buildBody(value, friendsAsync),
+            loading: () => Center(
+              child: CircularProgressIndicator(color: AppColors.accentStart),
+            ),
+            error: (error, _) => Center(
+              child: Text(
+                formatUserError(error, fallback: context.l10n.lobbyGone),
+                style: const TextStyle(color: Colors.redAccent),
               ),
             ),
           ),

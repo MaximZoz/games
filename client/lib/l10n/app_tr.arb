@@ -1761,7 +1761,7 @@
   "settingsSeasonalEffectsTitle": "Seasonal background effects",
   "settingsSeasonalEffectsSubtitle": "Snow, petals, glints and leaves behind the interface",
   "settingsSimplifiedGraphicsTitle": "Basitleştirilmiş grafikler",
-  "settingsSimplifiedGraphicsSubtitle": "Parçacık, büyüteç ve ağır efekt yok. Zayıf cihazlarda kendiliğinden açılır",
+  "settingsSimplifiedGraphicsSubtitle": "Kar, parçacık, büyüteç ve ağır efektleri gizlemek için açın. Kapatınca mevsim arka planı yeniden görünür. Zayıf cihazlarda kendiliğinden açılır",
   "homeSeasonTitle": "Season",
   "homeSeasonSubtitle": "Month wins and the seasonal reward",
   "homeSeasonRewards": "Season rewards ready to claim",

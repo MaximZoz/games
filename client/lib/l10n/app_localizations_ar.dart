@@ -3908,7 +3908,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'رسوم مبسطة';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'بدون جسيمات أو عدسة مكبرة أو تأثيرات ثقيلة. يعمل تلقائيًا على الأجهزة الضعيفة';
+  String get settingsSimplifiedGraphicsSubtitle => 'شغّله لإخفاء الثلج والجسيمات والعدسة والتأثيرات الثقيلة. أوقفه ليظهر خلفية الموسم مجددًا. يعمل تلقائيًا على الأجهزة الضعيفة';
 
   @override
   String get homeSeasonTitle => 'Season';

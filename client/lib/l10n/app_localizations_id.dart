@@ -3903,7 +3903,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'Grafis sederhana';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'Tanpa partikel, kaca pembesar, dan efek berat. Menyala sendiri di perangkat lemah';
+  String get settingsSimplifiedGraphicsSubtitle => 'Nyalakan untuk menyembunyikan salju, partikel, kaca pembesar, dan efek berat. Matikan agar latar musiman muncul lagi. Menyala sendiri di perangkat lemah';
 
   @override
   String get homeSeasonTitle => 'Season';

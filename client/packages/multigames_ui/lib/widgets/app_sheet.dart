@@ -59,13 +59,13 @@ class AppSheet extends StatelessWidget {
     final framed = GradientBorder(
       borderWidth: borderWidth,
       borderRadius: radius,
-      color: AppColors.surfaceCard,
+      color: AppColors.surfaceCardOpaque,
       expand: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ColoredBox(
-            color: AppColors.surfaceCard,
+            color: AppColors.surfaceCardOpaque,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -134,18 +134,49 @@ class AppSheet extends StatelessWidget {
   }
 }
 
+/// Текущая открытая [AppSheet]: новая снимает предыдущую и ждёт её закрытия.
+Future<dynamic>? _activeAppSheet;
+
 /// Показывает [AppSheet] снизу. Нажатие на свободное поле закрывает шторку.
+/// Если шторка уже открыта, предыдущая снимается — панели не копятся стопкой.
 Future<T?> showAppSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
-}) {
-  return showModalBottomSheet<T>(
+}) async {
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final previous = _activeAppSheet;
+  if (previous != null) {
+    Route<dynamic>? top;
+    navigator.popUntil((route) {
+      top = route;
+      return true;
+    });
+    if (top is ModalBottomSheetRoute && navigator.canPop()) {
+      navigator.pop();
+      await previous;
+    }
+    if (identical(_activeAppSheet, previous)) {
+      _activeAppSheet = null;
+    }
+  }
+  if (!context.mounted) return null;
+  final future = showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
     isDismissible: true,
     enableDrag: true,
     backgroundColor: Colors.transparent,
+    barrierColor: Colors.black.withValues(alpha: 0.45),
     elevation: 0,
+    useRootNavigator: true,
     builder: builder,
   );
+  _activeAppSheet = future;
+  try {
+    return await future;
+  } finally {
+    if (identical(_activeAppSheet, future)) {
+      _activeAppSheet = null;
+    }
+  }
 }

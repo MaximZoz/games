@@ -212,6 +212,7 @@ Future<void> showBtPeerInfoDialog({
               ),
               child: GradientCard(
                 animate: false,
+                opaque: true,
                 margin: EdgeInsets.zero,
                 padding: const EdgeInsets.all(14),
                 child: Consumer(

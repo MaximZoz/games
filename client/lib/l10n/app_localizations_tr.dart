@@ -3903,7 +3903,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'Basitleştirilmiş grafikler';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'Parçacık, büyüteç ve ağır efekt yok. Zayıf cihazlarda kendiliğinden açılır';
+  String get settingsSimplifiedGraphicsSubtitle => 'Kar, parçacık, büyüteç ve ağır efektleri gizlemek için açın. Kapatınca mevsim arka planı yeniden görünür. Zayıf cihazlarda kendiliğinden açılır';
 
   @override
   String get homeSeasonTitle => 'Season';

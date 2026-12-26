@@ -3904,7 +3904,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'Vereinfachte Grafik';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'Ohne Partikel, Lupe und schwere Effekte. Auf schwachen Geräten automatisch aktiv';
+  String get settingsSimplifiedGraphicsSubtitle => 'Einschalten, um Schnee, Partikel, Lupe und schwere Effekte auszublenden. Ausschalten, damit der saisonale Hintergrund wieder erscheint. Auf schwachen Geräten automatisch aktiv';
 
   @override
   String get homeSeasonTitle => 'Saison';

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multigames_client/screens/chats_layout_screen.dart';
 import 'package:multigames_client/screens/chats_screen.dart';
@@ -49,8 +50,9 @@ void main() {
       const toggleLeft = panelWidth - chatsSidebarToggleLeftInset;
       const toggleRight = toggleLeft + chatsSidebarToggleWidth;
       final lineLeft = chatsSidebarLineLeft(panelWidth);
-      expect(chatsSidebarDividerColor(), AppColors.accentSoft.withValues(alpha: 0.6));
-      expect(chatsSidebarPanelColor(), chatsSidebarDividerColor());
+      expect(chatsSidebarDividerColor(),
+          AppColors.accentSoft.withValues(alpha: 0.6));
+      expect(chatsSidebarPanelColor(), Colors.transparent);
       expect(lineLeft, greaterThanOrEqualTo(toggleLeft));
       expect(lineLeft + chatsSidebarLineWidth, lessThanOrEqualTo(toggleRight));
     });

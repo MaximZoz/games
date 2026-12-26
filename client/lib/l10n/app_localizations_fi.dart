@@ -3904,7 +3904,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'Yksinkertaistettu grafiikka';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'Ei hiukkasia, suurennusta eikä raskaita tehosteita. Käynnistyy itsestään heikoilla laitteilla';
+  String get settingsSimplifiedGraphicsSubtitle => 'Ota käyttöön piilottaaksesi lumen, hiukkaset, suurennuksen ja raskaat tehosteet. Poista käytöstä, niin kausitausta näkyy taas. Käynnistyy itsestään heikoilla laitteilla';
 
   @override
   String get homeSeasonTitle => 'Season';

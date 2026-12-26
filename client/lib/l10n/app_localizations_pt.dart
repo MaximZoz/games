@@ -3904,7 +3904,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'Gráficos simplificados';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'Sem partículas, lupa nem efeitos pesados. Liga sozinho em aparelhos fracos';
+  String get settingsSimplifiedGraphicsSubtitle => 'Ligue para ocultar neve, partículas, lupa e efeitos pesados. Desligue para voltar a ver o fundo sazonal. Liga sozinho em aparelhos fracos';
 
   @override
   String get homeSeasonTitle => 'Season';

@@ -8742,7 +8742,7 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
           maxWidth: compact ? 360 : (isNarrow(context) ? 280 : 340)),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColors.surfaceCard.withValues(alpha: 0.94),
+          color: AppColors.surfaceCardOpaque,
           borderRadius: BorderRadius.circular(16),
           border:
               Border.all(color: AppColors.accentStart.withValues(alpha: 0.45)),
@@ -8814,7 +8814,7 @@ class _DurakGameScreenState extends ConsumerState<DurakGameScreen>
           maxWidth: compact ? 360 : (isNarrow(context) ? 280 : 340)),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColors.surfaceCard.withValues(alpha: 0.94),
+          color: AppColors.surfaceCardOpaque,
           borderRadius: BorderRadius.circular(16),
           border:
               Border.all(color: AppColors.accentStart.withValues(alpha: 0.45)),

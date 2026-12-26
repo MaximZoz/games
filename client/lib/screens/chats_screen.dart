@@ -10,7 +10,6 @@ import 'package:multigames_client/bluetooth/bt_chat.dart';
 import 'package:multigames_client/bluetooth/bt_hub.dart';
 import 'package:multigames_client/bluetooth/bt_profile_sync.dart';
 import 'package:multigames_client/bluetooth/bt_providers.dart';
-import 'package:multigames_client/chats/bt_offline_avatar.dart';
 import 'package:multigames_client/chats/bt_chat_bridge.dart';
 import 'package:multigames_client/chats/bt_peer_info.dart';
 import 'package:multigames_client/chats/bt_chats_merge.dart';
@@ -853,6 +852,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
     const headerReserved = 80.0;
     final cardContent = GradientCard(
       animate: false,
+      opaque: true,
       margin: EdgeInsets.zero,
       padding: const EdgeInsets.all(12),
       child: LayoutBuilder(
@@ -1326,6 +1326,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen>
     final presence = ref.watch(presenceMapProvider).valueOrNull ?? const {};
     return GradientCard(
       animate: false,
+      opaque: true,
       margin: EdgeInsets.zero,
       padding: const EdgeInsets.all(12),
       child: wrapInSheet

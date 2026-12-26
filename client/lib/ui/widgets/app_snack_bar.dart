@@ -179,7 +179,7 @@ class _AppSnackCardState extends State<_AppSnackCard>
               child: Stack(
                 children: [
                   Container(
-                    color: AppColors.surfaceCard,
+                    color: AppColors.surfaceCardOpaque,
                     padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
                     child: Row(
                       children: [

@@ -3904,7 +3904,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'सरल ग्राफ़िक्स';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'कण, आवर्धक और भारी प्रभाव नहीं। कमज़ोर डिवाइस पर अपने आप चालू होता है';
+  String get settingsSimplifiedGraphicsSubtitle => 'बर्फ, कण, आवर्धक और भारी प्रभाव छिपाने के लिए चालू करें। बंद करने पर मौसमी पृष्ठभूमि फिर दिखेगी। कमज़ोर डिवाइस पर अपने आप चालू होता है';
 
   @override
   String get homeSeasonTitle => 'Season';

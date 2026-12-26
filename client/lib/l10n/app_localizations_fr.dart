@@ -3904,7 +3904,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'Graphismes simplifiés';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'Sans particules, loupe ni effets lourds. S’active tout seul sur les appareils faibles';
+  String get settingsSimplifiedGraphicsSubtitle => 'Activez pour masquer neige, particules, loupe et effets lourds. Désactivez pour réafficher le fond saisonnier. S’active tout seul sur les appareils faibles';
 
   @override
   String get homeSeasonTitle => 'Saison';

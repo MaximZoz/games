@@ -267,7 +267,8 @@ class _UsersTabState extends ConsumerState<_UsersTab> {
                           : Icons.arrow_upward_rounded),
                       iconSize: 20,
                       onPressed: () {
-                        setState(() => _order = _order == 'desc' ? 'asc' : 'desc');
+                        setState(
+                            () => _order = _order == 'desc' ? 'asc' : 'desc');
                         _applyQuery();
                       },
                     ),
@@ -372,7 +373,8 @@ class _UsersTabState extends ConsumerState<_UsersTab> {
 }
 
 class _FilterChipButton extends StatelessWidget {
-  const _FilterChipButton({required this.label, this.icon, required this.onTap});
+  const _FilterChipButton(
+      {required this.label, this.icon, required this.onTap});
   final String label;
   final IconData? icon;
   final VoidCallback onTap;
@@ -453,77 +455,79 @@ class _UserCard extends ConsumerWidget {
               child: Row(
                 children: [
                   _buildAvatar(user),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                ),
                               ),
                             ),
-                          ),
-                          if (user.isAdmin)
-                            Padding(
-                              padding: EdgeInsets.only(left: 4),
-                              child: Icon(Icons.shield_rounded,
-                                  size: 15, color: AppColors.accentStart),
-                            ),
-                          if (user.isFrozen)
-                            const Padding(
-                              padding: EdgeInsets.only(left: 4),
-                              child: Icon(Icons.ac_unit_rounded,
-                                  size: 15, color: Colors.blueGrey),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        user.email,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: 13, color: AppColors.textSecondary),
-                      ),
-                      const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          Text(
-                            context.l10n.adminBronzeBalance(user.balanceBronze),
-                            style: TextStyle(
-                                fontSize: 12, color: AppColors.textSecondary),
-                          ),
-                          if (user.lastSeenAt != null) ...[
-                            const SizedBox(width: 8),
+                            if (user.isAdmin)
+                              Padding(
+                                padding: EdgeInsets.only(left: 4),
+                                child: Icon(Icons.shield_rounded,
+                                    size: 15, color: AppColors.accentStart),
+                              ),
+                            if (user.isFrozen)
+                              const Padding(
+                                padding: EdgeInsets.only(left: 4),
+                                child: Icon(Icons.ac_unit_rounded,
+                                    size: 15, color: Colors.blueGrey),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          user.email,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 13, color: AppColors.textSecondary),
+                        ),
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
                             Text(
-                              _lastSeenShort(context, user.lastSeenAt!),
+                              context.l10n
+                                  .adminBronzeBalance(user.balanceBronze),
                               style: TextStyle(
                                   fontSize: 12, color: AppColors.textSecondary),
                             ),
+                            if (user.lastSeenAt != null) ...[
+                              const SizedBox(width: 8),
+                              Text(
+                                _lastSeenShort(context, user.lastSeenAt!),
+                                style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textSecondary),
+                              ),
+                            ],
                           ],
-                        ],
-                      ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                AppIconButton(
-                  icon: const Icon(Icons.more_vert_rounded, size: 20),
-                  onPressed: () => _showActions(context, ref),
-                ),
-              ],
+                  AppIconButton(
+                    icon: const Icon(Icons.more_vert_rounded, size: 20),
+                    onPressed: () => _showActions(context, ref),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
         ),
       ),
     );
@@ -569,7 +573,7 @@ class _UserCard extends ConsumerWidget {
     final isSelf = user.id == currentUserId;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.surfaceCard,
+      backgroundColor: AppColors.surfaceCardOpaque,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -593,93 +597,108 @@ class _UserCard extends ConsumerWidget {
               ),
               AppMagnifySurface(
                 fillColor: AppColors.surfaceCard,
-                child: ListTile(
-                  leading: Icon(Icons.shield_rounded,
-                      color: AppColors.accentStart),
-                  title: Text(user.isAdmin
-                      ? context.l10n.adminRevokeAdmin
-                      : context.l10n.adminGrantAdmin),
-                  enabled: !(isSelf && user.isAdmin),
-                  onTap: () async {
-                    Navigator.pop(ctx);
-                    await _doAction(
-                      context,
-                      () => repo.setAdmin(user.id, !user.isAdmin),
-                      success: user.isAdmin
-                          ? context.l10n.adminAdminRevoked
-                          : context.l10n.adminAdminGranted,
-                    );
-                  },
-                ),
-              ),
-              AppMagnifySurface(
-                fillColor: AppColors.surfaceCard,
-                child: ListTile(
-                  leading: Icon(Icons.monetization_on_outlined,
-                      color: AppColors.accentStart),
-                  title: Text(context.l10n.adminGrantCoins),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _showGrantCoinsDialog(context);
-                  },
-                ),
-              ),
-              AppMagnifySurface(
-                fillColor: AppColors.surfaceCard,
-                child: ListTile(
-                  leading: Icon(Icons.support_agent_rounded,
-                      color: AppColors.accentStart),
-                  title: Text(context.l10n.adminWriteSupport),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    final name = user.displayName?.trim().isNotEmpty == true
-                        ? user.displayName!.trim()
-                        : user.email;
-                    ref.read(adminOpenSupportChatProvider.notifier).state =
-                        AdminOpenSupportChat(
-                      userId: user.id,
-                      peerName: name,
-                      avatarKind: user.avatarKind,
-                      avatarValue: user.avatarValue,
-                    );
-                  },
-                ),
-              ),
-              AppMagnifySurface(
-                fillColor: AppColors.surfaceCard,
-                child: ListTile(
-                  leading: Icon(
-                    user.isFrozen
-                        ? Icons.lock_open_rounded
-                        : Icons.ac_unit_rounded,
-                    color: user.isFrozen ? Colors.green : Colors.blueGrey,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: ListTile(
+                    leading: Icon(Icons.shield_rounded,
+                        color: AppColors.accentStart),
+                    title: Text(user.isAdmin
+                        ? context.l10n.adminRevokeAdmin
+                        : context.l10n.adminGrantAdmin),
+                    enabled: !(isSelf && user.isAdmin),
+                    onTap: () async {
+                      Navigator.pop(ctx);
+                      await _doAction(
+                        context,
+                        () => repo.setAdmin(user.id, !user.isAdmin),
+                        success: user.isAdmin
+                            ? context.l10n.adminAdminRevoked
+                            : context.l10n.adminAdminGranted,
+                      );
+                    },
                   ),
-                  title: Text(user.isFrozen
-                      ? context.l10n.adminUnfreeze
-                      : context.l10n.adminFreeze),
-                  enabled: !isSelf,
-                  onTap: () async {
-                    Navigator.pop(ctx);
-                    await _doAction(
-                      context,
-                      () => repo.freezeUser(user.id, !user.isFrozen),
-                      success: user.isFrozen
-                          ? context.l10n.adminUnfrozen
-                          : context.l10n.adminFrozenDone,
-                    );
-                  },
                 ),
               ),
               AppMagnifySurface(
                 fillColor: AppColors.surfaceCard,
-                child: ListTile(
-                  leading: Icon(Icons.lock_reset_rounded,
-                      color: AppColors.accentStart),
-                  title: Text(context.l10n.adminResetPassword),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _showResetPasswordDialog(context);
-                  },
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: ListTile(
+                    leading: Icon(Icons.monetization_on_outlined,
+                        color: AppColors.accentStart),
+                    title: Text(context.l10n.adminGrantCoins),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _showGrantCoinsDialog(context);
+                    },
+                  ),
+                ),
+              ),
+              AppMagnifySurface(
+                fillColor: AppColors.surfaceCard,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: ListTile(
+                    leading: Icon(Icons.support_agent_rounded,
+                        color: AppColors.accentStart),
+                    title: Text(context.l10n.adminWriteSupport),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      final name = user.displayName?.trim().isNotEmpty == true
+                          ? user.displayName!.trim()
+                          : user.email;
+                      ref.read(adminOpenSupportChatProvider.notifier).state =
+                          AdminOpenSupportChat(
+                        userId: user.id,
+                        peerName: name,
+                        avatarKind: user.avatarKind,
+                        avatarValue: user.avatarValue,
+                      );
+                    },
+                  ),
+                ),
+              ),
+              AppMagnifySurface(
+                fillColor: AppColors.surfaceCard,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: ListTile(
+                    leading: Icon(
+                      user.isFrozen
+                          ? Icons.lock_open_rounded
+                          : Icons.ac_unit_rounded,
+                      color: user.isFrozen ? Colors.green : Colors.blueGrey,
+                    ),
+                    title: Text(user.isFrozen
+                        ? context.l10n.adminUnfreeze
+                        : context.l10n.adminFreeze),
+                    enabled: !isSelf,
+                    onTap: () async {
+                      Navigator.pop(ctx);
+                      await _doAction(
+                        context,
+                        () => repo.freezeUser(user.id, !user.isFrozen),
+                        success: user.isFrozen
+                            ? context.l10n.adminUnfrozen
+                            : context.l10n.adminFrozenDone,
+                      );
+                    },
+                  ),
+                ),
+              ),
+              AppMagnifySurface(
+                fillColor: AppColors.surfaceCard,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: ListTile(
+                    leading: Icon(Icons.lock_reset_rounded,
+                        color: AppColors.accentStart),
+                    title: Text(context.l10n.adminResetPassword),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _showResetPasswordDialog(context);
+                    },
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -731,7 +750,8 @@ class _UserCard extends ConsumerWidget {
             const SizedBox(height: 8),
             TextField(
               controller: reasonCtrl,
-              decoration: InputDecoration(hintText: ctx.l10n.adminReasonOptional),
+              decoration:
+                  InputDecoration(hintText: ctx.l10n.adminReasonOptional),
             ),
           ],
         ),
@@ -881,8 +901,7 @@ class _SupportTabState extends ConsumerState<_SupportTab> {
           itemCount: chats.length,
           itemBuilder: (context, i) {
             final c = chats[i];
-            final unread =
-                localRead.contains(c.chatId) ? 0 : c.unreadCount;
+            final unread = localRead.contains(c.chatId) ? 0 : c.unreadCount;
             return Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: GradientCard(
@@ -895,83 +914,84 @@ class _SupportTabState extends ConsumerState<_SupportTab> {
                     child: InkWell(
                       borderRadius: BorderRadius.circular(AppRadius.card),
                       onTap: c.peerId.isEmpty
-                        ? null
-                        : () {
-                            if (c.chatId.trim().isNotEmpty) {
-                              markSupportChatReadInCache(ref, c.chatId);
-                              ref.read(openSupportChatIdProvider.notifier).state =
-                                  c.chatId;
-                            }
-                            setState(() {
-                              _selectedUserId = c.peerId;
-                              _selectedPeerName = c.peerName;
-                              _selectedChatId =
-                                  c.chatId.trim().isEmpty ? null : c.chatId;
-                              _selectedAvatarKind = c.avatarKind;
-                              _selectedAvatarValue = c.avatarValue;
-                            });
-                          },
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 18,
-                            backgroundColor: AppColors.accentSoft,
-                            child: Icon(Icons.person_rounded,
-                                size: 18, color: AppColors.accentStart),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  (c.peerName != null &&
-                                          c.peerName!.trim().isNotEmpty)
-                                      ? c.peerName!.trim()
-                                      : (c.peerId.isNotEmpty
-                                          ? c.peerId
-                                          : context.l10n.adminUserFallback),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 15),
-                                ),
-                                if (c.lastMessage != null &&
-                                    c.lastMessage!.trim().isNotEmpty) ...[
-                                  const SizedBox(height: 2),
-                                  Text(c.lastMessage!,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                          fontSize: 13,
-                                          color: AppColors.textSecondary)),
+                          ? null
+                          : () {
+                              if (c.chatId.trim().isNotEmpty) {
+                                markSupportChatReadInCache(ref, c.chatId);
+                                ref
+                                    .read(openSupportChatIdProvider.notifier)
+                                    .state = c.chatId;
+                              }
+                              setState(() {
+                                _selectedUserId = c.peerId;
+                                _selectedPeerName = c.peerName;
+                                _selectedChatId =
+                                    c.chatId.trim().isEmpty ? null : c.chatId;
+                                _selectedAvatarKind = c.avatarKind;
+                                _selectedAvatarValue = c.avatarValue;
+                              });
+                            },
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 18,
+                              backgroundColor: AppColors.accentSoft,
+                              child: Icon(Icons.person_rounded,
+                                  size: 18, color: AppColors.accentStart),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    (c.peerName != null &&
+                                            c.peerName!.trim().isNotEmpty)
+                                        ? c.peerName!.trim()
+                                        : (c.peerId.isNotEmpty
+                                            ? c.peerId
+                                            : context.l10n.adminUserFallback),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 15),
+                                  ),
+                                  if (c.lastMessage != null &&
+                                      c.lastMessage!.trim().isNotEmpty) ...[
+                                    const SizedBox(height: 2),
+                                    Text(c.lastMessage!,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                            fontSize: 13,
+                                            color: AppColors.textSecondary)),
+                                  ],
                                 ],
-                              ],
-                            ),
-                          ),
-                          if (unread > 0)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 7, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: Colors.red.shade600,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Text(
-                                '$unread',
-                                style: const TextStyle(
-                                    color: Colors.white, fontSize: 11),
                               ),
                             ),
-                        ],
+                            if (unread > 0)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 7, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: Colors.red.shade600,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  '$unread',
+                                  style: const TextStyle(
+                                      color: Colors.white, fontSize: 11),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
                 ),
               ),
             );
@@ -1048,9 +1068,10 @@ class _SupportConversationState extends ConsumerState<_SupportConversation> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final title = (widget.peerName != null && widget.peerName!.trim().isNotEmpty)
-        ? widget.peerName!.trim()
-        : l10n.commonPlayer;
+    final title =
+        (widget.peerName != null && widget.peerName!.trim().isNotEmpty)
+            ? widget.peerName!.trim()
+            : l10n.commonPlayer;
     if (_loading) {
       return Column(
         children: [

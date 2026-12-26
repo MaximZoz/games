@@ -1788,7 +1788,7 @@
   "settingsSeasonalEffectsTitle": "Seasonal background effects",
   "settingsSeasonalEffectsSubtitle": "Snow, petals, glints and leaves behind the interface",
   "settingsSimplifiedGraphicsTitle": "Simplified graphics",
-  "settingsSimplifiedGraphicsSubtitle": "No particles, magnifier or heavy effects. Turns on automatically on weaker devices",
+  "settingsSimplifiedGraphicsSubtitle": "Turn on to hide snow, particles, the magnifier and heavy effects. Turn off to show seasonal background effects again. Turns on automatically on weaker devices",
   "homeSeasonTitle": "Season",
   "homeSeasonSubtitle": "Month wins and the seasonal reward",
   "homeSeasonRewards": "Season rewards ready to claim",

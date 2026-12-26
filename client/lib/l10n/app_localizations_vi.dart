@@ -3903,7 +3903,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'Đồ họa đơn giản';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'Không hạt, kính lúp và hiệu ứng nặng. Tự bật trên máy yếu';
+  String get settingsSimplifiedGraphicsSubtitle => 'Bật để ẩn tuyết, hạt, kính lúp và hiệu ứng nặng. Tắt để hiện lại nền theo mùa. Tự bật trên máy yếu';
 
   @override
   String get homeSeasonTitle => 'Season';

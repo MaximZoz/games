@@ -3904,7 +3904,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'Forenklet grafik';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'Uden partikler, lup og tunge effekter. Slås automatisk til på svage enheder';
+  String get settingsSimplifiedGraphicsSubtitle => 'Slå til for at skjule sne, partikler, lup og tunge effekter. Slå fra, så sæsonbaggrunden vises igen. Slås automatisk til på svage enheder';
 
   @override
   String get homeSeasonTitle => 'Season';

@@ -3904,7 +3904,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsSimplifiedGraphicsTitle => 'Grafica semplificata';
 
   @override
-  String get settingsSimplifiedGraphicsSubtitle => 'Senza particelle, lente e effetti pesanti. Si attiva da sola sui dispositivi deboli';
+  String get settingsSimplifiedGraphicsSubtitle => 'Attiva per nascondere neve, particelle, lente ed effetti pesanti. Disattiva per rivedere lo sfondo stagionale. Si attiva da sola sui dispositivi deboli';
 
   @override
   String get homeSeasonTitle => 'Season';
