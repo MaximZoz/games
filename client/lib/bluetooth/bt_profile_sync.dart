@@ -141,6 +141,7 @@ class BtProfileSync {
     for (final photo in plan.photoBins) {
       await _sendPart(deviceId, {'k': 'pb', ...photo});
     }
+    await _sendPart(deviceId, {'k': 'snap', 'uid': plan.userId, 'done': 1});
   }
 
   Future<void> _sendPart(String deviceId, Map<String, dynamic> body) async {
@@ -233,6 +234,9 @@ class BtProfileSync {
     }
     if (kind == 'snap') {
       await _applySnapshot(message.from, body);
+      if (_snapDone(body)) {
+        _hub.applyPeerProfileSnap(message.from, body, complete: true);
+      }
       return;
     }
     if (kind == 'pb') {
@@ -358,6 +362,7 @@ class BtProfileSync {
   Future<void> _applySnapshot(String deviceId, Map<String, dynamic> body) async {
     final account = (body['uid'] ?? '').toString();
     if (!btIsAccountId(account)) return;
+    if (_snapDone(body)) return;
     // Новая передача начинается с имени: копим витрину и фото с нуля,
     // иначе следующий кусок затрёт предыдущий.
     if (body.containsKey('name') || body.containsKey('ak')) {
@@ -462,6 +467,9 @@ class BtProfileSync {
     _hub.applyPeerProfileSnap(deviceId, body);
   }
 
+  static bool _snapDone(Map<String, dynamic> body) =>
+      body['done'] == 1 || body['done'] == true;
+
   Future<_BtProfilePushPlan?> _buildPushPlan({String? viewerAccountId}) async {
     if (!_hub.ready) return null;
     final prof = _hub.profile;
@@ -536,6 +544,7 @@ class BtProfileSync {
         'fl': prof.frameColor!.trim(),
     };
     return _BtProfilePushPlan(
+      userId: userId,
       coreParts: splitCoreSnap(core),
       avatarParts: avatarParts,
       photoBins: photoBins,
@@ -750,11 +759,13 @@ class BtProfileSync {
 
 class _BtProfilePushPlan {
   const _BtProfilePushPlan({
+    required this.userId,
     required this.coreParts,
     this.avatarParts = const [],
     this.photoBins = const [],
   });
 
+  final String userId;
   final List<Map<String, dynamic>> coreParts;
   final List<Map<String, dynamic>> avatarParts;
   final List<Map<String, dynamic>> photoBins;
